@@ -1,0 +1,18 @@
+dependencies {
+    implementation "org.springframework:spring-context:${springVersion}"
+
+    api project(':now-cm-cmm')
+    api project(':now-cm-action')
+    api project(':now-cm-data')
+    api project(':now-cm-cache')
+    api project(':now-cm-crypto')
+    api project(':now-cm-validator')
+
+    api project(':now-corp-api')
+    api project(':now-ct-api')
+    api project(':now-hr-api')
+    api project(':login-support')
+    api project(':now-login-api')
+
+    api project(':now-share-api')
+}

@@ -1,0 +1,326 @@
+# =============================================================================
+# TypeDB Ontology Schema
+#
+# Target: TypeDB 3.15.0
+#
+# 목적:
+#   - 조직 및 문서 온톨로지
+#   - 외부 RDB / CMS 데이터 동기화
+#   - 조직 관계 및 계층 표현
+#   - Resource 계층 및 책임 관계 표현
+#   - now-iam 인가 판단을 위한 관계 근거 제공
+#
+# 설계 원칙:
+#   1. oid는 외부에서 생성한 전역 유일 UUIDv7이다.
+#   2. Entity와 Relation은 oid를 식별 키로 사용한다.
+#   3. TypeDB는 oid를 생성하지 않는다.
+#   4. source-oid와 snapshot은 사용하지 않는다.
+#   5. datetime은 UTC로 정규화한 timezone 없는 값이다.
+#   6. 유효기간은 [start-time, end-time)이다.
+#   7. end-time이 없으면 종료되지 않은 관계이다.
+#   8. active와 유효기간을 함께 평가한다.
+#   9. 조직 계층은 현재 상태만 유지한다.
+#  10. 조직은 부모를 최대 하나만 가진다.
+#  11. Resource는 여러 부모를 가질 수 있다.
+#  12. 계층 순환 및 중복은 별도 검증한다.
+#  13. 업무 관계 자체는 접근 권한을 부여하지 않는다.
+#  14. 권한 정책은 RDB에서 관리한다.
+#  15. 최종 인가 판단은 now-iam에서 수행한다.
+#
+# 주의:
+#   - TypeDB 3.15.0 서버 실행 검증 전 초안이다.
+#   - 논리 추상 타입의 직접 인스턴스 생성을
+#     동기화 계층에서 제한한다.
+# =============================================================================
+
+define
+
+# =============================================================================
+# 1. Common Attributes
+# =============================================================================
+
+attribute oid, value string;
+
+attribute active, value boolean;
+
+attribute start-time, value datetime;
+
+attribute end-time, value datetime;
+
+
+# =============================================================================
+# 2. Source Synchronization
+# =============================================================================
+
+attribute source-system, value string;
+
+attribute source-version, value string;
+
+attribute sync-time, value datetime;
+
+
+# =============================================================================
+# 3. Domain Attributes
+# =============================================================================
+
+# DEPT : 부서
+# VR   : 가상 그룹
+attribute group-kind,
+    value string @values("DEPT", "VR");
+
+# REP : 대표 소속
+# GEN : 일반 소속
+attribute membership-kind,
+    value string @values("REP", "GEN");
+
+
+# =============================================================================
+# 4. Base Entity
+#
+# 모든 Entity의 공통 부모
+# =============================================================================
+
+entity base-entity @abstract,
+    owns oid @key,
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1);
+
+
+# =============================================================================
+# 5. Base Relation
+#
+# 모든 Relation의 공통 부모
+# =============================================================================
+
+relation base-relation @abstract,
+    owns oid @key,
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1);
+
+
+# =============================================================================
+# 6. Principal
+#
+# 책임을 가지는 주체
+#
+# 하위 타입:
+#   - person
+#   - organization
+#
+# 직접 인스턴스 생성 금지(운영 규칙)
+# =============================================================================
+
+entity principal sub base-entity,
+    plays resource-responsibility:responsible @card(0..);
+
+
+# =============================================================================
+# 7. Person
+#
+# 사람
+#
+# - Company와 업무 관계를 맺는다.
+# - Group에 소속될 수 있다.
+# - Resource의 책임자가 될 수 있다.
+# =============================================================================
+
+entity person sub principal,
+    plays affiliation:person @card(0..),
+    plays organization-membership:member @card(0..);
+
+
+# =============================================================================
+# 8. Organization
+#
+# Company와 Group의 공통 부모
+#
+# - 부모 Organization 최대 1개
+# - 여러 하위 Organization 허용
+# - 현재 조직 계층만 유지
+# =============================================================================
+
+entity organization sub principal,
+    plays organization-hierarchy:parent @card(0..),
+    plays organization-hierarchy:child @card(0..1);
+
+
+# =============================================================================
+# 9. Company
+#
+# 회사 조직
+# =============================================================================
+
+entity company sub organization,
+    plays affiliation:company @card(0..);
+
+
+# =============================================================================
+# 10. Group
+#
+# 부서 또는 가상 그룹
+#
+# group-kind:
+#   DEPT : 부서
+#   VR   : 가상 그룹
+# =============================================================================
+
+entity group sub organization,
+    owns group-kind @card(1),
+    plays organization-membership:group @card(0..);
+
+
+# =============================================================================
+# 11. Resource
+#
+# 업무상 관리 및 책임 대상
+#
+# - 여러 부모 Resource 허용
+# - 계층 관계 표현
+# - 책임 관계 표현
+#
+# 직접 인스턴스 생성 금지(운영 규칙)
+# =============================================================================
+
+entity resource sub base-entity,
+    plays resource-hierarchy:parent @card(0..),
+    plays resource-hierarchy:child @card(0..),
+    plays resource-responsibility:resource @card(0..);
+
+
+# =============================================================================
+# 12. Document
+#
+# CMS 등 외부 시스템에서 관리하는 문서
+# =============================================================================
+
+entity document sub resource;
+
+
+# =============================================================================
+# 13. Folder
+#
+# Resource 계층을 구성하는 폴더
+# =============================================================================
+
+entity folder sub resource;
+
+
+# =============================================================================
+# 14. Application Resource
+#
+# 애플리케이션에서 관리하는 Resource
+# =============================================================================
+
+entity application-resource sub resource;
+
+
+# =============================================================================
+# 15. Affiliation
+#
+# Person과 Company 사이의 업무 관계
+#
+# 하위 타입:
+#   - employment
+#   - advisory-engagement
+#
+# 직접 인스턴스 생성 금지(운영 규칙)
+# =============================================================================
+
+relation affiliation sub base-relation,
+    relates person @card(1),
+    relates company @card(1);
+
+
+# =============================================================================
+# 16. Employment
+#
+# Person과 Company 사이의 고용 관계
+# =============================================================================
+
+relation employment sub affiliation;
+
+
+# =============================================================================
+# 17. Advisory Engagement
+#
+# Person과 Company 사이의 자문 및 협력 관계
+# =============================================================================
+
+relation advisory-engagement sub affiliation;
+
+
+# =============================================================================
+# 18. Organization Membership
+#
+# Person의 Group 소속
+#
+# membership-kind:
+#   REP : 대표 소속
+#   GEN : 일반 소속
+#
+# 규칙:
+#   - 동일 Person-Group의 유효 소속 중복 금지
+#   - Person당 유효한 REP 소속 최대 1개
+#   - GEN 소속은 여러 개 허용
+# =============================================================================
+
+relation organization-membership sub base-relation,
+    owns membership-kind @card(1),
+    relates member @card(1),
+    relates group @card(1);
+
+
+# =============================================================================
+# 19. Organization Hierarchy
+#
+# Organization 부모-자식 관계
+#
+# 규칙:
+#   - 부모는 여러 자식을 가질 수 있다.
+#   - 자식은 부모를 최대 하나만 가진다.
+#   - 순환 및 자기 참조 금지
+#   - 현재 계층만 유지
+# =============================================================================
+
+relation organization-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+
+
+# =============================================================================
+# 20. Resource Responsibility
+#
+# Principal이 Resource에 대한 업무 책임을 가진다.
+#
+# Person 또는 Organization이 책임자가 될 수 있다.
+#
+# 책임 관계 자체는 접근 권한을 부여하지 않는다.
+# =============================================================================
+
+relation resource-responsibility sub base-relation,
+    relates responsible @card(1),
+    relates resource @card(1);
+
+
+# =============================================================================
+# 21. Resource Hierarchy
+#
+# Resource 부모-자식 관계
+#
+# - 여러 부모 허용
+# - 순환 및 자기 참조 금지
+# - 유효한 관계만 탐색
+# =============================================================================
+
+relation resource-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+    

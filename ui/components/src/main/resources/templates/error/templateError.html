@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Page Loading Error</title>
+</head>
+<body>
+<div layout:fragment="content" th:remove="tag" th:fragment="frag-content">
+    <div class="error-cont">
+        <div class="error-status">
+            <h1>.<span>.</span>.</h1>
+        </div>
+
+        <h2>
+            <!--   span th:text="${error}"> </span -->
+            <span>Please try again later!</span>
+        </h2>
+        <p><span id="error-msg" th:text="${errorMsg}"> </span></p>
+    </div>
+</div>
+</body>
+</html>
+

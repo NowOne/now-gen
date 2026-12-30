@@ -1,0 +1,101 @@
+# #117/m100 Stage 2: UTC datetime 입력, [시작, 종료) 및 종료 부재.
+# 고정 비순환 가상 조직 그래프 전용이다. 문자열이 증가하는 재귀는 순환 종료를 보장하지 않는다.
+# 경로 문자열은 상위→하위 순서 H fact-id를 |로 연결한다. 직접 소속은 빈 문자열이다.
+# 이 함수들은 원시 후보만 반환하며 평가 완전성·최종 ALLOW를 추정하지 않는다.
+define
+fun valid-organizations($t: datetime) -> { organization }:
+match
+    $o isa organization, has active true, has valid-from $s;
+    $s <= $t;
+    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };
+return { $o };
+
+fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:
+match
+    $a isa account, has object-id == $id;
+    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;
+    $s <= $t;
+    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };
+return { $u, $l };
+
+fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:
+match
+    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;
+    $p has action "READ", has include-descendants $desc-attribute;
+    let $desc = $desc-attribute;
+    $s <= $t;
+    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };
+return { $p, $ap, $desc };
+
+fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:
+match
+    $u has active true;
+    let $o in valid-organizations($t);
+    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;
+    let $kind = $kind-attribute;
+    { $kind == "representative"; } or { $kind == "general"; };
+    $s <= $t;
+    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };
+return { $o, $m, $kind };
+
+# 도달 조직과 하나의 연결된 전체 경로를 같은 튜플로 유지한다.
+# 복수 유효 경로는 각 튜플로 반환하며 서로 다른 가지의 H를 합치지 않는다.
+fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:
+match
+    let $valid-root in valid-organizations($t);
+    $root is $valid-root;
+    let $child in valid-organizations($t);
+    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;
+    $s <= $t;
+    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };
+    {
+        $target is $child;
+        let $path = $hid;
+    } or {
+        let $target, $tail in descendant-paths($child, $t);
+        let $path = $hid + "|" + $tail;
+    };
+return { $target, $path };
+
+fun active-descendants($root: organization, $t: datetime) -> { organization }:
+match
+    let $target, $path in descendant-paths($root, $t);
+return { $target };
+
+fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:
+match
+    let $p, $ap, $desc in read-policies($d, $t);
+    let $member-org, $m, $kind in active-memberships($u, $t);
+    let $responsible in valid-organizations($t);
+    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;
+    $s <= $t;
+    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };
+    {
+        $responsible is $member-org;
+        let $path = "";
+    } or {
+        $desc == true;
+        let $reached, $desc-path in descendant-paths($responsible, $t);
+        $reached is $member-org;
+        let $path = $desc-path;
+    };
+return { $p, $ap, $r, $m, $responsible, $member-org, $path };
+
+fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:
+match
+    $b isa read-denial, links (subject: $u, document: $d), has action "READ", has active true, has valid-from $s;
+    $s <= $t;
+    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };
+return { $b };
+
+# 해당 문서의 사용자 READ 금지 등록·해제만. 열람·관리자 지정 권한이 아니다.
+fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:
+match
+    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;
+    $s <= $t;
+    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };
+return { $g };
+
+# 계정 연결과 후보 조회는 같은 READ 거래의 별도 쿼리로 실행한다.
+# resolve-account가 반환한 사용자·L이 정확히 한 쌍일 때만 그 사용자를 다음 조회에 전달한다.
+# 요청 행위 READ 검사는 queries.json의 두 번째 DB 쿼리가 수행한다.

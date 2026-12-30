@@ -1,0 +1,24 @@
+{
+  "commit": "517b352ba22cb24521ea6da00347954a130332a7",
+  "tree": "clean",
+  "run_id": "2cb011d16ebd486fa8230b7a1157beb4",
+  "counts": {
+    "passed": 1,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "total": 2
+  },
+  "cases": [
+    {
+      "name": "onAdded_publicMenu_shouldFallbackToClearAll()",
+      "status": "passed"
+    },
+    {
+      "name": "onAdded_shouldUpdateChildrenPath_whenParentExists()",
+      "status": "failed",
+      "type": "org.mockito.exceptions.verification.WantedButNotInvoked"
+    }
+  ],
+  "sha256": "4ba1569e397355272f97d34a5c4e04dafdff77145716e4bc1197b853d990a743"
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>SSO - Page not found</title>
+</head>
+<body>
+<div layout:fragment="content" th:remove="tag" th:fragment="frag-content">
+    <div class="error-cont">
+        <div class="error-status">
+            <h1>5<span>0</span>0</h1>
+        </div>
+
+        <h2>
+            PAGE NOT FOUND
+        </h2>
+    </div>
+</div>
+</body>
+</html>

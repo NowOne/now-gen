@@ -1,0 +1,390 @@
+package com.nowone.cms.graphql;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.cm.dto.CmUserInfo;
+import com.nowone.cm.event.EventPublisher;
+import com.nowone.cm.event.abst.AbstractEvent;
+import com.nowone.cm.event.impl.JdbcNoticeCenter;
+import com.nowone.cm.event.impl.SpringEventPublisher;
+import com.nowone.cm.service.AttachmentReadAccess;
+import com.nowone.cm.service.CmAccessChecker;
+import com.nowone.cm.service.LoggedInfoService;
+import com.nowone.cm.service.NoticeCenter;
+import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.persistence.CmsContentReviewRepository;
+import com.nowone.cms.persistence.CmsContentTaxonRepository;
+import com.nowone.cms.persistence.jpa.CmsContentJPAdapterRepository;
+import com.nowone.cms.persistence.jpa.CmsContentRevisionJPAdapterRepository;
+import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsContentRevisionEntity;
+import com.nowone.cms.persistence.jpa.repository.CmsContentJPARepository;
+import com.nowone.cms.persistence.jpa.repository.CmsContentRevisionJPARepository;
+import com.nowone.cms.service.CmsContentReviewService;
+import com.nowone.cms.service.CmsContentRevisionService;
+import com.nowone.cms.service.CmsContentService;
+import com.nowone.cms.service.impl.CmsAttachmentNoticeRule;
+import com.nowone.cms.service.impl.DefaultCmsContentService;
+import com.nowone.flm.cmm.dto.FlmFileItem;
+import com.nowone.flm.persistence.jpa.FlmAttachJPAdapterRepository;
+import com.nowone.flm.persistence.jpa.FlmFileItemJPAdapterRepository;
+import com.nowone.flm.persistence.jpa.entity.FlmAttachEntity;
+import com.nowone.flm.persistence.jpa.entity.FlmFileItemEntity;
+import com.nowone.flm.persistence.jpa.repository.FlmAttachJPARepository;
+import com.nowone.flm.persistence.jpa.repository.FlmFileItemJPARepository;
+import com.nowone.flm.service.FlmArtifactRemoval;
+import com.nowone.flm.service.FlmAttachService;
+import com.nowone.flm.service.FlmFileFolderService;
+import com.nowone.flm.service.FlmFileService;
+import com.nowone.flm.service.FlmTemporaryCleanup;
+import com.nowone.flm.service.impl.DefaultFlmAttachService;
+import com.nowone.flm.service.impl.DefaultFlmFileInterService;
+import com.nowone.flm.service.impl.DefaultFlmTemporaryCleanup;
+import com.nowone.web.mvc.controller.AdminFileAccessChecker;
+import com.nowone.web.mvc.upload.FileAccessChecker;
+import com.nowone.web.mvc.upload.FileStreamActionRegistry;
+import com.nowone.web.mvc.upload.RtfDocumentConverter;
+import com.nowone.web.mvc.upload.controller.DefaultFileDownloadController;
+import com.nowone.web.service.impl.DefaultFileUploadService;
+import jakarta.persistence.EntityManager;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.modelmapper.ModelMapper;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.SharedEntityManagerCreator;
+import org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+/** AC-09 선택 조합에서 H2 한 곳에 실제 콘텐츠·첨부·알림을 저장한다. */
+class CmsAttachmentNoticeIntegrationTest {
+    private final LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
+    private final List<String> synchronous = new ArrayList<>();
+    private final List<String> afterCommit = new ArrayList<>();
+    private final List<Object> signals = new ArrayList<>();
+    private TransactionTemplate tx;
+    private JdbcTemplate db;
+    private CmsContentService content;
+    private FlmAttachService attachments;
+    private NoticeCenter notices;
+    private FlmTemporaryCleanup cleanup;
+
+    @TempDir
+    Path directory;
+
+    private boolean storageDown;
+    private boolean directoryDown;
+
+    /** 업무별 JPA와 JDBC가 같은 트랜잭션을 사용한다. */
+    @BeforeEach
+    void setup() {
+        DriverManagerDataSource source =
+                new DriverManagerDataSource("jdbc:h2:mem:ac09_" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1", "sa", "");
+        factory.setDataSource(source);
+        factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+        factory.setManagedTypes(PersistenceManagedTypes.of(
+                CmsContentEntity.class.getName(),
+                CmsContentRevisionEntity.class.getName(),
+                FlmAttachEntity.class.getName(),
+                FlmFileItemEntity.class.getName()));
+        factory.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", "create-drop"));
+        factory.afterPropertiesSet();
+        new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(source);
+        db = new JdbcTemplate(source);
+        JpaTransactionManager manager = new JpaTransactionManager(factory.getObject());
+        tx = new TransactionTemplate(manager);
+        EntityManager em = SharedEntityManagerCreator.createSharedEntityManager(factory.getObject());
+        JpaRepositoryFactory repositories = new JpaRepositoryFactory(em);
+        IdGenerator ids = () -> UUID.randomUUID().toString();
+        ModelMapper mapper = new ModelMapper();
+        EventPublisher events = new SpringEventPublisher(value -> {
+            if (!(value instanceof AbstractEvent<?> event)
+                    || !event.getTargetType().startsWith("Cms")) return;
+            String trace = event.getTraceId();
+            assertEquals(trace, event.getParams().get("traceId"));
+            synchronous.add(trace);
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    afterCommit.add(trace);
+                }
+            });
+        });
+        DefaultFlmAttachService files = new DefaultFlmAttachService(
+                ids,
+                new FlmAttachJPAdapterRepository(
+                        repositories.getRepository(FlmAttachJPARepository.class), em, mapper, ids),
+                new FlmFileItemJPAdapterRepository(
+                        repositories.getRepository(FlmFileItemJPARepository.class), em, mapper, ids),
+                events);
+        attachments = files;
+        FlmArtifactRemoval removal = item -> {
+            if (storageDown) {
+                throw new IllegalStateException("storage unavailable");
+            }
+            try {
+                Files.deleteIfExists(directory.resolve(item.getStorageKey()));
+            } catch (IOException failure) {
+                throw new UncheckedIOException(failure);
+            }
+        };
+        cleanup = new DefaultFlmTemporaryCleanup(
+                new FlmAttachJPAdapterRepository(
+                        repositories.getRepository(FlmAttachJPARepository.class), em, mapper, ids),
+                new FlmFileItemJPAdapterRepository(
+                        repositories.getRepository(FlmFileItemJPARepository.class), em, mapper, ids),
+                attachments,
+                removal,
+                manager);
+        var contents = new CmsContentJPAdapterRepository(
+                repositories.getRepository(CmsContentJPARepository.class), em, mapper, ids);
+        var revisions = new CmsContentRevisionJPAdapterRepository(
+                repositories.getRepository(CmsContentRevisionJPARepository.class), em, mapper, ids);
+        notices = new JdbcNoticeCenter(
+                source,
+                manager,
+                (company, user, event) -> {
+                    if (directoryDown) throw new IllegalStateException("인사 일시 장애");
+                    return "actor".equals(user);
+                },
+                signals::add,
+                List.of(new CmsAttachmentNoticeRule(contents, revisions)));
+        content = new DefaultCmsContentService(
+                ids,
+                contents,
+                revisions,
+                mock(CmsContentReviewRepository.class),
+                mock(CmsContentRevisionService.class),
+                mock(CmsContentReviewService.class),
+                events,
+                mock(CmsContentTaxonRepository.class),
+                Optional.of(files),
+                Optional.of(notices));
+    }
+
+    @AfterEach
+    void close() {
+        factory.destroy();
+        db.execute("SHUTDOWN");
+    }
+
+    private FlmFileItem.DTO upload() {
+        return tx.execute(status -> attachments.saveItem(FlmFileItem.DTO
+                .builder()
+                .compOid("company")
+                .oid("item")
+                .fileOid("group")
+                .itemName("post.txt")
+                .insertUser("actor")
+                .updateUser("actor")
+                .itemStatus("ENABLED")
+                .versionNo(1)
+                .fileSize(8L)
+                .sourceType("UPLOAD")
+                .storageKey("file-key")
+                .thumbnailPath("file-key_thumb.jpg")
+                .parseStatus("SKIPPED")
+                .build()));
+    }
+
+    private CmsContent.DTO post(String actor) {
+        return CmsContent.Input.builder()
+                .attachmentOid("group")
+                .compOid("company")
+                .ownerUserOid(actor)
+                .cntTitle("제목")
+                .cntType("POST")
+                .cntBody("본문")
+                .build()
+                .toDTO();
+    }
+
+    private void assertUncommitted() {
+        assertEquals(0, db.queryForObject("select count(*) from now_cms_cnt", Integer.class));
+        assertEquals(0, db.queryForObject("select count(*) from now_cms_cnt_rev", Integer.class));
+        assertEquals(0, db.queryForObject("select count(*) from now_notice_outbox", Integer.class));
+        assertEquals("TEMP", db.queryForObject("select biz_type from now_flm_attach", String.class));
+        assertTrue(signals.isEmpty());
+    }
+
+    /** 작성자 위조·업무 롤백은 연결과 전달을 남기지 않는다. 커밋 뒤 같은 임시 첨부의 취소·재연결을 차단한다. */
+    @Test
+    void commitsAttachmentAndNoticeOnce() throws IOException {
+        FlmFileItem.DTO item = upload();
+        assertThrows(IllegalArgumentException.class, () -> tx.execute(status -> content.add(post("other"))));
+        assertUncommitted();
+        tx.executeWithoutResult(status -> {
+            content.add(post("actor"));
+            assertEquals(1, db.queryForObject("select count(*) from now_notice_outbox", Integer.class));
+            assertTrue(signals.isEmpty());
+            assertTrue(afterCommit.isEmpty());
+            assertEquals(2, synchronous.size());
+            status.setRollbackOnly();
+        });
+        assertUncommitted();
+        assertTrue(afterCommit.isEmpty());
+        synchronous.clear();
+        CmsContent.DTO saved = tx.execute(status -> content.add(post("actor")));
+        String trace = db.queryForObject("select event_id from now_notice_outbox", String.class);
+        assertEquals(List.of(trace, trace), synchronous);
+        assertEquals(synchronous, afterCommit);
+        assertEquals(trace, db.queryForObject("select event_id from now_notice_attempt", String.class));
+        assertEquals(List.of(new NoticeCenter.Delivered("company", "actor", trace)), signals);
+        assertEquals(
+                saved.getOid(),
+                db.queryForObject(
+                        "select biz_oid from now_flm_attach where biz_type='CMS' and item_status='ENABLED'",
+                        String.class));
+        assertEquals(1, signals.size());
+        assertEquals(1, notices.inbox("company", "actor", 10).size());
+        assertTrue(notices.inbox("company", "other", 10).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> tx.execute(status -> attachments.removeItem(item)));
+        assertThrows(IllegalArgumentException.class, () -> tx.execute(status -> content.add(post("actor"))));
+        assertEquals(1, db.queryForObject("select count(*) from now_cms_cnt", Integer.class));
+        assertEquals(1, signals.size());
+        assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+        checkCurrentDownloadRights(saved.getOid());
+        assertTrue(notices.inbox("company", "actor", 10).isEmpty());
+    }
+
+    /** 수신자 자격을 회복해도 업무 원문이 사라진 경우에는 전송 없이 사유를 남긴다. */
+    @Test
+    void obsoleteAttachmentIsSkippedOnRetry() {
+        upload();
+        directoryDown = true;
+        CmsContent.DTO saved = tx.execute(status -> content.add(post("actor")));
+        assertEquals("RETRY", db.queryForObject("select state from now_notice_outbox", String.class));
+        directoryDown = false;
+        db.update("update now_cms_cnt set item_status='DISABLED' where oid=?", saved.getOid());
+        assertEquals(0, notices.deliverDue("company", System.currentTimeMillis() + 120000, 10));
+        assertEquals(
+                List.of("RETRY", "OBSOLETE"),
+                db.queryForList("select state from now_notice_attempt order by attempt_no", String.class));
+        assertTrue(signals.isEmpty());
+        assertTrue(notices.inbox("company", "actor", 10).isEmpty());
+    }
+
+    /** 취소된 빈 그룹으로는 콘텐츠를 저장하지 않는다. */
+    @Test
+    void cancelledUploadCannotBeConfirmed() {
+        FlmFileItem.DTO item = upload();
+        tx.execute(status -> attachments.removeItem(item));
+        assertThrows(IllegalArgumentException.class, () -> tx.execute(status -> content.add(post("actor"))));
+        assertUncommitted();
+    }
+
+    /** 저장소 장애 시 비활성 행으로 정리 의도를 유지하고 다음 실행에서 물리 파일을 한 번만 정리한다. */
+    @Test
+    void expiredUploadCanRetryPhysicalCleanup() throws IOException {
+        upload();
+        Path file = Files.writeString(directory.resolve("file-key"), "example");
+        assertEquals(0, cleanup.expireBefore(1L, 10));
+        storageDown = true;
+        assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+        assertTrue(Files.exists(file));
+        assertThrows(IllegalArgumentException.class, () -> tx.execute(status -> content.add(post("actor"))));
+        assertUncommitted();
+        storageDown = false;
+        assertEquals(1, cleanup.expireBefore(System.currentTimeMillis(), 10));
+        assertFalse(Files.exists(file));
+        assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+    }
+
+    /** 확정 뒤 읽기는 허용하지만 취소는 막는다. 메뉴를 회수하거나 원문을 비활성화하면 이전 URL도 거부한다. */
+    private void checkCurrentDownloadRights(String oid) throws IOException {
+        LoggedInfoService logged = mock(LoggedInfoService.class);
+        when(logged.loginUser())
+                .thenReturn(CmUserInfo.builder().compOid("company").oid("actor").build());
+        CmAccessChecker menus = mock(CmAccessChecker.class);
+        when(menus.check("actor", "/adm/flm-attach")).thenReturn(true);
+        when(menus.check("actor", "/adm/cms-content")).thenReturn(true);
+        FileAccessChecker access = new AdminFileAccessChecker(
+                logged,
+                menus,
+                mock(FlmFileService.class),
+                mock(FlmFileFolderService.class),
+                attachments,
+                List.of((AttachmentReadAccess) content));
+        Files.writeString(directory.resolve("file-key"), "original");
+        assertTrue(ImageIO.write(
+                new BufferedImage(3, 2, BufferedImage.TYPE_INT_RGB),
+                "jpeg",
+                directory.resolve("file-key_thumb.jpg").toFile()));
+        DefaultFileDownloadController controller = new DefaultFileDownloadController(
+                new DefaultFileUploadService(
+                        new DefaultFlmFileInterService(mock(FlmFileService.class), attachments),
+                        logged,
+                        directory.toString()),
+                access,
+                new FileStreamActionRegistry(Map.of()),
+                directory.toString(),
+                Optional.of(new RtfDocumentConverter()));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addParameter("fileOid", "group");
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        Runnable download = () -> tx.executeWithoutResult(status -> {
+            try {
+                controller.downloadAttach("item", request).getBody().writeTo(output);
+            } catch (IOException error) {
+                throw new UncheckedIOException(error);
+            }
+        });
+        List<org.junit.jupiter.api.function.Executable> readers = List.of(
+                download::run,
+                () -> assertEquals(
+                        "item",
+                        controller.listAttachments("group").getBody().getFirst().itemOid()),
+                () -> assertEquals(
+                        "/api/attach/download/item",
+                        controller.shareAttachment("item", request).getBody().path()),
+                () -> assertEquals(
+                        8, controller.viewAttach("item", request).getHeaders().getContentLength()),
+                () -> assertEquals(
+                        3,
+                        ImageIO.read(controller
+                                        .thumbnailAttachment("item", request)
+                                        .getBody()
+                                        .getFile())
+                                .getWidth()),
+                () -> assertTrue(controller.convertAttachment("item", request).getBody().length > 8));
+        assertAll(readers);
+        assertEquals("original", output.toString(StandardCharsets.UTF_8));
+        assertThrows(
+                ResponseStatusException.class,
+                () -> tx.execute(status ->
+                        access.check(FileAccessChecker.removeType, Map.of("itemOid", "item", "fileOid", "group"))));
+        when(menus.check("actor", "/adm/cms-content")).thenReturn(false);
+        readers.forEach(reader -> assertThrows(ResponseStatusException.class, reader));
+        when(menus.check("actor", "/adm/cms-content")).thenReturn(true);
+        db.update("update now_cms_cnt set item_status='DISABLED' where oid=?", oid);
+        readers.forEach(reader -> assertThrows(ResponseStatusException.class, reader));
+    }
+}

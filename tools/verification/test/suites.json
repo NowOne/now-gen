@@ -1,0 +1,22 @@
+{
+  "REQ-007.1": ["E2eDataTest", "cms", "tenant"],
+  "REQ-007.2": ["CompanyPoolTest", "CompanyIsolationTest", "tenant"],
+  "REQ-010.1": ["hr"],
+  "REQ-011.1": ["DefaultAmModelInterServiceRoleCalculationTest"],
+  "REQ-012.1": ["DefaultAmAccessCheckerTest"],
+  "REQ-012.2": ["DefaultAmAccessCheckerTest", "AmAuthorizationWiringTest"],
+  "REQ-014.1": ["CompanyIsolationTest", "tenant"],
+  "REQ-014.2": ["tenant"],
+  "REQ-015.1": ["CompanyLoginTest", "tenant"],
+  "REQ-015.2": ["CompanyLoginTest", "tenant"],
+  "REQ-040.1": ["cms", "CmsContentGraphQlContractTest"],
+  "REQ-041.1": ["a2ui"],
+  "REQ-041.2": ["a2ui"],
+  "REQ-044.1": ["hr", "cms"],
+  "REQ-044.2": ["a2ui"],
+  "REQ-047.1": ["visual"],
+  "REQ-094.2": ["DefaultAmAccessCheckerTest", "CmsMenuAccessTest"],
+  "REQ-094.6": ["DefaultAmAccessCheckerTest"],
+  "REQ-173.2": ["a2ui"],
+  "REQ-179.2": ["perf"]
+}

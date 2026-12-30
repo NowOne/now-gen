@@ -1,0 +1,9 @@
+dependencies {
+    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+
+    implementation "org.owasp.encoder:encoder:${owaspEncoderVersion}"
+    implementation "org.springframework.graphql:spring-graphql:${springGraphqlVersion}"
+
+    api project(':now-cm-cmm')
+    api project(':now-cm-crypto')
+}

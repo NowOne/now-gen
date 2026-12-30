@@ -1,0 +1,17 @@
+dependencies {
+    api project(":now-cm-graphql-service")
+    api project(":now-cms-api")
+    api project(":now-cm-graphql-controller")
+
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework.graphql:spring-graphql:${springGraphqlVersion}"
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('processTestResources') {
+    from(rootProject.file('ui/runtime/src/data')) {
+        include 'operations.json', 'fields.json'
+        into 'ui'
+    }
+}

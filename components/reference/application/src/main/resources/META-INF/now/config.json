@@ -1,0 +1,5 @@
+[
+  {"key":"ssx.default.grid.page-size","owner":"ShareConfig","type":"INTEGER","defaultValue":"20","policy":"OVERRIDE","group":"grid","min":1,"max":1000},
+  {"key":"ssx.share.history.page-size","owner":"ShareConfig","type":"INTEGER","defaultValue":"50","policy":"MAXIMUM","group":"history","min":1,"max":500},
+  {"key":"ssx.default.client.oid","owner":"STARTUP","type":"STRING","defaultValue":"","policy":"FIXED","group":"client"}
+]

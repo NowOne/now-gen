@@ -1,0 +1,9 @@
+dependencies {
+    implementation "org.springframework.boot:spring-boot-starter-webmvc"
+    implementation "org.modelmapper:modelmapper:${modelmapperVersion}"
+
+    compileOnly "jakarta.servlet:jakarta.servlet-api:${jakartaServletVersion}"
+
+    api project(':now-cm-cache')
+    api project(':now-cm-webmvc')
+}

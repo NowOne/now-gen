@@ -1,0 +1,24 @@
+{
+  "commit": "517b352ba22cb24521ea6da00347954a130332a7",
+  "tree": "clean",
+  "run_id": "b331eaa6be2e4d9b993791387d90f4a0",
+  "counts": {
+    "passed": 1,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "total": 2
+  },
+  "cases": [
+    {
+      "name": "onEdited_whenException_shouldFallbackToClearAll()",
+      "status": "failed",
+      "type": "org.mockito.exceptions.misusing.UnnecessaryStubbingException"
+    },
+    {
+      "name": "onAdded_shouldNotInvalidateCache()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "ed3d970f7c10ec58e9e31312d6fc6c31fa0f827c20f5cb1a659bcafffd9c9330"
+}

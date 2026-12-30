@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Grid layout</title>
+   
+</head>
+<body>
+<div th:fragment="ui-content (entity, titleI18n)">  
+<!-- start 선택 tree --> 
+    <div  th:id="'tree-simple-'+${entity} +'-cont-wrap'" class="m-1" >
+        <div class="row">
+            <div class="col"><!-- search-->
+                <div class="input-group">
+                     <input type="text" name="treeSearchInput" class="form-control tree-search-input" size="20">
+                     <button type="button" class="btn btn-outline-secondary tree-search-btn" ><i class="fa-solid fa-magnifying-glass"></i></button>
+                     <button class="btn btn-outline-secondary tree-expand-btn" data-state="closed"><i class="fa-solid fa-sort"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-1 ">
+            <div class="col tree-cont "  >
+                <div class="cmtree border border-light-subtle overflow-x-auto" >
+                    <!-- tree view -->
+                </div>
+            </div>
+        </div>
+    </div>             
+<!-- end 선택 tree -->    
+</div>    
+</body>
+
+</html>
+
+

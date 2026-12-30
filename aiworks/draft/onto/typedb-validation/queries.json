@@ -1,0 +1,145 @@
+{
+  "stage": 2,
+  "description": "UTC datetime 입력의 원시 후보 조회. 최종 인가·평가 완전성 판정은 포함하지 않는다.",
+  "parameters": {
+    "accountId": "문자열 리터럴로 안전하게 인코딩할 객체 ID",
+    "documentId": "문자열 리터럴로 안전하게 인코딩할 문서 ID",
+    "userId": "문자열 리터럴로 안전하게 인코딩할 사용자 ID",
+    "organizationId": "문자열 리터럴로 안전하게 인코딩할 조직 ID",
+    "action": "문자열 리터럴 READ 또는 범위 밖 행위",
+    "time": "UTC로 정규화한 datetime 리터럴; 기본 2026-11-16T00:00:00"
+  },
+  "rendering": "문자열 자리표시자에는 따옴표를 포함한 검증된 TypeQL 문자열 리터럴을 넣는다. time은 datetime 허용 형식 검증 후 넣는다. query-level 실행은 functions.tql의 define을 제거하고 각 fun 앞에 with를 붙인 동일 전제를 사용한다.",
+  "pathEncoding": {
+    "direction": "책임 조직에서 소속 조직까지 상위→하위",
+    "separator": "|",
+    "directMembership": "",
+    "scope": "고정 비순환 S1 가상 그래프. 복수 유효 경로는 서로 독립된 후보 행이다. 일반 ID 구분자 인코딩·순환 지원을 주장하지 않는다."
+  },
+  "probes": [
+    {
+      "id": "normalized-or",
+      "description": "함수 반환은 별도 변수에 바인딩하고 두 분기에서 표현식으로 path를 할당한다.",
+      "query": "with fun probe-one() -> { string }: match let $v = \"H1\"; return { $v }; match { let $path = \"\"; } or { let $tail in probe-one(); let $path = $tail; }; fetch { \"path\": $path };",
+      "expected": [{"path": ""}, {"path": "H1"}]
+    },
+    {
+      "id": "raw-recursive-string",
+      "description": "연결·문자열 재귀만 검사한다. 이 진단에 한해 활성·기간 필터를 생략하며 정책 증거로 사용하지 않는다.",
+      "query": "with fun probe-raw-paths($root: organization) -> { organization, string }: match $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid; { $target is $child; let $path = $hid; } or { let $target, $tail in probe-raw-paths($child); let $path = $hid + \"|\" + $tail; }; return { $target, $path }; match $root isa organization, has object-id \"O1\"; let $target, $path in probe-raw-paths($root); $target has object-id $id; fetch { \"organization\": $id, \"path\": $path };",
+      "expected": [{"organization": "O2", "path": "H1"}, {"organization": "O5", "path": "H2"}, {"organization": "O6", "path": "H2|H3"}]
+    }
+  ],
+  "templates": {
+    "resolve-account": {
+      "query": "match let $id = {{accountId}}; let $t = {{time}}; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "output": ["user", "link"]
+    },
+    "read-policies": {
+      "query": "match $d isa document, has object-id {{documentId}}; let $t = {{time}}; let $p, $ap, $desc in read-policies($d, $t); $p has object-id $pid; $ap has fact-id $apid; fetch { \"policy\": $pid, \"application\": $apid, \"includeDescendants\": $desc };",
+      "output": ["policy", "application", "includeDescendants"]
+    },
+    "active-memberships": {
+      "query": "match $u isa workforce-user, has object-id {{userId}}; let $t = {{time}}; let $o, $m, $kind in active-memberships($u, $t); $o has object-id $oid; $m has fact-id $mid; fetch { \"organization\": $oid, \"membership\": $mid, \"kind\": $kind };",
+      "output": ["organization", "membership", "kind"]
+    },
+    "descendant-paths": {
+      "query": "match $o isa organization, has object-id {{organizationId}}; let $t = {{time}}; let $target, $path in descendant-paths($o, $t); $target has object-id $id; fetch { \"organization\": $id, \"path\": $path };",
+      "output": ["organization", "path"]
+    },
+    "active-descendants": {
+      "query": "match $o isa organization, has object-id {{organizationId}}; let $t = {{time}}; let $target in active-descendants($o, $t); $target has object-id $id; fetch { \"organization\": $id };",
+      "output": ["organization"]
+    },
+    "read-candidates": {
+      "query": "match $u isa workforce-user, has object-id {{userId}}; $d isa document, has object-id {{documentId}}; let $action = {{action}}; $action == \"READ\"; let $t = {{time}}; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "output": ["user", "policy", "application", "responsibility", "membership", "responsibleOrganization", "memberOrganization", "path"]
+    },
+    "active-read-denials": {
+      "query": "match $u isa workforce-user, has object-id {{userId}}; $d isa document, has object-id {{documentId}}; let $t = {{time}}; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "output": ["denial"]
+    },
+    "management-candidates": {
+      "query": "match $u isa workforce-user, has object-id {{userId}}; $d isa document, has object-id {{documentId}}; let $t = {{time}}; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "output": ["management"]
+    }
+  },
+  "diagnosticSequence": {
+    "status": "OFFLINE_PREPARED_WAITING_RECOVERY_GO",
+    "execution": "한 READ 거래에서 순서대로 실행한다. 각 전제는 아래 neededFunctions의 전이 의존성만 포함한다. 한 번이라도 전송 실패·응답 지연·서버 불응이 발생하면 다음 쿼리와 원본 전체 쿼리 재시도를 금지한다. finally close를 시도하되 전송 실패를 숨기지 않는다.",
+    "timeout": "기존 클라이언트 HTTP 제한은 30초다. transactionTimeoutMillis는 거래 수명 제한이지 개별 쿼리 취소·서버 종료 방지의 보장이 아니다. 정확한 설치 버전 요청 필드 지원을 클라이언트 담당자와 확인하기 전 임의 필드를 보내지 않는다.",
+    "steps": [
+      {
+        "id": "D01-account-resolution",
+        "neededFunctions": ["resolve-account"],
+        "template": "resolve-account",
+        "parameters": {"accountId": "A1", "time": "2026-11-16T00:00:00"},
+        "expected": [{"user": "U1", "link": "L1"}]
+      },
+      {
+        "id": "D02-policy-selection",
+        "neededFunctions": ["read-policies"],
+        "template": "read-policies",
+        "parameters": {"documentId": "D1", "time": "2026-11-16T00:00:00"},
+        "expected": [{"policy": "P-DIRECT-v1", "application": "AP1", "includeDescendants": false}]
+      },
+      {
+        "id": "D03-active-membership",
+        "neededFunctions": ["valid-organizations", "active-memberships"],
+        "template": "active-memberships",
+        "parameters": {"userId": "U1", "time": "2026-11-16T00:00:00"},
+        "expected": [{"organization": "O2", "membership": "M1", "kind": "representative"}]
+      },
+      {
+        "id": "D04-effective-direct-responsibility",
+        "neededFunctions": ["valid-organizations"],
+        "query": "match let $t = 2026-11-16T00:00:00; $d isa document, has object-id \"D1\"; let $o in valid-organizations($t); $r isa document-responsibility, links (organization: $o, document: $d), has active true, has valid-from $s, has fact-id $rid; $s <= $t; { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; }; $o has object-id $oid; fetch { \"responsibility\": $rid, \"organization\": $oid };",
+        "expected": [{"responsibility": "R1", "organization": "O2"}]
+      },
+      {
+        "id": "D05-read-candidates",
+        "neededFunctions": ["valid-organizations", "read-policies", "active-memberships", "descendant-paths", "read-candidates"],
+        "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+        "expected": [{"policy": "P-DIRECT-v1", "application": "AP1", "responsibility": "R1", "membership": "M1", "responsibleOrganization": "O2", "memberOrganization": "O2", "path": ""}]
+      },
+      {
+        "id": "D06-combined-candidate-evidence",
+        "enabled": false,
+        "status": "HISTORICAL_DISABLED",
+        "reason": "작업지시자가 동일 READ 거래의 두 단계 조회를 승인하여 중첩 candidate-evidence 함수를 제거했다. 실행 전 enabled=false를 반드시 건너뛰며 함수·템플릿 조회도 하지 않는다.",
+        "historicalEvidence": "reports/stage2-functions-diagnostic-20261116T2112313580482Z.json"
+      }
+    ],
+    "notAutomatic": "이전 진단 순서의 기록이다. D06은 영구 비활성 이력이며 새 productionEvidenceFlow를 사용한다. 복구 후 부모 GO 없이 LIVE 실행하지 않는다."
+  },
+  "productionEvidenceFlow": {
+    "status": "FOCUSED_QUERY_LEVEL_AND_PERSISTED_BASIC_VERIFIED",
+    "actualEvidenceReport": "reports/stage2-functions-two-step-live-20261116T2122144860861Z.json",
+    "architecture": "작업지시자 명시 승인: 동일 READ 거래에서 계정 해석과 바인딩된 사용자 후보를 두 단계로 조회한다.",
+    "step1": {
+      "template": "resolve-account",
+      "neededFunctions": ["resolve-account"],
+      "require": "계정·평가 시각에 대해 실제 반환 행이 정확히 한 개이고 user와 link가 필수 문자열이어야 한다. 0행·복수행·중복행·형식 오류는 IDENTITY_UNRESOLVED이며 다음 후보 쿼리를 실행하거나 임의 사용자를 선택하지 않는다.",
+      "preservedEvidence": ["accountId", "user", "link", "transactionId", "time", "querySha256"]
+    },
+    "step2": {
+      "template": "read-candidates",
+      "neededFunctions": ["valid-organizations", "read-policies", "active-memberships", "descendant-paths", "read-candidates"],
+      "handoff": "userId는 step1의 유일한 실제 DB 반환 user를 TypeQL 문자열로 이스케이프한 값만 사용한다. 요청이나 기대값의 사용자 ID로 대체하지 않는다.",
+      "actionGuard": "두 번째 DB 쿼리에 requested action == READ 조건이 포함되어 WRITE는 READ 후보를 반환하지 않는다.",
+      "aggregation": "각 실제 후보 행의 user가 step1 user와 일치함을 검사하고 step1의 실제 L 참조를 붙인다. AP/정책/R/M/조직/H path는 해당 DB 행 그대로 유지하며 서로 다른 후보·정책의 필드를 섞지 않는다."
+    },
+    "sameTransaction": "계정 해석·후보·금지·관리 조회 및 증거 확보는 동일한 READ transaction ID와 평가 시각을 사용한다. 실행기는 조직 그래프를 순회하거나 TypeDB의 정책·기간·옵션 조건을 재구현하지 않는다.",
+    "denialTemplate": "active-read-denials",
+    "managementTemplate": "management-candidates",
+    "decisionLimit": "반환은 원시 후보·금지·관리 사실이다. 금지 우선·필수 평가 완전성 검증 전 최종 ALLOW로 보고하지 않는다. 관리 지정은 해당 문서 READ 금지 등록·해제이며 READ 허용이 아니다.",
+    "focusedValidationPlan": {
+      "first": ["V01: A1/D1/READ의 실제 L1과 직접 경로", "V02: A1/D2/READ의 실제 L1과 정책 연결 H1 경로", "V06: A2/D2/READ의 실제 L2·직접 후보와 B1", "G1: U3/D2 관리 및 범위 밖 부재"],
+      "then": "앞의 기본 조회가 모두 통과한 경우만 V01~V14 원시 후보·금지·관리 결과를 검증한다. 기대값은 테스트 전용이며 결과 생성에 사용하지 않는다.",
+      "persistGate": "모든 query-level focused 조회 통과 후에만 최종 9개 함수의 schema 정의·commit. 새 READ 거래에서 실제 영속 함수 9개 이름과 동일 출력을 재확인한다.",
+      "safety": "최초 예상 밖 실패·서버 불응에서 즉시 중단, 거래 close 1회 결과 기록. 자동 재시도·재시작·데이터 변경 없음.",
+      "evidence": ["정확한 명령 템플릿", "TypeQL 전문·해시", "파일·클라이언트 해시", "거래 ID·수명주기", "비밀 제거 HTTP 감사", "경과 ms", "실제 응답 행", "계정 연결 근거를 붙인 후보별 완전한 경로"]
+    }
+  },
+  "pending": "승인된 두 단계 focused 검증 및 9개 함수 영속 검증 완료. 이전 diagnosticSequence는 이력이며 재실행하지 않는다. 최종24판단·Stage3 완료를 의미하지 않는다. 실제 실행 파일 해시는 actualEvidenceReport에 보존된 검증 시점 값을 따른다."
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+       class="h-100" >
+<head>
+    <base th:href="${contextPath}">
+    <meta name=_context_path th:content="${contextPath}"> 
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name=_csrf th:content=${_csrf?.token}>
+    <meta name=_csrf_header th:content=${_csrf?.headerName}>
+    <link rel="icon" type="image/x-icon"  th:href="@{/icon/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/{version}/css/all.min.css(version=${extJsVersion['font-awesome']})}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/{version}/css/bootstrap.min.css(version=${extJsVersion['bootstrap5']})}"/>
+    <link rel="stylesheet" th:href="@{/webjars/yaireo__tagify/{version}/dist/tagify.css(version=${extJsVersion['tagify']})}" />
+    <link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/base/extlib/autocomplete/css/autoComplete.css(version=${mainJsVersion}, _fv=${mainFileVersion})}" />
+  
+	<!--
+    <link rel="stylesheet" th:href="@{/webjars/overlayscrollbars/{version}/styles/overlayscrollbars.min.css(version=${extJsVersion['overlayscrollbars']})}"/>
+    -->
+	<link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/base/extlib/css/bootstrap-icons.min.css(version=${mainJsVersion}, _fv=${mainFileVersion})}" />
+    <link rel="stylesheet" th:href="@{/webjars/AdminLTE/{version}/css/adminlte.css(version=${extJsVersion['adminLTE']})}"/>
+    <link rel="stylesheet" th:href="@{/webjars/datatables.net-bs5/{version}/css/dataTables.bootstrap5.min.css(version=${extJsVersion['datatables']})}" />
+    <link rel="stylesheet" th:href="@{/webjars/flatpickr/{version}/dist/flatpickr.min.css(version=${extJsVersion['flatpickr']})}" />
+	<link rel="stylesheet" th:href="@{/webjars/uppy/{version}/dist/uppy.min.css(version=${extJsVersion['uppy']})}" />
+	
+	<link rel="stylesheet" th:href="@{/webjars/tabulator-tables/{version}/dist/css/tabulator_bootstrap5.min.css(version=${extJsVersion['tabulator']})}" />
+	<link rel="stylesheet" th:href="@{/webjars/wunderbaum/{version}/dist/wunderbaum.css(version=${extJsVersion['wunderbaum']})}" />
+	<link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/base/css/cm/cm-wunderbaum-bs5.css(version=${mainJsVersion}, _fv=${mainFileVersion})}" />
+    <link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/base/css/bootstrap5.custom.css(version=${mainJsVersion}, _fv=${mainFileVersion})}" />
+		
+    <link rel="stylesheet" th:href="@{/custom/css/site.custom.css(_fv=${mainFileVersion})}" />
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">NowOne Home</title>
+    
+    <script th:src="@{/webjars/nowjs/{version}/base/pagejs/page.first.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+    <script th:src="@{/webjars/jquery/{version}/dist/jquery.min.js(version=${extJsVersion['jquery']})}"></script>
+    <script th:src="@{/webjars/dompurify/{version}/dist/purify.min.js(version=${extJsVersion['dompurify']})}"></script>
+    <!--
+    <script th:src="@{/webjars/jquery-migrate/{version}/dist/jquery-migrate.min.js(version=${extJsVersion['jquery-migrate']})}"></script>
+    <script>
+    jQuery.migrateMute = false;
+    jQuery.migrateDeduplicateWarnings = false;
+    </script> 
+    -->
+    <script th:src="@{/webjars/i18next/{version}/i18next.min.js(version=${extJsVersion['i18next']})}"></script>
+    <script th:src="@{/webjars/jquery-i18next/{version}/jquery-i18next.min.js(version=${extJsVersion['jquery-i18next']})}"></script>
+    <script th:src="@{/webjars/node-forge/{version}/dist/forge.min.js(version=${extJsVersion['node-forge']})} "></script>
+    <script th:src="@{/webjars/mustache/{version}/mustache.min.js(version=${extJsVersion['mustache']})}"></script>
+    <script th:src="@{/webjars/js-joda__core/{version}/dist/js-joda.min.js(version=${extJsVersion['jsJodaCore']})}" ></script>
+    <script th:src="@{/webjars/idb/{version}/build/umd.js(version=${extJsVersion['idb']})}" ></script>
+    
+    <!--
+    <script th:src="@{/webjars/nowjs/{version}/dist/js/nowjs.base.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    -->
+    <!-- base  -->
+    <script th:src="@{/webjars/nowjs/{version}/base/js/now.lib.common.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/js/now.web.lib.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+	<script th:src="@{/webjars/nowjs/{version}/base/js/now.web.crypto.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/js/now.indexdb.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/js/now.utils.lib.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/gql/gql.cm.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/pagejs/layout.init.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+	<script th:src="@{/webjars/uppy/{version}/dist/uppy.min.js(version=${extJsVersion['uppy']})}" ></script>
+      
+    <script th:src="@{/webjars/nowjs/{version}/dist/js/nowjs.infos.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <!-- info gql query 
+    <script th:src="@{/webjars/nowjs/{version}/base/info/share/share.ui.info.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/share/share.gql.query.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/ct/ct.ui.info.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/ct/ct.gql.query.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>    
+    <script th:src="@{/webjars/nowjs/{version}/base/info/corp/corp.ui.info.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/corp/corp.gql.query.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/hr/hr.ui.info.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/hr/hr.gql.query.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/am/am.gql.query.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/am/am.ui.info.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/login/login.ui.info.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/info/login/login.gql.query.js(version=${mainJsVersion}, _fv=${mainFileVersion})}"></script>
+    <script th:src="@{/webjars/nowjs/{version}/dist/js/nowjs.base.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    -->    
+        
+    <script th:src="@{/webjars/nowjs/{version}/dist/js/nowjs.locales.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <!-- locale       
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/share_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/share_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/ct_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/ct_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/corp_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/corp_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/hr_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/hr_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/login_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/login_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/sso_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/sso_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/oauth_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/oauth_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/saml_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/saml_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/am_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/am_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/cms_message_ko.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    <script th:src="@{/webjars/nowjs/{version}/base/locales/cms_message_en.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+    -->   
+    
+	<script th:src="@{/webjars/nowjs/{version}/base/pagejs/server.value.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+   
+</head> 
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary"> <!--begin::App Wrapper-->
+    <div class="app-wrapper"> <!--begin::Header-->
+        <th:block th:replace="~{fragments/adminheader :: header}"/>
+        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark"> <!--begin::Sidebar Brand-->
+            <div class="sidebar-brand">
+                <a href="@{/}" class="brand-link">
+                    <i class="fa-solid fa-user-gear fs-3"></i>
+                    <span class="brand-text fw-light" data-i18n="ui.companyName">NowOne</span>
+                </a> 
+            </div> 
+            <div class="sidebar-wrapper">
+                <nav class="mt-2"> <!--begin::Sidebar Menu-->
+                    <ul class="nav sidebar-menu flex-column"
+                        data-lte-toggle="treeview" role="navigation" aria-label="Main navigation" 
+                        data-accordion="false" th:utext="${navMenu}">
+                        <!-- left menu    -->
+                    </ul> <!--end::Sidebar Menu-->
+                </nav>
+            </div> <!--end::Sidebar Wrapper-->
+        </aside> <!--end::Sidebar--> <!--begin::App Main-->
+        <main class="app-main container-fluid" id="app-main"> <!--begin::App Content Header-->
+            <div class="app-content" id="app-content"> <!--begin::Container-->       
+                <th:block layout:fragment="content"/>
+            </div>
+        </main>
+          
+        <th:block th:replace="~{fragments/adminfooter :: footer}"/>
+    </div>    
+<!-- 공통 start -->
+<!-- start 로딩 -->
+<div class="modal"  id="page-loading" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" inert>
+  <div class="modal-dialog modal-dialog-centered modal-sm" >
+    <div class="modal-content opacity-50" >
+      <div class="modal-body " >
+        <div class="text-center">
+          <div class="spinner-border text-primary spinner-style" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>    
+
+<div id="server-val-id" class="d-none"
+     th:data-tab-id="${tabId}" 
+     th:data-base-url="${baseUrl}" 
+     th:data-base-path="${basePath}"
+	 th:data-spubk="${spubk}"
+	 th:data-check-gql-enc="${checkGQLEnc}"
+	 th:data-logout-url="${logoutUrl}"
+	 th:data-server-json="${serverJson}"
+	 ></div>
+     
+<!-- end 로딩 -->
+<th:block th:replace="~{ui/cmTpl :: tpl}"/>
+
+<!-- script start -->
+<script th:src="@{/webjars/popperjs__core/{version}/dist/umd/popper.js(version=${extJsVersion['popperjs']})}" ></script>
+<script th:src="@{/webjars/bootstrap/{version}/js/bootstrap.min.js(version=${extJsVersion['bootstrap5']})}" ></script>
+<script th:src="@{/webjars/AdminLTE/{version}/js/adminlte.js(version=${extJsVersion['adminLTE']})}"></script>
+<script th:src="@{/webjars/yaireo__tagify/{version}/dist/tagify.js(version=${extJsVersion['tagify']})}"></script>
+<script th:src="@{/webjars/yaireo__tagify/{version}/dist/tagify.polyfills.min.js(version=${extJsVersion['tagify']})}"></script>
+<script th:src="@{/webjars/tarekraafat__autocomplete.js/{version}/dist/autoComplete.min.js(version=${extJsVersion['autocomplete']})}"></script>
+<script th:src="@{/webjars/flatpickr/{version}/dist/flatpickr.min.js(version=${extJsVersion['flatpickr']})}" ></script>
+<script th:src="@{/webjars/datatables.net/{version}/js/dataTables.min.js(version=${extJsVersion['datatables']})}" ></script>
+<script th:src="@{/webjars/datatables.net-bs5/{version}/js/dataTables.bootstrap5.min.js(version=${extJsVersion['datatables']})}" ></script>
+<script th:src="@{/webjars/tabulator-tables/{version}/dist/js/tabulator.min.js(version=${extJsVersion['tabulator']})}" ></script>
+<script th:src="@{/webjars/wunderbaum/{version}/dist/wunderbaum.umd.min.js(version=${extJsVersion['wunderbaum']})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/extlib/datatables/js/dataTables.select.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/extlib/datatables/js/dataTables.buttons.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/uppy/{version}/dist/uppy.min.js(version=${extJsVersion['uppy']})}" ></script>
+
+
+<!--  UI 
+<script th:src="@{/webjars/nowjs/{version}/dist/js/nowjs.ui.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})} "></script>
+-->
+<!-- -->
+<script th:src="@{/webjars/nowjs/{version}/dist/js/nowjs.validate.min.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.ui.common.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.ui.base.comp.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.ui.crud.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.ui.uploader.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.grid.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.view.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.tree.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.datatables.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.tabulator.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.wubtree.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/cm/cm.ui.compound.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+<script th:src="@{/webjars/nowjs/{version}/base/ui/base.ui.comp.js(version=${mainJsVersion}, _fv=${mainFileVersion})}" ></script>
+
+
+<!-- custom js -->
+<script th:src="@{/custom/locales/custom_message_ko.js(_fv=${mainFileVersion})}"></script>
+<script th:src="@{/custom/locales/custom_message_en.js(_fv=${mainFileVersion})}"></script>
+<script th:src="@{/custom/js/site.custom.js(_fv=${mainFileVersion})}"></script>
+
+
+<!-- script start -->
+</body>
+</html>

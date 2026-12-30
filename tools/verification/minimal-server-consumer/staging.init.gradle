@@ -1,0 +1,47 @@
+gradle.beforeProject { project ->
+    if (project.rootProject.findProject(':now-admin-mvc-server') == null) return
+    project.pluginManager.withPlugin('maven-publish') {
+        def candidate = project.providers.gradleProperty('consumerVerificationVersion').orNull
+        if (candidate != null) {
+            if (!(candidate ==~ /[0-9]+\.[0-9]+\.[0-9]+-verify\.[0-9]+/)) {
+                throw new GradleException('로컬 검증 후보 버전 형식은 0.9.0-verify.1입니다.')
+            }
+            project.version = candidate
+            project.tasks.withType(org.gradle.api.publish.maven.tasks.PublishToMavenRepository).configureEach { task ->
+                task.doFirst {
+                    if (task.repository.name != 'consumerVerification' || task.repository.url.scheme != 'file') {
+                        throw new GradleException('검증 후보는 격리된 파일 저장소만 사용할 수 있습니다.')
+                    }
+                }
+            }
+        }
+        def staging = project.providers.gradleProperty('consumerVerificationRepository').get()
+        def destination = project.uri(staging)
+        if (destination.scheme != 'file') {
+            throw new GradleException('검증용 발행은 격리된 파일 Maven 저장소만 사용합니다.')
+        }
+        project.publishing.repositories.maven {
+            name = 'consumerVerification'
+            url = destination
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    if (root.findProject(':now-admin-mvc-server') == null) return
+    def admin = root.project(':now-admin-mvc-server')
+    root.tasks.register('stageMinimumServer') {
+        group = 'publishing'
+        description = 'Publishes the HR minimum server and its modules to the isolated verification repository'
+        def inventory = root.file(root.providers.gradleProperty('consumerVerificationProjects').get())
+        def projects = inventory.readLines().findAll { it.startsWith('project=:') }
+        if (projects.isEmpty()) {
+            throw new GradleException('최소 서버의 모듈 목록을 지정하세요.')
+        }
+        dependsOn projects.collect { entry ->
+            root.project(entry.substring('project='.length())).tasks.named('publishMavenJavaPublicationToConsumerVerificationRepository')
+        }
+        dependsOn admin.tasks.named('publishMinimalServerPublicationToConsumerVerificationRepository')
+    }
+}

@@ -1,0 +1,9 @@
+dependencies {
+    compileOnly "org.slf4j:slf4j-api:${slf4jVersion}"
+
+    api project(':now-cm-cmm')
+    api project(':now-cm-crypto')
+    api project(':now-cm-token')
+
+    testRuntimeOnly project(':now-cm-crypto-bc')
+}

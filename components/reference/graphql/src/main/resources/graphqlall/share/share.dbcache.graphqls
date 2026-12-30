@@ -1,0 +1,56 @@
+# ==========================================
+# 도메인: ShareDbCache
+# 설명: 시스템 공통 캐시 관리 스키마
+# ==========================================
+
+type ShareDbCache{
+    oid: ID!
+    cacheKey: String
+    cacheGroup: String
+    cacheValue: String
+    byteSize: Long
+    insertTime: Long
+    expiresAt: Long
+}
+
+input ShareDbCacheInput{
+    oid: String
+    cacheKey: String
+    cacheGroup: String
+    cacheValue: String
+    insertTime: Long
+    expiresAt: Long
+}
+
+type ShareDbCacheResult {
+    list: [ShareDbCache]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+# 네임스페이스 그룹 타입 (Query)
+type ShareDbCacheQuery {
+    get(oid: String!): ShareDbCache
+    list(searchParam: SearchParam): [ShareDbCache]
+    listWithPage(searchParam: SearchParam): ShareDbCacheResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type ShareDbCacheMutation {
+    add(input: ShareDbCacheInput): ShareDbCache
+    edit(input: ShareDbCacheInput): ShareDbCache
+    remove(oid: String!): ShareDbCache
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    shareDbCache: ShareDbCacheQuery
+}
+
+extend type Mutation {
+    shareDbCache: ShareDbCacheMutation
+}

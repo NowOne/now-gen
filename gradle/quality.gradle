@@ -1,0 +1,142 @@
+// 품질 검사만 전용 표본을 사용한다. 일반 test의 필터는 바꾸지 않는다.
+def registry = new groovy.json.JsonSlurper().parse(file('gradle/quality-domains.json'))
+def requested = providers.gradleProperty('domain').getOrElse('now-am')
+// 공개 패키지에 쓰는 도메인 ID와 개발자가 보는 물리 경로를 같은 표본에 연결한다.
+def aliases = registry.collectEntries { domain, config ->
+    [(config.roots.first().tokenize('/').last()): domain, (domain - 'now-'): domain]
+}
+def domains = requested == 'all' ? registry.keySet().toList() : requested.split(',', -1).collect { aliases[it] ?: it }
+def levels = [qualityQuick: 'quick', qualityGate: 'gate', qualityFull: 'full']
+def bindings = [:]
+def samples = [:]
+levels.each { name, level ->
+    domains.each { domain ->
+        registry[domain]?.get(level)?.each { path, tests ->
+            if (!tests || tests.any { !(it ==~ /[\w.]+Test/) || it.endsWith('GenTest') } ||
+                    !rootProject.ext.modulePaths.containsKey(path.substring(1)) ||
+                    rootProject.ext.modulePaths[path.substring(1)].startsWith('tools/')) {
+                throw new GradleException("품질 검사 허용 목록 확인 필요: ${path}")
+            }
+            bindings.computeIfAbsent(path) { new LinkedHashSet() }.addAll(tests)
+        }
+    }
+    // 같은 application 모듈 안의 연동·업무 표본을 단계별로 구분한다.
+    samples[name] = bindings.collectEntries { path, names -> [(path): new LinkedHashSet(names)] }
+}
+
+def validateDomains = {
+    if (!domains || !domains.every { registry.containsKey(it) } || domains.unique(false).size() != domains.size()) {
+        throw new GradleException("지원하지 않는 도메인: ${requested}")
+    }
+}
+def checks = bindings.collectEntries { path, allTests ->
+    def module = project(path)
+    def check = module.tasks.register('qualitySample', Test) {
+        testClassesDirs = module.sourceSets.test.output.classesDirs
+        classpath = module.sourceSets.test.runtimeClasspath
+        useJUnitPlatform { excludeTags 'source-generation' }
+        // 서로 다른 메서드가 같은 인자를 사용해도 JUnit XML의 사례 ID를 구별한다.
+        if (!path.startsWith(':now-am-')) {
+            systemProperty 'junit.jupiter.params.displayname.default', '{displayName} [{index}] {argumentsWithNames}'
+        }
+        def expected = allTests
+        gradle.taskGraph.whenReady { graph ->
+            def selected = levels.keySet().findAll { graph.hasTask(':' + it) && samples[it].containsKey(path) }
+            if (selected) expected = samples[selected.last()][path]
+            expected.each { filter.includeTestsMatching(it) }
+        }
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf('매번 실행') { true }
+        def executed = [] as Set
+        afterTest { descriptor, result ->
+            if (result.resultType != TestResult.ResultType.SKIPPED) {
+                executed.add(descriptor.className)
+            }
+        }
+        doLast {
+            def missing = expected.findAll {
+                !executed.contains(it) || !reports.junitXml.outputLocation.file("TEST-${it}.xml").get().asFile.isFile()
+            }
+            if (missing) throw new GradleException("MISSING: ${missing}")
+        }
+    }
+    [(path): [check, module.tasks.named('compileJava'), module.tasks.named('compileTestJava'),
+             module.tasks.named('spotlessCheck')]]
+}
+
+samples.each { name, testsByModule ->
+    tasks.register(name) {
+        group = 'verification'
+        validateDomains()
+        def required = testsByModule.keySet().collectMany { checks[it] }
+        dependsOn required
+        doLast {
+            required.each { item ->
+                def task = item.get()
+                if (!task.state.executed || (task.state.skipped && !task.state.upToDate)) {
+                    throw new GradleException("MISSING: ${task.path}")
+                }
+            }
+        }
+    }
+}
+
+
+// 도메인마다 대표 클래스 한 개와 그 테스트를 별도로 측정한다.
+def probes = domains.findAll { registry.containsKey(it) }.collect { registry[it].probe }
+probes.each { probe ->
+    if (!bindings[probe.module]?.contains(probe.test)) throw new GradleException("표본 누락: ${probe.module}")
+    def target = project(probe.module)
+    target.ext.qualityProbe = probe
+    target.apply from: rootProject.file('gradle/quality-measurement.gradle')
+}
+tasks.register('qualityMeasurements') {
+    group = 'verification'
+    validateDomains()
+    dependsOn domains.collectMany { domain ->
+        def path = registry[domain].probe.module
+        [path + ':sampleCoverage', path + ':sampleMutation']
+    }
+}
+
+// 외부 DB나 애플리케이션을 기동하지 않고 컴파일된 공개 경계를 검사한다.
+def rules = project(':now-quality')
+// 선택되지 않은 도메인의 서비스·저장소 참조도 바이트코드에서 금지한다.
+def businessDomains = registry.keySet().findAll { registry[it].roots.first().startsWith('components/') }
+def byDomain = domains.findAll { registry.containsKey(it) }.collectEntries { domain ->
+    def paths = rootProject.ext.modulePaths.findAll { name, dir ->
+        registry[domain].roots.any { dir == it || dir.startsWith(it + '/') }
+    }
+    [(domain): paths.keySet().collect { project(':' + it) }.findAll { it.file('src/main/java').isDirectory() }]
+}
+def inspected = byDomain.values().flatten()
+rules.tasks.withType(Test).configureEach {
+    validateDomains()
+    maxHeapSize = '1g'
+    dependsOn inspected.collect { it.tasks.named('compileJava') }
+    inputs.files(inspected.collect { it.sourceSets.main.output.classesDirs })
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf('도메인별 경계 검사') { true }
+    doFirst {
+        byDomain.each { domain, projects ->
+            def paths = projects.collectMany { it.sourceSets.main.output.classesDirs.files as List }
+            systemProperty "quality.classes.${domain}", paths.findAll { it.isDirectory() }.join(File.pathSeparator)
+        }
+        systemProperty 'quality.domains', domains.join(',')
+        systemProperty 'quality.business', businessDomains.join(',')
+    }
+}
+
+// processResources가 의존하는 UI 압축은 품질 검사와 무관하다.
+gradle.taskGraph.whenReady { graph ->
+    if (samples.keySet().any { graph.hasTask(':' + it) } ||
+            graph.hasTask("${rules.path}:qualityArchitecture") || graph.hasTask(':qualityMeasurements')) {
+        graph.allTasks.each { task ->
+            if (task.name.toLowerCase().startsWith('minifyjs')) task.enabled = false
+            if (task instanceof Test && !(task.name in ['qualitySample', 'qualityArchitecture', 'domainProbe', 'accessSample']) ||
+                task.name ==~ /(?i)(publish|deploy|generateSources|spotlessApply).*/) {
+                throw new GradleException("품질 검사 범위 밖 태스크: ${task.path}")
+            }
+        }
+    }
+}

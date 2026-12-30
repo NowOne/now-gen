@@ -1,0 +1,210 @@
+{
+  "stage": 2,
+  "issue": 117,
+  "version": "3.13.6",
+  "database": "kf_s1_20261116_r01",
+  "timeUtc": "2026-11-16T00:00:00Z",
+  "passed": false,
+  "committed": false,
+  "transactions": [
+    {
+      "type": "read",
+      "closed": false,
+      "id": "d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6",
+      "phase": "query-level"
+    }
+  ],
+  "checks": [
+    {
+      "label": "normalized-or",
+      "transaction": "d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6",
+      "query": "with fun probe-one() -> { string }: match let $v = \"H1\"; return { $v }; match { let $path = \"\"; } or { let $tail in probe-one(); let $path = $tail; }; fetch { \"path\": $path };",
+      "querySha256": "C7BAD69BFDC462472EA31CA816C721C66A2932D7B4B7B64DB90E4174C59F735F",
+      "passed": true,
+      "actual": [
+        {
+          "path": "H1"
+        },
+        {
+          "path": ""
+        }
+      ],
+      "expected": [
+        {
+          "path": ""
+        },
+        {
+          "path": "H1"
+        }
+      ]
+    },
+    {
+      "label": "raw-recursive-string",
+      "transaction": "d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6",
+      "query": "with fun probe-raw-paths($root: organization) -> { organization, string }: match $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid; { $target is $child; let $path = $hid; } or { let $target, $tail in probe-raw-paths($child); let $path = $hid + \"|\" + $tail; }; return { $target, $path }; match $root isa organization, has object-id \"O1\"; let $target, $path in probe-raw-paths($root); $target has object-id $id; fetch { \"organization\": $id, \"path\": $path };",
+      "querySha256": "332389DE0A23347F9DC5E6239FB648699547E6E30F45F715EA96A3DBF4251B09",
+      "passed": true,
+      "actual": [
+        {
+          "organization": "O2",
+          "path": "H1"
+        },
+        {
+          "organization": "O6",
+          "path": "H2|H3"
+        },
+        {
+          "organization": "O5",
+          "path": "H2"
+        }
+      ],
+      "expected": [
+        {
+          "organization": "O2",
+          "path": "H1"
+        },
+        {
+          "organization": "O5",
+          "path": "H2"
+        },
+        {
+          "organization": "O6",
+          "path": "H2|H3"
+        }
+      ]
+    },
+    {
+      "label": "query-level/production-path",
+      "transaction": "d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6",
+      "query": "# #117/m100 Stage 2: UTC datetime 입력, [시작, 종료) 및 종료 부재.\n# 고정 비순환 가상 조직 그래프 전용이다. 문자열이 증가하는 재귀는 순환 종료를 보장하지 않는다.\n# 경로 문자열은 상위→하위 순서 H fact-id를 |로 연결한다. 직접 소속은 빈 문자열이다.\n# 이 함수들은 원시 후보만 반환하며 평가 완전성·최종 ALLOW를 추정하지 않는다.\n\nwith fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\n\nwith fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\n\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\n\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\n\n# 도달 조직과 하나의 연결된 전체 경로를 같은 튜플로 유지한다.\n# 복수 유효 경로는 각 튜플로 반환하며 서로 다른 가지의 H를 합치지 않는다.\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\n\nwith fun active-descendants($root: organization, $t: datetime) -> { organization }:\nmatch\n    let $target, $path in descendant-paths($root, $t);\nreturn { $target };\n\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\n\nwith fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\n\n# 해당 문서의 사용자 READ 금지 등록·해제만. 열람·관리자 지정 권한이 아니다.\nwith fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\n\n# L과 정책에 연결된 후보·경로를 DB에서 결합한다. 실행기는 조직 그래프를 재구축하지 않는다.\nwith fun candidate-evidence($account-id: string, $d: document, $action: string, $t: datetime) -> { workforce-user, account-link, policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    $action == \"READ\";\n    let $u, $l in resolve-account($account-id, $t);\n    let $p, $ap, $r, $m, $responsible, $member-org, $path in read-candidates($u, $d, $t);\nreturn { $u, $l, $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $o isa organization, has object-id \"O1\"; let $t = 2026-11-16T00:00:00; let $target, $path in descendant-paths($o, $t); $target has object-id $id; fetch { \"organization\": $id, \"path\": $path };",
+      "querySha256": "EC6AF048D5CF151E23E1664724151EDFC873E9CDBBE85059DFCF8CEE0BED0878",
+      "passed": true,
+      "actual": [
+        {
+          "organization": "O2",
+          "path": "H1"
+        }
+      ],
+      "expected": [
+        {
+          "path": "H1",
+          "organization": "O2"
+        }
+      ]
+    },
+    {
+      "label": "query-level/production-reach",
+      "transaction": "d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6",
+      "query": "# #117/m100 Stage 2: UTC datetime 입력, [시작, 종료) 및 종료 부재.\n# 고정 비순환 가상 조직 그래프 전용이다. 문자열이 증가하는 재귀는 순환 종료를 보장하지 않는다.\n# 경로 문자열은 상위→하위 순서 H fact-id를 |로 연결한다. 직접 소속은 빈 문자열이다.\n# 이 함수들은 원시 후보만 반환하며 평가 완전성·최종 ALLOW를 추정하지 않는다.\n\nwith fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\n\nwith fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\n\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\n\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\n\n# 도달 조직과 하나의 연결된 전체 경로를 같은 튜플로 유지한다.\n# 복수 유효 경로는 각 튜플로 반환하며 서로 다른 가지의 H를 합치지 않는다.\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\n\nwith fun active-descendants($root: organization, $t: datetime) -> { organization }:\nmatch\n    let $target, $path in descendant-paths($root, $t);\nreturn { $target };\n\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\n\nwith fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\n\n# 해당 문서의 사용자 READ 금지 등록·해제만. 열람·관리자 지정 권한이 아니다.\nwith fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\n\n# L과 정책에 연결된 후보·경로를 DB에서 결합한다. 실행기는 조직 그래프를 재구축하지 않는다.\nwith fun candidate-evidence($account-id: string, $d: document, $action: string, $t: datetime) -> { workforce-user, account-link, policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    $action == \"READ\";\n    let $u, $l in resolve-account($account-id, $t);\n    let $p, $ap, $r, $m, $responsible, $member-org, $path in read-candidates($u, $d, $t);\nreturn { $u, $l, $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $o isa organization, has object-id \"O1\"; let $t = 2026-11-16T00:00:00; let $target in active-descendants($o, $t); $target has object-id $id; fetch { \"organization\": $id };",
+      "querySha256": "01F502892FB8B7174D174C55E25506612B6E41791B555753022C439F5F66CEA5",
+      "passed": true,
+      "actual": [
+        {
+          "organization": "O2"
+        }
+      ],
+      "expected": [
+        {
+          "organization": "O2"
+        }
+      ]
+    },
+    {
+      "label": "query-level/V01-raw-evidence",
+      "transaction": "d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6",
+      "query": "# #117/m100 Stage 2: UTC datetime 입력, [시작, 종료) 및 종료 부재.\n# 고정 비순환 가상 조직 그래프 전용이다. 문자열이 증가하는 재귀는 순환 종료를 보장하지 않는다.\n# 경로 문자열은 상위→하위 순서 H fact-id를 |로 연결한다. 직접 소속은 빈 문자열이다.\n# 이 함수들은 원시 후보만 반환하며 평가 완전성·최종 ALLOW를 추정하지 않는다.\n\nwith fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\n\nwith fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\n\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\n\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\n\n# 도달 조직과 하나의 연결된 전체 경로를 같은 튜플로 유지한다.\n# 복수 유효 경로는 각 튜플로 반환하며 서로 다른 가지의 H를 합치지 않는다.\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\n\nwith fun active-descendants($root: organization, $t: datetime) -> { organization }:\nmatch\n    let $target, $path in descendant-paths($root, $t);\nreturn { $target };\n\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\n\nwith fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\n\n# 해당 문서의 사용자 READ 금지 등록·해제만. 열람·관리자 지정 권한이 아니다.\nwith fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\n\n# L과 정책에 연결된 후보·경로를 DB에서 결합한다. 실행기는 조직 그래프를 재구축하지 않는다.\nwith fun candidate-evidence($account-id: string, $d: document, $action: string, $t: datetime) -> { workforce-user, account-link, policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    $action == \"READ\";\n    let $u, $l in resolve-account($account-id, $t);\n    let $p, $ap, $r, $m, $responsible, $member-org, $path in read-candidates($u, $d, $t);\nreturn { $u, $l, $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch let $id = \"A1\"; $d isa document, has object-id \"D1\"; let $action = \"READ\"; let $t = 2026-11-16T00:00:00; let $u, $l, $p, $ap, $r, $m, $responsible, $member, $path in candidate-evidence($id, $d, $action, $t); $u has object-id $uid; $l has fact-id $lid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"link\": $lid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "197555E0389B2769AE9F82525EB2BAF87C2C4E48EE578DE299D405D4EB58F209",
+      "passed": false,
+      "actual": [],
+      "expected": [
+        {
+          "user": "U1",
+          "responsibility": "R1",
+          "memberOrganization": "O2",
+          "responsibleOrganization": "O2",
+          "policy": "P-DIRECT-v1",
+          "path": "",
+          "membership": "M1",
+          "application": "AP1",
+          "link": "L1"
+        }
+      ]
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_s1_20261116_r01/schema",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    }
+  ],
+  "hashes": {
+    "fixture-s1.tql": "314A7FBDDCA1EE2E392B3AAF240A891FBFEF30DDDFFFBD1A7F3F24DBF3454F34",
+    "queries.json": "691E4DB641DF87BFF745A06AC65355BDD81828158F3B8C70BBE22CD801BBCF53",
+    "schema.tql": "6C2E6289A3D53CAC18C02EECF52868237673427B2AFA59829C26DD2BBE463D53",
+    "functions.tql": "3F2CDC0AC07DC65A76B6A446911E502DA0EC97F2DED5362F7383539533B7D234"
+  },
+  "commandTemplate": ". ./aiworks/draft/onto/typedb-validation/TypeDbClient.ps1; Assert-TypeDbContext; <process.json PID/start/binary and both loopback listeners checked>; Connect-TypeDb; Invoke-TypeDbHttp GET /v1/databases/kf_s1_20261116_r01/schema; $tx=Open-TypeDbTransaction read; try { foreach($check in report.checks) { Invoke-TypeDbQuery $tx $check.query } } finally { Invoke-TypeDbHttp POST /v1/transactions/$tx/close }; Close-TypeDbClient",
+  "commandTemplateLimit": "위 내용은 실행 구조를 요약한 템플릿이다. 전체 shell 본문은 도구 호출 이력에 있으며 MyInvocation.Line은 이 실행 환경에서 빈 문자열이었다. 각 실제 전송 TypeQL 전문·해시·거래 ID·응답 행·HTTP 감사는 checks/http에 보존했다.",
+  "exitCode": 1,
+  "ownershipChecked": true,
+  "failure": "로컬 HTTP 전송 실패(상세 비공개)."
+}

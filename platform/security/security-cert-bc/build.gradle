@@ -1,0 +1,6 @@
+dependencies {
+    implementation "org.bouncycastle:bcpkix-jdk18on:${bouncycastleVersion}"
+
+    api project(':now-cm-cmm')
+    api project(':now-cm-crypto')
+}

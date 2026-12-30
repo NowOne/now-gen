@@ -1,0 +1,11 @@
+dependencies {
+    testImplementation 'com.tngtech.archunit:archunit:1.5.1'
+}
+
+tasks.register('qualityArchitecture', Test) {
+    group = 'verification'
+    description = '선택한 도메인의 공개 계약과 영속성 구현 사이의 의존성을 검사한다.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    dependsOn tasks.named('spotlessCheck')
+}

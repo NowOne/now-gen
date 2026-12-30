@@ -1,0 +1,84 @@
+# ==========================================
+# 도메인: AmResource
+# 설명: AmResource
+# ==========================================
+type AmResource{
+    oid: ID!
+    compOid: String
+    parentOid: String
+    clientOid: String
+    resType: String
+    resId: String
+    ownerUserOid: String
+    ownerGroupOid: String
+    permHashOid: String
+    resName: String
+    resUrl: String
+    resIcon: String
+    resI18n: String
+    fullPath: String
+    sortOrder: Long
+    nodeDepth: Int
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input AmResourceInput{
+    oid: String
+    compOid: String
+    parentOid: String
+    clientOid: String
+    resType: String
+    resId: String
+    ownerUserOid: String
+    ownerGroupOid: String
+    permHashOid: String
+    resName: String
+    resUrl: String
+    resIcon: String
+    resI18n: String
+    fullPath: String
+    sortOrder: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type AmResourceResult {
+    list: [AmResource]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type AmResourceQuery {
+    get(oid: String!): AmResource
+    list(searchParam: SearchParam): [AmResource]
+    listWithPage(searchParam: SearchParam): AmResourceResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+    listPerms(oid: String!, searchParam: SearchParam): [AmPermHashList]
+}
+
+type AmResourceMutation {
+    add(input: AmResourceInput): AmResource
+    edit(input: AmResourceInput): AmResource
+    remove(oid: String!): AmResource
+    changeParentOrder(oid: String!, parentOid:String!, preOid:String): AmResource
+    changeUseYn(oid: String!, useYn:String!): AmResource
+    addPermList(oid: String!, permList:[String]!): AmResource
+    removePerm(oid: String!, permOid:String!): AmResource
+}
+
+extend type Query {
+    amResource: AmResourceQuery
+}
+
+extend type Mutation {
+    amResource: AmResourceMutation
+}

@@ -1,0 +1,42 @@
+import { loadModule } from '#express';
+
+// 서버가 결정한 뷰와 배포된 파일만 연결한다. 요청 경로나 쿼리 문자열로 모듈을 선택하지 않는다.
+/** 뷰와 URL의 일대일 대응을 확인한다. 내보내기 때는 배포 파일의 누락도 검사한다. */
+export function validateRegistry(entries, files) {
+    const routes = new Set();
+    const registered = {};
+    for (const [view, file] of entries) {
+        const route = file.split('/').at(-1).replace(/\.a2ui\.js$/, '');
+        if (routes.has(route) || Object.hasOwn(registered, view)) throw new Error('Duplicate admin page: ' + view + ' ' + route);
+        registered[view] = file;
+        routes.add(route);
+    }
+    if (files) {
+        const paths = new Set(Object.values(registered));
+        for (const file of files) {
+            if (!paths.delete(file)) throw new Error('Unregistered admin page: ' + file);
+        }
+        if (paths.size) throw new Error('Missing admin page: ' + [...paths].join(', '));
+    }
+    return Object.freeze(registered);
+}
+
+export const views = validateRegistry([
+${entries}
+]);
+
+/** 모듈 코드는 재사용하고 업무 상태는 화면에 진입할 때마다 새로 만든다. */
+export async function loadScreen(view) {
+    if (!Object.hasOwn(views, view)) throw new Error('Unknown admin view: ' + view);
+    const file = views[view];
+    const { Page, components, connect } = await loadModule(file);
+    const page = new Page();
+    if (page.view !== view || !file.endsWith('/' + page.route + '.a2ui.js')) {
+        throw new Error('Mismatched admin page: ' + view);
+    }
+    return { page: page.fromExpress(components), connect };
+}
+
+export async function loadPage(view) {
+    return (await loadScreen(view)).page;
+}

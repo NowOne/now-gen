@@ -1,0 +1,807 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+<!-- DB와 관계 없이 표준으로 sql로 동작하는 query 들 -->
+            
+<!--- Tree  ============================== -->     
+  
+<!-- Tree의 group_path update : Multi DB -->
+<entry key="query.cmm.tree.children.path.update"><![CDATA[
+WITH RECURSIVE tree_info (oid, parent_oid, full_path) AS (
+    SELECT
+        c.oid,
+        c.parent_oid,
+        CAST(c.full_path AS VARCHAR(1000)) AS full_path
+    FROM [tree_table_name] c
+    WHERE c.oid = :parentOid
+
+    UNION ALL
+
+    SELECT
+        c.oid,
+        c.parent_oid,
+        CAST(CONCAT(h.full_path, '/', c.oid) AS VARCHAR(1000)) AS full_path
+    FROM [tree_table_name] c
+    INNER JOIN tree_info h
+            ON c.parent_oid = h.oid
+)
+UPDATE [tree_table_name] t
+	SET full_path = (SELECT h.full_path FROM tree_info h WHERE h.oid = t.oid ),
+	    node_depth = t.node_depth + :depthOffset
+WHERE t.oid <> :parentOid	    
+  AND EXISTS (
+    SELECT 1
+    	FROM tree_info h
+    	WHERE h.oid = t.oid
+)
+]]></entry>      
+    
+<!-- Tree 하위 모두 값을 itemStatus 변경 (oid : 시작 노드) -->
+<entry key="query.cmm.tree.change.self.children.status"><![CDATA[
+WITH RECURSIVE tree_info(oid) AS (
+    SELECT t.oid
+    FROM [tree_table_name] t
+    WHERE t.oid = :oid
+
+    UNION ALL
+
+    SELECT c.oid
+    FROM [tree_table_name] c
+    INNER JOIN tree_info h
+            ON c.parent_oid = h.oid
+)
+UPDATE [tree_table_name]
+SET item_status = :itemStatus, 
+    update_time = :updateTime
+WHERE oid IN (
+    SELECT oid
+    FROM tree_info
+)
+]]></entry>   
+    
+<!-- Tree 부모중에 itemStatus 상태별 개수 (oid : 시작부서 ) -->
+<entry key="query.cmm.tree.parent.status.count"><![CDATA[
+WITH RECURSIVE tree_info(oid, parent_oid, item_status) AS (
+    SELECT
+        p.oid,
+        p.parent_oid,
+        p.item_status
+    FROM [tree_table_name] c
+    INNER JOIN [tree_table_name] p
+            ON p.oid = c.parent_oid
+    WHERE c.oid = :oid
+
+    UNION ALL
+
+    SELECT
+        p.oid,
+        p.parent_oid,
+        p.item_status
+    FROM [tree_table_name] p
+    INNER JOIN tree_info h
+            ON p.oid = h.parent_oid
+)
+SELECT COUNT(*) AS cnt
+FROM tree_info
+WHERE item_status IN :itemStatus
+]]></entry>  
+    
+<!-- Tree 자식 중 itemStatus 개수 (oid : 시작 노드의 하위만) -->
+<entry key="query.cmm.tree.children.status.count"><![CDATA[
+WITH RECURSIVE tree_info(oid, parent_oid, item_status) AS (
+    SELECT
+        c.oid,
+        c.parent_oid,
+        c.item_status
+    FROM [tree_table_name] c
+    WHERE c.parent_oid = :oid
+
+    UNION ALL
+
+    SELECT
+        c.oid,
+        c.parent_oid,
+        c.item_status
+    FROM [tree_table_name] c
+    INNER JOIN tree_info h
+            ON c.parent_oid = h.oid
+)
+SELECT COUNT(*) AS cnt
+FROM tree_info
+WHERE item_status = :itemStatus
+]]></entry>
+
+<!-- 시작 노드와 전체 하위 노드를 순회한 후 itemStatus가 일치하는 노드만 집계 -->
+<entry key="query.cmm.tree.self.children.useyn.count"><![CDATA[
+WITH RECURSIVE tree_info(oid, item_status) AS (
+    SELECT t.oid, t.item_status
+    FROM [tree_table_name] t
+    WHERE t.oid = :oid
+
+    UNION ALL
+
+    SELECT c.oid, c.item_status
+    FROM [tree_table_name] c
+    INNER JOIN tree_info h
+            ON c.parent_oid = h.oid
+)
+SELECT COUNT(*) AS cnt
+FROM tree_info
+WHERE item_status = :itemStatus
+]]></entry>
+
+<!-- 전체 사용자에게 부여된 롤 -->
+<entry key="query.am.role.with.user.all"><![CDATA[
+WITH
+now_time(now_ms) AS (
+    SELECT DATEDIFF('MILLISECOND', TIMESTAMP '1970-01-01 00:00:00', CURRENT_TIMESTAMP()) AS now_ms
+),
+
+active_user AS (
+    SELECT u.oid AS user_oid
+    FROM now_hr_user u
+    WHERE u.item_status = 'ENABLED' 
+   /*[ AND u.oid = :userOid ]*/
+),
+
+active_role_subject AS (
+    SELECT
+        rs.role_oid,
+        rs.subject_type,
+        rs.subject_oid
+    FROM now_am_role_subject rs
+    CROSS JOIN now_time nt
+    INNER JOIN now_am_role r
+            ON r.oid = rs.role_oid
+           AND r.item_status = 'ENABLED'
+    WHERE rs.start_time <= nt.now_ms
+      AND rs.end_time   >= nt.now_ms
+      AND rs.subject_type IN ('USER', 'GROUP')
+),
+
+direct_user_role AS (
+    SELECT
+        u.user_oid,
+        rs.role_oid
+    FROM active_user u
+    INNER JOIN active_role_subject rs
+            ON rs.subject_type = 'USER'
+           AND rs.subject_oid = u.user_oid
+),
+
+group_user_role AS (
+    SELECT
+        u.user_oid,
+        rs.role_oid
+    FROM active_user u
+    INNER JOIN now_hr_group_user gu
+            ON gu.user_oid = u.user_oid
+           AND gu.item_status = 'ENABLED'
+    INNER JOIN now_hr_group g
+            ON g.oid = gu.group_oid
+           AND g.item_status = 'ENABLED'
+    INNER JOIN active_role_subject rs
+            ON rs.subject_type = 'GROUP'
+           AND rs.subject_oid = g.oid
+)
+
+SELECT DISTINCT
+    user_oid,
+    role_oid
+FROM (
+    SELECT user_oid, role_oid FROM direct_user_role
+    UNION ALL
+    SELECT user_oid, role_oid FROM group_user_role
+) role_user
+]]></entry>
+     
+<!-- 전체 사용자에게 부여된 롤 권한 -->
+<entry key="query.am.role.perm.with.user.all"><![CDATA[
+WITH
+now_time(now_ms) AS (
+    SELECT DATEDIFF('MILLISECOND', TIMESTAMP '1970-01-01 00:00:00', CURRENT_TIMESTAMP()) AS now_ms
+),
+
+active_user AS (
+    SELECT u.oid AS user_oid
+    FROM now_hr_user u
+    WHERE u.item_status = 'ENABLED'  
+    /*[ AND u.oid = :userOid ]*/
+),
+
+active_role_subject AS (
+    SELECT
+        rs.role_oid,
+        rs.subject_type,
+        rs.subject_oid
+    FROM now_am_role_subject rs
+    CROSS JOIN now_time nt
+    INNER JOIN now_am_role r
+            ON r.oid = rs.role_oid
+           AND r.item_status = 'ENABLED'
+    WHERE rs.start_time <= nt.now_ms
+      AND rs.end_time   >= nt.now_ms
+      AND rs.subject_type IN ('USER', 'GROUP')
+),
+
+role_user AS (
+    SELECT
+        u.user_oid,
+        rs.role_oid
+    FROM active_user u
+    INNER JOIN active_role_subject rs
+            ON rs.subject_type = 'USER'
+           AND rs.subject_oid = u.user_oid
+
+    UNION ALL
+
+    SELECT
+        u.user_oid,
+        rs.role_oid
+    FROM active_user u
+    INNER JOIN now_hr_group_user gu
+            ON gu.user_oid = u.user_oid
+           AND gu.item_status = 'ENABLED'
+    INNER JOIN now_hr_group g
+            ON g.oid = gu.group_oid
+           AND g.item_status = 'ENABLED'
+    INNER JOIN active_role_subject rs
+            ON rs.subject_type = 'GROUP'
+           AND rs.subject_oid = g.oid
+),
+
+role_perm AS (
+    SELECT
+        ru.user_oid,
+        rp.perm_oid
+    FROM role_user ru
+    INNER JOIN now_am_role_perm rp
+            ON rp.role_oid = ru.role_oid
+)
+
+SELECT DISTINCT
+    rp.user_oid,
+    p.oid AS perm_oid,
+    p.perm_code
+FROM role_perm rp
+INNER JOIN now_am_perm p
+        ON p.oid = rp.perm_oid
+       AND p.item_status = 'ENABLED'
+       
+]]></entry>
+<!--
+    h2: DATEDIFF('MILLISECOND', TIMESTAMP '1970-01-01 00:00:00', CURRENT_TIMESTAMP()) AS now_ms
+    mysql : SELECT UNIX_TIMESTAMP(NOW(3)) * 1000 AS now_ms
+    sqlserver: SELECT DATEDIFF_BIG(millisecond, '1970-01-01', SYSUTCDATETIME()) AS now_ms
+    oracle: SELECT ( (SYSDATE - DATE '1970-01-01') * 86400 * 1000 ) AS now_ms FROM dual
+    pstgres: SELECT (EXTRACT(EPOCH FROM NOW()) * 1000)::bigint AS now_ms
+    
+-->     
+<!-- perm  cond 부여된 전체 사용자 권한  -->
+<entry key="query.am.perm.cond.with.user.all"><![CDATA[
+WITH
+now_time(now_ms) AS (
+    SELECT DATEDIFF('MILLISECOND', TIMESTAMP '1970-01-01 00:00:00', CURRENT_TIMESTAMP()) AS now_ms
+),
+
+active_user AS (
+    SELECT
+        u.oid AS user_oid,
+        u.grade_oid,
+        u.position_oid,
+        u.duty_oid
+    FROM now_hr_user u
+    WHERE u.item_status = 'ENABLED'  
+    /*[ AND u.oid = :userOid ]*/
+),
+
+active_group_user AS (
+    SELECT
+        gu.user_oid,
+        gu.group_oid,
+        gu.job_oid,
+        g.full_path
+    FROM now_hr_group_user gu
+    INNER JOIN active_user u
+            ON u.user_oid = gu.user_oid
+    INNER JOIN now_hr_group g
+            ON g.oid = gu.group_oid
+           AND g.item_status = 'ENABLED'
+    WHERE gu.item_status = 'ENABLED'
+),
+
+user_attr AS (
+    SELECT user_oid, 'GRADE' AS attr_type, grade_oid AS attr_oid
+    FROM active_user
+    WHERE grade_oid IS NOT NULL
+
+    UNION ALL
+
+    SELECT user_oid, 'POSITION', position_oid
+    FROM active_user
+    WHERE position_oid IS NOT NULL
+
+    UNION ALL
+
+    SELECT user_oid, 'DUTY', duty_oid
+    FROM active_user
+    WHERE duty_oid IS NOT NULL
+
+    UNION ALL
+
+    SELECT DISTINCT user_oid, 'JOB', job_oid
+    FROM active_group_user
+    WHERE job_oid IS NOT NULL
+
+    UNION ALL
+
+    SELECT m.user_oid, m.meta_type, m.meta_value
+    FROM now_hr_user_meta m
+    INNER JOIN active_user u
+            ON u.user_oid = m.user_oid
+    WHERE m.meta_value IS NOT NULL
+      AND m.item_status = 'ENABLED'
+),
+
+distinct_user_attr AS (
+    SELECT DISTINCT
+        user_oid,
+        attr_type,
+        attr_oid
+    FROM user_attr
+),
+
+distinct_perm_subject_cond AS (
+    SELECT DISTINCT
+        perm_subject_oid,
+        cond_type,
+        cond_oid
+    FROM now_am_perm_subject_cond
+),
+
+role_user AS (
+    SELECT DISTINCT
+        x.user_oid,
+        x.role_oid
+    FROM (
+        SELECT
+            rs.subject_oid AS user_oid,
+            rs.role_oid
+        FROM now_am_role_subject rs
+        CROSS JOIN now_time nt
+        INNER JOIN active_user u
+                ON u.user_oid = rs.subject_oid
+        INNER JOIN now_am_role r
+                ON r.oid = rs.role_oid
+               AND r.item_status = 'ENABLED'
+        WHERE rs.subject_type = 'USER'
+          AND rs.start_time <= nt.now_ms
+          AND rs.end_time   >= nt.now_ms
+
+        UNION ALL
+
+        SELECT
+            gu.user_oid,
+            rs.role_oid
+        FROM active_group_user gu
+        CROSS JOIN now_time nt
+        INNER JOIN now_am_role_subject rs
+                ON rs.subject_type = 'GROUP'
+               AND rs.subject_oid = gu.group_oid
+               AND rs.start_time <= nt.now_ms
+               AND rs.end_time   >= nt.now_ms
+        INNER JOIN now_am_role r
+                ON r.oid = rs.role_oid
+               AND r.item_status = 'ENABLED'
+               
+    ) x
+),
+
+role_allow_perm AS (
+    SELECT DISTINCT
+        ru.user_oid,
+        rp.perm_oid
+    FROM role_user ru
+    INNER JOIN now_am_role_perm rp
+            ON rp.role_oid = ru.role_oid
+    INNER JOIN now_am_perm p
+            ON p.oid = rp.perm_oid
+           AND p.item_status = 'ENABLED'  
+),
+
+active_perm_subject AS (
+    SELECT
+        ps.oid,
+        ps.perm_oid,
+        ps.subject_type,
+        ps.effect_type,
+        ps.subject_oid,
+        ps.cascade_yn,
+        ps.cond_count
+    FROM now_am_perm_subject ps
+    CROSS JOIN now_time nt
+    INNER JOIN now_am_perm p
+            ON p.oid = ps.perm_oid
+           AND p.item_status = 'ENABLED' 
+    WHERE ps.start_time <= nt.now_ms
+      AND ps.end_time   >= nt.now_ms
+),
+
+/* USER 직접 권한: cond 검사 없음 */
+user_perm AS (
+    SELECT
+        ps.effect_type,
+        ps.subject_oid AS user_oid,
+        ps.perm_oid
+    FROM active_perm_subject ps
+    INNER JOIN active_user u
+            ON u.user_oid = ps.subject_oid
+    WHERE ps.subject_type = 'USER'
+),
+
+/* GROUP 권한: perm_subject_cond AND 조건 검사  */
+group_perm AS (
+
+    /* 상속 없음 */
+    SELECT
+        ps.effect_type,
+        gu.user_oid,
+        ps.perm_oid
+    FROM active_perm_subject ps
+    INNER JOIN active_group_user gu
+            ON gu.group_oid = ps.subject_oid
+    WHERE ps.subject_type = 'GROUP'
+      AND ps.cascade_yn = 'N'
+      AND ps.cond_count = 0
+
+    UNION ALL
+
+    SELECT
+        ps.effect_type,
+        gu.user_oid,
+        ps.perm_oid
+    FROM active_perm_subject ps
+    INNER JOIN active_group_user gu
+            ON gu.group_oid = ps.subject_oid
+    INNER JOIN distinct_perm_subject_cond psc
+            ON psc.perm_subject_oid = ps.oid
+    INNER JOIN distinct_user_attr ua
+            ON ua.user_oid = gu.user_oid
+           AND ua.attr_type = psc.cond_type
+           AND ua.attr_oid  = psc.cond_oid
+    WHERE ps.subject_type = 'GROUP'
+      AND ps.cascade_yn = 'N'
+      AND ps.cond_count > 0
+    GROUP BY
+        ps.effect_type,
+        gu.user_oid,
+        ps.perm_oid,
+        ps.oid,
+        ps.cond_count
+    HAVING COUNT(*) = ps.cond_count
+
+
+    UNION ALL
+
+
+    /* 상속 */
+    SELECT DISTINCT
+        ps.effect_type,
+        gu.user_oid,
+        ps.perm_oid
+    FROM active_perm_subject ps
+    INNER JOIN now_hr_group g
+            ON g.oid = ps.subject_oid
+           AND g.item_status = 'ENABLED'
+    INNER JOIN active_group_user gu
+            ON gu.full_path LIKE CONCAT(g.full_path, '%')
+    WHERE ps.subject_type = 'GROUP'
+      AND ps.cascade_yn = 'Y'
+      AND ps.cond_count = 0
+
+    UNION ALL
+
+    SELECT
+        ps.effect_type,
+        gu.user_oid,
+        ps.perm_oid
+    FROM active_perm_subject ps
+    INNER JOIN now_hr_group g
+            ON g.oid = ps.subject_oid
+           AND g.item_status = 'ENABLED'
+    INNER JOIN active_group_user gu
+            ON gu.full_path LIKE CONCAT(g.full_path, '%')
+    INNER JOIN distinct_perm_subject_cond psc
+            ON psc.perm_subject_oid = ps.oid
+    INNER JOIN distinct_user_attr ua
+            ON ua.user_oid = gu.user_oid
+           AND ua.attr_type = psc.cond_type
+           AND ua.attr_oid  = psc.cond_oid
+    WHERE ps.subject_type = 'GROUP'
+      AND ps.cascade_yn = 'Y'
+      AND ps.cond_count > 0
+    GROUP BY
+        ps.effect_type,
+        gu.user_oid,
+        ps.perm_oid,
+        ps.oid,
+        ps.cond_count
+    HAVING COUNT(*) = ps.cond_count
+),
+
+/* ATTR 권한: perm_subject_cond AND 조건 검사 */
+attr_perm AS (
+    SELECT
+        ps.effect_type,
+        ua.user_oid,
+        ps.perm_oid
+    FROM active_perm_subject ps
+    INNER JOIN distinct_perm_subject_cond psc
+            ON psc.perm_subject_oid = ps.oid
+    INNER JOIN distinct_user_attr ua
+            ON ua.attr_type = psc.cond_type
+           AND ua.attr_oid  = psc.cond_oid
+    WHERE ps.subject_type = 'ATTR'
+      AND ps.cond_count > 0
+    GROUP BY
+        ps.effect_type,
+        ua.user_oid,
+        ps.perm_oid,
+        ps.oid,
+        ps.cond_count
+    HAVING COUNT(*) = ps.cond_count
+),
+
+allow_perm AS (
+    SELECT user_oid, perm_oid FROM role_allow_perm
+
+    UNION ALL
+
+    SELECT user_oid, perm_oid
+    FROM user_perm
+    WHERE effect_type = 'ALLOW'
+
+    UNION ALL
+
+    SELECT user_oid, perm_oid
+    FROM group_perm
+    WHERE effect_type = 'ALLOW'
+
+    UNION ALL
+
+    SELECT user_oid, perm_oid
+    FROM attr_perm
+    WHERE effect_type = 'ALLOW'
+),
+
+deny_perm AS (
+    SELECT user_oid, perm_oid
+    FROM user_perm
+    WHERE effect_type = 'DENY'
+
+    UNION ALL
+
+    SELECT user_oid, perm_oid
+    FROM group_perm
+    WHERE effect_type = 'DENY'
+
+    UNION ALL
+
+    SELECT user_oid, perm_oid
+    FROM attr_perm
+    WHERE effect_type = 'DENY'
+)
+
+SELECT DISTINCT
+    ap.user_oid,
+    ap.perm_oid
+FROM allow_perm ap
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM deny_perm dp
+    WHERE dp.user_oid = ap.user_oid
+      AND dp.perm_oid = ap.perm_oid
+)
+    ]]></entry>   
+    
+  
+<!-- 단일 사용자 Resource 목록 -->
+<entry key="query.am.resource.with.user"><![CDATA[
+SELECT
+    res.oid,
+    res.parent_oid,
+    res.res_type,
+    res.res_id,
+    res.owner_user_oid,
+    res.owner_group_oid,
+    res.client_oid,
+    res.full_path
+FROM now_am_resource res
+LEFT JOIN now_am_entity_hash eh
+       ON eh.oid = res.oid
+      AND eh.entity_type = 'RESOURCE'
+WHERE res.item_status = 'ENABLED'
+  AND (
+        eh.perm_hash_oid IS NULL
+        OR EXISTS (
+            SELECT 1
+            FROM now_am_perm_hash_list phl
+            INNER JOIN now_am_perm p
+                    ON p.oid = phl.perm_oid
+                   AND p.item_status = 'ENABLED'
+            WHERE phl.hash_oid = eh.perm_hash_oid
+              AND phl.perm_oid IN (:permOidList)
+        )
+      )
+/* 필요한 경우:
+   AND res.client_oid = :clientOid
+   AND res.res_type   = 'MENU'
+*/
+ORDER BY res.res_type, res.res_ref_oid
+]]></entry>
+     
+<!-- 퍼미션 목록 Resource -->
+<entry key="query.am.resource.with.perm.list"><![CDATA[
+SELECT
+    r.oid,
+    r.parent_oid,
+    r.client_oid,
+    r.res_type,
+    r.res_id,
+    r.res_name,
+    r.res_url,
+    r.res_icon,
+    r.res_i18n,
+    r.sort_order,
+    r.full_path
+FROM now_am_resource r
+WHERE r.item_status = 'ENABLED'
+  AND EXISTS (
+        SELECT 1
+        FROM now_am_entity_hash eh
+        INNER JOIN now_am_perm_hash_list phl
+                ON phl.hash_oid = eh.perm_hash_oid
+        INNER JOIN now_am_perm p
+                ON p.oid = phl.perm_oid
+               AND p.item_status = 'ENABLED'
+        WHERE eh.oid = r.oid
+          AND eh.entity_type = 'RESOURCE'
+          AND phl.perm_oid IN (:permOidList)
+  )
+ORDER BY r.sort_order
+]]></entry>      
+          
+<!-- 공개 MENU Resource -->
+<entry key="query.am.menu.public"><![CDATA[
+SELECT
+    r.oid,
+    r.parent_oid,
+    r.client_oid,
+    r.res_type,
+    r.res_id,
+    r.res_name,
+    r.res_url,
+    r.res_icon,
+    r.res_i18n,
+    r.sort_order,
+    r.full_path,
+    r.perm_hash_oid
+FROM now_am_resource r
+	LEFT JOIN now_am_entity_hash eh 
+       ON r.oid = eh.oid 
+      AND eh.entity_type = 'RESOURCE'
+WHERE r.item_status = 'ENABLED'
+  AND r.res_type = 'MENU'
+  AND NOT EXISTS (
+        SELECT 1 FROM now_am_resource ancestor
+        WHERE ancestor.client_oid = r.client_oid
+          AND ancestor.item_status <> 'ENABLED'
+          AND LOCATE(CONCAT(ancestor.full_path, '/'), r.full_path) = 1
+  )
+  AND eh.perm_hash_oid IS NULL AND r.perm_hash_oid IS NULL
+  /*[ AND r.client_oid = :clientOid ]*/
+ORDER BY r.sort_order
+]]></entry>
+     
+<!-- 사용자가 볼 수 있는 메뉴 목록(공개 메뉴 + 권한이 있는 메뉴)을 조회하는 쿼리 -->
+<entry key="query.am.menu.with.perm.list.public"><![CDATA[
+SELECT DISTINCT
+    r.oid,
+    r.parent_oid,
+    r.client_oid,
+    r.res_type,
+    r.res_id,
+    r.res_name,
+    r.res_url,
+    r.res_icon,
+    r.res_i18n,
+    r.sort_order,
+    r.full_path,
+    COALESCE(eh.perm_hash_oid, r.perm_hash_oid) AS perm_hash_oid
+FROM now_am_resource r
+LEFT JOIN now_am_entity_hash eh
+       ON eh.oid = r.oid
+      AND eh.entity_type = 'RESOURCE'
+WHERE r.item_status = 'ENABLED'
+  AND r.res_type = 'MENU'
+  AND NOT EXISTS (
+        SELECT 1 FROM now_am_resource ancestor
+        WHERE ancestor.client_oid = r.client_oid
+          AND ancestor.item_status <> 'ENABLED'
+          AND LOCATE(CONCAT(ancestor.full_path, '/'), r.full_path) = 1
+  )
+  /*[ AND r.client_oid = :clientOid ]*/
+  AND (
+        -- 1) 권한 미연결 후보는 별도의 노출 정책이 있어야 한다
+        eh.perm_hash_oid IS NULL AND r.perm_hash_oid IS NULL
+
+        -- 2) 매핑된 권한 해시 목록에 사용자 보유 권한이 포함된 경우
+        OR EXISTS (
+            SELECT 1
+            FROM now_am_perm_hash_list phl
+            INNER JOIN now_am_perm p
+                    ON p.oid = phl.perm_oid
+                   AND p.item_status = 'ENABLED'
+            WHERE phl.hash_oid = COALESCE(eh.perm_hash_oid,r.perm_hash_oid)
+              AND (eh.perm_hash_oid IS NULL OR r.perm_hash_oid IS NULL OR eh.perm_hash_oid = r.perm_hash_oid)
+              AND phl.perm_oid IN (:permOidList)
+        )
+      )
+ORDER BY r.sort_order, r.full_path
+]]></entry>
+
+
+<!-- SolidCache UPSERT  -->
+<entry key="query.solid.cache.upsert"><![CDATA[
+MERGE INTO [solid_cache_name] AS target
+USING (VALUES (
+    CAST(:cacheId AS BINARY(16)), 
+    CAST(:keyHash AS BIGINT), 
+    CAST(:cacheKey AS VARBINARY(512)), 
+    CAST(:cacheGroup AS VARCHAR(50)), 
+    CAST(:cacheValue AS BLOB), 
+    CAST(:byteSize AS BIGINT), 
+    CAST(:insertTime AS BIGINT), 
+    CAST(:expiresAt AS BIGINT)
+)) AS source (
+    cache_id, 
+    key_hash, 
+    cache_key, 
+    cache_group, 
+    cache_value, 
+    byte_size, 
+    insert_time, 
+    expires_at
+)
+ON target.key_hash = source.key_hash
+   AND target.cache_key = source.cache_key
+WHEN MATCHED THEN
+    UPDATE SET 
+        target.cache_value = source.cache_value,
+        target.byte_size = source.byte_size,
+        target.expires_at = source.expires_at,
+        target.cache_group = source.cache_group
+WHEN NOT MATCHED THEN
+    INSERT (
+        cache_id, 
+        key_hash, 
+        cache_key, 
+        cache_group, 
+        cache_value, 
+        byte_size, 
+        insert_time, 
+        expires_at
+    )
+    VALUES (
+        source.cache_id, 
+        source.key_hash, 
+        source.cache_key, 
+        source.cache_group, 
+        source.cache_value, 
+        source.byte_size, 
+        source.insert_time, 
+        source.expires_at
+    )
+]]></entry>
+
+</properties>

@@ -1,0 +1,60 @@
+# ==========================================
+# 도메인: CtClientUser
+# 설명: CtClientUser
+# ==========================================
+
+type CtClientUser{
+	oid: ID!
+    compOid: String
+    clientOid: String
+    userOid: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input CtClientUserInput{
+	oid: String
+    compOid: String
+    clientOid: String
+    userOid: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type CtClientUserResult {
+    list: [CtClientUser]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CtClientUserQuery {
+    get(oid: String!): CtClientUser
+    list(searchParam: SearchParam): [CtClientUser]
+    listWithPage(searchParam: SearchParam): CtClientUserResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CtClientUserMutation {
+    add(input: CtClientUserInput): CtClientUser
+    edit(input: CtClientUserInput): CtClientUser
+    remove(oid: String!): CtClientUser
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    ctClientUser: CtClientUserQuery
+}
+
+extend type Mutation {
+    ctClientUser: CtClientUserMutation
+}

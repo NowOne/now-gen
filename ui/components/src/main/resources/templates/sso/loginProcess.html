@@ -1,0 +1,38 @@
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Login Process</title>
+
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var redirectUri = /*[[ ${redirectUri} ]]*/;
+        /*]]*/
+        window.onload = function() {
+        	if( redirectUri && redirectUri != '') {
+        	   window.location.href = redirectUri;
+            }
+        }
+
+    </script>
+
+      <link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/dist/vite/pages.min.css(version=${mainJsVersion ?: '2.0.0'}, _fv=${mainFileVersion})}"/>
+</head>
+
+  <body class="text-center">
+     Login Process ...
+
+     <div  style="display:none" th:each="srcUrl : ${ssoServerUrls}">
+        <img alt="" style="width:1px;height:1px" th:src="${srcUrl}" >
+     </div>
+
+  </body>
+</html>
+

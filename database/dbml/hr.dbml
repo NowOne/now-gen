@@ -1,0 +1,279 @@
+// =============================================================================
+// now-hr 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - 회사별 조직/그룹(트리 구조) 및 사용자 마스터 관리.
+//   - 그룹/사용자 확장 메타 정보(키-값) 관리.
+//   - 다른 도메인은 본 도메인의 사용자/그룹 정보를 InterService를 통해 참조.
+//
+// 관련 문서:
+//
+// 5개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_hr_group       ← HrGroupEntity       (extends AbstractTreeEntity, 조직 트리)
+//   2. now_hr_group_meta  ← HrGroupMetaEntity   (extends AbstractEntity,    그룹 확장 메타)
+//   3. now_hr_group_user  ← HrGroupUserEntity   (extends AbstractEntity,    그룹↔사용자 매핑)
+//   4. now_hr_user        ← HrUserEntity        (extends AbstractEntity,    사용자 마스터)
+//   5. now_hr_user_meta   ← HrUserMetaEntity    (extends AbstractEntity,    사용자 확장 메타)
+//
+// 컨벤션:
+//   - 모든 row는 item_status (ENABLED|DISABLED|TRASHED|DELETED, now-cm 표준)로 관리.
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - HrGroupEntity는 AbstractTreeEntity 상속 (parent_oid/full_path/sort_order/node_depth 4종 자동 포함).
+//   - 사용자/그룹 식별자는 회사별로 유일 (uk_now_hr_*_comp_* 인덱스로 강제).
+//   - email/phone은 평문/암호화/해시 3종을 모두 보관 (검색은 해시, 표시는 복호화).
+//
+// 외부 노출:
+//   - InterService: HrGroupInterService / HrUserInterService / HrGroupUserInterService
+//     / HrGroupMetaInterService / HrUserMetaInterService (총 5종).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_hr_group - 조직 트리
+// -----------------------------------------------------------------------------
+Table now_hr_group {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+
+    // AbstractTreeEntity 상속 컬럼
+    parent_oid VARCHAR(50) [note: '부모 그룹 OID (self-ref, now_hr_group 참조)']
+    full_path VARCHAR(500) [note: '전체 계층 경로']
+    sort_order BIGINT [note: '정렬 순서']
+    node_depth INTEGER [note: '깊이 (0이면 root)']
+
+    // entity 자체 필드
+    group_type VARCHAR(20) [not null, note: '그룹 타입']
+    group_id VARCHAR(50) [not null, note: '그룹 비즈니스 식별자']
+    group_name VARCHAR(100) [not null, note: '그룹 명']
+    owner_oid VARCHAR(50) [note: '소유자/책임자 OID (HrUser 참조 가능, Ref 미생성)']
+    group_note VARCHAR(250) [note: '그룹 설명']
+    sync_yn VARCHAR(1) [note: '동기화 여부/직접입력 (Y/N)']
+    sync_source VARCHAR(20) [note: '동기화 원본 (LDAP, GOOGLE, MANUAL 등)']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [note: '입력시간']
+    update_time BIGINT [note: '수정시간']
+    delete_time BIGINT [note: '삭제시간']
+
+    Indexes {
+        (parent_oid, sort_order) [unique, name: 'uk_now_hr_group_sort_order']
+        (parent_oid, item_status, sort_order) [name: 'idx_now_hr_group_comp_parent_use_sort']
+        (group_type, group_id) [unique, name: 'uk_now_hr_group_comp_type_id']
+        (group_type, item_status, sort_order) [name: 'idx_now_hr_group_comp_type_use_sort']
+        (full_path) [name: 'idx_now_hr_group_comp_full_path']
+        (owner_oid) [name: 'idx_now_hr_group_comp_owner']
+        parent_oid [name: 'idx_now_hr_group_parent_oid']
+    }
+
+    Note: 'HR 그룹/조직 정보 (트리 구조)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_hr_group_meta - 그룹 확장 메타
+// -----------------------------------------------------------------------------
+Table now_hr_group_meta {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    group_oid VARCHAR(50) [not null, note: '그룹 OID (now_hr_group 참조)']
+    meta_type VARCHAR(20) [not null, note: '메타 타입']
+    meta_value VARCHAR(4000) [not null, note: '메타 값']
+    type_oid VARCHAR(50) [note: '타입 참조 OID (선택적)']
+    meta_name VARCHAR(250) [not null, note: '메타 표시 명']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [note: '입력시간']
+    update_time BIGINT [note: '수정시간']
+    delete_time BIGINT [note: '삭제시간']
+
+    Indexes {
+        group_oid [name: 'idx_now_hr_group_meta_group_oid']
+        (group_oid, meta_type, item_status) [name: 'idx_now_hr_group_meta_group_type_use']
+        (meta_type, type_oid, item_status) [name: 'idx_now_hr_group_meta_type_oid_use']
+    }
+
+    Note: '그룹 확장 메타 정보 (키-값)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_hr_group_user - 그룹↔사용자 매핑
+// -----------------------------------------------------------------------------
+Table now_hr_group_user {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    group_oid VARCHAR(50) [not null, note: '그룹 OID (now_hr_group 참조)']
+    user_oid VARCHAR(50) [not null, note: '사용자 OID (now_hr_user 참조)']
+    job_oid VARCHAR(50) [note: '직무 OID (cross-domain, Ref 미생성)']
+    org_yn VARCHAR(1) [note: '대표 부서 여부 (orgYn=Y 이 대표 부서)']
+    sort_order BIGINT [note: '정렬 순서']
+    other_note VARCHAR(250) [note: '설명']
+    join_time BIGINT [note: '그룹 가입 일시 (Epoch Milliseconds)']
+    start_time BIGINT [note: '적용 시작 일시 (Epoch Milliseconds)']
+    end_time BIGINT [note: '적용 종료 일시 (Epoch Milliseconds, null/4102441199000 이면 무기한)']
+    sync_yn VARCHAR(1) [note: '동기화 여부/직접입력 (Y/N)']
+    sync_source VARCHAR(20) [note: '동기화 원본']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [note: '입력시간']
+    update_time BIGINT [note: '수정시간']
+    delete_time BIGINT [note: '삭제시간']
+
+    Indexes {
+        // 동일 조합의 기간별 재가입을 허용한다. 활성 대표만 사용자별 1개로 제한하는 제약은 DB별 DDL로 적용한다.
+        (user_oid, group_oid, org_yn, item_status, start_time, end_time) [name: 'idx_now_hr_group_user_period']
+        (group_oid, user_oid) [name: 'idx_now_hr_group_user_comp_group_user']
+        (group_oid, item_status, sort_order) [name: 'idx_now_hr_group_user_comp_group_use_sort']
+        (user_oid, item_status) [name: 'idx_now_hr_group_user_comp_user_use']
+        (job_oid, item_status) [name: 'idx_now_hr_group_user_comp_job_use']
+        (item_status, start_time, end_time) [name: 'idx_now_hr_group_user_comp_use_time']
+    }
+
+    Note: '그룹/조직별 사용자 매핑 (다대다 관계 해소 테이블)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. now_hr_user - 사용자 마스터
+// -----------------------------------------------------------------------------
+Table now_hr_user {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    user_id VARCHAR(50) [not null, note: '사용자 비즈니스 식별자']
+    user_status VARCHAR(20) [not null, note: '사용자 상태 (ACTIVE, INACTIVE, LOCKED 등)']
+    user_division VARCHAR(20) [not null, note: '사용자 구분 (EMPLOYEE, EXTERNAL, SYSTEM 등)']
+    dept_oid VARCHAR(50) [note: '대표 부서 OID (cross-domain, Ref 미생성)']
+    user_name VARCHAR(200) [not null, note: '사용자 표시 명']
+    family_name VARCHAR(30) [note: '성 (family name)']
+    given_name VARCHAR(30) [note: '이름 (given name)']
+    middle_name VARCHAR(30) [note: '미들네임']
+    user_alias VARCHAR(200) [note: '별칭']
+    user_email VARCHAR(200) [note: '이메일 (평문)']
+    user_email_enc VARCHAR(500) [note: '이메일 (암호화)']
+    user_email_hash VARCHAR(65) [note: '이메일 해시 (검색용)']
+    email_vf_yn VARCHAR(1) [not null, note: '이메일 검증 여부 (Y/N)']
+    hand_phone VARCHAR(20) [note: '휴대폰 (평문)']
+    hand_phone_enc VARCHAR(100) [note: '휴대폰 (암호화)']
+    hand_phone_hash VARCHAR(65) [note: '휴대폰 해시 (검색용)']
+    phone_vf_yn VARCHAR(1) [not null, note: '휴대폰 검증 여부 (Y/N)']
+    user_gender VARCHAR(1) [note: '성별 (M/F/...)']
+    birth_day VARCHAR(30) [note: '생년월일']
+    personal_email VARCHAR(200) [note: '개인 이메일 (평문)']
+    personal_email_enc VARCHAR(500) [note: '개인 이메일 (암호화)']
+    personal_email_hash VARCHAR(65) [note: '개인 이메일 해시']
+    home_phone VARCHAR(20) [note: '자택 전화 (평문)']
+    home_phone_enc VARCHAR(100) [note: '자택 전화 (암호화)']
+    home_phone_hash VARCHAR(65) [note: '자택 전화 해시']
+    position_oid VARCHAR(50) [note: '직급 OID (cross-domain, Ref 미생성)']
+    grade_oid VARCHAR(50) [note: '직렬/등급 OID (cross-domain, Ref 미생성)']
+    duty_oid VARCHAR(50) [note: '직무 OID (cross-domain, Ref 미생성)']
+    user_picture VARCHAR(250) [note: '프로필 사진 URL']
+    user_locale VARCHAR(10) [note: '사용자 로케일 (ko_KR, en_US 등)']
+    user_note VARCHAR(250) [note: '설명']
+    sync_yn VARCHAR(1) [note: '동기화 여부/직접입력 (Y/N)']
+    sync_source VARCHAR(20) [note: '동기화 원본']
+    del_user_id VARCHAR(50) [note: '삭제 처리한 user_id (감사 추적)']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [note: '입력시간']
+    update_time BIGINT [note: '수정시간']
+    delete_time BIGINT [note: '삭제시간']
+
+    Indexes {
+        (user_id) [unique, name: 'uk_now_hr_user_comp_user_id']
+        (user_email_hash) [unique, name: 'uk_now_hr_user_comp_email_hash']
+        (hand_phone_hash) [name: 'idx_now_hr_user_comp_hand_phone_hash']
+        (dept_oid, item_status, user_name) [name: 'idx_now_hr_user_comp_dept_use_name']
+        (user_status, item_status) [name: 'idx_now_hr_user_comp_status_use']
+        (item_status, user_name) [name: 'idx_now_hr_user_comp_use_name']
+    }
+
+    Note: 'HR 사용자 기본 정보'
+}
+
+
+// -----------------------------------------------------------------------------
+// 5. now_hr_user_meta - 사용자 확장 메타
+// -----------------------------------------------------------------------------
+Table now_hr_user_meta {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    user_oid VARCHAR(50) [not null, note: '사용자 OID (now_hr_user 참조)']
+    meta_type VARCHAR(50) [not null, note: '메타 타입']
+    meta_value VARCHAR(4000) [not null, note: '메타 값']
+    meta_name VARCHAR(250) [not null, note: '메타 표시 명']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [note: '입력시간']
+    update_time BIGINT [note: '수정시간']
+    delete_time BIGINT [note: '삭제시간']
+
+    Indexes {
+        user_oid [name: 'idx_now_hr_user_meta_user_oid']
+        (user_oid, meta_type, item_status) [name: 'idx_now_hr_user_meta_user_type_use']
+        (meta_type, meta_value, item_status) [name: 'idx_now_hr_user_meta_type_value_use']
+    }
+
+    Note: '사용자 확장 메타 정보 (키-값)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 6. 외래 키 / 연관 관계 정의 (FK Relationships)
+// -----------------------------------------------------------------------------
+
+// 그룹 트리 구조 셀프 참조
+Ref: now_hr_group.parent_oid > now_hr_group.oid [update: no action, delete: no action]
+
+// 그룹 메타 → 그룹 매핑
+Ref: now_hr_group_meta.group_oid > now_hr_group.oid [update: no action, delete: no action]
+
+// 그룹 사용자 매핑 → 그룹
+Ref: now_hr_group_user.group_oid > now_hr_group.oid [update: no action, delete: no action]
+
+// 그룹 사용자 매핑 → 사용자
+Ref: now_hr_group_user.user_oid > now_hr_user.oid [update: no action, delete: no action]
+
+// 사용자 메타 → 사용자
+Ref: now_hr_user_meta.user_oid > now_hr_user.oid [update: no action, delete: no action]
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-06-01 | admin  | 최초 작성                                                          |
+// | 1.1  | 2026-10-20 | AI     | 헤더 표준 형식 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | AbstractEntity/AbstractEditEntity/AbstractTreeEntity 상속 컬럼 검증  |
+// |      |            |        | 인덱스 이름 오타 정정: uk_now_hr_group_sort_order) → uk_now_hr_group_sort_order |
+// |      |            |        | 컬럼 note 보강 (PK/외부 참조/cross-domain Ref 미생성 등)             |
+// |1.2   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    | 
+// =============================================================================

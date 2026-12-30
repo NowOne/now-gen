@@ -1,0 +1,5 @@
+dependencies {
+    // 테스트 소스 세트는 main 설정을 상속하지 않으므로 Lombok(테스트 픽스처용 @SuperBuilder)을 명시한다.
+    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+}

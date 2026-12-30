@@ -1,0 +1,300 @@
+{
+  "validationCommand": "pwsh -NoProfile -File aiworks/draft/onto/typedb-validation/Start-IsolatedTypeDb.ps1 -Recover -StopUnresponsive",
+  "commandExitCode": 0,
+  "staticValidation": "PowerShell Parser PASS; scoped git diff --check exit 0",
+  "preservationOutcome": "서버가 정상 응답하여 종료·백업·재기동을 수행하지 않음. 기존 PID와 데이터·로그 보존.",
+  "mode": "recovery",
+  "passed": true,
+  "attempts": 1,
+  "sourceHash": "2FFD83D9331CC9F73869F45A1EA84F034785FC8BC532B38F8F7295FB11A8E632",
+  "previousPid": 21248,
+  "probeRegime": "unauthenticated GET /v1/version once, timeout 5 seconds, no redirect/proxy",
+  "probeStatus": 200,
+  "probeOutcome": "responsive-preserved",
+  "pid": 21248,
+  "startedUtc": "2026-11-16T21:08:59.6497165Z",
+  "logs": "기존 로그 보존",
+  "listeners": [
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 18000,
+      "OwningProcess": 21248
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 11729,
+      "OwningProcess": 21248
+    }
+  ],
+  "functionCount": 0,
+  "snapshot": [
+    {
+      "type": "account",
+      "count": 6,
+      "ids": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6"
+      ],
+      "passed": true
+    },
+    {
+      "type": "workforce-user",
+      "count": 6,
+      "ids": [
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5",
+        "U6"
+      ],
+      "passed": true
+    },
+    {
+      "type": "organization",
+      "count": 6,
+      "ids": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "passed": true
+    },
+    {
+      "type": "document",
+      "count": 6,
+      "ids": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ],
+      "passed": true
+    },
+    {
+      "type": "policy-version",
+      "count": 2,
+      "ids": [
+        "P-DESC-v1",
+        "P-DIRECT-v1"
+      ],
+      "passed": true
+    },
+    {
+      "type": "account-link",
+      "count": 6,
+      "ids": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
+      "passed": true
+    },
+    {
+      "type": "organization-hierarchy",
+      "count": 3,
+      "ids": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "passed": true
+    },
+    {
+      "type": "organization-membership",
+      "count": 8,
+      "ids": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8"
+      ],
+      "passed": true
+    },
+    {
+      "type": "document-responsibility",
+      "count": 6,
+      "ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "passed": true
+    },
+    {
+      "type": "policy-application",
+      "count": 5,
+      "ids": [
+        "AP1",
+        "AP2",
+        "AP3",
+        "AP4",
+        "AP6"
+      ],
+      "passed": true
+    },
+    {
+      "type": "read-denial",
+      "count": 1,
+      "ids": [
+        "B1"
+      ],
+      "passed": true
+    },
+    {
+      "type": "document-management",
+      "count": 1,
+      "ids": [
+        "G1"
+      ],
+      "passed": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_s1_20261116_r01/schema",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a59400cf-93bb-4332-8cfa-6c57886329ec/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    }
+  ]
+}

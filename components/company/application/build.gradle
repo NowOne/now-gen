@@ -1,0 +1,9 @@
+dependencies {
+    api project(":now-cm-cache")
+    api project(":now-cm-crypto")
+    api project(":now-cm-event")
+    api project(":now-corp-api")
+
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-tx:${springVersion}"
+}

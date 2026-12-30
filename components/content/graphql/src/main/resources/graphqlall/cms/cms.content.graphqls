@@ -1,0 +1,113 @@
+# ==========================================
+# 도메인: CmsContent
+# 설명: CmsContent
+# ==========================================
+
+type CmsContent{
+	oid: ID!
+    compOid: String
+    draftRevOid: String
+    liveRevOid: String
+    cntType: String
+    cntStatus: String
+    cntTitle: String
+    cntSummary: String
+    ownerUserOid: String
+    bodyFormat: String
+    cntBody: String
+    metaJson: String
+    seoTitle: String
+    seoDescription: String
+    canonicalUrl: String
+    robots: String
+    ogImageMediaOid: String
+    changeNote: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input CmsContentInput{
+    attachmentOid: String
+	oid: String
+    compOid: String
+    draftRevOid: String
+    liveRevOid: String
+    cntType: String
+    cntStatus: String
+    cntTitle: String
+    cntSummary: String
+    ownerUserOid: String
+    bodyFormat: String
+    cntBody: String
+    metaJson: String
+    seoTitle: String
+    seoDescription: String
+    canonicalUrl: String
+    robots: String
+    ogImageMediaOid: String
+    changeNote: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+type CmsContentResult {
+    list: [CmsContent]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 리뷰 요청 입력.
+# 리뷰 처리자와 이전·결과 상태는 서버가 현재 상태에서 계산하므로 이 입력에는 담지 않는다.
+input CmsContentReviewRequest {
+    cntOid: String!
+    feedback: String
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsContentQuery {
+    get(oid: String!): CmsContent
+    list(searchParam: SearchParam): [CmsContent]
+    listWithPage(searchParam: SearchParam): CmsContentResult
+    # 선택 분류에 연결된 콘텐츠를 페이지 조회한다.
+    listWithPageByTaxon(searchParam: SearchParam): CmsContentResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+    revisions(cntOid: String!): [CmsContentRevision]
+    reviews(cntOid: String!): [CmsContentReview]
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+# 저장 단위는 "메타 1건 + 새 리비전 1건" 이다. 리비전은 불변이므로 리비전 직접 쓰기
+# operation 을 두지 않는다. 콘텐츠 저장 경로(add/edit)에서만 리비전이 만들어진다.
+#
+# 리뷰 이력은 insert-only 이다. 리뷰 이력의 직접 쓰기 경로(cmsContentReview Mutation)는 두지
+# 않으며, 아래 3개 operation 과 그 상태 전이 안에서만 이력이 만들어진다.
+type CmsContentMutation {
+    restore(oid: String!, revisionOid: String!, draftRevOid: String!): CmsContent
+    add(input: CmsContentInput!): CmsContent
+    edit(input: CmsContentInput!): CmsContent
+    remove(oid: String!): CmsContent
+    submitReview(request: CmsContentReviewRequest!): CmsContent
+    approveReview(request: CmsContentReviewRequest!): CmsContent
+    rejectReview(request: CmsContentReviewRequest!): CmsContent
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsContent: CmsContentQuery
+}
+
+extend type Mutation {
+    cmsContent: CmsContentMutation
+}

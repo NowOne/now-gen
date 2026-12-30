@@ -1,0 +1,17 @@
+plugins {
+    id 'java-platform'
+    id 'maven-publish'
+}
+
+// BOM은 버전만 맞춘다. 소비자가 고른 라이브러리만 클래스패스에 들어간다.
+javaPlatform.allowDependencies()
+dependencies {
+    api platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    constraints {
+        platformLibraries.each { library -> api project(library.path) }
+    }
+}
+
+publishing.publications {
+    platformBom(MavenPublication) { from components.javaPlatform }
+}

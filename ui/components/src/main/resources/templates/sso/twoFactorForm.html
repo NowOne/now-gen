@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>SSO Server Two Factor Form</title>
+</head>
+
+<body>
+<div layout:fragment="content" th:remove="tag">
+    <div class="card border-warning" >
+        <div class="card-header bg-warning text-white">
+            SSO Server Two Factor
+        </div>
+        <div class="card-body">
+		    <form class="form-signin" id="two-factor-form" th:action="@{${actionUrl}}" method="POST">
+		        <input th:if="${publicKey}" type="hidden" th:value="*{publicKey}" id="public-key" >
+		        <input th:if="${publicKey}" type="hidden" name="encsymka" id="input-encsymka" >
+		        <div class="col-auto mb-3">
+			        <label class="sr-only" for="inlineFormInputGroup">Value</label>
+			        <div class="input-group ">
+			            <div class="input-group-prepend">
+			              <div class="input-group-text"></div>
+			            </div>
+			            <input type="text" name="tf_val"  id="input-tf_val" class="form-control" maxlength="100" placeholder="Value" required autofocus>
+			            <input th:if="${publicKey}" type="hidden" name="tf_val_enc" id="input-tf_val-enc" >
+			        </div>
+			    </div>
+
+		        <input type="hidden" name="c_r_t" th:value="*{c_r_t}" id="c_r_t" class="form-control" >
+
+		        <div class="col-auto mb-2">
+		            <button class="btn btn-lg btn-danger btn-block" type="submit">GO</button>
+		        </div>
+		        <div th:if="${error}" class="alert alert-danger" role="alert">
+		            <span th:text="${error_description}"></span> -
+		            <span th:text="${error}"></span>
+		        </div>
+
+		    </form>
+         </div>
+    </div>
+</div>
+</body>
+</html>
+

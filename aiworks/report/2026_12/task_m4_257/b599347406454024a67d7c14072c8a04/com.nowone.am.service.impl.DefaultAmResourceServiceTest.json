@@ -1,0 +1,19 @@
+{
+  "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+  "tree": "clean",
+  "run_id": "b599347406454024a67d7c14072c8a04",
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 1
+  },
+  "cases": [
+    {
+      "name": "add_shouldInvalidateAllAuthorityCaches()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "a00f912f7ea99f6ab67a4d0e36a303a941c80ae9e2175ff19f0e8d1f274dbbc7"
+}

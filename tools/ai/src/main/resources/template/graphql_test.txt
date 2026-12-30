@@ -1,0 +1,104 @@
+query get${entityName}(${varIdList}) {
+  ${varEntityName} {
+    item: get(${varIdList2}) {
+      ${attrList}
+    }
+  }
+}
+
+{
+  ${idValueList}
+}
+
+mutation add${entityName}($input: ${entityName}Input!) {
+  ${varEntityName} {
+    item: add(input: $input) {
+      ${attrList}
+    }
+  }
+}
+
+{
+  "input": {
+    ${allValueList}
+  }
+}
+
+mutation edit${entityName}($input: ${entityName}Input!) {
+  ${varEntityName} {
+    item: edit(input: $input) {
+      ${attrList}
+    }
+  }
+}
+
+{
+  "input": {
+    ${allValueList}
+  }
+}
+
+query list${entityName}($searchParam: SearchParam) {
+  ${varEntityName} {
+    list: list(searchParam: $searchParam) {
+      ${attrList}
+    }
+  }
+}
+
+{
+  "searchParam": {"needPage": true, "page": 0, "size": 10}
+}
+
+query listWithPage${entityName}($searchParam: SearchParam) {
+  ${varEntityName} {
+    result: listWithPage(searchParam: $searchParam) {
+      list {
+        ${attrList}
+      }
+      totalCount
+      size
+      page
+    }
+  }
+}
+
+{
+  "searchParam": {"needPage": true, "page": 0, "size": 10}
+}
+
+query count${entityName}($searchParam: SearchParam) {
+  ${varEntityName} {
+    length: count(searchParam: $searchParam)
+  }
+}
+
+{
+  "searchParam": {"needPage": true, "page": 0, "size": 10}
+}
+
+query countAll${entityName} {
+  ${varEntityName} {
+    length: countAll
+  }
+}
+
+mutation remove${entityName}(${varIdList}) {
+  ${varEntityName} {
+    item: remove(${varIdList2}) {
+      ${attrList}
+    }
+  }
+}
+
+{
+  ${idValueList}
+}
+
+mutation alive {
+  result: alive
+}
+
+query isAlive {
+  result: isAlive
+}

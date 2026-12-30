@@ -1,0 +1,14 @@
+// 단일 호출에서 실제 패키징 결과와 검사 대상이 동일한지 확인한다.
+gradle.projectsEvaluated {
+    def admin = gradle.rootProject.project(':now-admin-mvc-server')
+    def archive = admin.tasks.named('bootJar')
+    admin.tasks.named('test').configure {
+        dependsOn archive
+        doFirst {
+            def jar = archive.get().archiveFile.get().asFile.canonicalFile
+            if (jar != new File(System.getenv('NOWJS_TEST_JAR')).canonicalFile || !jar.isFile()) {
+                throw new GradleException("NOWJS_TEST_JAR mismatch: " + jar)
+            }
+        }
+    }
+}

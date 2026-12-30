@@ -1,0 +1,49 @@
+body {
+  background: #f5f7fc;
+  color: #18263b;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+.login-box,
+.register-box {
+  width: min(360px, 80vw);
+  padding: 36px;
+  background: white;
+  border: 1px solid #e1e6ed;
+  border-radius: 18px;
+  box-shadow: 0 12px 65px #192f5010;
+}
+.login-logo {
+  font-size: 24px;
+}
+.form-control,
+button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #d3dbe9;
+  margin-bottom: 12px;
+  font: inherit;
+}
+button[type='submit'] {
+  background: #2455ce;
+  color: white;
+  margin-top: 20px;
+  font-weight: 650;
+}
+.lang-btn {
+  width: auto;
+  cursor: pointer;
+}
+.alert {
+  color: #a33;
+}
+.d-none {
+  display: none;
+}

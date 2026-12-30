@@ -1,0 +1,930 @@
+# =============================================================================
+# TypeDB Ontology Functions
+# Target: TypeDB CE 3.15.0
+#
+# 설계 원칙
+#   1. 속성값 반환 시 let으로 값 변수에 변환한다.
+#   2. 함수 호출은 let ... in function(...)을 사용한다.
+#   3. 객체 동일성은 is로 비교한다.
+#   4. 유효기간은 UTC [start-time, end-time)이다.
+#   5. active=false는 제외한다.
+#   6. 비활성 조직/리소스는 상속 경로를 차단한다.
+#   7. Company와 Group은 Organization 계층을 공유한다.
+#   8. Employment 자체는 READ 권한을 부여하지 않는다.
+#   9. Resource Responsibility는 READ 권한을 부여하지 않는다.
+#  10. READ ALLOW/DENY 후보만 계산한다.
+#  11. 최종 인가·관리·감사 함수는 정의하지 않는다.
+#  12. 계층 탐색은 최대 3단계이다.
+#
+# 주의
+#   - 현재 SSOT 스키마를 기준으로 작성했다.
+#   - 전체 함수의 TypeDB 서버 컴파일 검증은 아직 수행하지 않았다.
+# =============================================================================
+
+define
+
+# =============================================================================
+# 1. 공통 유효성
+# =============================================================================
+
+fun live-principals($t: datetime) -> { principal }:
+match
+    $lp_x isa principal,
+        has active true,
+        has start-time $lp_start;
+    $lp_start <= $t;
+    {
+        not { $lp_x has end-time $lp_absent_end; };
+    }
+    or {
+        $lp_x has end-time $lp_end;
+        $t < $lp_end;
+    };
+return { $lp_x };
+
+
+fun live-relations($t: datetime) -> { base-relation }:
+match
+    $lr_x isa base-relation,
+        has active true,
+        has start-time $lr_start;
+    $lr_start <= $t;
+    {
+        not { $lr_x has end-time $lr_absent_end; };
+    }
+    or {
+        $lr_x has end-time $lr_end;
+        $t < $lr_end;
+    };
+return { $lr_x };
+
+
+fun live-resources($t: datetime) -> { resource }:
+match
+    $lres_x isa resource,
+        has active true,
+        has start-time $lres_start;
+    $lres_start <= $t;
+    {
+        not { $lres_x has end-time $lres_absent_end; };
+    }
+    or {
+        $lres_x has end-time $lres_end;
+        $t < $lres_end;
+    };
+return { $lres_x };
+
+
+fun live-organizations($t: datetime) -> { organization }:
+match
+    $lo_x isa organization,
+        has active true,
+        has start-time $lo_start;
+    $lo_start <= $t;
+    {
+        not { $lo_x has end-time $lo_absent_end; };
+    }
+    or {
+        $lo_x has end-time $lo_end;
+        $t < $lo_end;
+    };
+return { $lo_x };
+
+
+fun live-persons($t: datetime) -> { person }:
+match
+    $lper_x isa person,
+        has active true,
+        has start-time $lper_start;
+    $lper_start <= $t;
+    {
+        not { $lper_x has end-time $lper_absent_end; };
+    }
+    or {
+        $lper_x has end-time $lper_end;
+        $t < $lper_end;
+    };
+return { $lper_x };
+
+
+fun live-access-policies($t: datetime) -> { access-policy }:
+match
+    $lap_x isa access-policy,
+        has active true,
+        has start-time $lap_start;
+    $lap_start <= $t;
+    {
+        not { $lap_x has end-time $lap_absent_end; };
+    }
+    or {
+        $lap_x has end-time $lap_end;
+        $t < $lap_end;
+    };
+return { $lap_x };
+
+
+# =============================================================================
+# 2. Affiliation
+# =============================================================================
+
+# Person -> Company
+# 반환: Affiliation OID, Company OID
+
+fun active-affiliations(
+    $person: string,
+    $t: datetime
+) -> { string, string }:
+match
+    $aa_p isa person, has oid == $person;
+    let $aa_live_p in live-persons($t);
+    $aa_p is $aa_live_p;
+
+    $aa_a isa affiliation,
+        links (person: $aa_p, company: $aa_o),
+        has oid $aa_aid_attribute;
+
+    let $aa_live_a in live-relations($t);
+    $aa_a is $aa_live_a;
+
+    $aa_o isa company, has oid $aa_org_attribute;
+    let $aa_live_o in live-organizations($t);
+    $aa_o is $aa_live_o;
+
+    let $aa_aid = $aa_aid_attribute;
+    let $aa_org = $aa_org_attribute;
+return { $aa_aid, $aa_org };
+
+
+# Person -> Company, Employment만 조회
+
+fun active-employments(
+    $person: string,
+    $t: datetime
+) -> { string, string }:
+match
+    $ae_p isa person, has oid == $person;
+    let $ae_live_p in live-persons($t);
+    $ae_p is $ae_live_p;
+
+    $ae_a isa employment,
+        links (person: $ae_p, company: $ae_o),
+        has oid $ae_aid_attribute;
+
+    let $ae_live_a in live-relations($t);
+    $ae_a is $ae_live_a;
+
+    $ae_o isa company, has oid $ae_org_attribute;
+    let $ae_live_o in live-organizations($t);
+    $ae_o is $ae_live_o;
+
+    let $ae_aid = $ae_aid_attribute;
+    let $ae_org = $ae_org_attribute;
+return { $ae_aid, $ae_org };
+
+
+# Person -> Company, Advisory Engagement만 조회
+
+fun active-advisories(
+    $person: string,
+    $t: datetime
+) -> { string, string }:
+match
+    $av_p isa person, has oid == $person;
+    let $av_live_p in live-persons($t);
+    $av_p is $av_live_p;
+
+    $av_a isa advisory-engagement,
+        links (person: $av_p, company: $av_o),
+        has oid $av_aid_attribute;
+
+    let $av_live_a in live-relations($t);
+    $av_a is $av_live_a;
+
+    $av_o isa company, has oid $av_org_attribute;
+    let $av_live_o in live-organizations($t);
+    $av_o is $av_live_o;
+
+    let $av_aid = $av_aid_attribute;
+    let $av_org = $av_org_attribute;
+return { $av_aid, $av_org };
+
+
+# 유효한 Employment를 가진 Person
+# 반환: Person OID, Employment OID
+
+fun workforce-users($t: datetime) -> { string, string }:
+match
+    $wu_p isa person, has oid $wu_pid_attribute;
+    let $wu_live_p in live-persons($t);
+    $wu_p is $wu_live_p;
+
+    $wu_a isa employment,
+        links (person: $wu_p, company: $wu_c),
+        has oid $wu_aid_attribute;
+
+    let $wu_live_a in live-relations($t);
+    $wu_a is $wu_live_a;
+
+    $wu_c isa company;
+    let $wu_live_c in live-organizations($t);
+    $wu_c is $wu_live_c;
+
+    let $wu_pid = $wu_pid_attribute;
+    let $wu_aid = $wu_aid_attribute;
+return { $wu_pid, $wu_aid };
+
+
+# =============================================================================
+# 3. Organization Membership
+# =============================================================================
+
+# Person -> Group
+# 반환: Membership OID, Group OID, Group Kind, Membership Kind
+
+fun active-memberships(
+    $person: string,
+    $t: datetime
+) -> { string, string, string, string }:
+match
+    $am_p isa person, has oid == $person;
+    let $am_live_p in live-persons($t);
+    $am_p is $am_live_p;
+
+    $am_g isa group,
+        has oid $am_gid_attribute,
+        has group-kind $am_group_kind_attribute;
+
+    let $am_live_g in live-organizations($t);
+    $am_g is $am_live_g;
+
+    $am_m isa organization-membership,
+        links (member: $am_p, group: $am_g),
+        has oid $am_mid_attribute,
+        has membership-kind $am_member_kind_attribute;
+
+    let $am_live_m in live-relations($t);
+    $am_m is $am_live_m;
+
+    let $am_mid = $am_mid_attribute;
+    let $am_gid = $am_gid_attribute;
+    let $am_group_kind = $am_group_kind_attribute;
+    let $am_member_kind = $am_member_kind_attribute;
+return {
+    $am_mid,
+    $am_gid,
+    $am_group_kind,
+    $am_member_kind
+};
+
+
+# 유효한 Employment가 존재하는 Person의 Group 소속
+#
+# 현재 스키마에서는 Membership과 Employment가 직접 연결되지 않는다.
+# 따라서 동일 Company 소속 여부는 보장하지 않는다.
+
+fun active-employment-memberships(
+    $person: string,
+    $t: datetime
+) -> { string, string, string, string }:
+match
+    let $aem_eid, $aem_cid
+        in active-employments($person, $t);
+
+    let $aem_mid, $aem_gid, $aem_group_kind, $aem_member_kind
+        in active-memberships($person, $t);
+return {
+    $aem_mid,
+    $aem_gid,
+    $aem_group_kind,
+    $aem_member_kind
+};
+
+
+# =============================================================================
+# 4. Organization Hierarchy
+# =============================================================================
+
+# 관계 자체만 유효한 Organization 계층
+# 비활성 Organization도 포함될 수 있다.
+
+fun raw-organization-edges(
+    $t: datetime
+) -> { organization, organization, organization-hierarchy }:
+match
+    $roe_h isa organization-hierarchy,
+        links (parent: $roe_p, child: $roe_c);
+
+    let $roe_live_h in live-relations($t);
+    $roe_h is $roe_live_h;
+
+    $roe_p isa organization;
+    $roe_c isa organization;
+return { $roe_p, $roe_c, $roe_h };
+
+
+# 부모·자식·관계가 모두 유효한 계층
+
+fun organization-edges(
+    $t: datetime
+) -> { organization, organization, organization-hierarchy }:
+match
+    let $oe_p, $oe_c, $oe_h
+        in raw-organization-edges($t);
+
+    let $oe_live_p in live-organizations($t);
+    $oe_p is $oe_live_p;
+
+    let $oe_live_c in live-organizations($t);
+    $oe_c is $oe_live_c;
+return { $oe_p, $oe_c, $oe_h };
+
+
+# 직접 하위 Organization
+
+fun organization-children(
+    $parent: organization,
+    $t: datetime
+) -> { organization }:
+match
+    let $oc_p, $oc_c, $oc_h
+        in organization-edges($t);
+
+    $oc_p is $parent;
+return { $oc_c };
+
+
+# 무결성 검사용 도달성
+# 비활성 Organization을 포함한 경로
+# 최대 3단계
+
+fun organization-reachable(
+    $root: organization,
+    $t: datetime
+) -> { string }:
+match
+    {
+        let $or_p1, $or_l1, $or_h1
+            in raw-organization-edges($t);
+
+        $or_p1 is $root;
+        $or_l1 has oid $or_id_attribute;
+    }
+    or {
+        let $or_p2a, $or_b2_l1, $or_h2a
+            in raw-organization-edges($t);
+
+        $or_p2a is $root;
+
+        let $or_p2b, $or_b2_l2, $or_h2b
+            in raw-organization-edges($t);
+
+        $or_p2b is $or_b2_l1;
+        $or_b2_l2 has oid $or_id_attribute;
+    }
+    or {
+        let $or_p3a, $or_b3_l1, $or_h3a
+            in raw-organization-edges($t);
+
+        $or_p3a is $root;
+
+        let $or_p3b, $or_b3_l2, $or_h3b
+            in raw-organization-edges($t);
+
+        $or_p3b is $or_b3_l1;
+
+        let $or_p3c, $or_b3_l3, $or_h3c
+            in raw-organization-edges($t);
+
+        $or_p3c is $or_b3_l2;
+        $or_b3_l3 has oid $or_id_attribute;
+    };
+
+    let $or_id = $or_id_attribute;
+return { $or_id };
+
+
+# 활성 Organization 하위 탐색
+# 중간에 비활성 조직이 있으면 경로가 차단된다.
+# 최대 3단계
+
+fun active-organization-descendants(
+    $root: organization,
+    $t: datetime
+) -> { string }:
+match
+    let $aod_live_root in live-organizations($t);
+    $root is $aod_live_root;
+
+    {
+        let $aod_l1
+            in organization-children($root, $t);
+
+        $aod_l1 has oid $aod_id_attribute;
+    }
+    or {
+        let $aod_b2_l1
+            in organization-children($root, $t);
+
+        let $aod_b2_l2
+            in organization-children($aod_b2_l1, $t);
+
+        $aod_b2_l2 has oid $aod_id_attribute;
+    }
+    or {
+        let $aod_b3_l1
+            in organization-children($root, $t);
+
+        let $aod_b3_l2
+            in organization-children($aod_b3_l1, $t);
+
+        let $aod_b3_l3
+            in organization-children($aod_b3_l2, $t);
+
+        $aod_b3_l3 has oid $aod_id_attribute;
+    };
+
+    let $aod_id = $aod_id_attribute;
+return { $aod_id };
+
+
+# Organization OID 기준 활성 하위 조직 조회
+
+fun active-descendants(
+    $root-id: string,
+    $t: datetime
+) -> { string }:
+match
+    $ad_root isa organization, has oid == $root-id;
+
+    let $ad_descendant
+        in active-organization-descendants($ad_root, $t);
+return { $ad_descendant };
+
+
+# Group -> Group 활성 계층
+
+fun active-group-edges(
+    $t: datetime
+) -> { group, group, organization-hierarchy }:
+match
+    let $age_p, $age_c, $age_h
+        in organization-edges($t);
+
+    $age_p isa group;
+    $age_c isa group;
+return { $age_p, $age_c, $age_h };
+
+
+fun group-children(
+    $parent: group,
+    $t: datetime
+) -> { group }:
+match
+    let $gc_p, $gc_c, $gc_h
+        in active-group-edges($t);
+
+    $gc_p is $parent;
+return { $gc_c };
+
+
+# Group -> Group 하위 탐색
+# 최대 3단계
+
+fun active-group-descendants(
+    $root: group,
+    $t: datetime
+) -> { string }:
+match
+    let $agd_live_root in live-organizations($t);
+    $root is $agd_live_root;
+
+    {
+        let $agd_l1 in group-children($root, $t);
+        $agd_l1 has oid $agd_id_attribute;
+    }
+    or {
+        let $agd_b2_l1 in group-children($root, $t);
+        let $agd_b2_l2 in group-children($agd_b2_l1, $t);
+        $agd_b2_l2 has oid $agd_id_attribute;
+    }
+    or {
+        let $agd_b3_l1 in group-children($root, $t);
+        let $agd_b3_l2 in group-children($agd_b3_l1, $t);
+        let $agd_b3_l3 in group-children($agd_b3_l2, $t);
+        $agd_b3_l3 has oid $agd_id_attribute;
+    };
+
+    let $agd_id = $agd_id_attribute;
+return { $agd_id };
+
+
+# =============================================================================
+# 5. Resource Hierarchy
+# =============================================================================
+
+fun resource-edges(
+    $t: datetime
+) -> { resource, resource, resource-hierarchy }:
+match
+    $re_h isa resource-hierarchy,
+        links (parent: $re_p, child: $re_c);
+
+    let $re_live_h in live-relations($t);
+    $re_h is $re_live_h;
+
+    $re_p isa resource;
+    $re_c isa resource;
+
+    let $re_live_p in live-resources($t);
+    $re_p is $re_live_p;
+
+    let $re_live_c in live-resources($t);
+    $re_c is $re_live_c;
+return { $re_p, $re_c, $re_h };
+
+
+fun resource-children(
+    $parent: resource,
+    $t: datetime
+) -> { resource }:
+match
+    let $rch_p, $rch_c, $rch_h
+        in resource-edges($t);
+
+    $rch_p is $parent;
+return { $rch_c };
+
+
+# Resource 계층 최대 3단계
+
+fun resource-reachable(
+    $root: resource,
+    $t: datetime
+) -> { string }:
+match
+    let $rrc_live_root in live-resources($t);
+    $root is $rrc_live_root;
+
+    {
+        let $rrc_l1 in resource-children($root, $t);
+        $rrc_l1 has oid $rrc_id_attribute;
+    }
+    or {
+        let $rrc_b2_l1 in resource-children($root, $t);
+        let $rrc_b2_l2 in resource-children($rrc_b2_l1, $t);
+        $rrc_b2_l2 has oid $rrc_id_attribute;
+    }
+    or {
+        let $rrc_b3_l1 in resource-children($root, $t);
+        let $rrc_b3_l2 in resource-children($rrc_b3_l1, $t);
+        let $rrc_b3_l3 in resource-children($rrc_b3_l2, $t);
+        $rrc_b3_l3 has oid $rrc_id_attribute;
+    };
+
+    let $rrc_id = $rrc_id_attribute;
+return { $rrc_id };
+
+
+fun resource-descendants-of(
+    $root: resource,
+    $t: datetime
+) -> { string }:
+match
+    let $rdo in resource-reachable($root, $t);
+return { $rdo };
+
+
+fun resource-descendants(
+    $root-id: string,
+    $t: datetime
+) -> { string }:
+match
+    $rd_root isa resource, has oid == $root-id;
+
+    let $rd_descendant
+        in resource-descendants-of($rd_root, $t);
+return { $rd_descendant };
+
+
+# =============================================================================
+# 6. Resource Responsibility
+#
+# Principal -> Resource
+# READ 권한과 독립적이다.
+# =============================================================================
+
+fun resource-responsibilities(
+    $resource: string,
+    $t: datetime
+) -> { string, string }:
+match
+    $rr_d isa resource, has oid == $resource;
+
+    let $rr_live_d in live-resources($t);
+    $rr_d is $rr_live_d;
+
+    $rr_r isa resource-responsibility,
+        links (responsible: $rr_p, resource: $rr_d),
+        has oid $rr_rid_attribute;
+
+    let $rr_live_r in live-relations($t);
+    $rr_r is $rr_live_r;
+
+    $rr_p isa principal, has oid $rr_pid_attribute;
+
+    let $rr_live_p in live-principals($t);
+    $rr_p is $rr_live_p;
+
+    let $rr_rid = $rr_rid_attribute;
+    let $rr_pid = $rr_pid_attribute;
+return { $rr_rid, $rr_pid };
+
+
+# =============================================================================
+# 7. Access Policy
+# =============================================================================
+
+# Resource에 직접 적용된 READ 정책
+# 반환: Application OID, Policy OID, Effect
+
+fun read-policies(
+    $resource: string,
+    $t: datetime
+) -> { string, string, string }:
+match
+    $rp_r isa resource, has oid == $resource;
+
+    let $rp_live_r in live-resources($t);
+    $rp_r is $rp_live_r;
+
+    $rp_p isa access-policy,
+        has action "READ",
+        has oid $rp_pid_attribute,
+        has access-effect $rp_effect_attribute;
+
+    let $rp_live_p in live-access-policies($t);
+    $rp_p is $rp_live_p;
+
+    $rp_ap isa policy-application,
+        links (policy: $rp_p, resource: $rp_r),
+        has oid $rp_apid_attribute;
+
+    let $rp_live_ap in live-relations($t);
+    $rp_ap is $rp_live_ap;
+
+    let $rp_apid = $rp_apid_attribute;
+    let $rp_pid = $rp_pid_attribute;
+    let $rp_effect = $rp_effect_attribute;
+return { $rp_apid, $rp_pid, $rp_effect };
+
+
+# Policy Application의 include-descendants 조회
+# 속성이 없으면 결과 없음
+
+fun read-policy-include-descendants(
+    $application: string,
+    $t: datetime
+) -> { boolean }:
+match
+    $rpid_ap isa policy-application,
+        has oid == $application,
+        has include-descendants $rpid_include_attribute;
+
+    let $rpid_live_ap in live-relations($t);
+    $rpid_ap is $rpid_live_ap;
+
+    let $rpid_include = $rpid_include_attribute;
+return { $rpid_include };
+
+
+# Policy Assignment의 include-descendants 조회
+
+fun assignment-include-descendants(
+    $assignment: string,
+    $t: datetime
+) -> { boolean }:
+match
+    $aid_pa isa policy-assignment,
+        has oid == $assignment,
+        has include-descendants $aid_include_attribute;
+
+    let $aid_live_pa in live-relations($t);
+    $aid_pa is $aid_live_pa;
+
+    let $aid_include = $aid_include_attribute;
+return { $aid_include };
+
+
+# =============================================================================
+# 8. Policy Subject Candidates
+#
+# Person에게 적용 가능한 Policy Assignment 후보
+#
+# 1. Person 직접 할당
+# 2. 직접 소속 Group 할당
+# 3. 상위 Organization 할당(include-descendants=true)
+#
+# 반환: Assignment OID, Policy OID
+# =============================================================================
+
+fun policy-subject-candidates(
+    $person: string,
+    $t: datetime
+) -> { string, string }:
+match
+    $psc_p isa person, has oid == $person;
+
+    let $psc_live_p in live-persons($t);
+    $psc_p is $psc_live_p;
+
+    $psc_policy isa access-policy,
+        has oid $psc_pid_attribute;
+
+    let $psc_live_policy in live-access-policies($t);
+    $psc_policy is $psc_live_policy;
+
+    $psc_assignment isa policy-assignment,
+        links (policy: $psc_policy, subject: $psc_subject),
+        has oid $psc_aid_attribute;
+
+    let $psc_live_assignment in live-relations($t);
+    $psc_assignment is $psc_live_assignment;
+
+    $psc_subject isa principal;
+
+    let $psc_live_subject in live-principals($t);
+    $psc_subject is $psc_live_subject;
+
+    {
+        # Person 직접 할당
+        $psc_subject is $psc_p;
+    }
+    or {
+        # 직접 소속 Group
+        $psc_subject isa group;
+
+        let $psc_mid, $psc_gid, $psc_gkind, $psc_mkind
+            in active-memberships($person, $t);
+
+        $psc_subject has oid == $psc_gid;
+    }
+    or {
+        # 상위 Organization 정책 상속
+        $psc_subject isa organization;
+
+        $psc_assignment has include-descendants true;
+
+        $psc_subject has oid $psc_root_attribute;
+        let $psc_root = $psc_root_attribute;
+
+        let $psc_descendant
+            in active-descendants($psc_root, $t);
+
+        let $psc_dmid, $psc_dgid, $psc_dgkind, $psc_dmkind
+            in active-memberships($person, $t);
+
+        $psc_descendant == $psc_dgid;
+    };
+
+    let $psc_aid = $psc_aid_attribute;
+    let $psc_pid = $psc_pid_attribute;
+return { $psc_aid, $psc_pid };
+
+
+# =============================================================================
+# 9. Policy Resource Candidates
+#
+# 1. Resource 직접 적용
+# 2. 상위 Resource의 include-descendants=true 적용
+#
+# 반환: Application OID, Policy OID
+# =============================================================================
+
+fun policy-resource-candidates(
+    $resource: string,
+    $t: datetime
+) -> { string, string }:
+match
+    $prc_r isa resource, has oid == $resource;
+
+    let $prc_live_r in live-resources($t);
+    $prc_r is $prc_live_r;
+
+    $prc_policy isa access-policy,
+        has oid $prc_pid_attribute;
+
+    let $prc_live_policy in live-access-policies($t);
+    $prc_policy is $prc_live_policy;
+
+    $prc_application isa policy-application,
+        links (policy: $prc_policy, resource: $prc_target),
+        has oid $prc_apid_attribute;
+
+    let $prc_live_application in live-relations($t);
+    $prc_application is $prc_live_application;
+
+    $prc_target isa resource;
+
+    let $prc_live_target in live-resources($t);
+    $prc_target is $prc_live_target;
+
+    {
+        # 직접 적용
+        $prc_target is $prc_r;
+    }
+    or {
+        # 하위 Resource로 정책 상속
+        $prc_application has include-descendants true;
+
+        let $prc_descendant
+            in resource-reachable($prc_target, $t);
+
+        $prc_descendant == $resource;
+    };
+
+    let $prc_apid = $prc_apid_attribute;
+    let $prc_pid = $prc_pid_attribute;
+return { $prc_apid, $prc_pid };
+
+
+# =============================================================================
+# 10. READ ALLOW Candidates
+#
+# 정책 할당과 정책 적용을 결합한다.
+# 최종 ALLOW 여부는 판단하지 않는다.
+#
+# 반환:
+#   Assignment OID
+#   Application OID
+#   Policy OID
+# =============================================================================
+
+fun read-candidates(
+    $person: string,
+    $resource: string,
+    $t: datetime
+) -> { string, string, string }:
+match
+    let $rc_assignment, $rc_policy
+        in policy-subject-candidates($person, $t);
+
+    let $rc_application, $rc_resource_policy
+        in policy-resource-candidates($resource, $t);
+
+    $rc_policy == $rc_resource_policy;
+
+    $rc_p isa access-policy,
+        has oid == $rc_policy,
+        has action "READ",
+        has access-effect "ALLOW";
+
+    let $rc_live_p in live-access-policies($t);
+    $rc_p is $rc_live_p;
+return {
+    $rc_assignment,
+    $rc_application,
+    $rc_policy
+};
+
+
+# =============================================================================
+# 11. READ DENY Candidates
+#
+# DENY 우선 결합은 외부 검증기에서 수행한다.
+#
+# 반환:
+#   Assignment OID
+#   Application OID
+#   Policy OID
+# =============================================================================
+
+fun deny-candidates(
+    $person: string,
+    $resource: string,
+    $t: datetime
+) -> { string, string, string }:
+match
+    let $dc_assignment, $dc_policy
+        in policy-subject-candidates($person, $t);
+
+    let $dc_application, $dc_resource_policy
+        in policy-resource-candidates($resource, $t);
+
+    $dc_policy == $dc_resource_policy;
+
+    $dc_p isa access-policy,
+        has oid == $dc_policy,
+        has action "READ",
+        has access-effect "DENY";
+
+    let $dc_live_p in live-access-policies($t);
+    $dc_p is $dc_live_p;
+return {
+    $dc_assignment,
+    $dc_application,
+    $dc_policy
+};
+
+# =============================================================================
+# END
+# =============================================================================

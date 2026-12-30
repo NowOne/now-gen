@@ -1,0 +1,233 @@
+{
+  "stage": 2,
+  "kind": "parent-independent-readonly",
+  "passed": true,
+  "checks": [
+    {
+      "query": "match let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "template": "resolve-account",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ]
+    },
+    {
+      "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "template": "read-candidates",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O2",
+          "membership": "M1",
+          "path": "H1",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U1"
+        }
+      ]
+    },
+    {
+      "query": "match let $id = \"A2\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "template": "resolve-account",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": [
+        {
+          "link": "L2",
+          "user": "U2"
+        }
+      ]
+    },
+    {
+      "query": "match $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "template": "read-candidates",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O1",
+          "membership": "M3",
+          "path": "",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U2"
+        }
+      ]
+    },
+    {
+      "query": "match $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "template": "active-read-denials",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": [
+        {
+          "denial": "B1"
+        }
+      ]
+    },
+    {
+      "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $action = \"WRITE\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "template": "read-candidates",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": []
+    },
+    {
+      "query": "match let $id = \"A3\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "template": "resolve-account",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": [
+        {
+          "link": "L3",
+          "user": "U3"
+        }
+      ]
+    },
+    {
+      "query": "match $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "template": "management-candidates",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": [
+        {
+          "management": "G1"
+        }
+      ]
+    },
+    {
+      "query": "match $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "template": "management-candidates",
+      "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+      "actual": []
+    }
+  ],
+  "transaction": "c4e3739e-b679-4a92-8560-aa8951052784",
+  "closed": true,
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_s1_20261116_r01/schema",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c4e3739e-b679-4a92-8560-aa8951052784/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    }
+  ],
+  "hashes": {
+    "Start-IsolatedTypeDb.ps1": "2FFD83D9331CC9F73869F45A1EA84F034785FC8BC532B38F8F7295FB11A8E632",
+    "functions.tql": "3BD74572313C4B99C278171D41208CD6483D813DC4BC958DBD21E0FE498921ED",
+    "queries.json": "D8A74726BF60314DAA9538E1EB8F37A00A3EB4518D6DD205D2E725F932DBBC7A",
+    "TypeDbClient.ps1": "34F8AFEFA3043991898232235A199700DB6DB776C929E4E62E435926E93B2CD8"
+  },
+  "persistedFunctionNames": [
+    "active-descendants",
+    "active-memberships",
+    "active-read-denials",
+    "descendant-paths",
+    "management-candidates",
+    "read-candidates",
+    "read-policies",
+    "resolve-account",
+    "valid-organizations"
+  ],
+  "finalDecisionValidated": false
+}

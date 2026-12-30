@@ -1,0 +1,68 @@
+[입력 프롬프트]
+
+AGENTS.md
+ARCHITECTURE.md
+docs/
+├── design-docs/
+│   ├── index.md
+│   ├── core-beliefs.md
+│   └── ...
+├── exec-plans/
+│   ├── active/
+│   ├── completed/
+│   └── tech-debt-tracker.md
+├── generated/
+│   └── db-schema.md
+├── product-specs/
+│   ├── index.md
+│   ├── new-user-onboarding.md
+│   └── ...
+├── references/
+│   ├── design-system-reference-llms.txt
+│   ├── nixpacks-llms.txt
+│   ├── uv-llms.txt
+│   └── ...
+├── DESIGN.md
+├── FRONTEND.md
+├── PLANS.md
+├── PRODUCT_SENSE.md
+├── QUALITY_SCORE.md
+├── RELIABILITY.md
+└── SECURITY.md
+
+ulw: https://openai.com/ko-KR/index/harness-engineering/ url을 내용을 읽고 now-msa 프로젝트를 위한 harness 문서를 작성해줘.
+
+[AI 응답]
+docs/ai/harness-engineering.md 문서 작성
+
+[입력 프롬프트]
+ulw: 아래 폴더를 분석해서 js 아키텍쳐 구조 및 리펙토링 문서 작성
+now-cm-webui/src/main/resources/META-INF/resources/webjars/nowjs/2.0.0/base 
+
+[AI 응답]
+now-cm/now-cm-webui/.../nowjs/2.0.0/base를 실제 코드 기준으로 분석해서 docs/ai/nowjs-base-architecture-refactoring.md 문서를 작성했습니다. 문서에는 현재 구조를 js / gql / ui / info / pagejs 계층으로 정리하고, window.nowJS 전역 런타임, metadata-driven UI, GraphQL registry, 수동 destroyPage 패턴을 핵심 구조와 주요 리팩터링 포인트로 정리했습니다.
+수동 QA로 새 문서를 직접 읽어서, 분석 대상 경로·대표 파일(gql.cm.js, cm.datatables.js, cm.jstree.js, cms.content.ui.info.js, admin.cms.content.js)·리팩터링 우선순위가 문서에 반영된 것을 확인했습니다. 이번 작업은 문서 추가만 했고, 코드 변경은 하지 않았습니다.
+
+
+[task 실행 프로프트]
+aiworks/todos 에 있는 오늘의 할일을 처리해줘.
+AGENTS.md 있는 규칙및 절차 대로 처리.
+새로운 branch 생성하는 절차에 맞추어 시작
+
+[git commit ]
+관련 작업 내용을 Git 커밋 및 Squash까지 완료하여 히스토리 정리 진행
+
+/todaygit 명령어 정의
+git commit 순서
+관련 작업 내용을 Squash 한 후에 Git commit
+task 브랜치면 commit 후에 local/devel에 merge
+
+[2026 10 26일]
+
+cms 관련 모든 dbml 파일을 이용해서 기본 뼈대 소스를 생성했어.
+이제 부터 cms 솔루션 개발 할꺼야. 
+차근 차근 개발하기 위해서 github에 올릴 이슈를 생성해줘.
+-----
+- 자동으로 이슈 생성 73 ~ 84
+추천 진행 순서는 #73 → #74 → #75 → #77 → #76 → #78 → #79 → #80 → #81 → #82 → #83 → #84입니다. 
+

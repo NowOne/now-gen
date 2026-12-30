@@ -1,0 +1,21 @@
+dependencies {
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-tx:${springVersion}"
+    implementation "com.github.ben-manes.caffeine:caffeine:${caffeineVersion}"
+
+    implementation "com.google.code.gson:gson:${gsonVersion}"
+
+    implementation project(":now-cm-cache")
+    implementation project(":now-cm-passwd")
+    implementation project(":now-cm-validator")
+    implementation project(":now-cm-service")
+    implementation project(":now-cm-sns")
+
+    api project(':common')
+
+    api project(":now-corp-api")
+    api project(":now-ct-api")
+    api project(":now-hr-api")
+    api project(":now-login-api")
+    api project(":now-am-api")
+}

@@ -1,0 +1,591 @@
+// =============================================================================
+// now-cms 도메인 DBML 정의서 (현행화: 2026-11-07, v1.5)
+//
+// 도메인 책임:
+//   - 콘텐츠(CMS)의 메타+리비전+예약+라우팅+리뷰+웹훅+미디어참조+분류+게시판 관리.
+//   - 다국어 라우팅, 미리보기 토큰, 예약 발행 스케줄러, 외부 웹훅 전달.
+//   - 다른 도메인(now-corp 등)의 자원을 InterService를 통해 참조.
+//
+// 관련 문서:
+//   - Domain CONTEXT: now-cms/GLOSSARY.md
+//     · 01-Overview.md / 02-PRD.md / 03-Architecture.md / GLOSSARY.md / 04-Database-Design.md
+//
+// 13개 엔티티 (코드/Entity/DTO 매핑):
+//   1.  now_cms_cnt              ← CmsContentEntity             (콘텐츠 메타 + lifecycle anchor + tenant anchor)
+//   2.  now_cms_cnt_rev          ← CmsContentRevisionEntity     (콘텐츠 본문 리비전)
+//   3.  now_cms_cnt_pub_evt      ← CmsContentPubEventEntity     (예약 발행 이벤트, 단일축 pub_status)
+//   4.  now_cms_route            ← CmsRouteEntity               (다국어 URL 라우팅)
+//   5.  now_cms_preview_token    ← CmsPreviewTokenEntity        (미리보기 토큰)
+//   6.  now_cms_cnt_media_ref    ← CmsContentMediaRefEntity     (콘텐츠-미디어 참조)
+//   7.  now_cms_taxon            ← CmsTaxonEntity               (분류 체계 트리)
+//   8.  now_cms_cnt_taxon        ← CmsContentTaxonEntity        (콘텐츠-분류 매핑)
+//   9.  now_cms_webhook          ← CmsWebhookEntity             (웹훅 endpoint)
+//   10. now_cms_webhook_event    ← CmsWebhookEventEntity        (웹훅 전달 이벤트)
+//   11. now_cms_content_review   ← CmsContentReviewEntity       (콘텐츠 리뷰 이력)
+//   12. now_cms_board            ← CmsBoardEntity               (게시판 / 트리형 그룹)
+//   13. now_cms_cnt_board        ← CmsContentBoardEntity        (콘텐츠-게시판 N:M 매핑)
+//
+// 컨벤션:
+//   - 상태 모델은 "행 lifecycle (item_status)" + "도메인 워크플로우" 의 2축으로 통일:
+//     · item_status VARCHAR(20) NOT NULL DEFAULT 'ENABLED'
+//       (ENABLED | DISABLED | TRASHED | DELETED, now-cm 표준). 모든 row 가 보유.
+//     · 도메인 워크플로우는 해당 도메인에서만 단일 컬럼:
+//       - now_cms_cnt.cnt_status (DRAFT | REVIEW | PUBLISHED | ARCHIVED)
+//       - now_cms_cnt_pub_evt.pub_status (SCHEDULED | RUNNING | PUBLISHED | UNPUBLISHED | CANCELED | FAILED)
+//         ※ v1.4: 기존 pub_status+exec_status 두 축 → 단일 컬럼 6단계로 통합
+//       - now_cms_webhook_event.status (PENDING | DELIVERING | SUCCESS | FAILED) — 외부 시스템 합의 영향으로 별도 유지
+//     · use_yn(Y/N) 플래그는 더 이상 쓰지 않는다.
+//   - 공통 감사 컬럼은 AbstractEntity 7종 (item_status/delete_user/delete_time +
+//     insert_user/insert_time/update_user/update_time) 표준.
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - FK: 모든 Ref 에 update:no action, delete:no action 명시 (corp.dbml 정책과 동일).
+//
+// 외부 노출:
+//   - InterService: CmsContentModelInterService / CmsContentPubInterService /
+//     CmsRouteInterService / CmsTaxonInterService / CmsWebhookInterService /
+//     CmsPreviewInterService / CmsContentReviewInterService
+//     (다른 도메인은 InterService 를 통해서만 접근).
+//   - JPA Entity/Repository 직접 참조 금지.
+//
+// 약어 규칙:
+//   - cnt = content 의 도메인 약어 (now_cms_cnt_*, cnt_oid, cnt_type, cnt_status, ...).
+//   - rev = revision. 본문 리비전.
+//   - pub_evt = publish event. 예약 발행 이벤트.
+//   - taxon = taxonomy. 분류 체계.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_cms_cnt - 콘텐츠 메타 + lifecycle anchor + tenant anchor
+//    v1.4 변경: now_cms_cnt_head 와 1:1 분리를 통합. draft_rev_oid / live_rev_oid
+//    두 포인터를 본 테이블이 직접 보유. lifecycle anchor + tenant anchor 의 이중 책임을 단일 row 가 담당.
+// -----------------------------------------------------------------------------
+Table now_cms_cnt {
+    oid VARCHAR(50) [pk, note: '콘텐츠 OID (PK). 본 테이블이 lifecycle anchor + tenant anchor 의 이중 책임.']
+    draft_rev_oid VARCHAR(50) [note: '최신 작업 중인 리비전 OID (now_cms_cnt_rev 참조)']
+    live_rev_oid VARCHAR(50) [note: '현재 실제 서비스 중인 리비전 OID (now_cms_cnt_rev 참조)']
+
+    cnt_type VARCHAR(30) [not null, note: '콘텐츠 타입: PAGE / POST / DOC / ...']
+    cnt_status VARCHAR(20) [not null, default: 'DRAFT', note: '콘텐츠 워크플로우 상태: DRAFT / REVIEW / PUBLISHED / ARCHIVED']
+    cnt_title VARCHAR(250) [not null, note: '콘텐츠 제목']
+    cnt_summary VARCHAR(1000) [note: '콘텐츠 요약']
+    owner_user_oid VARCHAR(50) [not null, note: '작성자(Author) user OID']
+
+    // AbstractEntity 상속 컬럼 (item_status/delete_user/delete_time 7종)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '행 상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간 (epoch millis)']
+    update_time BIGINT [default: 0, note: '수정시간 (epoch millis)']
+
+    Indexes {
+        (cnt_type, cnt_status, update_time) [name: 'idx_now_cms_cnt_type_status_update_time']
+        (cnt_status, update_time) [name: 'idx_now_cms_cnt_status_update_time']
+        (owner_user_oid, update_time) [name: 'idx_now_cms_cnt_owner_update_time']
+        (cnt_title) [name: 'idx_now_cms_cnt_title']
+    }
+
+    Note: 'CMS 콘텐츠 메인 테이블. cnt_status 는 워크플로우 상태, item_status 는 행 lifecycle. draft_rev_oid / live_rev_oid 로 작업중/서비스중 리비전 추적.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_cms_cnt_rev - 콘텐츠 본문 리비전
+//    v1.4 변경: cnt_oid → now_cms_cnt.oid (구 now_cms_cnt_head.oid 통합)
+// -----------------------------------------------------------------------------
+Table now_cms_cnt_rev {
+    oid VARCHAR(50) [pk, note: '리비전 OID (PK)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
+    version_no INT [not null, note: '리비전 번호 (1, 2, 3, ...)']
+
+    cnt_title VARCHAR(250) [not null, note: '리비전 시점 제목 (스냅샷)']
+    cnt_summary VARCHAR(1000) [note: '리비전 시점 요약 (스냅샷)']
+    body_format VARCHAR(20) [not null, default: 'HTML', note: '본문 포맷: HTML / MARKDOWN / JSON']
+    cnt_body TEXT [not null, note: '콘텐츠 본문']
+    meta_json TEXT [note: '메타데이터 JSON (SEO, Custom Fields)']
+    seo_title VARCHAR(250) [note: 'SEO 제목']
+    seo_description VARCHAR(500) [note: 'SEO 설명']
+    canonical_url VARCHAR(1000) [note: 'Canonical URL']
+    robots VARCHAR(120) [note: 'robots 메타 (index,follow / noindex,...)']
+    og_image_media_oid VARCHAR(50) [note: 'OG 이미지 미디어 OID (cross-domain: now-flm)']
+    change_note VARCHAR(500) [note: '리비전 변경 메모']
+
+    // AbstractEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (cnt_oid, version_no) [unique, name: 'uq_now_cms_cnt_rev_cnt_oid_version_no']
+        (cnt_oid, insert_time) [name: 'idx_now_cms_cnt_rev_cnt_insert_time']
+    }
+
+    Note: 'CMS 콘텐츠 본문 리비전(이력) 테이블. cnt_oid → now_cms_cnt.oid 로 FK 정규화. (cnt_oid, version_no) UNIQUE.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_cms_cnt_pub_evt - 예약 발행 이벤트
+//    v1.4 변경: pub_status+exec_status 두 축 → 단일 pub_status 6단계로 통합.
+//    SCHEDULED | RUNNING | PUBLISHED | UNPUBLISHED | CANCELED | FAILED.
+//    error_code/error_message/failed_time/retry_count 는 FAILED 처리용으로 유지.
+// -----------------------------------------------------------------------------
+Table now_cms_cnt_pub_evt {
+    oid VARCHAR(50) [pk, note: '발행 이벤트 OID (PK)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
+    rev_oid VARCHAR(50) [not null, note: '발행 대상 리비전 OID (now_cms_cnt_rev.oid 참조)']
+
+    pub_status VARCHAR(20) [not null, default: 'SCHEDULED', note: '발행 상태(단일 축): SCHEDULED / RUNNING / PUBLISHED / UNPUBLISHED / CANCELED / FAILED']
+    scheduled_time BIGINT [note: '예약 시간 (epoch millis). null 이면 즉시 발행.']
+    published_time BIGINT [note: '실제 발행 완료 시간 (epoch millis)']
+    published_user VARCHAR(50) [note: '발행 처리자']
+    error_code VARCHAR(100) [note: '실패 원인 코드 (FAILED row 한정)']
+    error_message VARCHAR(500) [note: '실패 원인 메시지 (FAILED row 한정)']
+    failed_time BIGINT [note: '마지막 실패 시각 (FAILED row 한정, epoch millis)']
+    retry_count INT [default: 0, note: '수동 재큐잉 누적 횟수']
+    sched_key VARCHAR(100) [not null, note: '스케줄 키. 기본 형식: cntOid:scheduledTime. (cnt_oid, sched_key) UNIQUE 로 cross-tenant 충돌 방지.']
+
+    // AbstractEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (pub_status, scheduled_time) [name: 'idx_now_cms_cnt_pub_evt_status_scheduled_time']
+        (cnt_oid, sched_key) [unique, name: 'uq_now_cms_cnt_pub_evt_cnt_oid_sched_key']
+        (cnt_oid, pub_status, scheduled_time) [name: 'idx_now_cms_cnt_pub_evt_cnt_status_scheduled_time']
+    }
+
+    Note: 'Publish Event (단일 축 상태 모델). 예약 발행 및 배포 로그. SCHEDULED row 가 워커에 의해 RUNNING 으로 잠금 후 PUBLISHED/FAILED 로 전이. FAILED row 는 error_code/error_message/failed_time 으로 실패 원인 보관.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. now_cms_route - URL 라우팅 및 다국어 매핑
+//    v1.4 변경: cnt_oid → now_cms_cnt.oid (구 head 통합)
+// -----------------------------------------------------------------------------
+Table now_cms_route {
+    oid VARCHAR(50) [pk, note: '라우트 OID (PK)']
+    cnt_locale VARCHAR(10) [not null, default: 'ko', note: '콘텐츠 로케일: ko / en / ja / ...']
+    cnt_path VARCHAR(300) [not null, note: 'URL 경로 (예: /about, /blog/hello)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
+    primary_yn VARCHAR(1) [not null, default: 'Y', note: '기본 라우트 여부 (Y/N). cnt_oid 별 다국어/경로 다중 매핑 시 1건만 Y 권장.']
+
+    // AbstractEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (cnt_locale, cnt_path) [unique, name: 'uq_now_cms_route_locale_path']
+        (cnt_oid, cnt_locale, primary_yn) [name: 'idx_now_cms_route_cnt_locale_primary']
+    }
+
+    Note: 'URL 라우팅 및 다국어 매핑. (cnt_locale, cnt_path) UNIQUE 로 동일 테넌트 내 경로 충돌 방지.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 5. now_cms_preview_token - 미리보기 토큰 (DB-backed)
+//    v1.4 변경: cnt_oid → now_cms_cnt.oid (구 head 통합)
+// -----------------------------------------------------------------------------
+Table now_cms_preview_token {
+    oid VARCHAR(50) [pk, note: '토큰 OID (PK)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
+    cnt_locale VARCHAR(10) [not null, note: '미리보기 로케일']
+    cnt_path VARCHAR(300) [not null, note: '미리보기 경로 범위']
+    token_hash VARCHAR(128) [not null, note: 'OPAQUE 미리보기 토큰의 SHA-256 해시 (원본 토큰은 클라이언트만 보관)']
+    expire_time BIGINT [not null, note: '토큰 만료 시각 (epoch millis)']
+
+    // AbstractEntity 상속 컬럼 (item_status 추가)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED. revoke 시 DISABLED 로 전환.']
+    delete_user VARCHAR(50) [note: '삭제자 (revoke 처리자)']
+    delete_time BIGINT [note: '삭제/만료 시각']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (token_hash) [unique, name: 'uq_now_cms_preview_token_hash']
+        (cnt_oid, cnt_locale, cnt_path, item_status) [name: 'idx_now_cms_preview_token_scope_active']
+        (expire_time) [name: 'idx_now_cms_preview_token_expire_time']
+        (item_status, update_time) [name: 'idx_now_cms_preview_token_status_update_time']
+    }
+
+    Note: 'DB-backed path-scoped preview token. use_yn → item_status 표준화.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 6. now_cms_cnt_media_ref - 콘텐츠-미디어 참조 (콘텐츠 리비전에 귀속된 외부 미디어 참조)
+//    v1.4 변경: cnt_oid → now_cms_cnt.oid (구 head 통합)
+// -----------------------------------------------------------------------------
+Table now_cms_cnt_media_ref {
+    oid VARCHAR(50) [pk, note: '콘텐츠-미디어 참조 OID (PK)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
+    rev_oid VARCHAR(50) [not null, note: '리비전 OID (now_cms_cnt_rev.oid 참조)']
+    field_key VARCHAR(100) [not null, note: '필드 키 (본문 내 미디어 참조 위치)']
+    media_oid VARCHAR(50) [not null, note: '미디어 OID (cross-domain: now-flm)']
+    sort_order BIGINT [default: 0, note: '필드 내 정렬 순서']
+
+    // AbstractEntity 상속 컬럼 (item_status 추가)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (cnt_oid, rev_oid, sort_order) [name: 'idx_now_cms_cnt_media_ref_rev_sort']
+        (media_oid) [name: 'idx_now_cms_cnt_media_ref_media']
+        (field_key) [name: 'idx_now_cms_cnt_media_ref_field']
+    }
+
+    Note: '콘텐츠 리비전에 귀속된 외부 미디어(now-flm) 참조. 표준 컬럼(item_status/delete_*)은 적용. UNIQUE 제약 없음 — 중복은 서비스 사전 검사로만 막는다. 참조는 물리 삭제 없이 item_status=DISABLED 로 비활성화한다.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 7. now_cms_taxon - 분류 체계 (Taxonomy, self-ref tree)
+// -----------------------------------------------------------------------------
+Table now_cms_taxon {
+    oid VARCHAR(50) [pk, note: '분류 OID (PK)']
+    taxon_type VARCHAR(30) [note: '분류 타입 (CATEGORY / TAG / ...)']
+    taxon_code VARCHAR(60) [note: '분류 비즈니스 코드']
+    taxon_name VARCHAR(250) [note: '분류 표시명']
+    taxon_slug VARCHAR(250) [note: '분류 슬러그 (URL 식별자)']
+    parent_oid VARCHAR(50) [note: '부모 분류 OID (self-ref, now_cms_taxon.oid 참조)']
+    sort_order BIGINT [default: 0, note: '회사·부모 범위 형제 분류 정렬 순서']
+    node_depth INT [default: 0, note: '분류 트리 깊이 (root=0, 최대 16)']
+    full_path VARCHAR(500) [note: 'OID 구조 경로 (/ 구분 루트→자신), 슬러그 조회 path와 구분']
+
+    // AbstractEntity 상속 컬럼 (item_status 추가)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (taxon_type, taxon_slug) [name: 'idx_now_cms_taxon_type_slug']
+        (parent_oid) [name: 'idx_now_cms_taxon_parent']
+        (parent_oid, sort_order) [name: 'idx_now_cms_taxon_parent_sort']
+        (item_status) [name: 'idx_now_cms_taxon_status']
+    }
+
+    Note: '분류 체계(Taxonomy) 자기참조 트리. use_yn → item_status 표준화. parent_oid → now_cms_taxon.oid self-ref.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 8. now_cms_cnt_taxon - 콘텐츠-분류 매핑
+//    v1.4 변경: cnt_oid → now_cms_cnt.oid (구 head 통합)
+// -----------------------------------------------------------------------------
+Table now_cms_cnt_taxon {
+    oid VARCHAR(50) [pk, note: '콘텐츠-분류 매핑 OID (PK)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
+    rev_oid VARCHAR(50) [not null, note: '리비전 OID (now_cms_cnt_rev.oid 참조)']
+    taxon_oid VARCHAR(50) [not null, note: '분류 OID (now_cms_taxon.oid 참조)']
+    sort_order BIGINT [default: 0, note: '콘텐츠 내 분류 정렬 순서']
+
+    // AbstractEntity 상속 컬럼 (item_status 추가)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (cnt_oid, rev_oid, sort_order) [name: 'idx_now_cms_cnt_taxon_rev_sort']
+        (taxon_oid, sort_order) [name: 'idx_now_cms_cnt_taxon_taxon_sort']
+        (item_status) [name: 'idx_now_cms_cnt_taxon_status']
+    }
+
+    Note: '콘텐츠-분류 매핑. use_yn → item_status 표준화.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 9. now_cms_webhook - 웹훅 endpoint 관리
+// -----------------------------------------------------------------------------
+Table now_cms_webhook {
+    oid VARCHAR(50) [pk, note: '웹훅 OID (PK)']
+    webhook_name VARCHAR(100) [not null, note: '웹훅 표시명']
+    webhook_url VARCHAR(500) [not null, note: '웹훅 endpoint URL (https only)']
+    webhook_secret VARCHAR(256) [note: 'HMAC 서명용 secret']
+    event_types VARCHAR(500) [note: '전달 대상 이벤트 타입 (comma-separated: CONTENT_PUBLISHED,CONTENT_UNPUBLISHED,...)']
+
+    // AbstractEntity 상속 컬럼 (item_status 추가)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    retry_count INT [default: 3, note: '최대 재시도 횟수']
+    timeout_ms INT [default: 30000, note: '요청 타임아웃 (millis)']
+
+    Indexes {
+        (item_status) [name: 'idx_now_cms_webhook_status']
+    }
+
+    Note: '웹훅 endpoint 관리. use_yn → item_status 표준화.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 10. now_cms_webhook_event - 웹훅 전달 이벤트 및 이력
+//     v1.4: status 는 외부 시스템 합의 영향으로 단일 컬럼 4단계 유지 (PENDING/DELIVERING/SUCCESS/FAILED).
+// -----------------------------------------------------------------------------
+Table now_cms_webhook_event {
+    oid VARCHAR(50) [pk, note: '웹훅 이벤트 OID (PK)']
+    webhook_oid VARCHAR(50) [not null, note: '웹훅 OID (now_cms_webhook.oid 참조)']
+    event_type VARCHAR(50) [not null, note: '이벤트 타입: CONTENT_PUBLISHED / CONTENT_UNPUBLISHED / TAXON_CREATED / ...']
+    payload TEXT [note: '전달 payload JSON']
+    status VARCHAR(20) [not null, default: 'PENDING', note: '전달 상태(단일 축): PENDING / DELIVERING / SUCCESS / FAILED']
+    retry_count INT [default: 0, note: '현재 재시도 횟수']
+    response_status_code INT [note: 'HTTP 응답 코드']
+    response_body TEXT [note: 'HTTP 응답 본문']
+    error_message VARCHAR(1000) [note: '오류 메시지']
+    scheduled_time BIGINT [note: '예약 전달 시간 (epoch millis)']
+    delivered_time BIGINT [note: '실제 전달 완료 시간 (epoch millis)']
+
+    // AbstractEntity 상속 컬럼 (item_status 추가)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (webhook_oid, status, scheduled_time) [name: 'idx_now_cms_webhook_event_delivery']
+        (status, scheduled_time) [name: 'idx_now_cms_webhook_event_pending']
+    }
+
+    Note: '웹훅 전달 이벤트 및 이력. use_yn → item_status 표준화. status 는 외부 시스템 합의 영향으로 단일 컬럼 유지.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 11. now_cms_content_review - 콘텐츠 리뷰 이력
+//     v1.4 변경: cnt_oid → now_cms_cnt.oid (구 head 통합)
+// -----------------------------------------------------------------------------
+Table now_cms_content_review {
+    oid VARCHAR(50) [pk, note: '리뷰 OID (PK)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조). 기존 content_oid 컬럼에서 cnt_oid 로 명명 통일.']
+    review_type VARCHAR(20) [not null, note: '리뷰 액션 타입: SUBMIT / APPROVE / REJECT']
+    reviewer_oid VARCHAR(50) [note: '리뷰 처리자 user OID']
+    feedback VARCHAR(2000) [note: '리뷰 피드백 메시지']
+    from_status VARCHAR(20) [note: '이전 cnt_status']
+    to_status VARCHAR(20) [note: '변경된 cnt_status']
+
+    // AbstractEntity 상속 컬럼 (리뷰 이력은 불변이므로 update 값은 갱신하지 않는다)
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자 (= reviewer_oid 와 동일 가능)']
+    update_user VARCHAR(50) [note: '수정자 (리뷰 이력은 불변이므로 갱신하지 않는다)']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간 (리뷰 이력은 불변이므로 갱신하지 않는다)']
+
+    Indexes {
+        (cnt_oid, insert_time) [name: 'idx_now_cms_content_review_comp_cnt_time']
+    }
+
+    Note: '콘텐츠 리뷰 이력 (submit/approve/reject). insert 만 하고 update 하지 않음. content_oid → cnt_oid 명명 통일.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 12. now_cms_board - 게시판 (트리형 그룹, 부서 게시판·공지사항 등)
+// -----------------------------------------------------------------------------
+Table now_cms_board {
+    oid VARCHAR(50) [pk, note: '게시판 OID (PK)']
+    board_type VARCHAR(30) [note: '게시판 타입: DEPT / NOTICE / GENERAL / FAQ / GALLERY / ...']
+    board_code VARCHAR(60) [note: '게시판 비즈니스 코드 (예: DEPT_HR_NOTICE)']
+    board_name VARCHAR(250) [not null, note: '게시판 표시명']
+    board_slug VARCHAR(250) [note: '게시판 슬러그 (URL 식별자)']
+    board_desc VARCHAR(1000) [note: '게시판 설명']
+    parent_oid VARCHAR(50) [note: '부모 게시판 OID (self-ref, now_cms_board.oid 참조). null 이면 루트 게시판.']
+    sort_order BIGINT [default: 0, note: '형제 게시판 간 정렬 순서']
+    node_depth INT [default: 0, note: '트리 깊이 (root=0)']
+    full_path VARCHAR(500) [note: '트리 경로 (/ 구분 루트→자신)']
+    owner_user_oid VARCHAR(50) [note: '게시판 관리자(운영자) user OID. 권한 정책은 후속 트리거(now-am 연동).']
+    default_yn VARCHAR(1) [default: 'N', note: '신규 콘텐츠 작성 시 자동 연결되는 기본 게시판 여부 (Y/N).']
+
+    // AbstractEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (board_type, board_slug) [unique, name: 'uq_now_cms_board_type_slug']
+        (parent_oid) [name: 'idx_now_cms_board_parent']
+        (item_status) [name: 'idx_now_cms_board_status']
+        (default_yn) [name: 'idx_now_cms_board_default']
+        owner_user_oid [name: 'idx_now_cms_board_owner']
+    }
+
+    Note: '게시판 (Board) 트리. now_cms_taxon(분류/태그) 와 분리된 개념 — 권한/관리자 책임이 명확. parent_oid 자기참조 트리.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 13. now_cms_cnt_board - 콘텐츠-게시판 N:M 매핑
+//     v1.4 변경: cnt_oid → now_cms_cnt.oid (구 head 통합)
+// -----------------------------------------------------------------------------
+Table now_cms_cnt_board {
+    oid VARCHAR(50) [pk, note: '콘텐츠-게시판 매핑 OID (PK)']
+    cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
+    board_oid VARCHAR(50) [not null, note: '게시판 OID (now_cms_board.oid 참조)']
+    sort_order BIGINT [default: 0, note: '게시판 내 콘텐츠 정렬 순서']
+    primary_yn VARCHAR(1) [not null, default: 'N', note: '대표 게시판 여부 (Y/N). 동일 cnt_oid 에서 primary=Y 1건 권장. 다중 게시 가능하지만 default 표시용.']
+
+    // AbstractEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED / DISABLED / TRASHED / DELETED. 매핑 제거 시 DISABLED.']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제시간']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (cnt_oid, board_oid) [unique, name: 'uq_now_cms_cnt_board_cnt_board']
+        (board_oid, sort_order) [name: 'idx_now_cms_cnt_board_board_sort']
+        (cnt_oid, primary_yn) [name: 'idx_now_cms_cnt_board_cnt_primary']
+    }
+
+    Note: '콘텐츠-게시판 N:M 매핑. (cnt_oid, board_oid) UNIQUE 로 동일 매핑 중복 방지. primary_yn 으로 대표 게시판 표시.'
+}
+
+
+// -----------------------------------------------------------------------------
+// 외래 키 / 논리 연관 관계 정의 (Relationships)
+// v1.4 변경:
+//   - now_cms_cnt_head 제거. 모든 외부 참조의 cnt_oid → now_cms_cnt.oid 로 통합.
+//   - now_cms_cnt_pub_evt 의 exec_status 제거에 따라 FK Ref 변경 없음 (컬럼만 제거).
+// -----------------------------------------------------------------------------
+
+// 콘텐츠 메타 : 본문 리비전 1:N
+Ref: now_cms_cnt_rev.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 콘텐츠 메타 : 예약 발행 이벤트 1:N
+Ref: now_cms_cnt_pub_evt.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 본문 리비전 : 예약 발행 이벤트 1:N
+Ref: now_cms_cnt_pub_evt.rev_oid > now_cms_cnt_rev.oid [update: no action, delete: no action]
+
+// 콘텐츠 메타 : 라우팅 1:N
+Ref: now_cms_route.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 콘텐츠 메타 : 미리보기 토큰 1:N
+Ref: now_cms_preview_token.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 콘텐츠 메타 : 미디어 참조 1:N
+Ref: now_cms_cnt_media_ref.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 본문 리비전 : 미디어 참조 1:N
+Ref: now_cms_cnt_media_ref.rev_oid > now_cms_cnt_rev.oid [update: no action, delete: no action]
+
+// 분류 트리 자기참조
+Ref: now_cms_taxon.parent_oid > now_cms_taxon.oid [update: no action, delete: no action]
+
+// 콘텐츠 메타 : 콘텐츠-분류 매핑 1:N
+Ref: now_cms_cnt_taxon.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 본문 리비전 : 콘텐츠-분류 매핑 1:N
+Ref: now_cms_cnt_taxon.rev_oid > now_cms_cnt_rev.oid [update: no action, delete: no action]
+
+// 분류 : 콘텐츠-분류 매핑 1:N
+Ref: now_cms_cnt_taxon.taxon_oid > now_cms_taxon.oid [update: no action, delete: no action]
+
+// 웹훅 : 웹훅 이벤트 1:N
+Ref: now_cms_webhook_event.webhook_oid > now_cms_webhook.oid [update: no action, delete: no action]
+
+// 콘텐츠 메타 : 리뷰 이력 1:N
+Ref: now_cms_content_review.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 게시판 트리 자기참조
+Ref: now_cms_board.parent_oid > now_cms_board.oid [update: no action, delete: no action]
+
+// 콘텐츠 메타 : 콘텐츠-게시판 매핑 1:N
+Ref: now_cms_cnt_board.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+
+// 게시판 : 콘텐츠-게시판 매핑 1:N
+Ref: now_cms_cnt_board.board_oid > now_cms_board.oid [update: no action, delete: no action]
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-01-05 | AI     | 최초 작성 (소스 생성 자동화 결과)                                   |
+// | 1.1  | 2026-10-24 | AI     | 표준 헤더 코멘트 블록 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | 멀티테넌시 tenant anchor: 모든 테이블에 comp_oid NOT NULL 추가      |
+// |      |            |        | 상태 표준화: use_yn 5개 제거, item_status + delete_user + delete_time 일괄 추가 |
+// |      |            |        | 명명 통일: now_cms_content_review.content_oid → cnt_oid             |
+// |      |            |        | FK Ref 정규화: rev/media_ref/pub_evt/cnt_taxon 모두 head 로 향하도록 통일 |
+// |      |            |        | 인덱스 정렬: 모든 인덱스에 comp_oid 선두 컬럼 추가 (tenant filter 우선) |
+// |      |            |        | 컴멘트 통일: VARCHAR(50) / BIGINT / NOT NULL uppercase (corp.dbml 정책) |
+// |      |            |        | 모든 Ref 에 update:no action, delete:no action 명시                 |
+// |      |            |        | comp_oid → now_corp_company.oid 12개 cross-domain Ref 추가         |
+// | 1.2  | 2026-10-24 | AI     | 게시판 트리 추가: now_cms_board (self-ref tree, board_type/owner/default_yn) + |
+// |      |            |        | now_cms_cnt_board (N:M 매핑, primary_yn). 12→14 엔티티.            |
+// | 1.3  | 2026-10-24 | AI     | 상태 표준화 완결: 나머지 6개 테이블(cnt_head/cnt/cnt_rev/cnt_pub_evt/route/ |
+// |      |            |        | content_review)에도 item_status + delete_user + delete_time 추가.        |
+// |      |            |        | 이제 14개 전 테이블이 7종 공통 컬럼 보유.                             |
+// | 1.4  | 2026-10-24 | AI     | ⭐ YAGNI 정리:                                                     |
+// |      |            |        |   1) now_cms_cnt_head 제거. draft_rev_oid / live_rev_oid 를         |
+// |      |            |        |      now_cms_cnt 로 통합. lifecycle + tenant anchor 의 이중 책임을  |
+// |      |            |        |      단일 row 가 담당. 14→13 엔티티.                                |
+// |      |            |        |   2) now_cms_cnt_pub_evt 의 pub_status + exec_status 두 축 모델    |
+// |      |            |        |      → 단일 pub_status 6단계(SCHEDULED/RUNNING/PUBLISHED/UNPUBLISHED/ |
+// |      |            |        |      CANCELED/FAILED) 로 통합. 워커 폴링 인덱스 4→3개로 축소.        |
+// |      |            |        |   3) 상태 컬럼 5종(item_status/cnt_status/pub_status/exec_status/   |
+// |      |            |        |      webhook.status) → 4종. 도메인당 (워크플로우 상태) + (행 lifecycle).  |
+// |      |            |        |      now_cms_webhook_event.status 는 외부 시스템 합의 영향으로      |
+// |      |            |        |      단일 컬럼 4단계 유지.                                          |
+// |      |            |        |   4) 모든 FK Ref 의 now_cms_cnt_head.oid → now_cms_cnt.oid 로 재지정. |
+// |      |            |        |   5) comp_oid → now_corp_company.oid cross-domain Ref 13개로 축소.  |
+// |      |            |        | 영향받는 spec: 04-Database-Design.md / GLOSSARY.md /                |
+// |      |            |        |              03-Architecture.md / 02-PRD.md / 01-Overview.md       |
+// | 1.5  | 2026-11-07 | AI     | now_cms_content_review 에 update_user / update_time 추가.        |
+// |      |            |        | AbstractEntity 상속으로 JPA 스키마에 이미 존재하는 두 컬럼을    |
+// |      |            |        | DBML 에 명시해 DBML↔엔티티 대응을 맞춘다.                    |
+// |      |            |        | 리뷰 이력은 불변이므로 값은 갱신하지 않는다(리비전과 동일).    |
+// |      |            |        | 13개 엔티티와 컬럼 수 변화 없음.                             |
+// |1.6   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    | 
+// =============================================================================

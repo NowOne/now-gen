@@ -1,0 +1,15 @@
+# 날짜별 작업 일지
+
+[작업 번호로 찾기](README.md) · [오늘 할 일 폴더](../todos/) · [일지 작성 규칙](../manual/document-policy.md)
+
+파일명 날짜를 기준으로 묶었다. 같은 작업이 여러 날 이어질 수 있다. 체크 표시와 최종 승인 여부를 구분하고 보고서와 승인 기록을 함께 확인한다.
+
+| 연월 | 일자 |
+|---|---|
+| 2026-12 | [01](../todos/2026_12/todo_20261201.md) · [02](../todos/2026_12/todo_20261202.md) · [03](../todos/2026_12/todo_20261203.md) · [04](../todos/2026_12/todo_20261204.md) · [05](../todos/2026_12/todo_20261205.md) · [06](../todos/2026_12/todo_20261206.md) · [07](../todos/2026_12/todo_20261207.md) · [08](../todos/2026_12/todo_20261208.md) · [09](../todos/2026_12/todo_20261209.md) · [10](../todos/2026_12/todo_20261210.md) · [11](../todos/2026_12/todo_20261211.md) · [12](../todos/2026_12/todo_20261212.md) · [13](../todos/2026_12/todo_20261213.md) · [14](../todos/2026_12/todo_20261214.md) · [15](../todos/2026_12/todo_20261215.md) · [16](../todos/2026_12/todo_20261216.md) · [17](../todos/2026_12/todo_20261217.md) |
+| 2026-11 | [06](../todos/2026_11/todo_20261106.md) · [07](../todos/2026_11/todo_20261107.md) · [08](../todos/2026_11/todo_20261108.md) · [09](../todos/2026_11/todo_20261109.md) · [10](../todos/2026_11/todo_20261110.md) · [11](../todos/2026_11/todo_20261111.md) · [13](../todos/2026_11/todo_20261113.md) · [14](../todos/2026_11/todo_20261114.md) · [16](../todos/2026_11/todo_20261116.md) · [17](../todos/2026_11/todo_20261117.md) · [18](../todos/2026_11/todo_20261118.md) · [19](../todos/2026_11/todo_20261119.md) · [21](../todos/2026_11/todo_20261121.md) · [23](../todos/2026_11/todo_20261123.md) · [24](../todos/2026_11/todo_20261124.md) · [25](../todos/2026_11/todo_20261125.md) · [26](../todos/2026_11/todo_20261126.md) · [27](../todos/2026_11/todo_20261127.md) · [29](../todos/2026_11/todo_20261129.md) · [30](../todos/2026_11/todo_20261130.md) |
+| 2026-10 | [16](../todos/2026_10/todo_20261016.md) · [20](../todos/2026_10/todo_20261020.md) · [21](../todos/2026_10/todo_20261021.md) · [23](../todos/2026_10/todo_20261023.md) · [25](../todos/2026_10/todo_20261025.md) · [26](../todos/2026_10/todo_20261026.md) · [27](../todos/2026_10/todo_20261027.md) · [28](../todos/2026_10/todo_20261028.md) · [01](../todos/archives/todo_20261001.md) · [06](../todos/archives/todo_20261006.md) · [07](../todos/archives/todo_20261007.md) |
+| 2026-09 | [11](../todos/archives/todo_20260911.md) · [30](../todos/archives/todo_20260930.md) |
+| 2026-08 | [11](../todos/archives/todo_20260811.md) · [28](../todos/archives/todo_20260828.md) |
+| 2026-07 | [01](../todos/archives/todo_20260701.md) · [02](../todos/archives/todo_20260702.md) |
+| 2026-06 | [07](../todos/archives/todo_20260607.md) · [15](../todos/archives/todo_20260615.md) · [16](../todos/archives/todo_20260616.md) · [17](../todos/archives/todo_20260617.md) · [18](../todos/archives/todo_20260618.md) · [19](../todos/archives/todo_20260619.md) · [20](../todos/archives/todo_20260620.md) · [22](../todos/archives/todo_20260622.md) · [23](../todos/archives/todo_20260623.md) · [24](../todos/archives/todo_20260624.md) · [29](../todos/archives/todo_20260629.md) · [30](../todos/archives/todo_20260630.md) |

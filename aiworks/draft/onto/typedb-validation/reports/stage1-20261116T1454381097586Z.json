@@ -1,0 +1,785 @@
+{
+  "stage": 1,
+  "version": "3.13.6",
+  "timeUtc": "2026-11-16T00:00:00Z",
+  "passed": true,
+  "checks": [
+    {
+      "expected": [
+        {
+          "id": "A1"
+        },
+        {
+          "id": "A2"
+        },
+        {
+          "id": "A3"
+        },
+        {
+          "id": "A4"
+        },
+        {
+          "id": "A5"
+        },
+        {
+          "id": "A6"
+        }
+      ],
+      "passed": true,
+      "label": "account",
+      "actual": [
+        {
+          "id": "A1"
+        },
+        {
+          "id": "A2"
+        },
+        {
+          "id": "A3"
+        },
+        {
+          "id": "A4"
+        },
+        {
+          "id": "A5"
+        },
+        {
+          "id": "A6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "U1"
+        },
+        {
+          "id": "U2"
+        },
+        {
+          "id": "U3"
+        },
+        {
+          "id": "U4"
+        },
+        {
+          "id": "U5"
+        },
+        {
+          "id": "U6"
+        }
+      ],
+      "passed": true,
+      "label": "workforce-user",
+      "actual": [
+        {
+          "id": "U1"
+        },
+        {
+          "id": "U2"
+        },
+        {
+          "id": "U3"
+        },
+        {
+          "id": "U4"
+        },
+        {
+          "id": "U5"
+        },
+        {
+          "id": "U6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "O1"
+        },
+        {
+          "id": "O2"
+        },
+        {
+          "id": "O3"
+        },
+        {
+          "id": "O4"
+        },
+        {
+          "id": "O5"
+        },
+        {
+          "id": "O6"
+        }
+      ],
+      "passed": true,
+      "label": "organization",
+      "actual": [
+        {
+          "id": "O1"
+        },
+        {
+          "id": "O2"
+        },
+        {
+          "id": "O3"
+        },
+        {
+          "id": "O4"
+        },
+        {
+          "id": "O5"
+        },
+        {
+          "id": "O6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "D1"
+        },
+        {
+          "id": "D2"
+        },
+        {
+          "id": "D3"
+        },
+        {
+          "id": "D4"
+        },
+        {
+          "id": "D5"
+        },
+        {
+          "id": "D6"
+        }
+      ],
+      "passed": true,
+      "label": "document",
+      "actual": [
+        {
+          "id": "D1"
+        },
+        {
+          "id": "D2"
+        },
+        {
+          "id": "D3"
+        },
+        {
+          "id": "D4"
+        },
+        {
+          "id": "D5"
+        },
+        {
+          "id": "D6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "P-DIRECT-v1"
+        },
+        {
+          "id": "P-DESC-v1"
+        }
+      ],
+      "passed": true,
+      "label": "policy-version",
+      "actual": [
+        {
+          "id": "P-DIRECT-v1"
+        },
+        {
+          "id": "P-DESC-v1"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "L1"
+        },
+        {
+          "id": "L2"
+        },
+        {
+          "id": "L3"
+        },
+        {
+          "id": "L4"
+        },
+        {
+          "id": "L5"
+        },
+        {
+          "id": "L6"
+        }
+      ],
+      "passed": true,
+      "label": "account-link",
+      "actual": [
+        {
+          "id": "L1"
+        },
+        {
+          "id": "L2"
+        },
+        {
+          "id": "L3"
+        },
+        {
+          "id": "L4"
+        },
+        {
+          "id": "L5"
+        },
+        {
+          "id": "L6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "H1"
+        },
+        {
+          "id": "H2"
+        },
+        {
+          "id": "H3"
+        }
+      ],
+      "passed": true,
+      "label": "organization-hierarchy",
+      "actual": [
+        {
+          "id": "H1"
+        },
+        {
+          "id": "H2"
+        },
+        {
+          "id": "H3"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "M1"
+        },
+        {
+          "id": "M2"
+        },
+        {
+          "id": "M3"
+        },
+        {
+          "id": "M4"
+        },
+        {
+          "id": "M5"
+        },
+        {
+          "id": "M6"
+        },
+        {
+          "id": "M7"
+        },
+        {
+          "id": "M8"
+        }
+      ],
+      "passed": true,
+      "label": "organization-membership",
+      "actual": [
+        {
+          "id": "M1"
+        },
+        {
+          "id": "M2"
+        },
+        {
+          "id": "M3"
+        },
+        {
+          "id": "M4"
+        },
+        {
+          "id": "M5"
+        },
+        {
+          "id": "M6"
+        },
+        {
+          "id": "M7"
+        },
+        {
+          "id": "M8"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "R1"
+        },
+        {
+          "id": "R2"
+        },
+        {
+          "id": "R3"
+        },
+        {
+          "id": "R4"
+        },
+        {
+          "id": "R5"
+        },
+        {
+          "id": "R6"
+        }
+      ],
+      "passed": true,
+      "label": "document-responsibility",
+      "actual": [
+        {
+          "id": "R1"
+        },
+        {
+          "id": "R2"
+        },
+        {
+          "id": "R3"
+        },
+        {
+          "id": "R4"
+        },
+        {
+          "id": "R5"
+        },
+        {
+          "id": "R6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "AP1"
+        },
+        {
+          "id": "AP2"
+        },
+        {
+          "id": "AP3"
+        },
+        {
+          "id": "AP4"
+        },
+        {
+          "id": "AP6"
+        }
+      ],
+      "passed": true,
+      "label": "policy-application",
+      "actual": [
+        {
+          "id": "AP1"
+        },
+        {
+          "id": "AP2"
+        },
+        {
+          "id": "AP3"
+        },
+        {
+          "id": "AP4"
+        },
+        {
+          "id": "AP6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "B1"
+        }
+      ],
+      "passed": true,
+      "label": "read-denial",
+      "actual": [
+        {
+          "id": "B1"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "G1"
+        }
+      ],
+      "passed": true,
+      "label": "document-management",
+      "actual": [
+        {
+          "id": "G1"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "active": false
+        }
+      ],
+      "passed": true,
+      "label": "U4 inactive",
+      "actual": [
+        {
+          "active": false
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "active": false
+        }
+      ],
+      "passed": true,
+      "label": "O5 inactive",
+      "actual": [
+        {
+          "active": false
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "M6"
+        }
+      ],
+      "passed": true,
+      "label": "M6 종료 경계",
+      "actual": [
+        {
+          "id": "M6"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "M8"
+        }
+      ],
+      "passed": true,
+      "label": "M8 대표 연결",
+      "actual": [
+        {
+          "id": "M8"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "P-DIRECT-v1"
+        }
+      ],
+      "passed": true,
+      "label": "P-DIRECT-v1",
+      "actual": [
+        {
+          "id": "P-DIRECT-v1"
+        }
+      ]
+    },
+    {
+      "expected": [
+        {
+          "id": "P-DESC-v1"
+        }
+      ],
+      "passed": true,
+      "label": "P-DESC-v1",
+      "actual": [
+        {
+          "id": "P-DESC-v1"
+        }
+      ]
+    }
+  ],
+  "transactions": [
+    "dd9a97a0-7ea8-4da4-a7ab-0978470ced1a",
+    "7cd02126-696b-47b7-87f3-cc098dd7795e",
+    "07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a",
+    "1f99b244-6a87-4cbe-a296-bbe53de075e3"
+  ],
+  "hashes": {
+    "schema.tql": "6C2E6289A3D53CAC18C02EECF52868237673427B2AFA59829C26DD2BBE463D53",
+    "fixture-s1.tql": "314A7FBDDCA1EE2E392B3AAF240A891FBFEF30DDDFFFBD1A7F3F24DBF3454F34"
+  },
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/databases/kf_s1_20261116_r01",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/dd9a97a0-7ea8-4da4-a7ab-0978470ced1a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/dd9a97a0-7ea8-4da4-a7ab-0978470ced1a/commit",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/dd9a97a0-7ea8-4da4-a7ab-0978470ced1a/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/7cd02126-696b-47b7-87f3-cc098dd7795e/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/7cd02126-696b-47b7-87f3-cc098dd7795e/commit",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/7cd02126-696b-47b7-87f3-cc098dd7795e/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/07bf1e0f-8f00-49cf-bff0-9dc4b4d7f39a/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/1f99b244-6a87-4cbe-a296-bbe53de075e3/query",
+      "status": 400,
+      "error": "SERVER_ERROR",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/1f99b244-6a87-4cbe-a296-bbe53de075e3/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    }
+  ],
+  "errorProbe": {
+    "expectedError": true,
+    "status": 400
+  }
+}

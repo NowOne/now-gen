@@ -1,0 +1,67 @@
+# ==========================================
+# 도메인: AmRole
+# 설명: AmRole
+# ==========================================
+type AmRole{
+    oid: ID!
+    compOid: String
+    groupOid: String
+    roleId: String
+    roleName: String
+    roleCate: String
+    delegateYn: String
+    roleNote: String
+    securityLevel: Int
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input AmRoleInput{
+    oid: String
+    compOid: String
+    groupOid: String
+    roleId: String
+    roleName: String
+    roleCate: String
+    delegateYn: String
+    roleNote: String
+    securityLevel: Int
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type AmRoleResult {
+    list: [AmRole]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type AmRoleQuery {
+    get(oid: String!): AmRole
+    list(searchParam: SearchParam): [AmRole]
+    listWithPage(searchParam: SearchParam): AmRoleResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type AmRoleMutation {
+    add(input: AmRoleInput): AmRole
+    edit(input: AmRoleInput): AmRole
+    remove(oid: String!): AmRole
+}
+
+extend type Query {
+    amRole: AmRoleQuery
+}
+
+extend type Mutation {
+    amRole: AmRoleMutation
+}

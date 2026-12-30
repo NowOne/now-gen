@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>View layout</title>
+   
+</head>
+<body>
+<div th:fragment="ui-content (entity, titleI18n)">  
+<!-- start grid-content -->   
+<div th:id="'item-view-'+${entity} +'-cont-wrap'" >
+    <div class="card shadow-none m-1">
+        <div class="card-header">
+            <h5 class="card-title" >
+                <i class="fa-solid fa-circle-chevron-right text-info"></i>
+                <span class="view-title" th:attr="data-i18n=${titleI18n}" >제목</span>
+            </h5>
+        </div>
+        <div class="card-body "> <!-- filter form start -->
+            <div class="card shadow-none rounded-0 item-view-cont-wrap">
+                <div class="card-body">
+                    <div class="g-3 item-view-form">
+                       <!-- view -->
+                    </div>
+                </div>
+                <div class="card-footer  text-end">
+                    <button type="button" class="btn btn-success btn-sm row-edit-btn prevent-repeated-clicks" >
+                        <i class="fa-solid fa-pen-to-square"></i> <span  data-i18n="common.button.edit">수정</span>
+                    </button>
+                </div> 
+            </div>
+        </div><!-- filter form end -->
+      <!-- /.card-body -->
+    </div>
+    <!-- /.card --> 
+
+    <!-- edit form -->
+    <div class="modal fade item-input-cont-wrap" data-bs-backdrop="static" tabindex="-1" role="dialog"  data-bs-focus="false" >
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title ">
+                <i class="fa-solid fa-pen-to-square text-success"></i>
+                <span class="item-input-title-edit" data-i18n="common.formTitle.edit">수정</span>
+            </h5>
+            <button type="button" class="btn-close item-input-btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <input type="hidden" value="" class="item-input-type" />
+          <div class="modal-body">
+              <form class="g-3 item-input-form">
+                   <!-- form input -->
+              </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary item-input-btn-close" data-bs-dismiss="modal" >
+                <i class="fa-solid fa-xmark"></i> <span  data-i18n="common.button.close">닫기</span>
+            </button>
+            <button type="button" class="btn btn-primary item-input-btn-ok prevent-repeated-clicks" >
+                <i class="fa-solid fa-check"></i> <span  data-i18n="common.button.ok">확인</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+</div>
+
+<!-- end grid-content -->     
+</div>    
+</body>
+
+</html>
+
+

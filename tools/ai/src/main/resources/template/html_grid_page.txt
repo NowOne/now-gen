@@ -1,0 +1,1 @@
+Grid_${entityName} = A2GridUI(kind="Grid", entity="${entityName}")

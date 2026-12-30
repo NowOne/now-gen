@@ -1,0 +1,6 @@
+"query ListCompanies($searchParam: SearchParam) {\n  corpCompany {\n    result: listWithPage(searchParam: $searchParam) {\n      list { oid compId compName }\n      totalCount\n      size\n      page\n    }\n  }\n}\n"
+"mutation EditCompany($input: CorpCompanyInput!) {\n  corpCompany {\n    item: edit(input: $input) { oid compId compName }\n  }\n}\n"
+"query MembershipCount {\n  hrGroupUser {\n    countAll\n  }\n}\n"
+"mutation RollbackUserHistory($historyOid: String!, $reason: String) {\n  shareHistory {\n    rollback(oid: $historyOid, reason: $reason) {\n      oid\n      targetType\n      targetOid\n      targetVersion\n    }\n  }\n}\n"
+"query GetRole($oid: String!) {\n  amRole {\n    get(oid: $oid) {\n      oid\n      roleId\n      securityLevel\n      itemStatus\n    }\n  }\n}\n"
+"mutation MoveShareGroup($oid: String!, $parentOid: String!, $preOid: String) {\n  shareGroup {\n    changeParentOrder(oid: $oid, parentOid: $parentOid, preOid: $preOid) {\n      oid\n      parentOid\n      nodeDepth\n      sortOrder\n    }\n  }\n}\n"

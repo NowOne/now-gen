@@ -1,0 +1,302 @@
+# =============================================================================
+# TypeDB Ontology Schema
+# Target: TypeDB 3.15.0
+#
+# 목적:
+#   - 조직 및 파일·메뉴 온톨로지 표현
+#   - 외부 RDB / CMS 데이터 동기화
+#   - 조직 계층, 소속 및 업무 관계 표현
+#   - 폴더 계층, 파일 포함 및 리소스 책임 관계 표현
+#   - now-iam 인가 판단에 필요한 관계 근거 제공
+#
+# 설계 원칙:
+#   1. oid는 외부 시스템이 생성한 전역 유일 UUIDv7이다.
+#   2. Entity와 Relation은 oid를 식별 키로 사용하며 TypeDB는 생성하지 않는다.
+#   3. source-oid와 snapshot은 사용하지 않는다.
+#   4. datetime은 UTC로 정규화한 timezone 없는 값이다.
+#   5. 유효기간은 [start-time, end-time)이며 end-time 생략은 종료 없음이다.
+#   6. active와 유효기간을 함께 평가한다.
+#   7. 조직 계층은 현재 상태만 유지하며 조직당 부모는 최대 하나이다.
+#   8. Folder와 Menu는 각각 부모가 최대 하나이다.
+#   9. File은 여러 Folder에 포함될 수 있다.
+#  10. 계층 순환·자기 참조·관계 중복은 동기화 계층에서 검증한다.
+#  11. 업무·책임·포함 관계 자체는 접근 권한을 부여하지 않는다.
+#  12. 권한 정책은 RDB에서 관리하고 최종 인가는 now-iam에서 수행한다.
+#
+# 주의:
+#   - TypeDB 3.15.0 서버 실행·커밋 검증 전 정리본이다.
+#   - UUIDv7의 전역 유일성 및 업무 규칙은 외부 시스템에서도 검증한다.
+# =============================================================================
+
+define
+
+# =============================================================================
+# 1. Common Attributes
+# =============================================================================
+attribute oid, value string;
+attribute active, value boolean;
+attribute start-time, value datetime;
+attribute end-time, value datetime;
+attribute name, value string;
+
+# =============================================================================
+# 2. Source Synchronization Attributes
+# =============================================================================
+attribute source-system, value string;
+attribute source-version, value string;
+attribute sync-time, value datetime;
+
+# =============================================================================
+# 3. Domain Attributes
+# =============================================================================
+# DEPT: 부서, VR: 가상 그룹
+attribute group-kind, value string @values("DEPT", "VR");
+
+# REP: 대표 소속, GEN: 일반 소속
+attribute membership-kind, value string @values("REP", "GEN");
+
+# =============================================================================
+# 4. Base Entity
+#
+# 공통 속성:
+#   active     : 상태
+#   start-time : 업무 유효 시작 시각
+#   end-time   : 업무 유효 종료 시각
+#   sync-time  : TypeDB 동기화 완료 시각
+# =============================================================================
+entity base-entity @abstract,
+    owns oid @key,
+    owns name @card(0..1),
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1);
+
+# =============================================================================
+# 5. Base Relation
+# =============================================================================
+relation base-relation @abstract,
+    owns oid @key,
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1);
+
+# =============================================================================
+# 6. Principal (abstract)
+#
+# 책임 주체의 공통 타입:
+#   - Person
+#   - Organization
+# =============================================================================
+entity principal @abstract, sub base-entity,
+    plays resource-responsibility:responsible @card(0..);
+
+# =============================================================================
+# 7. Person
+#
+# 회사와 업무 관계를 맺고 그룹에 소속될 수 있는 사람.
+# =============================================================================
+entity person sub principal,
+    plays affiliation:person @card(0..),
+    plays organization-membership:member @card(0..);
+
+# =============================================================================
+# 8. Organization (abstract)
+#
+# Company와 Group의 공통 타입.
+# 현재 조직 계층에서 부모는 최대 1개.
+# =============================================================================
+entity organization @abstract, sub principal,
+    plays organization-hierarchy:parent @card(0..),
+    plays organization-hierarchy:child @card(0..1);
+
+# =============================================================================
+# 9. Company
+#
+# 회사 조직.
+# =============================================================================
+entity company sub organization,
+    plays affiliation:company @card(0..);
+
+# =============================================================================
+# 10. Group
+#
+# group-kind:
+#   DEPT : 부서
+#   VR   : 가상 그룹
+# =============================================================================
+entity group sub organization,
+    owns group-kind @card(1),
+    plays organization-membership:group @card(0..);
+
+# =============================================================================
+# 11. Resource (abstract)
+#
+# 모든 업무 자원의 공통 타입.
+# 계층 역할은 구체적인 Resource 타입에만 선언한다.
+# =============================================================================
+entity resource @abstract, sub base-entity,
+    plays resource-responsibility:resource @card(0..);
+
+# =============================================================================
+# 12. Folder
+#
+# Folder 계층의 부모·자식이 될 수 있다.
+# File을 포함할 수 있다.
+# 부모 Folder는 최대 1개이다.
+# =============================================================================
+entity folder sub resource,
+    plays folder-hierarchy:parent @card(0..),
+    plays folder-hierarchy:child @card(0..1),
+    plays folder-content:container @card(0..);
+
+# =============================================================================
+# 13. File
+#
+# PDF, 문서, 이미지, 동영상 등의 파일.
+# 여러 Folder에 포함될 수 있다.
+# Folder 계층의 부모 역할은 수행하지 않는다.
+# =============================================================================
+entity file sub resource,
+    plays folder-content:content @card(0..);
+
+# =============================================================================
+# 14. Menu
+#
+# Menu 계층의 부모·자식이 될 수 있다.
+# 부모 Menu는 최대 1개이다.
+# =============================================================================
+entity menu sub resource,
+    plays menu-hierarchy:parent @card(0..),
+    plays menu-hierarchy:child @card(0..1);
+
+# =============================================================================
+# 15. Application Resource
+#
+# 애플리케이션에서 관리하는 일반 업무 자원.
+# =============================================================================
+entity application-resource sub resource;
+
+# =============================================================================
+# 16. Affiliation (abstract)
+#
+# Person과 Company 사이 업무 관계의 공통 타입.
+# =============================================================================
+relation affiliation @abstract, sub base-relation,
+    relates person @card(1),
+    relates company @card(1);
+
+# =============================================================================
+# 17. Employment
+#
+# Person과 Company 사이의 고용 관계.
+# =============================================================================
+relation employment sub affiliation;
+
+# =============================================================================
+# 18. Advisory Engagement
+#
+# Person과 Company 사이의 자문·협력 관계.
+# =============================================================================
+relation advisory-engagement sub affiliation;
+
+# =============================================================================
+# 19. Organization Membership
+#
+# Person의 Group 소속.
+#
+# membership-kind:
+#   REP : 대표 소속
+#   GEN : 일반 소속
+#
+# 운영 규칙:
+#   - 동일 Person-Group의 유효 소속 중복 금지
+#   - Person별 유효한 REP 소속 최대 1개
+#   - GEN 소속은 여러 개 허용
+#
+# 위 업무 규칙은 동기화 계층에서 검증한다.
+# =============================================================================
+relation organization-membership sub base-relation,
+    owns membership-kind @card(1),
+    relates member @card(1),
+    relates group @card(1);
+
+# =============================================================================
+# 20. Organization Hierarchy
+#
+# Organization 간 현재 계층.
+#
+# 규칙:
+#   - 부모는 여러 자식을 가질 수 있다.
+#   - 자식은 부모를 최대 하나만 가진다.
+#   - 순환 및 자기 참조 금지
+#   - 현재 조직 계층만 유지
+#
+# 순환·자기 참조·중복은 동기화 계층에서 검증한다.
+# =============================================================================
+relation organization-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+
+# =============================================================================
+# 21. Resource Responsibility
+#
+# Principal이 Resource에 대해 업무상 책임을 갖는 관계.
+#
+# 책임 주체:
+#   - Person
+#   - Organization
+#
+# 책임 대상:
+#   - Folder
+#   - File
+#   - Menu
+#   - Application Resource
+#
+# 책임 관계 자체는 접근 권한을 부여하지 않는다.
+# =============================================================================
+relation resource-responsibility sub base-relation,
+    relates responsible @card(1),
+    relates resource @card(1);
+
+# =============================================================================
+# 22. Folder Hierarchy
+#
+# Folder → Folder
+#
+# 폴더 간 계층 관계.
+# 순환 및 자기 참조는 동기화 계층에서 검증한다.
+# =============================================================================
+relation folder-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+
+# =============================================================================
+# 23. Folder Content
+#
+# Folder → File
+#
+# - 하나의 Folder는 여러 File을 포함할 수 있다.
+# - 하나의 File은 여러 Folder에 포함될 수 있다.
+# - 포함 관계 자체는 접근 권한을 부여하지 않는다.
+# =============================================================================
+relation folder-content sub base-relation,
+    relates container @card(1),
+    relates content @card(1);
+
+# =============================================================================
+# 24. Menu Hierarchy
+#
+# Menu → Menu
+#
+# 메뉴 간 계층 관계.
+# 순환 및 자기 참조는 동기화 계층에서 검증한다.
+# =============================================================================
+relation menu-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);

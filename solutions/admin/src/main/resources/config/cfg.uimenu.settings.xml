@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+
+  <entry key="uimenu.json.string">
+[
+    {
+        "id": "common",
+        "name": "common",
+        "i18n": "menu.admin",
+        "icon": "fa-solid fa-user-gear",
+        "redirect": "",
+        "children": [
+             {
+                "id": "corpgroup",
+                "name": "CorpGroup",
+                "i18n": "domain.corpGroup.entity",
+                "path": "/adm/corp-group",
+                "icon": "fa-solid fa-layer-group",
+                "redirect": "", 
+                "children": []
+             },
+             {
+                "id": "corpcompany",
+                "name": "CorpCompany",
+                "i18n": "menu.companyManage",
+                "path": "/adm/corp-company",
+                "icon": "fa-solid fa-building",
+                "redirect": "", 
+                "children": []
+             },
+             {
+                "id": "corpschema",
+                "name": "CorpSchema",
+                "i18n": "domain.corpSchema.entity",
+                "path": "/adm/corp-schema",
+                "icon": "fa-solid fa-database",
+                "redirect": "", 
+                "children": []
+             }
+        ]
+    },
+    {
+        "id": "share",
+        "name": "Share",
+        "i18n": "menu.share",
+        "icon": "fa-brands fa-creative-commons-share", 
+        "redirect": "",
+        "children": [
+            {
+                "id": "sharegroup",
+                "name": "ShareGroup",
+                "i18n": "domain.shareGroup.entity",
+                "path": "/adm/share-group",
+                "icon": "fa-solid fa-layer-group",
+                "redirect": "", 
+                "children": [] 
+            },
+            {
+                "id": "shareconfig",
+                "name": "ShareConfig",
+                "i18n": "domain.shareConfig.entity",
+                "path": "/adm/share-config",
+                "icon": "fa-solid fa-gears",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "shareserverkey",
+                "name": "ServerKey",
+                "i18n": "domain.shareServerKey.entity",
+                "path": "/adm/share-serverkey",
+                "icon": "fa-solid fa-key",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "sharecode",
+                "name": "ShareCode",
+                "i18n": "domain.shareCode.entity",
+                "path": "/adm/share-code",
+                "icon": "fa-solid fa-bars",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "shareipfilter",
+                "name": "ShareIpFilter",
+                "i18n": "domain.shareIpFilter.entity",
+                "path": "/adm/share-ipfilter",
+                "icon": "fa-solid fa-location-crosshairs",
+                "redirect": "",  
+                "children": []
+            },
+            {
+                "id": "shareauthcode",
+                "name": "ShareAuthCode",
+                "i18n": "domain.shareAuthCode.entity",
+                "path": "/adm/share-authcode",
+                "icon": "fa-solid fa-square-binary",
+                "redirect": "", 
+                "children": [] 
+            },
+            {
+                "id": "sharehistory",
+                "name": "ShareHistory",
+                "i18n": "domain.shareHistory.entity",
+                "path": "/adm/share-history",
+                "icon": "fa-solid fa-file-waveform",
+                "redirect": "", 
+                "children": [] 
+            },
+            {
+                "id": "Solid Cache",
+                "name": "Share Solid Cache",
+                "i18n": "domain.shareSolidCache.entity",
+                "path": "/adm/share-soildcache",
+                "icon": "fa-solid fa-file-waveform",
+                "redirect": "", 
+                "children": [] 
+            }
+
+        ]
+    },
+    {
+        "id": "corp",
+        "name": "corp",
+        "i18n": "menu.corp",
+        "icon": "fa-solid fa-place-of-worship",
+        "redirect": "",
+        "children": [
+            {
+                "id": "corpcompany",
+                "name": "CorpCompany",
+                "i18n": "domain.corpCompany.entity",
+                "path": "/adm/corp-company-view",
+                "icon": "fa-solid fa-building",
+                "redirect": "", 
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": "ct",
+        "name": "ct",
+        "i18n": "menu.ct",
+        "icon": "fa-solid fa-square-share-nodes",
+        "redirect": "",
+        "children": [
+            {
+                "id": "ctclient",
+                "name": "ctClient",
+                "i18n": "domain.ctClient.entity",
+                "path": "/adm/ct-client",
+                "icon": "fa-solid fa-address-book",
+                "redirect": "", 
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": "hr",
+        "name": "hr",
+        "i18n": "menu.hr",
+        "icon": "fa-solid fa-users",
+        "redirect": "",
+        "children": [
+          {
+            "id": "hruser",
+            "name": "HrUser",
+            "i18n": "domain.hrUser.entity",
+            "path": "/adm/hr-user",
+            "icon": "fa-solid fa-user",
+            "redirect": "", 
+            "children": []
+          },
+          {
+            "id": "hrdept",
+            "name": "HrDept",
+            "i18n": "domain.title.hrDept",
+            "path": "/adm/hr-dept",
+            "icon": "fa-solid fa-table-cells",
+            "redirect": "", 
+            "children": []
+          },
+           {
+            "id": "hrdeptuser",
+            "name": "HrDeptUser",
+            "i18n": "domain.title.hrDeptUser",
+            "path": "/adm/hr-dept-user",
+            "icon": "fa-solid fa-users-rectangle", 
+            "redirect": "", 
+            "children": []
+          },
+          {
+            "id": "hrgroup",
+            "name": "HrGroup",
+            "i18n": "domain.hrGroup.entity",
+            "path": "/adm/hr-group",
+            "icon": "fa-solid fa-border-none",
+            "redirect": "", 
+            "children": []
+          },
+           {
+            "id": "hrgroupuser",
+            "name": "HrGroupUser",
+            "i18n": "domain.hrGroupUser.entity",
+            "path": "/adm/hr-group-user",
+            "icon": "fa-solid fa-users-viewfinder", 
+            "redirect": "", 
+            "children": []
+          }
+        ]
+    },
+    {
+        "id": "am",
+        "name": "Auth Manage",
+        "i18n": "menu.am",
+        "icon": "fa-solid fa-building-shield",
+        "redirect": "",
+        "children": [
+            {
+                 "id": "amrole",
+                 "name": "AmRole",
+                 "i18n": "domain.amRole.entity",
+                 "path": "/adm/am-role",
+                 "icon": "fa-solid fa-address-card",
+                 "redirect": "", 
+                 "children": []
+            },
+            {
+                "id": "amrolesubject",
+                "name": "AmRoleSubject",
+                "i18n": "domain.amRoleSubject.entity",
+                "path": "/adm/am-role-subject",
+                "icon": "fa-solid fa-user-secret",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "amroleperm",
+                "name": "AmRolePerm",
+                "i18n": "domain.amRolePerm.entity",
+                "path": "/adm/am-role-perm",
+                "icon": "fa-solid fa-id-badge",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "amperm",
+                "name": "AmPerm",
+                "i18n": "domain.amPerm.entity",
+                "path": "/adm/am-perm",
+                "icon": "fa-solid fa-tags",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "ampermsubject",
+                "name": "AmPermSubject",
+                "i18n": "domain.amPermSubject.entity",
+                "path": "/adm/am-perm-subject",
+                "icon": "fa-solid fa-user-tag",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "amresource",
+                "name": "AmResource",
+                "i18n": "domain.amResource.entity",
+                "path": "/adm/am-resource",
+                "icon": "fa-solid fa-photo-film",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "ammenuperm",
+                "name": "AmResourcePerm",
+                "i18n": "domain.title.amResourcePerm",
+                "path": "/adm/am-resource-perm",
+                "icon": "fa-solid fa-photo-film",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "ammenu",
+                "name": "AmMenu",
+                "i18n": "domain.title.amMenu",
+                "path": "/adm/am-menu",
+                "icon": "fa-solid fa-rectangle-list",
+                "redirect": "", 
+                "children": []
+            },
+            {
+                "id": "ammenuperm",
+                "name": "AmMenuPerm",
+                "i18n": "domain.title.amMenuPerm",
+                "path": "/adm/am-menu-perm",
+                "icon": "fa-solid fa-rectangle-list",
+                "redirect": "", 
+                "children": []
+            }
+        ]
+    },
+    {
+      "id": "login",
+      "name": "Login",
+      "i18n": "menu.login", 
+      "path": "/adm/login", 
+      "icon": "fa-solid fa-circle-user",
+      "redirect": "/sso/auth-code",
+      "children": [
+	      {
+	          "id": "loginuserinfo",
+	          "name": "LoginUserInfo",
+	          "i18n": "domain.loginUserInfo.entity",
+	          "path": "/adm/login-user-info",
+	          "icon": "fa-solid fa-user-check",
+	          "redirect": "",
+	          "children": []
+	      },
+	      {
+	          "id": "loginalk",
+	          "name": "LoginAlk",
+	          "i18n": "domain.loginAlk.entity",
+	          "path": "/adm/login-alk",
+	          "icon": "fa-solid fa-person-circle-plus",
+	          "redirect": "",
+	          "children": []
+	      },
+	      {
+	          "id": "logininuser",
+	          "name": "LoginInUser",
+	          "i18n": "domain.loginInUser.entity",
+	          "path": "/adm/login-inuser",
+	          "icon": "fa-solid fa-house-user",
+	          "redirect": "",
+	          "children": []
+	      },
+	      {
+	          "id": "loginhistory",
+	          "name": "LoginHistory",
+	          "i18n": "domain.loginHistory.entity",
+	          "path": "/adm/login-history",
+	          "icon": "fa-solid fa-user-pen",
+	          "redirect": "",
+	          "children": []
+	      }
+      ]
+    },
+    {
+        "id": "sso",
+        "name": "sso",
+        "i18n": "menu.sso", 
+        "path": "/adm/sso", 
+        "icon": "fa-solid fa-circle-user",
+        "redirect": "/sso/auth-code",
+        "children": [
+          {
+            "id": "auth-code",
+            "name": "auth-code",
+            "i18n": "domain.authCode.entity",
+            "path": "/adm/auth-code",
+            "icon": "fa-solid fa-square-binary",
+            "redirect": "",
+            "children": []
+          },
+          {
+            "id": "integrity",
+            "name": "integrity",
+            "i18n": "domain.integrity.entity",
+            "path": "/adm/integrity",
+            "icon": "fa-solid fa-file-shield",
+            "redirect": "",
+            "children": []
+          },
+          {
+            "id": "token-info",
+            "name": "token-info",
+            "i18n": "domain.tokenInfo.entity",
+            "path": "/adm/token-info",
+            "icon": "fa-regular fa-circle-user",
+            "redirect": "",
+            "children": []
+          },
+          {
+            "id": "token-publish",
+            "name": "token-publish", 
+            "i18n": "domain.tokenPublish.entity",
+            "path": "/adm/token-publish",
+            "icon": "fa-solid fa-table-cells-column-lock",
+            "redirect": "",
+            "children": []
+          }
+        ]
+    },
+    {
+        "id": "oauth",
+        "name": "oauth",
+        "i18n": "menu.oauth", 
+        "path": "/adm/oauth",
+        "icon": "fa-solid fa-circle-half-stroke",
+        "redirect": "/oauth/oauth-token-info",
+        "children": [
+          {
+            "id": "oauth-token-info",
+            "name": "oauth-token-info",
+            "i18n": "domain.oauthTokenInfo.entity",
+            "path": "/adm/oauth-token-info",
+            "icon": "fa-regular fa-circle-user",
+            "redirect": "",
+            "children": []
+          },
+          {
+            "id": "scope",
+            "name": "scope",
+            "i18n": "domain.scope.entity",
+            "path": "/adm/scope",
+            "icon": "fa-solid fa-rectangle-list",
+            "redirect": "",
+            "children": []
+          },
+          {
+            "id": "client-scope",
+            "name": "client-scope",
+            "i18n": "domain.clientScope.entity",
+            "path": "/adm/client-scope",
+            "icon": "fa-solid fa-square-share-nodes", 
+            "redirect": "",
+            "children": []
+          }
+        ]
+    },
+    {
+        "id": "saml",
+        "name": "saml",
+        "i18n": "menu.saml",
+        "path": "/adm/saml",
+        "icon": "fa-solid fa-circle-plus",
+        "redirect": "/saml/samlSp",
+        "children": [
+          {
+            "id": "saml-sp",
+            "name": "saml-sp",
+            "i18n": "domain.samlSp.entity",
+            "path": "/adm/saml-sp",
+            "icon": "fa-solid fa-server",
+            "redirect": "",
+            "children": []
+          },
+          {
+            "id": "saml-token-publish",
+            "name": "saml-token-publish",
+            "i18n": "domain.samlTokenPublish.entity",
+            "path": "/adm/saml-token-publish",
+            "icon": "fa-solid fa-table-cells-column-lock",
+            "redirect": "",
+            "children": []
+          }
+        ]
+    }
+]
+  </entry>
+</properties>

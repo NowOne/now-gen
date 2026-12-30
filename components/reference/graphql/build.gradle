@@ -1,0 +1,8 @@
+dependencies {
+    api project(":now-cm-graphql-service")
+    api project(":now-share-api")
+    api project(":now-cm-graphql-controller")
+
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework.graphql:spring-graphql:${springGraphqlVersion}"
+}

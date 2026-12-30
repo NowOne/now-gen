@@ -1,0 +1,89 @@
+{
+  "issue": 117,
+  "milestone": "m100",
+  "branch": "local/task117",
+  "stage": 3,
+  "phase": "오프라인 구현 완료·부모 코드 검토 대기",
+  "recordedUtc": "2026-11-17T02:27:28.056776+00:00",
+  "owner": "실행 서브에이전트: focused offline 검증",
+  "finalVerificationOwner": "부모: artifact review, live 진입 확인, 최종 검증",
+  "passed": true,
+  "livePerformed": false,
+  "databaseWritesPerformed": false,
+  "claims": [
+    {
+      "claim": "네트워크 없는 HTTP 경계·평가·변형·증거 자체검증",
+      "command": "python3 -m unittest discover -s aiworks/draft/onto/typedb-validation -p 'test_validation.py'",
+      "expected": {"exitStatus": 0, "tests": 37, "result": "OK"},
+      "actual": {"exitStatus": 0, "tests": 37, "result": "OK"},
+      "log": ".....................................\n----------------------------------------------------------------------\nRan 37 tests in 0.017s\n\nOK\n",
+      "passed": true,
+      "snapshotTransaction": "모의 snapshot-1 거래만 사용. 실제 DB 거래 아님."
+    },
+    {
+      "claim": "공백 오류 없음",
+      "command": "git diff --check",
+      "expected": {"exitStatus": 0, "output": ""},
+      "actual": {"exitStatus": 0, "output": ""},
+      "passed": true
+    },
+    {
+      "claim": "기존 이관 증거의 원본4개 해시 재사용 가능",
+      "evidence": "environment-transfer-baseline-20261117T014652949Z.json",
+      "check": "test_baseline_reusable_evidence_source_hash",
+      "expected": "schema/functions/fixture/queries의 현재 SHA-256이 이관 당시와 동일",
+      "actual": "4개 동일. unittest에서 baseline_evidence() 확인",
+      "passed": true,
+      "limitation": "이 확인은 현재 DB를 새로 조회한 증거가 아니다."
+    }
+  ],
+  "coverage": [
+    "정확히24개 사례 ID, 누락·중복·알 수 없는 ID",
+    "고정 UTC 시간 문법·달력·시간대/쿼리 삽입 문자열 거부",
+    "문자열 리터럴 이스케이프",
+    "프록시·redirect 차단, 정확한 localhost URL, 유한30초 timeout",
+    "test_db 쓰기·미소유 거래·다른 DB·run 생성 차단",
+    "HTTP 오류·timeout·잘못된 JSON/envelope·warning·절단·answer 종류 오류",
+    "schema commit/close, commit 실패 후 close, close 실패의 비성공",
+    "인증 본문 비감사·오류 반사 비로그·최종 보고서 비밀 반사 제거",
+    "같은 거래의 실제 반환 사용자/L 전달 및 trace snapshot",
+    "V08 비활성 DENY, 0행/복수/중복 신원 미확정 구분",
+    "V15/V16/V21 외부 주입과 원시 모의 응답 보존",
+    "금지 우선, V11 근거 없음과 명시 금지 구별",
+    "관리 지정과 READ 허용 분리",
+    "expected 변경이 actual 계산을 바꾸지 않음",
+    "필수 근거 누락·서로 다른 witness 행 혼합 차단",
+    "독립4개 변형의 정확한 단일 구문 치환·V18 동일 결과 상태",
+    "치환 대상 누락/복수·DB 이름 충돌·낡은 준비 증거 차단"
+  ],
+  "sourceHashes": {
+    "algorithm": "SHA-256",
+    "typedb_http.py": "d2189c8bc4ededc0b69f4ea37594b82db615efc4657000ec432df2b65a743bda",
+    "validate.py": "aa2446ed84ece7a5d1f4a1154cfd4a9d0cc1e2046971185ddae4ae7075a75fef",
+    "test_validation.py": "470b2c87f56db0779166e768c026a0f387d5bd0ec586923f5da49348319bcd88",
+    "cases.json": "0e6a8864ce63506923ac427b93447c81ebb4bed0aff0794a9a9f942fc27ad58b",
+    "README.md": "e52fd9e94cb9fb075a8ca2c2764f71686a9b5ddbf4ea5020abcb3d15d3372d45",
+    ".gitignore": "e146ef0d58df220fdcf74c3287aa6d41a7692a142806ffe056000aaafc01111d",
+    "schema.tql": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+    "functions.tql": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+    "fixture-s1.tql": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+    "queries.json": "d8a74726bf60314daa9538e1eb8f37a00a3eb4518d6dd205d2e725f932dbbc7a"
+  },
+  "knownGaps": [
+    "Python urllib 실행기의 실제 인증·HTTP 호환성·신규4개 적재·24개 판정은 아직 미실행이다.",
+    "부모 코드 검토·live 준비 확인 전 어떤 live 쓰기도 실행하지 않는다.",
+    "현재 도구 환경에는 Python live 자격 증명을 안전하게 전달한 증거가 없다. getpass 터미널 또는 사용자가 별도 주입한 환경 변수만 지원한다. 비밀을 포함한 셸 명령이나 JS fetch로 대체하지 않는다.",
+    "V18은 등록·해제 후 결과 상태만 S1과 동일하며 실제 등록·해제 명령 실행을 입증하지 않는다.",
+    "운영 최신성·실데이터·조직 순환·동시 철회·관리자 지정 절차·Stage4는 범위 밖이다.",
+    "Graphify 갱신은 모든 writer 조정 후 부모 담당이다.",
+    "지정 skill 경로 glob에서 문서를 발견하지 못했으며 해당 skill을 실행했다고 주장하지 않는다."
+  ],
+  "reviewPoints": [
+    "typedb_http.py: 주소/DB/거래 allowlist, 인증 입력, read-only 및 오류/close 경계",
+    "validate.py evaluate/compare: expected와 actual 분리, DB 계산 경계, V08·V16 및 witness 결합",
+    "validate.py prepare_variants/variant_fixture/verify_preparation: 모든 이름 충돌 선검사, 단일 관계 변형, 준비 소스 해시와 lifecycle",
+    "cases.json: 가상모델 §6의24개 기대·필수 근거·부재 조건",
+    "test_validation.py: 모의 HTTP/거래 증거이며 실제 TypeDB 성공 증거가 아님"
+  ],
+  "nextGate": "부모 artifact 검토 및 live 실행 준비 확인. 안전한 사용자 자격 증명 전달이 확보될 때만 승인된 prepare-variants/run 진행."
+}

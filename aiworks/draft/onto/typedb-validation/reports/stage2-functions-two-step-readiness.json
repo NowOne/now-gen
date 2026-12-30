@@ -1,0 +1,27 @@
+{
+  "stage": 2,
+  "issue": 117,
+  "status": "OFFLINE_READY_WAITING_RECOVERY_GO",
+  "approvalEvidence": "작업지시자가 동일 READ 거래의 두 단계 조회를 명시 승인했다.",
+  "liveRequests": 0,
+  "functionsPersisted": false,
+  "changes": {
+    "removed": "candidate-evidence 중첩 함수",
+    "retainedFunctionCount": 9,
+    "businessPredicatesChanged": false,
+    "queryTemplate": "read-candidates: 실제 해석된 userId를 입력받고 DB에서 요청 action == READ를 확인한다.",
+    "historicalD06": "enabled=false, HISTORICAL_DISABLED. 이전 실패 보고서 전문은 보존한다."
+  },
+  "contract": {
+    "identity": "같은 READ 거래에서 resolve-account 결과가 정확히 1행일 때만 실제 user와 L을 전달한다. 0행/복수행/오류는 unresolved이며 임의 선택하지 않는다.",
+    "candidate": "DB read-candidates가 정책·AP·R·M·조직 상태·기간·옵션·연결된 H path를 반환한다.",
+    "evidence": "실행기는 실제 해석 L을 각각의 일관된 DB 후보 행에 붙이는 증거 집계만 한다. PowerShell 그래프 탐색이나 예상 결과를 통한 후보 생성은 없다.",
+    "denialManagement": "동일 거래에서 금지와 관리 원시 사실을 별도로 조회한다. 최종 ALLOW는 평가 완전성 확인 전 주장하지 않는다.",
+    "firstValidation": ["V01", "V02", "V06", "G1 및 범위 밖 관리"],
+    "nextValidation": "기본 조회 통과 시에만 V01~V14 원시 후보·금지·관리 focused 검증",
+    "commitGate": "query-level 모두 통과한 뒤 9개 함수 schema commit, 새 READ 거래에서 영속 이름·출력 검증",
+    "stopGate": "새 예상 밖 실패·불응이면 재시도·재시작 없이 중단하고 부모 결정 요청"
+  },
+  "waitingFor": "복구 보고서 확인 뒤 부모의 LIVE GO",
+  "validation": "별도 오프라인 검사 명령 결과를 부모에 보고한다."
+}

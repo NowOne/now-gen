@@ -1,0 +1,44 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+ 
+package ${packageName}.graphql.service.impl;
+
+import org.springframework.stereotype.Service;
+
+import ${basePackage}.cm.graphql.service.abst.AbstractGqlService;
+import ${packageName}.graphql.service.${entityName}GqlService;
+import ${packageName}.service.${entityName}Service;
+import ${packageName}.cmm.dto.${entityName};
+
+
+@Service("default${entityName}GqlService")
+public class Default${entityName}GqlService extends AbstractGqlService<${entityName}.DTO, ${idType}> implements ${entityName}GqlService {
+
+	protected final ${entityName}Service ${varEntityName}Service;
+	
+	public Default${entityName}GqlService(${entityName}Service ${varEntityName}Service) {
+		super(${varEntityName}Service);
+		
+		this.${varEntityName}Service = ${varEntityName}Service;
+    }
+    
+    @Override
+    public ${entityName}.DTO changeParentOrder(String oid, String parentOid, String preOid) {
+        return ${varEntityName}Service.changeParentOrder(oid, parentOid, preOid);
+    }
+
+    @Override
+    public ${entityName}.DTO changeUseYn(String oid, String useYn) {
+        return ${varEntityName}Service.changeUseYn(oid, useYn);
+    }
+
+	// 소스 생성후 추가된 메소드  =========================================================
+	
+}

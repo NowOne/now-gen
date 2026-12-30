@@ -1,0 +1,12 @@
+dependencies {
+    implementation "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+    implementation "org.springframework:spring-context:${springVersion}"
+
+    compileOnly "jakarta.servlet:jakarta.servlet-api:${jakartaServletVersion}"
+
+    api project(':now-cm-cmm')
+
+    testImplementation 'com.zaxxer:HikariCP'
+    testRuntimeOnly 'com.h2database:h2'
+    testRuntimeOnly 'org.slf4j:slf4j-api'
+}

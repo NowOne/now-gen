@@ -1,0 +1,36 @@
+export default function register(innerJS) {
+    const ${varEntityName}Props = `
+        ${attrList}
+    `;
+
+    // 팩토리 생성
+    const ${varEntityName}Gql = innerJS.gql.gqlFactory('${varEntityName}', ${varEntityName}Props);
+
+    // Query 등록
+    innerJS.gql.setQuery('get${entityName}', {
+        operationName: 'get${entityName}',
+        query: ${varEntityName}Gql.get('${varIdList}', '${varIdList2}')
+    });
+    innerJS.gql.setQuery('list${entityName}', {
+        operationName: 'list${entityName}',
+        query: ${varEntityName}Gql.list()
+    });
+    innerJS.gql.setQuery('listWithPage${entityName}', {
+        operationName: 'listWithPage${entityName}',
+        query: ${varEntityName}Gql.listWithPage()
+    });
+
+    // Mutation 등록
+    innerJS.gql.setQuery('add${entityName}', {
+        operationName: 'add${entityName}',
+        query: ${varEntityName}Gql.mutation('add')
+    });
+    innerJS.gql.setQuery('edit${entityName}', {
+        operationName: 'edit${entityName}',
+        query: ${varEntityName}Gql.mutation('edit')
+    });
+    innerJS.gql.setQuery('remove${entityName}', {
+        operationName: 'remove${entityName}',
+        query: ${varEntityName}Gql.removeMutation('${varIdList}', '${varIdList2}')
+    });
+}

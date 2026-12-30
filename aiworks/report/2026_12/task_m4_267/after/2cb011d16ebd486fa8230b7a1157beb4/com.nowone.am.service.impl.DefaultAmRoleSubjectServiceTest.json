@@ -1,0 +1,55 @@
+{
+  "commit": "517b352ba22cb24521ea6da00347954a130332a7",
+  "tree": "clean",
+  "run_id": "2cb011d16ebd486fa8230b7a1157beb4",
+  "counts": {
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "total": 10
+  },
+  "cases": [
+    {
+      "name": "add_shouldThrowException_whenSubjectTypeIsUnknown()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldNormalizeEndTime_whenEndTimeIsZero()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldThrowException_whenStartTimeAfterEndTime()",
+      "status": "passed"
+    },
+    {
+      "name": "edit_shouldNormalizeTimeFields()",
+      "status": "skipped"
+    },
+    {
+      "name": "add_shouldSucceed_whenSubjectTypeIsUser()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldSetDefaultTime_whenTimeFieldsAreNull()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldSucceed_whenSubjectTypeIsGroup()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldInvalidateAllAuthorityCaches()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldThrowException_whenSubjectTypeIsNull()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldThrowException_whenSubjectTypeIsEmpty()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "481270d142bcd5ac867f9404ec391e4bb39c14017c841b630f24b6eac1ab4701"
+}

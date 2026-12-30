@@ -1,0 +1,7 @@
+// A2UI 검증용 JAR을 일반 배포본과 구분한다.
+gradle.beforeProject { project ->
+    if (project.path != ':now-admin-mvc-server') return
+    project.pluginManager.withPlugin('org.springframework.boot') {
+        project.tasks.named('bootJar') { archiveClassifier.set('a2ui') }
+    }
+}

@@ -1,0 +1,5 @@
+dependencies {
+    runtimeOnly project(":now-[projectName]-application")
+    runtimeOnly project(":now-[projectName]-persistence-jpa")
+    runtimeOnly project(":now-[projectName]-graphql")
+}

@@ -1,0 +1,59 @@
+{
+  "commit": "363012860ede6279bae5b7a5ca9d884518375849",
+  "tree": "clean",
+  "run_id": "cbfac6703f3f4847ac8d50e02683346b",
+  "counts": {
+    "passed": 11,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 11
+  },
+  "cases": [
+    {
+      "name": "퍼미션 메뉴가 포함된다",
+      "status": "passed"
+    },
+    {
+      "name": "공개 메뉴와 퍼미션 메뉴가 함께 포함된다",
+      "status": "passed"
+    },
+    {
+      "name": "비권한 메뉴는 제외된다",
+      "status": "passed"
+    },
+    {
+      "name": "캐시 미스 시 서비스를 호출하고 결과를 캐시에 저장한다",
+      "status": "passed"
+    },
+    {
+      "name": "listMenuByPerms가 null을 반환하면 null을 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "listPerms가 null을 반환하면 listMenuByPerms(null)을 호출하고 결과에 따라 처리한다",
+      "status": "passed"
+    },
+    {
+      "name": "listPerms를 먼저 호출하여 퍼미션 목록을 조회한다",
+      "status": "passed"
+    },
+    {
+      "name": "공개 메뉴가 포함된다",
+      "status": "passed"
+    },
+    {
+      "name": "비활성 메뉴는 제외된다",
+      "status": "passed"
+    },
+    {
+      "name": "AmResource.DTO를 CmPathNode로 정확히 변환한다",
+      "status": "passed"
+    },
+    {
+      "name": "캐시 히트 시 서비스를 호출하지 않고 캐시된 결과를 반환한다",
+      "status": "passed"
+    }
+  ],
+  "sha256": "8d9a19f2b19836c4e62ddb509b08f4c55c6cceb0b82ec820be9a6f818600acff"
+}

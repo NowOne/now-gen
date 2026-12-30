@@ -1,0 +1,19 @@
+{
+  "commit": "517b352ba22cb24521ea6da00347954a130332a7",
+  "tree": "clean",
+  "run_id": "2cb011d16ebd486fa8230b7a1157beb4",
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 1
+  },
+  "cases": [
+    {
+      "name": "add_shouldInvalidatePermAndMenuListCaches()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "85f315ef4836fde7e2600ecdcb2ac95484f6579685f1000d1d9714d45b193e17"
+}

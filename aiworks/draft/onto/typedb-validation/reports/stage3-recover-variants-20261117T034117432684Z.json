@@ -1,0 +1,3213 @@
+{
+  "command": "recover-variants",
+  "startedUtc": "2026-11-17T03:41:08.996483+00:00",
+  "passed": true,
+  "baseUrl": "http://localhost:8000",
+  "version": "3.14.2",
+  "time": "2026-11-16T00:00:00",
+  "snapshot": "FIXTURE-S1",
+  "baselineEvidence": "environment-transfer-baseline-20261117T014652949Z.json",
+  "sourceHashes": {
+    "schema.tql": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+    "functions.tql": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+    "fixture-s1.tql": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+    "queries.json": "d8a74726bf60314daa9538e1eb8f37a00a3eb4518d6dd205d2e725f932dbbc7a",
+    "cases.json": "0e6a8864ce63506923ac427b93447c81ebb4bed0aff0794a9a9f942fc27ad58b",
+    "typedb_http.py": "427623afa04b2cd72a0655bce6b191073b41d8c3ad07dc5ada288f9cbfd71255",
+    "validate.py": "45c48a3b81a48b1abc64d9c99ab2efe20a490c9d043a5100d0ca1004aa657ed6",
+    "test_validation.py": "29e986fc422f2af257dcc4f78b6f412fab33c60a8b1f0d9e4697f9ad6b97142d"
+  },
+  "baselineEvidenceSha256": "d25a73442173a487315353a9ec123ec2162fac7afa1a37a2bce5d1a937b28481",
+  "environment": {
+    "version": "3.14.2",
+    "distribution": "TypeDB CE"
+  },
+  "recovery": {
+    "failureEvidence": "stage3-prepare-variants-20261117T024657277124Z.json",
+    "failureSha256": "de444333b397b6ff14610c0e9b5c6a20014e792dadcfa20115a579137516294b",
+    "preservedSchemaTransactions": [
+      {
+        "id": "8f78201c-0f3d-479d-97cd-464fcf4dfc0a",
+        "database": "kf_117_v17_r01",
+        "type": "schema",
+        "openedUtc": "2026-11-17T02:46:57.198042+00:00",
+        "committed": true,
+        "closed": true
+      },
+      {
+        "id": "c79d99a9-741f-4955-8333-a011d943b40b",
+        "database": "kf_117_v17_r01",
+        "type": "schema",
+        "openedUtc": "2026-11-17T02:46:57.224675+00:00",
+        "committed": true,
+        "closed": true
+      }
+    ],
+    "originalSourceHashes": {
+      "schema.tql": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+      "functions.tql": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+      "fixture-s1.tql": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+      "queries.json": "d8a74726bf60314daa9538e1eb8f37a00a3eb4518d6dd205d2e725f932dbbc7a"
+    },
+    "schemaComparison": {
+      "method": "기준선 검산한 test_db canonical 전체와 V17 canonical 전체 exact equality",
+      "expectedSha256": "110d71133d818510c9f2de497ece44e22c0d1d602c5d53aa793af8b76ad6b68d",
+      "actualSha256": "110d71133d818510c9f2de497ece44e22c0d1d602c5d53aa793af8b76ad6b68d",
+      "characters": 7703,
+      "passed": true
+    },
+    "emptyData": {
+      "transactionId": "42beaebc-53a4-471e-b9b2-c03966bf0944",
+      "query": "match $x isa $type; reduce $count = count; fetch {\"count\":$count};",
+      "querySha256": "cf60ff64eecc5ac9b8080f606343532e56426fdba0ca329545bf461bea9d3b25",
+      "actual": [
+        {
+          "count": 0
+        }
+      ],
+      "expected": [
+        {
+          "count": 0
+        }
+      ],
+      "passed": true
+    }
+  },
+  "baselineChecks": [
+    {
+      "database": "test_db",
+      "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+      "trace": [
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa account, has object-id $id; fetch { \"id\": $id };",
+          "querySha256": "65fd7b26a01c75c923454f7fa8e343cd68d2c463d29ca413b3a7d30068d0fc32",
+          "actual": [
+            {
+              "id": "A1"
+            },
+            {
+              "id": "A2"
+            },
+            {
+              "id": "A3"
+            },
+            {
+              "id": "A4"
+            },
+            {
+              "id": "A5"
+            },
+            {
+              "id": "A6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa workforce-user, has object-id $id; fetch { \"id\": $id };",
+          "querySha256": "9989f9fc99e6c3e451a790b0d2c57de6c9d4e3df28aeb4f106781b4a3686aa89",
+          "actual": [
+            {
+              "id": "U1"
+            },
+            {
+              "id": "U2"
+            },
+            {
+              "id": "U3"
+            },
+            {
+              "id": "U4"
+            },
+            {
+              "id": "U5"
+            },
+            {
+              "id": "U6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa organization, has object-id $id; fetch { \"id\": $id };",
+          "querySha256": "19f5e111306ace26d9555dbffea2a17213a01f42ccb1917ecb87026f76845833",
+          "actual": [
+            {
+              "id": "O1"
+            },
+            {
+              "id": "O2"
+            },
+            {
+              "id": "O3"
+            },
+            {
+              "id": "O4"
+            },
+            {
+              "id": "O5"
+            },
+            {
+              "id": "O6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa document, has object-id $id; fetch { \"id\": $id };",
+          "querySha256": "ab058ccde6336510ed51d92c84a6f49ae559ba412adfd48d00ce132705ebbd7c",
+          "actual": [
+            {
+              "id": "D1"
+            },
+            {
+              "id": "D2"
+            },
+            {
+              "id": "D3"
+            },
+            {
+              "id": "D4"
+            },
+            {
+              "id": "D5"
+            },
+            {
+              "id": "D6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa policy-version, has object-id $id; fetch { \"id\": $id };",
+          "querySha256": "f53a57a820a64e9b2c901b3129cd75d1130c0ba53c551548551f8d74945ed5c0",
+          "actual": [
+            {
+              "id": "P-DIRECT-v1"
+            },
+            {
+              "id": "P-DESC-v1"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa account-link, has fact-id $id; fetch { \"id\": $id };",
+          "querySha256": "800a7c51b31e1e5a9f27f9f338f9c0cf07d5efbb7c874a379f53a27fc439e63e",
+          "actual": [
+            {
+              "id": "L1"
+            },
+            {
+              "id": "L2"
+            },
+            {
+              "id": "L3"
+            },
+            {
+              "id": "L4"
+            },
+            {
+              "id": "L5"
+            },
+            {
+              "id": "L6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa organization-hierarchy, has fact-id $id; fetch { \"id\": $id };",
+          "querySha256": "09282c2bc777cc39e0782d9917f0c16304d0335d47ce67eb5ca65b892c0dd71f",
+          "actual": [
+            {
+              "id": "H1"
+            },
+            {
+              "id": "H2"
+            },
+            {
+              "id": "H3"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa organization-membership, has fact-id $id; fetch { \"id\": $id };",
+          "querySha256": "145881dd246ff8db375df3292c73d9b582b49d8bd7787b1f26bb337560c93c9d",
+          "actual": [
+            {
+              "id": "M1"
+            },
+            {
+              "id": "M2"
+            },
+            {
+              "id": "M3"
+            },
+            {
+              "id": "M4"
+            },
+            {
+              "id": "M5"
+            },
+            {
+              "id": "M6"
+            },
+            {
+              "id": "M7"
+            },
+            {
+              "id": "M8"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa document-responsibility, has fact-id $id; fetch { \"id\": $id };",
+          "querySha256": "7ba9f524940a3ef5f02a068517751f29c4b8e1ab996f37c1c0c15ad3288c9e1e",
+          "actual": [
+            {
+              "id": "R1"
+            },
+            {
+              "id": "R2"
+            },
+            {
+              "id": "R3"
+            },
+            {
+              "id": "R4"
+            },
+            {
+              "id": "R5"
+            },
+            {
+              "id": "R6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa policy-application, has fact-id $id; fetch { \"id\": $id };",
+          "querySha256": "2505216a92184e5485acbb56e2504a03cf2d91cffcc989f7d139253671db7e47",
+          "actual": [
+            {
+              "id": "AP1"
+            },
+            {
+              "id": "AP2"
+            },
+            {
+              "id": "AP3"
+            },
+            {
+              "id": "AP4"
+            },
+            {
+              "id": "AP6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa read-denial, has fact-id $id; fetch { \"id\": $id };",
+          "querySha256": "a866ab65dd5a609032b2b9f2b714e283baccf5661546df57a21136e906c72f9c",
+          "actual": [
+            {
+              "id": "B1"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa document-management, has fact-id $id; fetch { \"id\": $id };",
+          "querySha256": "9c857a4b4e226bd066f9bc6d0f3c5d27c9cde16c6bab4834385fdc271e062b52",
+          "actual": [
+            {
+              "id": "G1"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa workforce-user, has object-id \"U4\", has active $a; fetch { \"active\": $a };",
+          "querySha256": "172a4894621624bf38443cbc583ea4a53b5328fa6b177aa81e293f4a8e5ef16e",
+          "actual": [
+            {
+              "active": false
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $x isa organization, has object-id \"O5\", has active $a; fetch { \"active\": $a };",
+          "querySha256": "121a23c8aaeb0482f7772d2c4fb0b5dd7f64a62860c2157182cc1eb9b8005541",
+          "actual": [
+            {
+              "active": false
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $m isa organization-membership, has fact-id \"M6\", has valid-until 2026-11-16T00:00:00, has membership-kind \"general\"; fetch { \"id\": \"M6\" };",
+          "querySha256": "9d08736fc2143fbb5cdaeb3652670fd21b976d5036c4f4a34bf293b2e7a311b5",
+          "actual": [
+            {
+              "id": "M6"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $u isa workforce-user, has object-id \"U5\"; $o isa organization, has object-id \"O4\"; $m isa organization-membership, links (user: $u, organization: $o), has fact-id \"M8\", has membership-kind \"representative\"; not { $m has valid-until $end; }; fetch { \"id\": \"M8\" };",
+          "querySha256": "a442f2195f27a8ed499e63021225de9458aa4314c92a3bf42f1e245c445438ce",
+          "actual": [
+            {
+              "id": "M8"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $p isa policy-version, has object-id \"P-DIRECT-v1\", has action \"READ\", has include-descendants false; fetch { \"id\": \"P-DIRECT-v1\" };",
+          "querySha256": "635e93361316e24e872441da6e687f5c7eda719277eff1b029b010e5db81a3ef",
+          "actual": [
+            {
+              "id": "P-DIRECT-v1"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        },
+        {
+          "transactionId": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+          "query": "match $p isa policy-version, has object-id \"P-DESC-v1\", has action \"READ\", has include-descendants true; fetch { \"id\": \"P-DESC-v1\" };",
+          "querySha256": "a7eb966e925b48f94c955d0be1f46f3daecf37f378f2fff09c5fdd04f0525a8c",
+          "actual": [
+            {
+              "id": "P-DESC-v1"
+            }
+          ],
+          "answerType": "conceptDocuments"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "variants": [
+    {
+      "caseId": "V17",
+      "database": "kf_117_v17_r01",
+      "change": {
+        "variant": "V17",
+        "target": "B1",
+        "before": "(subject: $u2, document: $d2) isa read-denial, has fact-id \"B1\", has source-system \"fixture-security\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has action \"READ\";",
+        "after": "",
+        "sourceSha256": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+        "variantSha256": "8a95e4d0263d362d3d3c4e93ad34ed748da34e4232ad294b4a8ff0b4439b9d86",
+        "diff": "--- \n+++ \n@@ -64,6 +64,6 @@\n (policy: $pdirect, document: $d3) isa policy-application, has fact-id \"AP3\", has source-system \"fixture-policy\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n (policy: $pdirect, document: $d4) isa policy-application, has fact-id \"AP4\", has source-system \"fixture-policy\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n (policy: $pdirect, document: $d6) isa policy-application, has fact-id \"AP6\", has source-system \"fixture-policy\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n-(subject: $u2, document: $d2) isa read-denial, has fact-id \"B1\", has source-system \"fixture-security\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has action \"READ\";\n+\n # G1은 D2의 사용자 READ 금지 등록·해제만 의미하며 READ 허용·관리자 지정이 아니다.\n (manager: $u3, document: $d2) isa document-management, has fact-id \"G1\", has source-system \"fixture-security\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n",
+        "limitation": null
+      },
+      "loads": [
+        {
+          "source": "schema.tql",
+          "querySha256": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+          "committed": true,
+          "transactionId": "8f78201c-0f3d-479d-97cd-464fcf4dfc0a",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false,
+          "preservedFrom": "stage3-prepare-variants-20261117T024657277124Z.json"
+        },
+        {
+          "source": "functions.tql",
+          "querySha256": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+          "committed": true,
+          "transactionId": "c79d99a9-741f-4955-8333-a011d943b40b",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false,
+          "preservedFrom": "stage3-prepare-variants-20261117T024657277124Z.json"
+        },
+        {
+          "source": "variant-fixture",
+          "querySha256": "8a95e4d0263d362d3d3c4e93ad34ed748da34e4232ad294b4a8ff0b4439b9d86",
+          "committed": true,
+          "transactionId": "5bdefbb5-064b-4260-8967-88fb132e5f27",
+          "queryType": "write",
+          "answerType": "conceptRows",
+          "warningPresent": false,
+          "projectedSummary": {
+            "rowCount": 1
+          }
+        }
+      ],
+      "created": true,
+      "creationOrigin": "pinned-failure-evidence",
+      "baseline": {
+        "database": "kf_117_v17_r01",
+        "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+        "trace": [
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa account, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "65fd7b26a01c75c923454f7fa8e343cd68d2c463d29ca413b3a7d30068d0fc32",
+            "actual": [
+              {
+                "id": "A1"
+              },
+              {
+                "id": "A2"
+              },
+              {
+                "id": "A3"
+              },
+              {
+                "id": "A4"
+              },
+              {
+                "id": "A5"
+              },
+              {
+                "id": "A6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa workforce-user, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "9989f9fc99e6c3e451a790b0d2c57de6c9d4e3df28aeb4f106781b4a3686aa89",
+            "actual": [
+              {
+                "id": "U1"
+              },
+              {
+                "id": "U2"
+              },
+              {
+                "id": "U3"
+              },
+              {
+                "id": "U4"
+              },
+              {
+                "id": "U5"
+              },
+              {
+                "id": "U6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa organization, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "19f5e111306ace26d9555dbffea2a17213a01f42ccb1917ecb87026f76845833",
+            "actual": [
+              {
+                "id": "O1"
+              },
+              {
+                "id": "O2"
+              },
+              {
+                "id": "O3"
+              },
+              {
+                "id": "O4"
+              },
+              {
+                "id": "O5"
+              },
+              {
+                "id": "O6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa document, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "ab058ccde6336510ed51d92c84a6f49ae559ba412adfd48d00ce132705ebbd7c",
+            "actual": [
+              {
+                "id": "D1"
+              },
+              {
+                "id": "D2"
+              },
+              {
+                "id": "D3"
+              },
+              {
+                "id": "D4"
+              },
+              {
+                "id": "D5"
+              },
+              {
+                "id": "D6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa policy-version, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "f53a57a820a64e9b2c901b3129cd75d1130c0ba53c551548551f8d74945ed5c0",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              },
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa account-link, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "800a7c51b31e1e5a9f27f9f338f9c0cf07d5efbb7c874a379f53a27fc439e63e",
+            "actual": [
+              {
+                "id": "L1"
+              },
+              {
+                "id": "L2"
+              },
+              {
+                "id": "L3"
+              },
+              {
+                "id": "L4"
+              },
+              {
+                "id": "L5"
+              },
+              {
+                "id": "L6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa organization-hierarchy, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "09282c2bc777cc39e0782d9917f0c16304d0335d47ce67eb5ca65b892c0dd71f",
+            "actual": [
+              {
+                "id": "H1"
+              },
+              {
+                "id": "H2"
+              },
+              {
+                "id": "H3"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa organization-membership, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "145881dd246ff8db375df3292c73d9b582b49d8bd7787b1f26bb337560c93c9d",
+            "actual": [
+              {
+                "id": "M1"
+              },
+              {
+                "id": "M2"
+              },
+              {
+                "id": "M3"
+              },
+              {
+                "id": "M4"
+              },
+              {
+                "id": "M5"
+              },
+              {
+                "id": "M6"
+              },
+              {
+                "id": "M7"
+              },
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa document-responsibility, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "7ba9f524940a3ef5f02a068517751f29c4b8e1ab996f37c1c0c15ad3288c9e1e",
+            "actual": [
+              {
+                "id": "R1"
+              },
+              {
+                "id": "R2"
+              },
+              {
+                "id": "R3"
+              },
+              {
+                "id": "R4"
+              },
+              {
+                "id": "R5"
+              },
+              {
+                "id": "R6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa policy-application, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "2505216a92184e5485acbb56e2504a03cf2d91cffcc989f7d139253671db7e47",
+            "actual": [
+              {
+                "id": "AP1"
+              },
+              {
+                "id": "AP2"
+              },
+              {
+                "id": "AP3"
+              },
+              {
+                "id": "AP4"
+              },
+              {
+                "id": "AP6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa read-denial, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "a866ab65dd5a609032b2b9f2b714e283baccf5661546df57a21136e906c72f9c",
+            "actual": [],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa document-management, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "9c857a4b4e226bd066f9bc6d0f3c5d27c9cde16c6bab4834385fdc271e062b52",
+            "actual": [
+              {
+                "id": "G1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa workforce-user, has object-id \"U4\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "172a4894621624bf38443cbc583ea4a53b5328fa6b177aa81e293f4a8e5ef16e",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $x isa organization, has object-id \"O5\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "121a23c8aaeb0482f7772d2c4fb0b5dd7f64a62860c2157182cc1eb9b8005541",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $m isa organization-membership, has fact-id \"M6\", has valid-until 2026-11-16T00:00:00, has membership-kind \"general\"; fetch { \"id\": \"M6\" };",
+            "querySha256": "9d08736fc2143fbb5cdaeb3652670fd21b976d5036c4f4a34bf293b2e7a311b5",
+            "actual": [
+              {
+                "id": "M6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $u isa workforce-user, has object-id \"U5\"; $o isa organization, has object-id \"O4\"; $m isa organization-membership, links (user: $u, organization: $o), has fact-id \"M8\", has membership-kind \"representative\"; not { $m has valid-until $end; }; fetch { \"id\": \"M8\" };",
+            "querySha256": "a442f2195f27a8ed499e63021225de9458aa4314c92a3bf42f1e245c445438ce",
+            "actual": [
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $p isa policy-version, has object-id \"P-DIRECT-v1\", has action \"READ\", has include-descendants false; fetch { \"id\": \"P-DIRECT-v1\" };",
+            "querySha256": "635e93361316e24e872441da6e687f5c7eda719277eff1b029b010e5db81a3ef",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+            "query": "match $p isa policy-version, has object-id \"P-DESC-v1\", has action \"READ\", has include-descendants true; fetch { \"id\": \"P-DESC-v1\" };",
+            "querySha256": "a7eb966e925b48f94c955d0be1f46f3daecf37f378f2fff09c5fdd04f0525a8c",
+            "actual": [
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          }
+        ],
+        "passed": true
+      }
+    },
+    {
+      "caseId": "V18",
+      "database": "kf_117_v18_r01",
+      "change": {
+        "variant": "V18",
+        "target": "M1",
+        "before": "(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";",
+        "after": "(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";",
+        "sourceSha256": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+        "variantSha256": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+        "diff": "",
+        "limitation": "V18은 결과 상태만 검증하며 실제 등록·해제 실행이 아니다."
+      },
+      "loads": [
+        {
+          "source": "schema.tql",
+          "querySha256": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+          "committed": true,
+          "transactionId": "358d9363-eb54-4eee-8b79-78fcea571f0d",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false
+        },
+        {
+          "source": "functions.tql",
+          "querySha256": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+          "committed": true,
+          "transactionId": "a9061b3e-735a-46a6-bfd2-4fbaaa5d8bae",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false
+        },
+        {
+          "source": "variant-fixture",
+          "querySha256": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+          "committed": true,
+          "transactionId": "e4fcbbad-0753-4112-88f4-a3f07d74e594",
+          "queryType": "write",
+          "answerType": "conceptRows",
+          "warningPresent": false,
+          "projectedSummary": {
+            "rowCount": 1
+          }
+        }
+      ],
+      "created": true,
+      "baseline": {
+        "database": "kf_117_v18_r01",
+        "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+        "trace": [
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa account, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "65fd7b26a01c75c923454f7fa8e343cd68d2c463d29ca413b3a7d30068d0fc32",
+            "actual": [
+              {
+                "id": "A1"
+              },
+              {
+                "id": "A2"
+              },
+              {
+                "id": "A3"
+              },
+              {
+                "id": "A4"
+              },
+              {
+                "id": "A5"
+              },
+              {
+                "id": "A6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa workforce-user, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "9989f9fc99e6c3e451a790b0d2c57de6c9d4e3df28aeb4f106781b4a3686aa89",
+            "actual": [
+              {
+                "id": "U1"
+              },
+              {
+                "id": "U2"
+              },
+              {
+                "id": "U3"
+              },
+              {
+                "id": "U4"
+              },
+              {
+                "id": "U5"
+              },
+              {
+                "id": "U6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa organization, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "19f5e111306ace26d9555dbffea2a17213a01f42ccb1917ecb87026f76845833",
+            "actual": [
+              {
+                "id": "O1"
+              },
+              {
+                "id": "O2"
+              },
+              {
+                "id": "O3"
+              },
+              {
+                "id": "O4"
+              },
+              {
+                "id": "O5"
+              },
+              {
+                "id": "O6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa document, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "ab058ccde6336510ed51d92c84a6f49ae559ba412adfd48d00ce132705ebbd7c",
+            "actual": [
+              {
+                "id": "D1"
+              },
+              {
+                "id": "D2"
+              },
+              {
+                "id": "D3"
+              },
+              {
+                "id": "D4"
+              },
+              {
+                "id": "D5"
+              },
+              {
+                "id": "D6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa policy-version, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "f53a57a820a64e9b2c901b3129cd75d1130c0ba53c551548551f8d74945ed5c0",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              },
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa account-link, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "800a7c51b31e1e5a9f27f9f338f9c0cf07d5efbb7c874a379f53a27fc439e63e",
+            "actual": [
+              {
+                "id": "L1"
+              },
+              {
+                "id": "L2"
+              },
+              {
+                "id": "L3"
+              },
+              {
+                "id": "L4"
+              },
+              {
+                "id": "L5"
+              },
+              {
+                "id": "L6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa organization-hierarchy, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "09282c2bc777cc39e0782d9917f0c16304d0335d47ce67eb5ca65b892c0dd71f",
+            "actual": [
+              {
+                "id": "H1"
+              },
+              {
+                "id": "H2"
+              },
+              {
+                "id": "H3"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa organization-membership, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "145881dd246ff8db375df3292c73d9b582b49d8bd7787b1f26bb337560c93c9d",
+            "actual": [
+              {
+                "id": "M1"
+              },
+              {
+                "id": "M2"
+              },
+              {
+                "id": "M3"
+              },
+              {
+                "id": "M4"
+              },
+              {
+                "id": "M5"
+              },
+              {
+                "id": "M6"
+              },
+              {
+                "id": "M7"
+              },
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa document-responsibility, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "7ba9f524940a3ef5f02a068517751f29c4b8e1ab996f37c1c0c15ad3288c9e1e",
+            "actual": [
+              {
+                "id": "R1"
+              },
+              {
+                "id": "R2"
+              },
+              {
+                "id": "R3"
+              },
+              {
+                "id": "R4"
+              },
+              {
+                "id": "R5"
+              },
+              {
+                "id": "R6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa policy-application, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "2505216a92184e5485acbb56e2504a03cf2d91cffcc989f7d139253671db7e47",
+            "actual": [
+              {
+                "id": "AP1"
+              },
+              {
+                "id": "AP2"
+              },
+              {
+                "id": "AP3"
+              },
+              {
+                "id": "AP4"
+              },
+              {
+                "id": "AP6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa read-denial, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "a866ab65dd5a609032b2b9f2b714e283baccf5661546df57a21136e906c72f9c",
+            "actual": [
+              {
+                "id": "B1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa document-management, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "9c857a4b4e226bd066f9bc6d0f3c5d27c9cde16c6bab4834385fdc271e062b52",
+            "actual": [
+              {
+                "id": "G1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa workforce-user, has object-id \"U4\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "172a4894621624bf38443cbc583ea4a53b5328fa6b177aa81e293f4a8e5ef16e",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $x isa organization, has object-id \"O5\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "121a23c8aaeb0482f7772d2c4fb0b5dd7f64a62860c2157182cc1eb9b8005541",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $m isa organization-membership, has fact-id \"M6\", has valid-until 2026-11-16T00:00:00, has membership-kind \"general\"; fetch { \"id\": \"M6\" };",
+            "querySha256": "9d08736fc2143fbb5cdaeb3652670fd21b976d5036c4f4a34bf293b2e7a311b5",
+            "actual": [
+              {
+                "id": "M6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $u isa workforce-user, has object-id \"U5\"; $o isa organization, has object-id \"O4\"; $m isa organization-membership, links (user: $u, organization: $o), has fact-id \"M8\", has membership-kind \"representative\"; not { $m has valid-until $end; }; fetch { \"id\": \"M8\" };",
+            "querySha256": "a442f2195f27a8ed499e63021225de9458aa4314c92a3bf42f1e245c445438ce",
+            "actual": [
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $p isa policy-version, has object-id \"P-DIRECT-v1\", has action \"READ\", has include-descendants false; fetch { \"id\": \"P-DIRECT-v1\" };",
+            "querySha256": "635e93361316e24e872441da6e687f5c7eda719277eff1b029b010e5db81a3ef",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+            "query": "match $p isa policy-version, has object-id \"P-DESC-v1\", has action \"READ\", has include-descendants true; fetch { \"id\": \"P-DESC-v1\" };",
+            "querySha256": "a7eb966e925b48f94c955d0be1f46f3daecf37f378f2fff09c5fdd04f0525a8c",
+            "actual": [
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          }
+        ],
+        "passed": true
+      }
+    },
+    {
+      "caseId": "V19",
+      "database": "kf_117_v19_r01",
+      "change": {
+        "variant": "V19",
+        "target": "M1",
+        "before": "(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";",
+        "after": "(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\", has valid-until 2026-11-16T00:00:00;",
+        "sourceSha256": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+        "variantSha256": "617da69308cdc67ded5b5fb5dbafae8c86dc1e1e5343f60b6c3e6edf9b6f22af",
+        "diff": "--- \n+++ \n@@ -42,7 +42,7 @@\n (parent: $o1, child: $o2) isa organization-hierarchy, has fact-id \"H1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n (parent: $o1, child: $o5) isa organization-hierarchy, has fact-id \"H2\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n (parent: $o5, child: $o6) isa organization-hierarchy, has fact-id \"H3\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n-(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";\n+(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\", has valid-until 2026-11-16T00:00:00;\n (user: $u2, organization: $o3) isa organization-membership, has fact-id \"M2\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";\n (user: $u2, organization: $o1) isa organization-membership, has fact-id \"M3\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"general\";\n (user: $u3, organization: $o4) isa organization-membership, has fact-id \"M4\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";\n",
+        "limitation": null
+      },
+      "loads": [
+        {
+          "source": "schema.tql",
+          "querySha256": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+          "committed": true,
+          "transactionId": "c0be675e-b827-4d2d-803d-21fe8bb776d7",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false
+        },
+        {
+          "source": "functions.tql",
+          "querySha256": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+          "committed": true,
+          "transactionId": "08c1e197-dae1-4862-a6aa-15d692de2de5",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false
+        },
+        {
+          "source": "variant-fixture",
+          "querySha256": "617da69308cdc67ded5b5fb5dbafae8c86dc1e1e5343f60b6c3e6edf9b6f22af",
+          "committed": true,
+          "transactionId": "2a25bbc3-41a3-460b-a2f9-7f3ab7bf2284",
+          "queryType": "write",
+          "answerType": "conceptRows",
+          "warningPresent": false,
+          "projectedSummary": {
+            "rowCount": 1
+          }
+        }
+      ],
+      "created": true,
+      "baseline": {
+        "database": "kf_117_v19_r01",
+        "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+        "trace": [
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa account, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "65fd7b26a01c75c923454f7fa8e343cd68d2c463d29ca413b3a7d30068d0fc32",
+            "actual": [
+              {
+                "id": "A1"
+              },
+              {
+                "id": "A2"
+              },
+              {
+                "id": "A3"
+              },
+              {
+                "id": "A4"
+              },
+              {
+                "id": "A5"
+              },
+              {
+                "id": "A6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa workforce-user, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "9989f9fc99e6c3e451a790b0d2c57de6c9d4e3df28aeb4f106781b4a3686aa89",
+            "actual": [
+              {
+                "id": "U1"
+              },
+              {
+                "id": "U2"
+              },
+              {
+                "id": "U3"
+              },
+              {
+                "id": "U4"
+              },
+              {
+                "id": "U5"
+              },
+              {
+                "id": "U6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa organization, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "19f5e111306ace26d9555dbffea2a17213a01f42ccb1917ecb87026f76845833",
+            "actual": [
+              {
+                "id": "O1"
+              },
+              {
+                "id": "O2"
+              },
+              {
+                "id": "O3"
+              },
+              {
+                "id": "O4"
+              },
+              {
+                "id": "O5"
+              },
+              {
+                "id": "O6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa document, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "ab058ccde6336510ed51d92c84a6f49ae559ba412adfd48d00ce132705ebbd7c",
+            "actual": [
+              {
+                "id": "D1"
+              },
+              {
+                "id": "D2"
+              },
+              {
+                "id": "D3"
+              },
+              {
+                "id": "D4"
+              },
+              {
+                "id": "D5"
+              },
+              {
+                "id": "D6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa policy-version, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "f53a57a820a64e9b2c901b3129cd75d1130c0ba53c551548551f8d74945ed5c0",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              },
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa account-link, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "800a7c51b31e1e5a9f27f9f338f9c0cf07d5efbb7c874a379f53a27fc439e63e",
+            "actual": [
+              {
+                "id": "L1"
+              },
+              {
+                "id": "L2"
+              },
+              {
+                "id": "L3"
+              },
+              {
+                "id": "L4"
+              },
+              {
+                "id": "L5"
+              },
+              {
+                "id": "L6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa organization-hierarchy, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "09282c2bc777cc39e0782d9917f0c16304d0335d47ce67eb5ca65b892c0dd71f",
+            "actual": [
+              {
+                "id": "H1"
+              },
+              {
+                "id": "H2"
+              },
+              {
+                "id": "H3"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa organization-membership, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "145881dd246ff8db375df3292c73d9b582b49d8bd7787b1f26bb337560c93c9d",
+            "actual": [
+              {
+                "id": "M1"
+              },
+              {
+                "id": "M2"
+              },
+              {
+                "id": "M3"
+              },
+              {
+                "id": "M4"
+              },
+              {
+                "id": "M5"
+              },
+              {
+                "id": "M6"
+              },
+              {
+                "id": "M7"
+              },
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa document-responsibility, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "7ba9f524940a3ef5f02a068517751f29c4b8e1ab996f37c1c0c15ad3288c9e1e",
+            "actual": [
+              {
+                "id": "R1"
+              },
+              {
+                "id": "R2"
+              },
+              {
+                "id": "R3"
+              },
+              {
+                "id": "R4"
+              },
+              {
+                "id": "R5"
+              },
+              {
+                "id": "R6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa policy-application, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "2505216a92184e5485acbb56e2504a03cf2d91cffcc989f7d139253671db7e47",
+            "actual": [
+              {
+                "id": "AP1"
+              },
+              {
+                "id": "AP2"
+              },
+              {
+                "id": "AP3"
+              },
+              {
+                "id": "AP4"
+              },
+              {
+                "id": "AP6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa read-denial, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "a866ab65dd5a609032b2b9f2b714e283baccf5661546df57a21136e906c72f9c",
+            "actual": [
+              {
+                "id": "B1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa document-management, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "9c857a4b4e226bd066f9bc6d0f3c5d27c9cde16c6bab4834385fdc271e062b52",
+            "actual": [
+              {
+                "id": "G1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa workforce-user, has object-id \"U4\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "172a4894621624bf38443cbc583ea4a53b5328fa6b177aa81e293f4a8e5ef16e",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $x isa organization, has object-id \"O5\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "121a23c8aaeb0482f7772d2c4fb0b5dd7f64a62860c2157182cc1eb9b8005541",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $m isa organization-membership, has fact-id \"M6\", has valid-until 2026-11-16T00:00:00, has membership-kind \"general\"; fetch { \"id\": \"M6\" };",
+            "querySha256": "9d08736fc2143fbb5cdaeb3652670fd21b976d5036c4f4a34bf293b2e7a311b5",
+            "actual": [
+              {
+                "id": "M6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $u isa workforce-user, has object-id \"U5\"; $o isa organization, has object-id \"O4\"; $m isa organization-membership, links (user: $u, organization: $o), has fact-id \"M8\", has membership-kind \"representative\"; not { $m has valid-until $end; }; fetch { \"id\": \"M8\" };",
+            "querySha256": "a442f2195f27a8ed499e63021225de9458aa4314c92a3bf42f1e245c445438ce",
+            "actual": [
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $p isa policy-version, has object-id \"P-DIRECT-v1\", has action \"READ\", has include-descendants false; fetch { \"id\": \"P-DIRECT-v1\" };",
+            "querySha256": "635e93361316e24e872441da6e687f5c7eda719277eff1b029b010e5db81a3ef",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $p isa policy-version, has object-id \"P-DESC-v1\", has action \"READ\", has include-descendants true; fetch { \"id\": \"P-DESC-v1\" };",
+            "querySha256": "a7eb966e925b48f94c955d0be1f46f3daecf37f378f2fff09c5fdd04f0525a8c",
+            "actual": [
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "68448991-1cb8-4c57-a766-01dc427d869e",
+            "query": "match $m isa organization-membership, has fact-id \"M1\", has valid-until 2026-11-16T00:00:00; fetch { \"id\": \"M1\" };",
+            "querySha256": "c60c7f8c4bcc9c7c91a15db81ba374757a5c95544ae38ba1cc4571a1dd79559f",
+            "actual": [
+              {
+                "id": "M1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          }
+        ],
+        "passed": true
+      }
+    },
+    {
+      "caseId": "V20",
+      "database": "kf_117_v20_r01",
+      "change": {
+        "variant": "V20",
+        "target": "M1",
+        "before": "(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";",
+        "after": "(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2026-11-16T00:00:00, has membership-kind \"representative\";",
+        "sourceSha256": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+        "variantSha256": "6f23c8465b6117ce9c5596c5aabe7ca5223cf0f2c671269703f41c5540125f1b",
+        "diff": "--- \n+++ \n@@ -42,7 +42,7 @@\n (parent: $o1, child: $o2) isa organization-hierarchy, has fact-id \"H1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n (parent: $o1, child: $o5) isa organization-hierarchy, has fact-id \"H2\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n (parent: $o5, child: $o6) isa organization-hierarchy, has fact-id \"H3\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00;\n-(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";\n+(user: $u1, organization: $o2) isa organization-membership, has fact-id \"M1\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2026-11-16T00:00:00, has membership-kind \"representative\";\n (user: $u2, organization: $o3) isa organization-membership, has fact-id \"M2\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";\n (user: $u2, organization: $o1) isa organization-membership, has fact-id \"M3\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"general\";\n (user: $u3, organization: $o4) isa organization-membership, has fact-id \"M4\", has source-system \"fixture-hr\", has source-version \"S1\", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind \"representative\";\n",
+        "limitation": null
+      },
+      "loads": [
+        {
+          "source": "schema.tql",
+          "querySha256": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+          "committed": true,
+          "transactionId": "c8279c33-b93f-4c5e-8732-ce1b714be84d",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false
+        },
+        {
+          "source": "functions.tql",
+          "querySha256": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+          "committed": true,
+          "transactionId": "ec245f31-de78-4f31-b8f8-24f3e1255cf3",
+          "queryType": "schema",
+          "answerType": "ok",
+          "warningPresent": false
+        },
+        {
+          "source": "variant-fixture",
+          "querySha256": "6f23c8465b6117ce9c5596c5aabe7ca5223cf0f2c671269703f41c5540125f1b",
+          "committed": true,
+          "transactionId": "7a25ab79-1f83-42e0-84ee-070d230dd6c8",
+          "queryType": "write",
+          "answerType": "conceptRows",
+          "warningPresent": false,
+          "projectedSummary": {
+            "rowCount": 1
+          }
+        }
+      ],
+      "created": true,
+      "baseline": {
+        "database": "kf_117_v20_r01",
+        "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+        "trace": [
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa account, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "65fd7b26a01c75c923454f7fa8e343cd68d2c463d29ca413b3a7d30068d0fc32",
+            "actual": [
+              {
+                "id": "A1"
+              },
+              {
+                "id": "A2"
+              },
+              {
+                "id": "A3"
+              },
+              {
+                "id": "A4"
+              },
+              {
+                "id": "A5"
+              },
+              {
+                "id": "A6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa workforce-user, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "9989f9fc99e6c3e451a790b0d2c57de6c9d4e3df28aeb4f106781b4a3686aa89",
+            "actual": [
+              {
+                "id": "U1"
+              },
+              {
+                "id": "U2"
+              },
+              {
+                "id": "U3"
+              },
+              {
+                "id": "U4"
+              },
+              {
+                "id": "U5"
+              },
+              {
+                "id": "U6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa organization, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "19f5e111306ace26d9555dbffea2a17213a01f42ccb1917ecb87026f76845833",
+            "actual": [
+              {
+                "id": "O1"
+              },
+              {
+                "id": "O2"
+              },
+              {
+                "id": "O3"
+              },
+              {
+                "id": "O4"
+              },
+              {
+                "id": "O5"
+              },
+              {
+                "id": "O6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa document, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "ab058ccde6336510ed51d92c84a6f49ae559ba412adfd48d00ce132705ebbd7c",
+            "actual": [
+              {
+                "id": "D1"
+              },
+              {
+                "id": "D2"
+              },
+              {
+                "id": "D3"
+              },
+              {
+                "id": "D4"
+              },
+              {
+                "id": "D5"
+              },
+              {
+                "id": "D6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa policy-version, has object-id $id; fetch { \"id\": $id };",
+            "querySha256": "f53a57a820a64e9b2c901b3129cd75d1130c0ba53c551548551f8d74945ed5c0",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              },
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa account-link, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "800a7c51b31e1e5a9f27f9f338f9c0cf07d5efbb7c874a379f53a27fc439e63e",
+            "actual": [
+              {
+                "id": "L1"
+              },
+              {
+                "id": "L2"
+              },
+              {
+                "id": "L3"
+              },
+              {
+                "id": "L4"
+              },
+              {
+                "id": "L5"
+              },
+              {
+                "id": "L6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa organization-hierarchy, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "09282c2bc777cc39e0782d9917f0c16304d0335d47ce67eb5ca65b892c0dd71f",
+            "actual": [
+              {
+                "id": "H1"
+              },
+              {
+                "id": "H2"
+              },
+              {
+                "id": "H3"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa organization-membership, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "145881dd246ff8db375df3292c73d9b582b49d8bd7787b1f26bb337560c93c9d",
+            "actual": [
+              {
+                "id": "M1"
+              },
+              {
+                "id": "M2"
+              },
+              {
+                "id": "M3"
+              },
+              {
+                "id": "M4"
+              },
+              {
+                "id": "M5"
+              },
+              {
+                "id": "M6"
+              },
+              {
+                "id": "M7"
+              },
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa document-responsibility, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "7ba9f524940a3ef5f02a068517751f29c4b8e1ab996f37c1c0c15ad3288c9e1e",
+            "actual": [
+              {
+                "id": "R1"
+              },
+              {
+                "id": "R2"
+              },
+              {
+                "id": "R3"
+              },
+              {
+                "id": "R4"
+              },
+              {
+                "id": "R5"
+              },
+              {
+                "id": "R6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa policy-application, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "2505216a92184e5485acbb56e2504a03cf2d91cffcc989f7d139253671db7e47",
+            "actual": [
+              {
+                "id": "AP1"
+              },
+              {
+                "id": "AP2"
+              },
+              {
+                "id": "AP3"
+              },
+              {
+                "id": "AP4"
+              },
+              {
+                "id": "AP6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa read-denial, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "a866ab65dd5a609032b2b9f2b714e283baccf5661546df57a21136e906c72f9c",
+            "actual": [
+              {
+                "id": "B1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa document-management, has fact-id $id; fetch { \"id\": $id };",
+            "querySha256": "9c857a4b4e226bd066f9bc6d0f3c5d27c9cde16c6bab4834385fdc271e062b52",
+            "actual": [
+              {
+                "id": "G1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa workforce-user, has object-id \"U4\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "172a4894621624bf38443cbc583ea4a53b5328fa6b177aa81e293f4a8e5ef16e",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $x isa organization, has object-id \"O5\", has active $a; fetch { \"active\": $a };",
+            "querySha256": "121a23c8aaeb0482f7772d2c4fb0b5dd7f64a62860c2157182cc1eb9b8005541",
+            "actual": [
+              {
+                "active": false
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $m isa organization-membership, has fact-id \"M6\", has valid-until 2026-11-16T00:00:00, has membership-kind \"general\"; fetch { \"id\": \"M6\" };",
+            "querySha256": "9d08736fc2143fbb5cdaeb3652670fd21b976d5036c4f4a34bf293b2e7a311b5",
+            "actual": [
+              {
+                "id": "M6"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $u isa workforce-user, has object-id \"U5\"; $o isa organization, has object-id \"O4\"; $m isa organization-membership, links (user: $u, organization: $o), has fact-id \"M8\", has membership-kind \"representative\"; not { $m has valid-until $end; }; fetch { \"id\": \"M8\" };",
+            "querySha256": "a442f2195f27a8ed499e63021225de9458aa4314c92a3bf42f1e245c445438ce",
+            "actual": [
+              {
+                "id": "M8"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $p isa policy-version, has object-id \"P-DIRECT-v1\", has action \"READ\", has include-descendants false; fetch { \"id\": \"P-DIRECT-v1\" };",
+            "querySha256": "635e93361316e24e872441da6e687f5c7eda719277eff1b029b010e5db81a3ef",
+            "actual": [
+              {
+                "id": "P-DIRECT-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $p isa policy-version, has object-id \"P-DESC-v1\", has action \"READ\", has include-descendants true; fetch { \"id\": \"P-DESC-v1\" };",
+            "querySha256": "a7eb966e925b48f94c955d0be1f46f3daecf37f378f2fff09c5fdd04f0525a8c",
+            "actual": [
+              {
+                "id": "P-DESC-v1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          },
+          {
+            "transactionId": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+            "query": "match $m isa organization-membership, has fact-id \"M1\", has valid-from 2026-11-16T00:00:00; fetch { \"id\": \"M1\" };",
+            "querySha256": "5a21a0340677a87c2426711a2dc7523623c0926f6340733bcf2d8a6ebe630678",
+            "actual": [
+              {
+                "id": "M1"
+              }
+            ],
+            "answerType": "conceptDocuments"
+          }
+        ],
+        "passed": true
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "startedUtc": "2026-11-17T03:41:16.555243+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 18
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "startedUtc": "2026-11-17T03:41:16.573361+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 96
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases",
+      "startedUtc": "2026-11-17T03:41:16.672093+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/test_db/schema",
+      "startedUtc": "2026-11-17T03:41:16.676148+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 10
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:16.687184+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 5
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.693557+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 11
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.705845+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.709510+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.712122+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.716554+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.717544+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.718651+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.719858+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.720855+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.721684+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.722400+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.723103+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.723790+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.725239+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.726068+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.727672+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.729387+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/query",
+      "startedUtc": "2026-11-17T03:41:16.730274+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/513c5490-25eb-49ca-8a3f-227661f74dc4/close",
+      "startedUtc": "2026-11-17T03:41:16.731250+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/test_db/schema",
+      "startedUtc": "2026-11-17T03:41:16.734199+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 10
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_117_v17_r01/schema",
+      "startedUtc": "2026-11-17T03:41:16.744068+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:16.750839+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 5
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/42beaebc-53a4-471e-b9b2-c03966bf0944/query",
+      "startedUtc": "2026-11-17T03:41:16.756095+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 7
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/42beaebc-53a4-471e-b9b2-c03966bf0944/close",
+      "startedUtc": "2026-11-17T03:41:16.762774+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:16.767253+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/5bdefbb5-064b-4260-8967-88fb132e5f27/query",
+      "startedUtc": "2026-11-17T03:41:16.769522+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 7
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/5bdefbb5-064b-4260-8967-88fb132e5f27/commit",
+      "startedUtc": "2026-11-17T03:41:16.776356+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 17
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/5bdefbb5-064b-4260-8967-88fb132e5f27/close",
+      "startedUtc": "2026-11-17T03:41:16.793938+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_117_v17_r01/schema",
+      "startedUtc": "2026-11-17T03:41:16.795684+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:16.802413+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.805515+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 11
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.816849+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.819526+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.821912+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.823585+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.826666+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.829018+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.831122+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.834717+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.835984+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.837690+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.840805+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.842760+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.844549+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.846131+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.849460+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 12
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.862714+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 5
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/query",
+      "startedUtc": "2026-11-17T03:41:16.867788+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/44473074-7b93-4c7b-a53e-dcbed453b86d/close",
+      "startedUtc": "2026-11-17T03:41:16.872024+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/databases/kf_117_v18_r01",
+      "startedUtc": "2026-11-17T03:41:16.874651+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 54
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:16.930565+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/358d9363-eb54-4eee-8b79-78fcea571f0d/query",
+      "startedUtc": "2026-11-17T03:41:16.936647+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 9
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/358d9363-eb54-4eee-8b79-78fcea571f0d/commit",
+      "startedUtc": "2026-11-17T03:41:16.946070+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 21
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/358d9363-eb54-4eee-8b79-78fcea571f0d/close",
+      "startedUtc": "2026-11-17T03:41:16.967346+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:16.969391+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a9061b3e-735a-46a6-bfd2-4fbaaa5d8bae/query",
+      "startedUtc": "2026-11-17T03:41:16.970655+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 5
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a9061b3e-735a-46a6-bfd2-4fbaaa5d8bae/commit",
+      "startedUtc": "2026-11-17T03:41:16.976122+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 25
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a9061b3e-735a-46a6-bfd2-4fbaaa5d8bae/close",
+      "startedUtc": "2026-11-17T03:41:17.001734+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.003213+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/e4fcbbad-0753-4112-88f4-a3f07d74e594/query",
+      "startedUtc": "2026-11-17T03:41:17.004547+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 15
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/e4fcbbad-0753-4112-88f4-a3f07d74e594/commit",
+      "startedUtc": "2026-11-17T03:41:17.020081+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 9
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/e4fcbbad-0753-4112-88f4-a3f07d74e594/close",
+      "startedUtc": "2026-11-17T03:41:17.029112+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_117_v18_r01/schema",
+      "startedUtc": "2026-11-17T03:41:17.030595+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.033749+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.034735+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.036002+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.037248+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.041530+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.043199+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.046689+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.048201+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.050407+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.055023+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.056115+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.057220+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.058185+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.059186+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.060520+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.061634+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.063455+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 8
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.072064+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/query",
+      "startedUtc": "2026-11-17T03:41:17.074478+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/a7c63966-a9fa-4889-9826-6795a0d85ec6/close",
+      "startedUtc": "2026-11-17T03:41:17.075465+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/databases/kf_117_v19_r01",
+      "startedUtc": "2026-11-17T03:41:17.076335+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 29
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.110477+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c0be675e-b827-4d2d-803d-21fe8bb776d7/query",
+      "startedUtc": "2026-11-17T03:41:17.113040+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c0be675e-b827-4d2d-803d-21fe8bb776d7/commit",
+      "startedUtc": "2026-11-17T03:41:17.116572+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 19
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c0be675e-b827-4d2d-803d-21fe8bb776d7/close",
+      "startedUtc": "2026-11-17T03:41:17.135290+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.140997+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/08c1e197-dae1-4862-a6aa-15d692de2de5/query",
+      "startedUtc": "2026-11-17T03:41:17.142211+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/08c1e197-dae1-4862-a6aa-15d692de2de5/commit",
+      "startedUtc": "2026-11-17T03:41:17.148741+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 28
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/08c1e197-dae1-4862-a6aa-15d692de2de5/close",
+      "startedUtc": "2026-11-17T03:41:17.177587+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.179734+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/2a25bbc3-41a3-460b-a2f9-7f3ab7bf2284/query",
+      "startedUtc": "2026-11-17T03:41:17.181098+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 14
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/2a25bbc3-41a3-460b-a2f9-7f3ab7bf2284/commit",
+      "startedUtc": "2026-11-17T03:41:17.195136+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 8
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/2a25bbc3-41a3-460b-a2f9-7f3ab7bf2284/close",
+      "startedUtc": "2026-11-17T03:41:17.203710+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_117_v19_r01/schema",
+      "startedUtc": "2026-11-17T03:41:17.204704+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 5
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.210153+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.211318+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.215538+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.217003+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.218046+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.219016+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.219975+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.220994+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.221865+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.222814+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.223797+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.224807+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 5
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.229915+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.231447+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.235063+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.236376+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.243187+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.249318+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.251435+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/query",
+      "startedUtc": "2026-11-17T03:41:17.252905+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/68448991-1cb8-4c57-a766-01dc427d869e/close",
+      "startedUtc": "2026-11-17T03:41:17.254624+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/databases/kf_117_v20_r01",
+      "startedUtc": "2026-11-17T03:41:17.255652+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 28
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.284203+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c8279c33-b93f-4c5e-8732-ce1b714be84d/query",
+      "startedUtc": "2026-11-17T03:41:17.287419+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c8279c33-b93f-4c5e-8732-ce1b714be84d/commit",
+      "startedUtc": "2026-11-17T03:41:17.291262+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 18
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/c8279c33-b93f-4c5e-8732-ce1b714be84d/close",
+      "startedUtc": "2026-11-17T03:41:17.308891+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.310041+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/ec245f31-de78-4f31-b8f8-24f3e1255cf3/query",
+      "startedUtc": "2026-11-17T03:41:17.311177+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/ec245f31-de78-4f31-b8f8-24f3e1255cf3/commit",
+      "startedUtc": "2026-11-17T03:41:17.317602+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 24
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/ec245f31-de78-4f31-b8f8-24f3e1255cf3/close",
+      "startedUtc": "2026-11-17T03:41:17.341648+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.343345+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/7a25ab79-1f83-42e0-84ee-070d230dd6c8/query",
+      "startedUtc": "2026-11-17T03:41:17.344397+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 13
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/7a25ab79-1f83-42e0-84ee-070d230dd6c8/commit",
+      "startedUtc": "2026-11-17T03:41:17.361549+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 10
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/7a25ab79-1f83-42e0-84ee-070d230dd6c8/close",
+      "startedUtc": "2026-11-17T03:41:17.371545+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_117_v20_r01/schema",
+      "startedUtc": "2026-11-17T03:41:17.374544+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T03:41:17.378022+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.379498+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.380870+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.381936+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.382911+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.383953+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.387011+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.388793+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 5
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.394383+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.396118+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.397523+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.400760+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.401981+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.402899+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.404129+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.405260+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.407431+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 10
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.417655+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.421695+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/query",
+      "startedUtc": "2026-11-17T03:41:17.423134+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 7
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/426dc8a9-ce8d-45aa-ad7e-9d88bff37cca/close",
+      "startedUtc": "2026-11-17T03:41:17.430309+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 1
+    }
+  ],
+  "transactions": [
+    {
+      "id": "513c5490-25eb-49ca-8a3f-227661f74dc4",
+      "database": "test_db",
+      "type": "read",
+      "openedUtc": "2026-11-17T03:41:16.693022+00:00",
+      "committed": false,
+      "closed": true
+    },
+    {
+      "id": "42beaebc-53a4-471e-b9b2-c03966bf0944",
+      "database": "kf_117_v17_r01",
+      "type": "read",
+      "openedUtc": "2026-11-17T03:41:16.755939+00:00",
+      "committed": false,
+      "closed": true
+    },
+    {
+      "id": "5bdefbb5-064b-4260-8967-88fb132e5f27",
+      "database": "kf_117_v17_r01",
+      "type": "write",
+      "openedUtc": "2026-11-17T03:41:16.769426+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "44473074-7b93-4c7b-a53e-dcbed453b86d",
+      "database": "kf_117_v17_r01",
+      "type": "read",
+      "openedUtc": "2026-11-17T03:41:16.805425+00:00",
+      "committed": false,
+      "closed": true
+    },
+    {
+      "id": "358d9363-eb54-4eee-8b79-78fcea571f0d",
+      "database": "kf_117_v18_r01",
+      "type": "schema",
+      "openedUtc": "2026-11-17T03:41:16.936381+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "a9061b3e-735a-46a6-bfd2-4fbaaa5d8bae",
+      "database": "kf_117_v18_r01",
+      "type": "schema",
+      "openedUtc": "2026-11-17T03:41:16.970554+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "e4fcbbad-0753-4112-88f4-a3f07d74e594",
+      "database": "kf_117_v18_r01",
+      "type": "write",
+      "openedUtc": "2026-11-17T03:41:17.004335+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "a7c63966-a9fa-4889-9826-6795a0d85ec6",
+      "database": "kf_117_v18_r01",
+      "type": "read",
+      "openedUtc": "2026-11-17T03:41:17.034652+00:00",
+      "committed": false,
+      "closed": true
+    },
+    {
+      "id": "c0be675e-b827-4d2d-803d-21fe8bb776d7",
+      "database": "kf_117_v19_r01",
+      "type": "schema",
+      "openedUtc": "2026-11-17T03:41:17.112751+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "08c1e197-dae1-4862-a6aa-15d692de2de5",
+      "database": "kf_117_v19_r01",
+      "type": "schema",
+      "openedUtc": "2026-11-17T03:41:17.142129+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "2a25bbc3-41a3-460b-a2f9-7f3ab7bf2284",
+      "database": "kf_117_v19_r01",
+      "type": "write",
+      "openedUtc": "2026-11-17T03:41:17.180962+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "68448991-1cb8-4c57-a766-01dc427d869e",
+      "database": "kf_117_v19_r01",
+      "type": "read",
+      "openedUtc": "2026-11-17T03:41:17.211221+00:00",
+      "committed": false,
+      "closed": true
+    },
+    {
+      "id": "c8279c33-b93f-4c5e-8732-ce1b714be84d",
+      "database": "kf_117_v20_r01",
+      "type": "schema",
+      "openedUtc": "2026-11-17T03:41:17.287184+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "ec245f31-de78-4f31-b8f8-24f3e1255cf3",
+      "database": "kf_117_v20_r01",
+      "type": "schema",
+      "openedUtc": "2026-11-17T03:41:17.311050+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "7a25ab79-1f83-42e0-84ee-070d230dd6c8",
+      "database": "kf_117_v20_r01",
+      "type": "write",
+      "openedUtc": "2026-11-17T03:41:17.344231+00:00",
+      "committed": true,
+      "closed": true
+    },
+    {
+      "id": "426dc8a9-ce8d-45aa-ad7e-9d88bff37cca",
+      "database": "kf_117_v20_r01",
+      "type": "read",
+      "openedUtc": "2026-11-17T03:41:17.379393+00:00",
+      "committed": false,
+      "closed": true
+    }
+  ],
+  "finishedUtc": "2026-11-17T03:41:17.431469+00:00"
+}

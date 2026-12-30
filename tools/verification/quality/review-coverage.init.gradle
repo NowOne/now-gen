@@ -1,0 +1,33 @@
+// 명시적으로 이 초기화 스크립트를 지정한 경우에만 테스트 JVM을 계측한다.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def modules = root.subprojects.findAll { it.plugins.hasPlugin('java') }
+    def probes = []
+    modules.each { p ->
+        p.pluginManager.apply('jacoco')
+        p.jacoco.toolVersion = '0.8.16'
+        def task = p.tasks.named('test').get()
+        task.jacoco.enabled = true
+        task.jacoco.includes = ['com.nowone.*']
+        task.outputs.doNotCacheIf('실제 테스트 실행 측정') { true }
+        if (!p.sourceSets.test.allJava.empty) probes.add(task)
+    }
+
+    // 같은 클래스명을 쓰는 기본 엔티티와 스키마 전용 엔티티를 서로 다른 보고서로 구분한다.
+    root.pluginManager.apply('jacoco')
+    root.jacoco.toolVersion = '0.8.16'
+    def review = root.tasks.register('reviewCoverage')
+    modules.groupBy { it.name.endsWith('-entity-schema') ? 'Schema' : 'Main' }.each { group, projects ->
+        def report = root.tasks.register("review${group}", org.gradle.testing.jacoco.tasks.JacocoReport) {
+            dependsOn probes
+            executionData(probes as Task[])
+            classDirectories.from(projects.collect { it.sourceSets.main.output.classesDirs })
+            sourceDirectories.from(projects.collect { it.sourceSets.main.allJava.srcDirs })
+            reports {
+                xml.required = true
+                html.required = false
+            }
+        }
+        review.configure { dependsOn report }
+    }
+}

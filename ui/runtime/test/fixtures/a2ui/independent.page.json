@@ -1,0 +1,44 @@
+{
+  "format": "nowone.page/1",
+  "title": "부서와 소속 사용자",
+  "layout": "Row",
+  "widgets": [
+    {
+      "id": "departments",
+      "component": "A2GridUI",
+      "dataSource": "departments",
+      "columns": [
+        "groupName",
+        "groupId"
+      ],
+      "pageSize": 20,
+      "filter": {
+        "field": "groupName",
+        "required": false,
+        "minLength": 2,
+        "maxLength": 50
+      },
+      "highlight": {
+        "field": "groupName",
+        "op": "contains",
+        "value": "연구"
+      },
+      "flow": [
+        "validate",
+        "load",
+        "notify"
+      ]
+    },
+    {
+      "id": "members",
+      "component": "A2GridUI",
+      "dataSource": "members",
+      "columns": [
+        "userName",
+        "jobName"
+      ],
+      "pageSize": 20,
+      "bindDepartment": "departments"
+    }
+  ]
+}

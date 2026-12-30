@@ -1,0 +1,101 @@
+# ==========================================
+# 도메인: ShareHistory
+# 설명: ShareHistory
+# ==========================================
+type ShareHistory{
+    oid: ID!
+    compOid:String
+    sessionId: String
+    requestId: String
+    requestSeq: Int
+    clientOid: String
+    eventTime: Long
+    actorUserOid: String
+    actorClientIp: String
+    actorUserAgent: String
+    actionType: String
+    targetType: String
+    targetOid: String
+    targetKey1: String
+    targetKey2: String
+    targetVersion: Int
+    histSummary: String
+    histReason: String
+    histBefore: String
+    histAfter: String
+    histSystem: String
+    histChecksum: String
+    rollbackOid: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    insertUser: String
+    insertTime: Long
+}
+
+input ShareHistoryInput{
+    oid: String
+    compOid:String
+    requestId: String
+    requestSeq: Int
+    clientOid: String
+    eventTime: Long
+    actorUserOid: String
+    actorClientIp: String
+    actorUserAgent: String
+    actionType: String
+    targetType: String
+    targetOid: String
+    targetKey1: String
+    targetKey2: String
+    targetVersion: Int
+    histSummary: String
+    histReason: String
+    histBefore: String
+    histAfter: String
+    histSystem: String
+    histChecksum: String
+    rollbackOid: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    insertUser: String
+    insertTime: Long
+}
+
+type ShareHistoryResult {
+    list: [ShareHistory]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type ShareHistoryChanges {
+    previousVersion: Int
+    version: Int
+    fields: [String!]!
+}
+
+type ShareHistoryQuery {
+    changes(oid: String!): ShareHistoryChanges
+    get(oid: String!): ShareHistory
+    list(searchParam: SearchParam): [ShareHistory]
+    listWithPage(searchParam: SearchParam): ShareHistoryResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type ShareHistoryMutation {
+    add(input: ShareHistoryInput): ShareHistory
+    edit(input: ShareHistoryInput): ShareHistory
+    remove(oid: String!): ShareHistory
+    rollback(oid: String!, reason: String): ShareHistory
+}
+
+extend type Query {
+    shareHistory: ShareHistoryQuery
+}
+
+extend type Mutation {
+    shareHistory: ShareHistoryMutation
+}

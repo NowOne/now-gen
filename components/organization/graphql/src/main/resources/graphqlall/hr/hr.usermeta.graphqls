@@ -1,0 +1,53 @@
+# ==========================================
+# 도메인: HrUserMeta
+# 설명: HrUserMeta
+# ==========================================
+type HrUserMeta{
+    oid: ID!
+    userOid: String
+    metaType: String
+    metaValue: String
+    metaName: String
+    itemStatus: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input HrUserMetaInput{
+    oid: String
+    userOid: String
+    metaType: String
+    metaValue: String
+    metaName: String
+    itemStatus: String
+}
+
+type HrUserMetaResult {
+    list: [HrUserMeta]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type HrUserMetaQuery {
+    get(oid: String!): HrUserMeta
+    list(searchParam: SearchParam): [HrUserMeta]
+    listWithPage(searchParam: SearchParam): HrUserMetaResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type HrUserMetaMutation {
+    add(input: HrUserMetaInput): HrUserMeta
+    edit(input: HrUserMetaInput): HrUserMeta
+    remove(oid: String!): HrUserMeta
+}
+
+extend type Query {
+    hrUserMeta: HrUserMetaQuery
+}
+
+extend type Mutation {
+    hrUserMeta: HrUserMetaMutation
+}

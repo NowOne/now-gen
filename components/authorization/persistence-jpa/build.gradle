@@ -1,0 +1,38 @@
+dependencies {
+    implementation "io.github.openfeign.querydsl:querydsl-sql-spring:${queryDslOpenfeignVersion}"
+    implementation "org.springframework.data:spring-data-jpa:${springDataJpaVersion}"
+    implementation "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+    implementation "org.modelmapper:modelmapper:${modelmapperVersion}"
+    implementation "jakarta.validation:jakarta.validation-api:${jakartaValidationApiVersion}"
+
+    api project(":now-cm-data-jpa")
+
+    api project(":now-am-api")
+
+    testRuntimeOnly "com.h2database:h2:${h2Version}"
+}
+
+dependencies {
+    testImplementation 'com.tngtech.archunit:archunit:1.5.1'
+}
+
+tasks.named('test') {
+    // 클래스패스 밖의 AM 모듈과 동적으로 산출하는 프로젝트 참조도 매번 확인한다.
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf('다른 모듈 참조 실측') { true }
+    def modules = rootProject.subprojects.findAll { rootProject.modulePaths[it.name]?.startsWith('components/authorization/') }
+    dependsOn modules.collect { it.tasks.named('classes') }
+    systemProperty 'am.classes', modules.collect {
+        it.layout.buildDirectory.dir('classes/java/main').get().asFile
+    }.join(File.pathSeparator)
+    doFirst {
+        def edges = modules.collectMany { module ->
+            ['api', 'implementation', 'compileOnly', 'runtimeOnly'].collectMany { scope ->
+                module.configurations.getByName(scope).dependencies.withType(ProjectDependency).collect {
+                    module.name + ' -> ' + it.path
+                }
+            }
+        }
+        systemProperty 'am.projects', edges.unique().sort().join(',')
+    }
+}

@@ -1,0 +1,81 @@
+{
+  "command": "prepare-variants",
+  "startedUtc": "2026-11-17T02:35:10.441470+00:00",
+  "passed": false,
+  "baseUrl": "http://localhost:8000",
+  "version": "3.14.2",
+  "time": "2026-11-16T00:00:00",
+  "snapshot": "FIXTURE-S1",
+  "baselineEvidence": "environment-transfer-baseline-20261117T014652949Z.json",
+  "sourceHashes": {
+    "schema.tql": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+    "functions.tql": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+    "fixture-s1.tql": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+    "queries.json": "d8a74726bf60314daa9538e1eb8f37a00a3eb4518d6dd205d2e725f932dbbc7a",
+    "cases.json": "0e6a8864ce63506923ac427b93447c81ebb4bed0aff0794a9a9f942fc27ad58b",
+    "typedb_http.py": "d2189c8bc4ededc0b69f4ea37594b82db615efc4657000ec432df2b65a743bda",
+    "validate.py": "aa2446ed84ece7a5d1f4a1154cfd4a9d0cc1e2046971185ddae4ae7075a75fef",
+    "test_validation.py": "470b2c87f56db0779166e768c026a0f387d5bd0ec586923f5da49348319bcd88"
+  },
+  "baselineEvidenceSha256": "d25a73442173a487315353a9ec123ec2162fac7afa1a37a2bce5d1a937b28481",
+  "environment": {
+    "version": "3.14.2",
+    "distribution": "TypeDB CE"
+  },
+  "error": "VALIDATION_FAILED",
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "startedUtc": "2026-11-17T02:35:18.415577+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 14
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "startedUtc": "2026-11-17T02:35:18.429282+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 98
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/test_db/schema",
+      "startedUtc": "2026-11-17T02:35:18.527722+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 8
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "startedUtc": "2026-11-17T02:35:18.536366+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/34945d87-60c6-4f5d-9844-79605f4fd907/query",
+      "startedUtc": "2026-11-17T02:35:18.539191+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/34945d87-60c6-4f5d-9844-79605f4fd907/close",
+      "startedUtc": "2026-11-17T02:35:18.542422+00:00",
+      "status": 200,
+      "elapsedMilliseconds": 4
+    }
+  ],
+  "transactions": [
+    {
+      "id": "34945d87-60c6-4f5d-9844-79605f4fd907",
+      "database": "test_db",
+      "type": "read",
+      "openedUtc": "2026-11-17T02:35:18.538682+00:00",
+      "committed": false,
+      "closed": true
+    }
+  ],
+  "finishedUtc": "2026-11-17T02:35:18.546290+00:00"
+}

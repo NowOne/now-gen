@@ -1,0 +1,202 @@
+{
+  "issue": 117,
+  "milestone": "m100",
+  "branch": "local/task117",
+  "purpose": "승인된 환경 이관 적재 및 기준선·focused 원시 후보 검증",
+  "executionOwner": "실행 서브에이전트",
+  "finalVerificationOwner": "부모 에이전트: 보고서·원본 해시 대조 및 독립 read-only 확인",
+  "executionPassed": true,
+  "finalApproval": "대기",
+  "startedUtc": "2026-11-17T01:42:52.199Z",
+  "finishedUtc": "2026-11-17T01:46:52.949Z",
+  "environment": {
+    "baseUrl": "http://localhost:8000",
+    "database": "test_db",
+    "distribution": "TypeDB CE",
+    "version": "3.14.2",
+    "platform": "darwin",
+    "tool": "functions.execute의 JavaScript fetch",
+    "method": "read로 확인한 원본 TypeQL을 메모리 문자열로 POST JSON query 본문에 전달. 인증 응답은 메모리에서만 사용. redirect:error. 기존 PowerShell 실행기는 실행·수정하지 않음.",
+    "queryTimeout": "설치 버전의 개별 query timeout 옵션을 확인하지 못해 임의 옵션을 보내지 않음. AbortSignal 사용 없음. 실패·지연 요청 자동 반복 없음.",
+    "sourceVersionNote": "원본 schema.tql 주석과 기존 실행기는 3.13.6 기준이며 수정하지 않았다. 이번 실제 응답 환경은 3.14.2다."
+  },
+  "scope": {
+    "databaseCreatedDeletedOrReset": false,
+    "serverStoppedOrRestarted": false,
+    "installationPerformed": false,
+    "originalSourcesModified": false,
+    "stage3Implemented": false,
+    "gitCommitPerformed": false,
+    "httpRetries": 0,
+    "saveContinuation": "추가 진행 요청에서는 기존 실행 결과만 문서화. HTTP·적재·쓰기 재실행 없음.",
+    "decisionLimit": "원시 후보·금지·관리 사실 검증이며 최종 ALLOW 또는 Stage3 완료 판정이 아니다.",
+    "skipped": ["기존 Stage1의 의도적 오류 프로브", "전체 V01~V14 및 최종 24판단", "Gradle 빌드·테스트", "Graphify: 원본 소스 변경 없음"]
+  },
+  "sourceHashes": {
+    "algorithm": "SHA-256",
+    "command": "shasum -a 256 aiworks/draft/onto/typedb-validation/{schema.tql,functions.tql,fixture-s1.tql,queries.json,Invoke-Stage1.ps1,TypeDbClient.ps1}",
+    "baseDirectory": "aiworks/draft/onto/typedb-validation",
+    "beforeExecution": {
+      "schema.tql": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+      "functions.tql": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+      "fixture-s1.tql": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+      "queries.json": "d8a74726bf60314daa9538e1eb8f37a00a3eb4518d6dd205d2e725f932dbbc7a",
+      "Invoke-Stage1.ps1": "30dc6b786ad1fce5ccaa0a4c224fb836ab08fc227df34fcdbbd910576459097c",
+      "TypeDbClient.ps1": "34f8afefa3043991898232235a199700db6db776c929e4e62e435926e93b2cd8"
+    },
+    "submittedPayloadHash": "별도 계산하지 않음. 원본 read 결과를 메모리 문자열로 전달한 실행 기록과 부모의 대조가 최종 근거다."
+  },
+  "preflight": {
+    "schemaExactlyDefine": true,
+    "expected": "define",
+    "actual": "define",
+    "http": [
+      {"method":"GET","path":"/v1/version","status":200,"startedUtc":"2026-11-17T01:42:52.199Z","elapsedMilliseconds":4},
+      {"method":"POST","path":"/v1/signin","status":200,"startedUtc":"2026-11-17T01:42:52.203Z","elapsedMilliseconds":99},
+      {"method":"GET","path":"/v1/databases/test_db/schema","status":200,"startedUtc":"2026-11-17T01:42:52.302Z","elapsedMilliseconds":5}
+    ]
+  },
+  "loads": [
+    {
+      "source":"schema.tql",
+      "transactionId":"d3e30f8e-3d73-485a-882f-f15d641a7668",
+      "transactionType":"schema",
+      "compile":{"queryType":"schema","answerType":"ok","warningPresent":false},
+      "committed":true,"closed":true,"passed":true,
+      "http":[
+        {"method":"POST","operation":"signin","status":200,"startedUtc":"2026-11-17T01:43:51.612Z","elapsedMilliseconds":99},
+        {"method":"GET","path":"/v1/databases/test_db/schema","status":200,"startedUtc":"2026-11-17T01:43:51.712Z","elapsedMilliseconds":1,"schemaExactlyDefine":true},
+        {"method":"POST","operation":"open","status":200,"startedUtc":"2026-11-17T01:43:51.713Z","elapsedMilliseconds":1},
+        {"method":"POST","operation":"query","status":200,"startedUtc":"2026-11-17T01:43:51.715Z","elapsedMilliseconds":6},
+        {"method":"POST","operation":"commit","status":200,"startedUtc":"2026-11-17T01:43:51.721Z","elapsedMilliseconds":21},
+        {"method":"POST","operation":"close","status":200,"startedUtc":"2026-11-17T01:43:51.743Z","elapsedMilliseconds":5}
+      ]
+    },
+    {
+      "source":"functions.tql",
+      "transactionId":"026f7a34-7cb4-4f65-8c02-77c696c02a46",
+      "transactionType":"schema",
+      "compile":{"queryType":"schema","answerType":"ok","warningPresent":false},
+      "committed":true,"closed":true,"passed":true,
+      "http":[
+        {"method":"POST","operation":"signin","status":200,"startedUtc":"2026-11-17T01:44:33.961Z","elapsedMilliseconds":102},
+        {"method":"POST","operation":"open","status":200,"startedUtc":"2026-11-17T01:44:34.063Z","elapsedMilliseconds":1},
+        {"method":"POST","operation":"query","status":200,"startedUtc":"2026-11-17T01:44:34.065Z","elapsedMilliseconds":6},
+        {"method":"POST","operation":"commit","status":200,"startedUtc":"2026-11-17T01:44:34.071Z","elapsedMilliseconds":26},
+        {"method":"POST","operation":"close","status":200,"startedUtc":"2026-11-17T01:44:34.097Z","elapsedMilliseconds":1}
+      ]
+    },
+    {
+      "source":"fixture-s1.tql",
+      "transactionId":"b4889180-d5b6-45e9-b319-9504dc99d270",
+      "transactionType":"write",
+      "query":{"queryType":"write","answerType":"conceptRows","warningPresent":false},
+      "committed":true,"closed":true,"passed":true,
+      "http":[
+        {"method":"POST","operation":"signin","status":200,"startedUtc":"2026-11-17T01:45:47.471Z","elapsedMilliseconds":100},
+        {"method":"POST","operation":"open","status":200,"startedUtc":"2026-11-17T01:45:47.572Z","elapsedMilliseconds":4},
+        {"method":"POST","operation":"query","status":200,"startedUtc":"2026-11-17T01:45:47.576Z","elapsedMilliseconds":16},
+        {"method":"POST","operation":"commit","status":200,"startedUtc":"2026-11-17T01:45:47.596Z","elapsedMilliseconds":11},
+        {"method":"POST","operation":"close","status":200,"startedUtc":"2026-11-17T01:45:47.607Z","elapsedMilliseconds":1}
+      ]
+    }
+  ],
+  "httpPathConvention": {
+    "signin":"/v1/signin",
+    "open":"/v1/transactions/open",
+    "transactionOperations":"/v1/transactions/{transactionId}/{operation}",
+    "openBody":{"databaseName":"test_db","transactionType":"각 거래의 transactionType"},
+    "queryBody":"query 속성에 TypeQL 문자열",
+    "redaction":"인증 요청·응답 본문, 인증 헤더 및 오류 반사 원문은 저장하지 않음."
+  },
+  "persistedFunctions": {
+    "verification":"새 read 거래를 열기 전 GET schema에서 fun 선언 이름의 실제 집합을 추출",
+    "actual":["active-descendants","active-memberships","active-read-denials","descendant-paths","management-candidates","read-candidates","read-policies","resolve-account","valid-organizations"],
+    "expected":["active-descendants","active-memberships","active-read-denials","descendant-paths","management-candidates","read-candidates","read-policies","resolve-account","valid-organizations"],
+    "passed":true
+  },
+  "readValidation": {
+    "startedUtc":"2026-11-17T01:46:47.917Z",
+    "finishedUtc":"2026-11-17T01:46:52.949Z",
+    "transactionId":"46288783-9104-47dc-907f-edfe0bf1912e",
+    "transactionType":"read",
+    "time":"2026-11-16T00:00:00",
+    "committed":false,
+    "closed":true,
+    "passed":true,
+    "queryCount":39,
+    "baselineIdChecks":12,
+    "baselineDetailChecks":6,
+    "standaloneFunctionChecks":5,
+    "focusedChecks":16,
+    "queryResponseContract":{"queryType":"read","answerType":"conceptDocuments","warningPresent":false},
+    "comparison":"모든 실제 문서와 기대 문서의 키 순서를 정규화하고 행 배열을 정렬하여 중복·수량을 포함한 일치를 검사했다.",
+    "identityContract":"계정 조회 실제 응답이 유일하고 user/link가 문자열임을 검사한 뒤, 실제 반환 user를 JSON 문자열 리터럴로 인코딩해 동일 거래 후보 조회에 전달. 후보의 user 일치 확인 후 실제 L 참조 보존.",
+    "lifecycleHttp":[
+      {"method":"POST","operation":"signin","status":200,"startedUtc":"2026-11-17T01:46:47.917Z","elapsedMilliseconds":95},
+      {"method":"GET","path":"/v1/databases/test_db/schema","status":200,"startedUtc":"2026-11-17T01:46:48.012Z","elapsedMilliseconds":5},
+      {"method":"POST","operation":"open","status":200,"startedUtc":"2026-11-17T01:46:48.019Z","elapsedMilliseconds":2},
+      {"method":"POST","operation":"close","status":200,"startedUtc":"2026-11-17T01:46:52.941Z","elapsedMilliseconds":8}
+    ],
+    "checksHttpConvention":"각 checks 항목은 위 read transaction의 POST query 1회다. status·startedUtc·httpElapsedMilliseconds는 실제 HTTP 감사값, elapsedMilliseconds는 전체 검사 경과다.",
+    "baselineQueryPattern":"match $x isa {type}, has {attribute} $id; fetch { \"id\": $id };",
+    "checks":[
+      {"label":"baseline/id/account","type":"account","attribute":"object-id","actual":[{"id":"A1"},{"id":"A2"},{"id":"A3"},{"id":"A4"},{"id":"A5"},{"id":"A6"}],"expected":[{"id":"A1"},{"id":"A2"},{"id":"A3"},{"id":"A4"},{"id":"A5"},{"id":"A6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.022Z","httpElapsedMilliseconds":3,"elapsedMilliseconds":7},
+      {"label":"baseline/id/workforce-user","type":"workforce-user","attribute":"object-id","actual":[{"id":"U1"},{"id":"U2"},{"id":"U3"},{"id":"U4"},{"id":"U5"},{"id":"U6"}],"expected":[{"id":"U1"},{"id":"U2"},{"id":"U3"},{"id":"U4"},{"id":"U5"},{"id":"U6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.029Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":3},
+      {"label":"baseline/id/organization","type":"organization","attribute":"object-id","actual":[{"id":"O1"},{"id":"O2"},{"id":"O3"},{"id":"O4"},{"id":"O5"},{"id":"O6"}],"expected":[{"id":"O1"},{"id":"O2"},{"id":"O3"},{"id":"O4"},{"id":"O5"},{"id":"O6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.032Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":3},
+      {"label":"baseline/id/document","type":"document","attribute":"object-id","actual":[{"id":"D1"},{"id":"D2"},{"id":"D3"},{"id":"D4"},{"id":"D5"},{"id":"D6"}],"expected":[{"id":"D1"},{"id":"D2"},{"id":"D3"},{"id":"D4"},{"id":"D5"},{"id":"D6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.035Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":2},
+      {"label":"baseline/id/policy-version","type":"policy-version","attribute":"object-id","actual":[{"id":"P-DIRECT-v1"},{"id":"P-DESC-v1"}],"expected":[{"id":"P-DIRECT-v1"},{"id":"P-DESC-v1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.037Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"baseline/id/account-link","type":"account-link","attribute":"fact-id","actual":[{"id":"L1"},{"id":"L2"},{"id":"L3"},{"id":"L4"},{"id":"L5"},{"id":"L6"}],"expected":[{"id":"L1"},{"id":"L2"},{"id":"L3"},{"id":"L4"},{"id":"L5"},{"id":"L6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.039Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"baseline/id/organization-hierarchy","type":"organization-hierarchy","attribute":"fact-id","actual":[{"id":"H1"},{"id":"H2"},{"id":"H3"}],"expected":[{"id":"H1"},{"id":"H2"},{"id":"H3"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.040Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":2},
+      {"label":"baseline/id/organization-membership","type":"organization-membership","attribute":"fact-id","actual":[{"id":"M1"},{"id":"M2"},{"id":"M3"},{"id":"M4"},{"id":"M5"},{"id":"M6"},{"id":"M7"},{"id":"M8"}],"expected":[{"id":"M1"},{"id":"M2"},{"id":"M3"},{"id":"M4"},{"id":"M5"},{"id":"M6"},{"id":"M7"},{"id":"M8"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.042Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":2},
+      {"label":"baseline/id/document-responsibility","type":"document-responsibility","attribute":"fact-id","actual":[{"id":"R1"},{"id":"R2"},{"id":"R3"},{"id":"R4"},{"id":"R5"},{"id":"R6"}],"expected":[{"id":"R1"},{"id":"R2"},{"id":"R3"},{"id":"R4"},{"id":"R5"},{"id":"R6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.044Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":3},
+      {"label":"baseline/id/policy-application","type":"policy-application","attribute":"fact-id","actual":[{"id":"AP1"},{"id":"AP2"},{"id":"AP3"},{"id":"AP4"},{"id":"AP6"}],"expected":[{"id":"AP1"},{"id":"AP2"},{"id":"AP3"},{"id":"AP4"},{"id":"AP6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.047Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"baseline/id/read-denial","type":"read-denial","attribute":"fact-id","actual":[{"id":"B1"}],"expected":[{"id":"B1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.048Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":2},
+      {"label":"baseline/id/document-management","type":"document-management","attribute":"fact-id","actual":[{"id":"G1"}],"expected":[{"id":"G1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.050Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"baseline/U4 inactive","query":"match $x isa workforce-user, has object-id \"U4\", has active $a; fetch { \"active\": $a };","actual":[{"active":false}],"expected":[{"active":false}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.051Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":2},
+      {"label":"baseline/O5 inactive","query":"match $x isa organization, has object-id \"O5\", has active $a; fetch { \"active\": $a };","actual":[{"active":false}],"expected":[{"active":false}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.053Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":2},
+      {"label":"baseline/M6 종료 경계","query":"match $m isa organization-membership, has fact-id \"M6\", has valid-until 2026-11-16T00:00:00, has membership-kind \"general\"; fetch { \"id\": \"M6\" };","actual":[{"id":"M6"}],"expected":[{"id":"M6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.055Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":2},
+      {"label":"baseline/M8 대표 연결","query":"match $u isa workforce-user, has object-id \"U5\"; $o isa organization, has object-id \"O4\"; $m isa organization-membership, links (user: $u, organization: $o), has fact-id \"M8\", has membership-kind \"representative\"; not { $m has valid-until $end; }; fetch { \"id\": \"M8\" };","actual":[{"id":"M8"}],"expected":[{"id":"M8"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.057Z","httpElapsedMilliseconds":7,"elapsedMilliseconds":7},
+      {"label":"baseline/P-DIRECT-v1","query":"match $p isa policy-version, has object-id \"P-DIRECT-v1\", has action \"READ\", has include-descendants false; fetch { \"id\": \"P-DIRECT-v1\" };","actual":[{"id":"P-DIRECT-v1"}],"expected":[{"id":"P-DIRECT-v1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.064Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":2},
+      {"label":"baseline/P-DESC-v1","query":"match $p isa policy-version, has object-id \"P-DESC-v1\", has action \"READ\", has include-descendants true; fetch { \"id\": \"P-DESC-v1\" };","actual":[{"id":"P-DESC-v1"}],"expected":[{"id":"P-DESC-v1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.066Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"function/valid-organizations","query":"match let $t = 2026-11-16T00:00:00; let $o in valid-organizations($t); $o has object-id $id; fetch { \"organization\": $id };","actual":[{"organization":"O1"},{"organization":"O2"},{"organization":"O3"},{"organization":"O4"},{"organization":"O6"}],"expected":[{"organization":"O1"},{"organization":"O2"},{"organization":"O3"},{"organization":"O4"},{"organization":"O6"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.067Z","httpElapsedMilliseconds":4,"elapsedMilliseconds":4},
+      {"label":"function/read-policies","template":"read-policies","parameters":{"documentId":"D1"},"actual":[{"application":"AP1","includeDescendants":false,"policy":"P-DIRECT-v1"}],"expected":[{"policy":"P-DIRECT-v1","application":"AP1","includeDescendants":false}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.071Z","httpElapsedMilliseconds":11,"elapsedMilliseconds":11},
+      {"label":"function/active-memberships","template":"active-memberships","parameters":{"userId":"U1"},"actual":[{"kind":"representative","membership":"M1","organization":"O2"}],"expected":[{"organization":"O2","membership":"M1","kind":"representative"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.082Z","httpElapsedMilliseconds":17,"elapsedMilliseconds":17},
+      {"label":"function/descendant-paths","template":"descendant-paths","parameters":{"organizationId":"O1"},"actual":[{"organization":"O2","path":"H1"}],"expected":[{"organization":"O2","path":"H1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.099Z","httpElapsedMilliseconds":13,"elapsedMilliseconds":13},
+      {"label":"function/active-descendants","template":"active-descendants","parameters":{"organizationId":"O1"},"actual":[{"organization":"O2"}],"expected":[{"organization":"O2"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.112Z","httpElapsedMilliseconds":11,"elapsedMilliseconds":11},
+      {"label":"V01/identity","template":"resolve-account","parameters":{"accountId":"A1"},"actual":[{"link":"L1","user":"U1"}],"expected":[{"user":"U1","link":"L1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.123Z","httpElapsedMilliseconds":6,"elapsedMilliseconds":6},
+      {"label":"V01/candidate","template":"read-candidates","parameters":{"userId":"U1","documentId":"D1","action":"READ"},"actual":[{"application":"AP1","memberOrganization":"O2","membership":"M1","path":"","policy":"P-DIRECT-v1","responsibility":"R1","responsibleOrganization":"O2","user":"U1"}],"expected":[{"user":"U1","policy":"P-DIRECT-v1","application":"AP1","responsibility":"R1","membership":"M1","responsibleOrganization":"O2","memberOrganization":"O2","path":""}],"identityEvidence":{"accountId":"A1","user":"U1","link":"L1","transactionId":"46288783-9104-47dc-907f-edfe0bf1912e","time":"2026-11-16T00:00:00"},"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:48.129Z","httpElapsedMilliseconds":1123,"elapsedMilliseconds":1124},
+      {"label":"V01/denial","template":"active-read-denials","parameters":{"userId":"U1","documentId":"D1"},"actual":[],"expected":[],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:49.253Z","httpElapsedMilliseconds":7,"elapsedMilliseconds":7},
+      {"label":"V01/management","template":"management-candidates","parameters":{"userId":"U1","documentId":"D1"},"actual":[],"expected":[],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:49.260Z","httpElapsedMilliseconds":5,"elapsedMilliseconds":6},
+      {"label":"V02/identity","template":"resolve-account","parameters":{"accountId":"A1"},"actual":[{"link":"L1","user":"U1"}],"expected":[{"user":"U1","link":"L1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:49.266Z","httpElapsedMilliseconds":3,"elapsedMilliseconds":3},
+      {"label":"V02/candidate","template":"read-candidates","parameters":{"userId":"U1","documentId":"D2","action":"READ"},"actual":[{"application":"AP2","memberOrganization":"O2","membership":"M1","path":"H1","policy":"P-DESC-v1","responsibility":"R2","responsibleOrganization":"O1","user":"U1"}],"expected":[{"user":"U1","policy":"P-DESC-v1","application":"AP2","responsibility":"R2","membership":"M1","responsibleOrganization":"O1","memberOrganization":"O2","path":"H1"}],"identityEvidence":{"accountId":"A1","user":"U1","link":"L1","transactionId":"46288783-9104-47dc-907f-edfe0bf1912e","time":"2026-11-16T00:00:00"},"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:49.269Z","httpElapsedMilliseconds":1140,"elapsedMilliseconds":1141},
+      {"label":"V02/denial","template":"active-read-denials","parameters":{"userId":"U1","documentId":"D2"},"actual":[],"expected":[],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:50.410Z","httpElapsedMilliseconds":3,"elapsedMilliseconds":3},
+      {"label":"V02/management","template":"management-candidates","parameters":{"userId":"U1","documentId":"D2"},"actual":[],"expected":[],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:50.413Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"V06/identity","template":"resolve-account","parameters":{"accountId":"A2"},"actual":[{"link":"L2","user":"U2"}],"expected":[{"user":"U2","link":"L2"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:50.414Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"V06/candidate","template":"read-candidates","parameters":{"userId":"U2","documentId":"D2","action":"READ"},"actual":[{"application":"AP2","memberOrganization":"O1","membership":"M3","path":"","policy":"P-DESC-v1","responsibility":"R2","responsibleOrganization":"O1","user":"U2"}],"expected":[{"user":"U2","policy":"P-DESC-v1","application":"AP2","responsibility":"R2","membership":"M3","responsibleOrganization":"O1","memberOrganization":"O1","path":""}],"identityEvidence":{"accountId":"A2","user":"U2","link":"L2","transactionId":"46288783-9104-47dc-907f-edfe0bf1912e","time":"2026-11-16T00:00:00"},"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:50.415Z","httpElapsedMilliseconds":1564,"elapsedMilliseconds":1565},
+      {"label":"V06/denial","template":"active-read-denials","parameters":{"userId":"U2","documentId":"D2"},"actual":[{"denial":"B1"}],"expected":[{"denial":"B1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:51.980Z","httpElapsedMilliseconds":2,"elapsedMilliseconds":2},
+      {"label":"V06/management","template":"management-candidates","parameters":{"userId":"U2","documentId":"D2"},"actual":[],"expected":[],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:51.982Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"G1/identity","template":"resolve-account","parameters":{"accountId":"A3"},"actual":[{"link":"L3","user":"U3"}],"expected":[{"user":"U3","link":"L3"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:51.984Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"G1/management","template":"management-candidates","parameters":{"userId":"U3","documentId":"D2"},"actual":[{"management":"G1"}],"expected":[{"management":"G1"}],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:51.985Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":1},
+      {"label":"G1/outside-document","template":"management-candidates","parameters":{"userId":"U3","documentId":"D1"},"actual":[],"expected":[],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:51.986Z","httpElapsedMilliseconds":1,"elapsedMilliseconds":2},
+      {"label":"G1/not-read-grant","template":"read-candidates","parameters":{"userId":"U3","documentId":"D2","action":"READ"},"actual":[],"expected":[],"passed":true,"status":200,"startedUtc":"2026-11-17T01:46:51.988Z","httpElapsedMilliseconds":951,"elapsedMilliseconds":953}
+    ],
+    "templateReference":"queries.json의 templates. time은 이 거래 time. 문자열 매개변수는 JSON.stringify로 리터럴 인코딩. denial/management 실행문은 같은 match 전제 뒤 함수 호출을 별도 공백으로 연결했다. 의미와 반환 필드는 원본 템플릿과 동일하다.",
+    "functionCoverage":{
+      "valid-organizations":"function/valid-organizations",
+      "resolve-account":"V01/identity",
+      "read-policies":"function/read-policies",
+      "active-memberships":"function/active-memberships",
+      "descendant-paths":"function/descendant-paths",
+      "active-descendants":"function/active-descendants",
+      "read-candidates":"V01/candidate, V02/candidate, V06/candidate",
+      "active-read-denials":"V06/denial",
+      "management-candidates":"G1/management"
+    }
+  },
+  "evidenceLimitations":[
+    "이 보고서는 대화 context에 남은 실제 HTTP 결과를 전사한 것이다. 저장 재개 시 HTTP 요청은 수행하지 않았다.",
+    "적재 요청 본문 자체의 별도 해시는 실행 시 계산하지 않았다. 기록한 sourceHashes는 실행 전 실제 원본 파일 해시다.",
+    "최종 해시 대조 및 독립 read-only 판정은 부모 담당이며 아직 최종 승인되지 않았다."
+  ]
+}

@@ -1,0 +1,24 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+
+package ${packageName}.graphql.service;
+
+import ${basePackage}.cm.graphql.service.GqlService;
+import ${packageName}.cmm.dto.${entityName};
+
+/**
+ * ${entityName}GqlService
+ * 
+ */
+public interface ${entityName}GqlService extends GqlService<${entityName}.DTO, ${idType}> {
+
+    // 소스 생성후 추가된 메소드  =========================================================
+    
+}

@@ -1,0 +1,211 @@
+'use strict'
+const assert = require('node:assert/strict')
+const { randomBytes } = require('node:crypto')
+
+module.exports = async ({ page, open, add, edit, remove, action, check, fileOid, attempt, grid }) => {
+  const id = process.env.A2UI_CMS_ID
+  assert.ok(id)
+  const dialog = page.getByRole('dialog').last()
+  const rowById = (p, oid) => p.locator(`[data-oid="${oid}"]`)
+  const cell = (row, text) => row.getByText(text, { exact: true })
+  const byText = (p, text) => p.locator('tbody tr').filter({ has: cell(page, text) })
+  const branch = (p, text) => p.getByRole('button', { name: text, exact: true })
+  const oidOf = async (row) => {
+    const oid = await row.getAttribute('data-oid')
+    assert.ok(oid)
+    return oid
+  }
+  async function tree(route, field, linked) {
+    const p = await open(route)
+    const title = field + '-' + id
+    await add(p, { [field]: title })
+    const oid = await oidOf(branch(p, title))
+    const row = rowById(p, oid)
+    await edit(row, { [field]: title + '-2' })
+    await branch(p, title + '-2').waitFor()
+    if (linked) await linked(oid)
+    await open(route)
+    assert.equal(await oidOf(branch(p, title + '-2')), oid)
+    await remove(row)
+    await open(route)
+    assert.equal(await row.count(), 0)
+    check(route, '트리 등록·이름 수정·삭제 후 재조회')
+  }
+
+  const content = { cntType: 'PAGE', bodyFormat: 'HTML', cntBody: '<p>검토 초안</p>', cntTitle: id }
+  const contents = await open('cms-content')
+  await add(contents, content)
+  const target = byText(contents, id)
+  const cntOid = await oidOf(target)
+  await cell(target, id).click()
+  const firstRevision = await dialog.getByText('작업 리비전 아이디', { exact: true }).locator('+ dd').innerText()
+  assert.ok(firstRevision && firstRevision !== '—')
+  await page.keyboard.press('Escape')
+
+  // 실제 화면에서 두 번째 초안을 저장한 뒤 직전 리비전을 새 초안으로 되돌린다.
+  const { graphql } = require('../../../../tools/verification/test/support.cjs')
+  const restore = require('node:fs').readFileSync(require.resolve('../../../../tools/verification/test/restore-cms.graphql'), 'utf8')
+  await edit(target, { cntTitle: id + '-edited' })
+  await cell(byText(contents, id + '-edited'), id + '-edited').click()
+  const current = await dialog.getByText('작업 리비전 아이디', { exact: true }).locator('+ dd').innerText()
+  await page.keyboard.press('Escape')
+  assert.notEqual(current, firstRevision)
+  const headers = await page.evaluate(() => ({
+    [document.querySelector('meta[name=_csrf_header]').content]: document.querySelector('meta[name=_csrf]').content,
+  }))
+  const request = version => graphql(page.request, process.env.A2UI_ORIGIN, restore,
+    { oid: cntOid, revision: firstRevision, current: version }, headers)
+  await assert.rejects(request(firstRevision), /GRAPHQL/)
+  const restored = (await request(current)).cmsContent.restore
+  const revOid = restored.draftRevOid
+  assert.ok(revOid && revOid !== current && revOid !== firstRevision)
+  assert.equal(restored.cntTitle, id)
+  assert.equal(restored.liveRevOid, null)
+  await open('cms-content')
+  assert.equal(await oidOf(target), cntOid)
+
+  // 검토는 추가 전용 이력이다. 변경 명령은 검토 화면이 아니라 원본 콘텐츠에서 실행한다.
+  await action(target, '심사 요청')
+  await dialog.locator('[type=submit]').click()
+  await dialog.locator('pre').waitFor()
+  await page.keyboard.press('Escape')
+  await action(target, '반려')
+  const feedback = '반려-' + id
+  await dialog.locator('[name=request]').fill(feedback)
+  await dialog.locator('[type=submit]').click()
+  assert.match(await dialog.getByRole('alert').innerText(), /접근이 거부/)
+  const discard = page.waitForEvent('dialog').then(async (prompt) => {
+    assert.equal(prompt.type(), 'confirm')
+    assert.match(prompt.message(), /수정한 내용을 버릴까요|Discard changes/)
+    await prompt.accept()
+  })
+  await page.keyboard.press('Escape')
+  await discard
+  await dialog.waitFor({ state: 'hidden' })
+  const review = await open('cms-content-review')
+  const submitted = byText(review, '리뷰 요청')
+  const reviewOid = await oidOf(submitted)
+  assert.deepEqual((await submitted.locator('td').allInnerTexts()).slice(3, 5), ['기안', '리뷰'])
+  assert.equal(await byText(review, feedback).count(), 0)
+  assert.equal(await review.getByRole('button', { name: /^(등록|수정|삭제|작업)$/ }).count(), 0)
+
+  assert.ok(fileOid, '실제 업로드한 미디어 ID 필요')
+  await attempt('cms-content-media-ref', () =>
+    grid('cms-content-media-ref', {
+      values: { cntOid, revOid, mediaOid: fileOid, fieldKey: 'body-' + id, sortOrder: '0' },
+      created: 'body-' + id,
+      changes: { fieldKey: 'cover-' + id },
+      updated: 'cover-' + id,
+      status: '비활성',
+    }),
+  )
+
+  const expireTime = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
+  const schedKey = cntOid + ':' + Date.parse(expireTime)
+  await attempt('cms-content-pub-event', () =>
+    grid('cms-content-pub-event', {
+      values: { cntOid, revOid, pubStatus: 'SCHEDULED', scheduledTime: expireTime, schedKey },
+      created: schedKey,
+      changes: { pubStatus: 'CANCELED' },
+      updated: 'CANCELED',
+    }),
+  )
+  await attempt('cms-preview-token', () =>
+    grid('cms-preview-token', {
+      values: {
+        cntOid,
+        cntLocale: 'ko',
+        cntPath: '/' + id,
+        tokenHash: randomBytes(32).toString('hex'),
+        expireTime,
+      },
+      created: '/' + id,
+      changes: { cntPath: '/' + id + '-2' },
+      updated: '/' + id + '-2',
+    }),
+  )
+
+  await open('cms-content')
+  await remove(rowById(contents, cntOid))
+  await open('cms-content-review')
+  assert.equal(await oidOf(submitted), reviewOid)
+  check('cms-content-review', '심사 요청 후 본인 반려 거부, 편집 동작 미노출, 원본 삭제 후 이력 보존')
+
+  await attempt('cms-board', () =>
+    tree('cms-board', 'boardName', (parent) =>
+      grid('cms-content-board', {
+        parent,
+        values: { cntTitle: '글-' + id, cntBody: '<p>게시판 본문</p>' },
+        created: '글-' + id,
+        changes: { cntTitle: '수정글-' + id, cntBody: '<p>수정한 본문</p>' },
+        updated: '수정글-' + id,
+        status: '비활성',
+      }),
+    ),
+  )
+
+  await attempt('cms-taxon', () => tree('cms-taxon', 'taxonName'))
+  await attempt('cms-content-taxon', async () => {
+    const taxons = await open('cms-taxon')
+    const title = '연결-' + id
+    await add(taxons, { taxonName: title })
+    const parent = await oidOf(branch(taxons, title))
+    await grid('cms-content-taxon', {
+      parent,
+      values: { ...content, cntTitle: '분류-' + id },
+      created: '분류-' + id,
+      changes: { cntTitle: '수정분류-' + id },
+      updated: '수정분류-' + id,
+      status: '삭제됨',
+      async afterDelete(linked) {
+        // 연결 해제 후에도 이력이 참조하는 분류는 보존한다.
+        await action(linked, '연결 해제')
+        await dialog.locator('[type=submit]').click()
+        await dialog.locator('pre').waitFor()
+        await page.keyboard.press('Escape')
+        await open('cms-content-taxon', parent)
+        assert.equal(await linked.count(), 0)
+        await open('cms-taxon')
+        await action(rowById(taxons, parent), '삭제')
+        await dialog.locator('[type=submit]').click()
+        assert.equal(
+          await dialog.getByRole('alert').innerText(),
+          '연결된 항목이나 이력이 있어 삭제할 수 없습니다.',
+        )
+        await page.keyboard.press('Escape')
+        await open('cms-taxon')
+        assert.equal(await oidOf(branch(taxons, title)), parent)
+        return ', 연결 해제 후 참조된 분류 삭제 거절 및 보존'
+      },
+    })
+  })
+
+  // 비활성 수신처와 종료된 이벤트를 사용해 외부로 전송하지 않는다.
+  await attempt('cms-webhook', () =>
+    grid('cms-webhook', {
+      values: {
+        webhookName: id,
+        webhookUrl: 'https://example.invalid/' + id,
+        itemStatus: 'DISABLED',
+        retryCount: '0',
+        timeoutMs: '3000',
+      },
+      created: id,
+      changes: { webhookName: id + '-2' },
+      updated: id + '-2',
+      status: '삭제됨',
+      linked: (webhookOid) =>
+        grid('cms-webhook-event', {
+          values: {
+            webhookOid,
+            eventType: 'CONTENT_CREATED',
+            status: 'SUCCESS',
+            payload: JSON.stringify({ cntOid }),
+          },
+          created: webhookOid,
+          changes: { responseBody: '응답-' + id, responseStatusCode: '200' },
+          updated: '응답-' + id,
+        }),
+    }),
+  )
+}

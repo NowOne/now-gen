@@ -1,0 +1,14 @@
+{
+  "issue": 117,
+  "stage": 1,
+  "status": "PASSED",
+  "date": "2026-11-18",
+  "command": "python -B -m unittest discover -s aiworks/draft/onto/typedb-validation/person-affiliation -p test_validation.py -v",
+  "exitCode": 0,
+  "testsRun": 18,
+  "failures": 0,
+  "errors": 0,
+  "network": false,
+  "databaseWrites": false,
+  "evidenceKind": "부모가 실제 실행한 unittest 도구 결과의 정제 요약"
+}

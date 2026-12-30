@@ -1,0 +1,78 @@
+{
+  "version": "1.0",
+  "widgets": {
+    "A2TreeUI": {
+      "tag": "now-tree",
+      "version": "1.0",
+      "properties": {
+        "label": "string"
+      },
+      "events": [
+        "selectionChanged"
+      ],
+      "actions": [
+        "clearSelection"
+      ],
+      "bindings": [
+        "rows"
+      ]
+    },
+    "A2GridUI": {
+      "tag": "now-grid",
+      "version": "1.0",
+      "properties": {
+        "pageSize": "pageSize"
+      },
+      "events": [
+        "selectionChanged"
+      ],
+      "actions": [
+        "clearSelection"
+      ],
+      "bindings": [
+        "rows"
+      ]
+    },
+    "A2FormUI": {
+      "tag": "now-form",
+      "version": "1.0",
+      "properties": {
+        "label": "string",
+        "value": "string"
+      },
+      "events": [
+        "input"
+      ],
+      "actions": [
+        "clear"
+      ],
+      "bindings": [
+        "value"
+      ]
+    },
+    "A2ModalUI": {
+      "tag": "now-dialog",
+      "version": "1.0",
+      "properties": {
+        "label": "string",
+        "value": "string"
+      },
+      "events": [
+        "close"
+      ],
+      "actions": [
+        "close"
+      ],
+      "bindings": [
+        "value"
+      ]
+    }
+  },
+  "designTokens": {
+    "accent": "--accent",
+    "surface": "--nowjs-surface",
+    "text": "--nowjs-text",
+    "border": "--nowjs-border",
+    "space": "--nowjs-space"
+  }
+}

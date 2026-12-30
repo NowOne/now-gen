@@ -1,0 +1,56 @@
+def probe = project.ext.qualityProbe
+def subject = probe.target
+def sampleName = project.path.startsWith(':now-am-') ? 'accessSample' : 'domainProbe'
+apply plugin: 'jacoco'
+jacoco { toolVersion = '0.8.16' }
+
+// 일반 test에는 에이전트를 붙이지 않는다.
+tasks.withType(Test).configureEach { jacoco.enabled = name == sampleName }
+configurations { mutationTool }
+dependencies {
+    mutationTool 'org.pitest:pitest-command-line:1.31.0'
+    mutationTool 'org.pitest:pitest-junit5-plugin:1.2.3'
+}
+
+def sample = tasks.register(sampleName, Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { excludeTags 'source-generation' }
+    filter { includeTestsMatching probe.test }
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf('반복 측정') { true }
+}
+
+tasks.register('sampleCoverage', JacocoReport) {
+    dependsOn sample
+    outputs.upToDateWhen { false }
+    executionData sample.get()
+    sourceDirectories.from(sourceSets.main.allSource.srcDirs)
+    classDirectories.from(sourceSets.main.output.classesDirs.asFileTree.matching {
+        include subject.replace('.', '/') + '.class'
+    })
+    reports {
+        xml.required = true
+        html.required = false
+    }
+}
+
+tasks.register('sampleMutation', JavaExec) {
+    dependsOn sample
+    mainClass = 'org.pitest.mutationtest.commandline.MutationCoverageReport'
+    // PIT의 ASM을 우선한다. Windows의 긴 클래스 경로도 실행 시 손실되지 않게 한다.
+    classpath = configurations.mutationTool + sourceSets.test.runtimeClasspath.filter {
+        it.name.startsWith('junit-') || it.name.startsWith('opentest4j-')
+    }
+    args '--targetClasses', subject, '--targetTests', probe.test,
+        '--sourceDirs', file('src/main/java').absolutePath,
+        '--reportDir', layout.buildDirectory.dir('reports/pit').get().asFile,
+        '--outputFormats', 'XML', '--timestampedReports', 'false', '--threads', '1'
+    doFirst {
+        def cp = new File(temporaryDir, 'classpath.txt')
+        cp.setText(sourceSets.test.runtimeClasspath.files.collect { it.absolutePath }.join(System.lineSeparator()), 'UTF-8')
+        args '--classPathFile', cp.absolutePath, '--useClasspathJar', 'true'
+        def agent = configurations.testRuntimeClasspath.find { it.name.startsWith('byte-buddy-agent') }
+        if (agent) args '--jvmArgs', "-javaagent:${agent.absolutePath}"
+    }
+}

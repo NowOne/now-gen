@@ -1,0 +1,15 @@
+dependencies {
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-webmvc:${springVersion}"
+
+    implementation project(':now-cm-webmvc')
+    implementation project(':now-cm-service')
+
+    api project(':common')
+    api project(':web-common')
+
+    api project(':now-corp-api')
+    api project(':now-am-api')
+
+    compileOnly "jakarta.servlet:jakarta.servlet-api:${jakartaServletVersion}"
+}

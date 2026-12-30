@@ -1,0 +1,76 @@
+# ==========================================
+# 도메인: CmsRoute
+# 설명: CmsRoute
+# ==========================================
+
+type CmsRoute{
+	oid: ID!
+    compOid: String
+    cntLocale: String
+    cntPath: String
+    cntOid: String
+    primaryYn: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input CmsRouteInput{
+	oid: String
+    compOid: String
+    cntLocale: String
+    cntPath: String
+    cntOid: String
+    primaryYn: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+type CmsRouteResult {
+    list: [CmsRoute]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsRouteResolveResult {
+    route: CmsRoute
+    content: CmsContent
+}
+
+type CmsRouteQuery {
+    resolve(locale: String, path: String!): CmsRouteResolveResult
+    get(oid: String!): CmsRoute
+    list(searchParam: SearchParam): [CmsRoute]
+    listWithPage(searchParam: SearchParam): CmsRouteResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CmsRouteMutation {
+    disable(oid: String!): CmsRoute
+    enable(oid: String!): CmsRoute
+    add(input: CmsRouteInput): CmsRoute
+    edit(input: CmsRouteInput): CmsRoute
+    remove(oid: String!): CmsRoute
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsRoute: CmsRouteQuery
+}
+
+extend type Mutation {
+    cmsRoute: CmsRouteMutation
+}

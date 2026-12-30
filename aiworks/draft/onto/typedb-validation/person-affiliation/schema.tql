@@ -1,0 +1,172 @@
+# =============================================================================
+# TypeDB Ontology Schema
+#
+# 목적:
+#   - 조직 및 문서 온톨로지 가상 검증
+#   - 외부 RDB / CMS 데이터 동기화
+#   - 조직 관계 및 문서 책임 관계 표현
+#   - READ 정책 적용 관계 검증
+#
+# 설계 원칙:
+#   1. oid는 객체 및 관계의 식별 키이다.
+#   2. oid의 운영 전역 유일성은 보장하지 않는다.
+#   3. 외부 원본 OID를 oid로 재사용할 수 있다.
+#   4. source-oid는 선택적인 외부 원본 식별자이다.
+#   5. sync-time은 TypeDB 동기화 완료 시각이다.
+#   6. datetime은 UTC로 정규화한 timezone 없는 값이다.
+#   7. snapshot은 사용하지 않는다.
+#   8. Entity와 Relation은 각각 공통 추상 부모를 사용한다.
+#   9. TypeDB 3.15.0은 하위 타입에 @abstract를 허용하지 않는다(ANN9).
+#      따라서 principal/organization/resource/affiliation은 논리 추상 타입으로
+#      유지하되 스키마에는 concrete로 선언하고, 검증 계층이 이 타입의 인스턴스가
+#      0개임을 확인하여 논리적 추상성을 보장한다.
+#
+# 권한 설계 원칙
+#   principal : 책임을 지거나 권한을 부여받는 주체
+#   resource : 책임·권한·정책의 대상
+#   resource-responsibility : 누가 어떤 자원을 책임지는가
+#   policy-application : 어떤 정책이 어떤 자원에 적용되는가
+# =============================================================================
+
+define
+
+# =============================================================================
+# Common Attributes
+# =============================================================================
+
+attribute oid, value string;
+attribute active, value boolean;
+attribute start-time, value datetime;
+attribute end-time, value datetime;
+
+# -----------------------------------------------------------------------------
+# Source Synchronization
+# -----------------------------------------------------------------------------
+
+attribute source-system, value string;
+attribute source-oid, value string;
+attribute source-version, value string;
+attribute sync-time, value datetime;
+
+# =============================================================================
+# Domain Attributes
+# =============================================================================
+
+attribute group-kind, value string @values("DEPT", "VR");
+attribute membership-kind, value string @values("REP", "GEN");
+attribute hierarchy-scope, value string;
+attribute action, value string @values("READ");
+attribute include-descendants, value boolean;
+attribute access-effect, value string @values("DENY");
+
+# =============================================================================
+# Base Entity
+# =============================================================================
+
+entity base-entity @abstract,
+    owns oid @key,
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-oid @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1);
+ 
+# =============================================================================
+# Base Relation
+# =============================================================================
+
+relation base-relation @abstract,
+    owns oid @key,
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-oid @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1); 
+ 
+ 
+# =============================================================================
+# Entity
+# ============================================================================= 
+entity principal sub base-entity,
+    plays resource-responsibility:responsible @card(0..),
+    plays policy-assignment:subject @card(0..);
+    
+entity person sub principal,
+    plays affiliation:person @card(0..),
+    plays organization-membership:member @card(0..);
+    
+entity organization sub principal,
+    plays affiliation:organization @card(0..),
+    plays organization-hierarchy:parent @card(0..),
+    plays organization-hierarchy:child @card(0..);   
+
+entity company sub organization,
+    plays employment:employer @card(0..);
+    
+entity group sub organization,
+    owns group-kind @card(1),
+    plays organization-membership:organization @card(0..);
+
+entity resource sub base-entity,
+    plays resource-hierarchy:parent @card(0..),
+    plays resource-hierarchy:child @card(0..),
+    plays resource-responsibility:resource @card(0..),
+    plays policy-application:resource @card(0..);
+    
+entity document sub resource;
+
+entity folder sub resource;
+
+entity application-resource sub resource;
+
+entity access-policy sub base-entity,
+    owns action @card(1),
+    owns access-effect @card(0..1),
+    plays policy-application:policy @card(0..),
+    plays policy-assignment:policy @card(0..);
+
+# =============================================================================
+# Relation
+# ============================================================================= 
+
+relation affiliation sub base-relation,
+    relates person @card(1),
+    relates organization @card(1),
+    plays organization-membership:affiliation @card(0..);
+    
+relation employment sub affiliation,
+    relates employer as organization;
+    
+relation advisory-engagement sub affiliation;
+
+relation organization-membership sub base-relation,
+    owns membership-kind @card(1),
+    relates member @card(1),
+    relates affiliation @card(0..1),
+    relates organization @card(1);
+    
+relation organization-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+
+relation resource-responsibility sub base-relation,
+    relates responsible @card(1),
+    relates resource @card(1);
+
+relation resource-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+    
+relation policy-assignment sub base-relation,
+    owns include-descendants @card(0..1),
+    relates subject @card(1),
+    relates policy @card(1);    
+    
+relation policy-application sub base-relation,
+    owns include-descendants @card(0..1),
+    relates policy @card(1),
+    relates resource @card(1);

@@ -1,0 +1,120 @@
+/*
+ * 최소 소비 프로젝트 — now-cm-data-jpa의 소비자 컴파일 의존 계약 검증용.
+ *
+ * 이 프로젝트는 저장소 본 빌드(settings.gradle)에 포함되지 않는다.
+ * 의존은 now-cm-data-jpa 하나만 선언하고, spring-data-jpa나 jakarta.persistence-api를
+ * 직접 선언하지 않는다. 공개 API가 소비자의 컴파일 클래스패스에 노출되는지 여부를
+ * 컴파일 성공/실패로 판정하는 것이 목적이다.
+ */
+plugins {
+    id 'java'
+}
+
+def platformRepo = providers.gradleProperty('platformRepository')
+def platformVersion = providers.gradleProperty('platformVersion').getOrElse('1.0.0-SNAPSHOT')
+repositories {
+    if (platformRepo.present) {
+        exclusiveContent {
+            forRepository { maven { url = uri(platformRepo.get()) } }
+            filter { includeGroup('com.nowone') }
+        }
+    } else {
+        mavenLocal()
+    }
+    if (gradle.startParameter.offline) {
+        mavenLocal { content { excludeGroup('com.nowone') } }
+    }
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+dependencies {
+    if (platformRepo.present) {
+        implementation platform("com.nowone:now-platform:${platformVersion}")
+        implementation 'com.nowone:now-cm-data-jpa'
+    } else {
+        // 기존 단일 JPA 모듈의 로컬 발행 검사도 유지한다.
+        implementation platform('org.springframework.boot:spring-boot-dependencies:4.1.2')
+        implementation "com.nowone:now-cm-data-jpa:${platformVersion}"
+    }
+}
+
+// 조합별로 새 클래스패스를 사용해 다른 조합의 의존성이 누락을 가리지 않도록 한다.
+def scenarios = [
+    clientApi: ['now-cm-client', Usage.JAVA_API, ['now-cm-crypto'], ['now-cm-token-jwt', 'now-cm-crypto-bc']],
+    clientRuntime: ['now-cm-client', Usage.JAVA_RUNTIME, ['now-cm-token-jwt', 'now-cm-crypto-bc'], []],
+    restApi: ['now-cm-restclient-service', Usage.JAVA_API, ['now-cm-data'], ['now-cm-service']],
+    httpApi: ['now-cm-http-service', Usage.JAVA_API, ['now-cm-action'], ['now-cm-event']],
+    access: ['now-am-persistence-jpa', Usage.JAVA_RUNTIME, ['now-am-api'], ['now-hr-persistence-jpa']],
+    content: ['now-cms-application', Usage.JAVA_RUNTIME, ['now-cms-api'], ['common', 'now-hr-api']],
+    files: ['now-flm-application', Usage.JAVA_RUNTIME, ['now-share-api'], ['common', 'now-hr-api']]
+]
+
+def platformGav = "com.nowone:now-platform:${platformVersion}"
+def resolveLibrary = { entry, usage ->
+    def classpath = configurations.detachedConfiguration(
+            dependencies.platform(platformGav), dependencies.create("com.nowone:${entry}"))
+    classpath.attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, usage))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+    }
+    classpath.incoming.artifacts.artifacts*.id*.componentIdentifier.findAll { it.group == 'com.nowone' }
+}
+
+tasks.register('verifyComponents') {
+    group = 'verification'
+    dependsOn 'compileJava'
+    doLast {
+        if (!platformRepo.present) throw new GradleException('검증용 -PplatformRepository가 필요합니다.')
+        // 발행한 BOM에서 목록을 읽어 소스 저장소 없이도 새 모듈을 검사한다.
+        def pom = configurations.detachedConfiguration(dependencies.create("${platformGav}@pom")).singleFile
+        def entries = new groovy.xml.XmlSlurper().parse(pom).dependencyManagement.dependencies.dependency
+                .findAll { it.groupId.text() == 'com.nowone' }.collect { it.artifactId.text() }
+        if (!entries || entries.unique(false).size() != entries.size()) throw new GradleException('BOM 누락 또는 중복')
+
+        def resolved = [:]
+        entries.each { entry ->
+            [Usage.JAVA_API, Usage.JAVA_RUNTIME].each { usage ->
+                def ids = resolveLibrary(entry, usage)
+                def names = ids*.module
+                if (!names.contains(entry) || names - entries || ids.any { it.version != platformVersion }) {
+                    throw new GradleException("${entry} ${usage} 발행 오류: ${ids}")
+                }
+                resolved[[entry, usage]] = names
+            }
+        }
+        def domains = ['share', 'corp', 'ct', 'login', 'hr', 'am', 'flm', 'cms']
+        domains.each { domain ->
+            String prefix = "now-${domain}-"
+            def entry = prefix + 'starter'
+            def api = resolved[[entry, Usage.JAVA_API]]
+            def runtime = resolved[[entry, Usage.JAVA_RUNTIME]]
+            def expected = ['api', 'application', 'persistence-jpa', 'graphql'].collect { prefix + it }
+            def logic = resolved[[prefix + 'application', Usage.JAVA_RUNTIME]]
+            def contract = resolved[[prefix + 'api', Usage.JAVA_RUNTIME]]
+            def infrastructure = { it.endsWith('-persistence-jpa') || it.endsWith('-graphql') ||
+                                   it.endsWith('-starter') || it == 'now-cm-data-jpa' || it == 'common' }
+            if (!logic?.contains(prefix + 'api') || logic.any(infrastructure) ||
+                    !contract || contract.any { infrastructure(it) || it.endsWith('-application') }) {
+                throw new GradleException("${domain} 계약 또는 업무 계층에 구현 혼입: ${contract} / ${logic}")
+            }
+            if (api != [entry] || !runtime?.containsAll(expected) ||
+                    runtime.any { it.endsWith('-starter') && it != entry }) {
+                throw new GradleException("${entry} API 또는 런타임 구성 오류: ${api} / ${runtime}")
+            }
+        }
+        scenarios.each { name, spec ->
+            def (entry, usage, required, forbidden) = spec
+            def names = resolved[[entry, usage]]
+            if (!names || !names.containsAll(required) || names.intersect(forbidden)) {
+                throw new GradleException("${name} 구성 오류: ${names}")
+            }
+        }
+        logger.lifecycle("라이브러리 ${entries.size()}개, 클래스패스 ${resolved.size()}개, 계약 ${scenarios.size()}개, 업무 스타터 ${domains.size()}개 확인")
+    }
+}

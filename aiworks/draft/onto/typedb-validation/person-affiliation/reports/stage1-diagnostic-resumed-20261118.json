@@ -1,0 +1,55 @@
+{
+  "issue": 117,
+  "milestone": "m100",
+  "stage": 1,
+  "status": "DIAGNOSTIC_GATE_PASSED",
+  "date": "2026-11-18",
+  "approval": "사용자 읽기 전용 진단·질의 수정·Stage 1 재개 승인",
+  "baseUrl": "http://localhost:8000",
+  "database": "test_db",
+  "version": "3.15.0",
+  "schema": "define",
+  "diagnosticCodes": [
+    {
+      "code": "REP27",
+      "meaning": "예약어 entity를 isa 식별자로 사용한 원래 질의가 거부됨"
+    },
+    {
+      "code": "INF11",
+      "meaning": "빈 스키마에서 인스턴스 isa 질의의 호환 타입이 없음"
+    }
+  ],
+  "typeQueries": [
+    {
+      "kind": "entity",
+      "query": "match entity $type; reduce $count = count; fetch {\"count\": $count};",
+      "httpStatus": 200,
+      "actualTypeCount": 0
+    },
+    {
+      "kind": "relation",
+      "query": "match relation $type; reduce $count = count; fetch {\"count\": $count};",
+      "httpStatus": 200,
+      "actualTypeCount": 0
+    },
+    {
+      "kind": "attribute",
+      "query": "match attribute $type; reduce $count = count; fetch {\"count\": $count};",
+      "httpStatus": 200,
+      "actualTypeCount": 0
+    }
+  ],
+  "queryEnvelope": {
+    "queryType": "read",
+    "answerType": "conceptDocuments",
+    "query": null,
+    "warning": null
+  },
+  "directInstanceCounts": "NOT_OBSERVED",
+  "emptyStateBasis": "schema=define이며 정의된 entity/relation/attribute 타입이 각각0이다. 인스턴스 count 질의 성공과 구분한다.",
+  "readTransactionClosed": true,
+  "writes": 0,
+  "commits": 0,
+  "secretsRetained": false,
+  "evidenceKind": "도구에서 반환된 관찰의 정제 기록. 원시 HTTP 응답 전체 또는 Python 클라이언트 live 실행 증거가 아님"
+}

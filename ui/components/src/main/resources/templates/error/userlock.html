@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>SSO Error</title>
+</head>
+<body>
+<div layout:fragment="content" th:remove="tag">
+    <div class="error-cont">
+        <div class="error-status">
+            <h1>...</h1>
+        </div>
+
+        <h2>
+            <span th:if="${error_title}" th:text="${error_title}">사용자 잠김!</span>
+            <span th:unless="${error_title}" >The Account is locked</span>
+        </h2>
+        <p>
+            <span th:if="${error_description}" th:text="${error_description}">사용자 계정이 잠겼습니다!</span>
+            <span th:unless="${error_description}" > The Account is locked. Please contact the administrator!</span>
+        </p>
+    </div>
+</div>
+</body>
+</html>

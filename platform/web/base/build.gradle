@@ -1,0 +1,9 @@
+dependencies {
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-web:${springVersion}"
+
+    api project(':now-cm-crypto')
+
+    testImplementation project(':now-cm-crypto-bc')
+    testRuntimeOnly "org.slf4j:slf4j-api:${slf4jVersion}"
+}

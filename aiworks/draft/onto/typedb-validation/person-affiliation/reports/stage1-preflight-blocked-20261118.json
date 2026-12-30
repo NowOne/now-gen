@@ -1,0 +1,30 @@
+{
+  "issue": 117,
+  "milestone": "m100",
+  "stage": 1,
+  "status": "BLOCKED",
+  "date": "2026-11-18",
+  "baseUrl": "http://localhost:8000",
+  "database": "test_db",
+  "version": {
+    "distribution": "TypeDB CE",
+    "version": "3.15.0"
+  },
+  "authentication": "SUCCEEDED",
+  "databaseExists": true,
+  "schema": "define",
+  "dataEmpty": "UNVERIFIED",
+  "readProbe": {
+    "query": "match $x isa entity; reduce $count = count; fetch {\"count\": $count};",
+    "httpStatus": 400,
+    "rootCause": "UNDETERMINED",
+    "remainingRootQueriesExecuted": false
+  },
+  "readTransactionClosed": true,
+  "writes": 0,
+  "commits": 0,
+  "schemaOrDataChanges": false,
+  "errorResponseBodyRetained": false,
+  "secretsRetained": false,
+  "nextAction": "별도 진단·재개 승인 후 TypeDB 3.15.0의 빈 스키마 데이터 검산 계약을 확인한다."
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+       class="h-100">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">NowOne</title>
+
+    <link rel="shortcut icon" type="image/x-icon"  th:href="@{/favicon.ico?v1.1}">
+
+    <link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/dist/vite/pages.min.css(version=${mainJsVersion ?: '2.0.0'}, _fv=${mainFileVersion})}"/>
+    <script type="module" th:src="@{/webjars/nowjs/{version}/dist/vite/pages.min.js(version=${mainJsVersion ?: '2.0.0'}, _fv=${mainFileVersion})}"></script>
+    <script type="module" th:src="@{/webjars/nowjs/{version}/dist/vite/auth.min.js(version=${mainJsVersion ?: '2.0.0'}, _fv=${mainFileVersion})}"></script>
+</head>
+<body  class="d-flex flex-column h-100">
+    <main role="main" class="flex-shrink-0">
+	  	<th:block layout:fragment="content"/>
+	</main>
+</body>
+</html>

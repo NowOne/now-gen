@@ -1,0 +1,82 @@
+# ==========================================
+# 도메인: CmsWebhookEvent
+# 설명: CmsWebhookEvent
+# ==========================================
+
+type CmsWebhookEvent{
+	oid: ID!
+    compOid: String
+    webhookOid: String
+    eventType: String
+    payload: String
+    status: String
+    retryCount: Int
+    responseStatusCode: Int
+    responseBody: String
+    errorMessage: String
+    scheduledTime: Long
+    deliveredTime: Long
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input CmsWebhookEventInput{
+	oid: String
+    compOid: String
+    webhookOid: String
+    eventType: String
+    payload: String
+    status: String
+    retryCount: Int
+    responseStatusCode: Int
+    responseBody: String
+    errorMessage: String
+    scheduledTime: Long
+    deliveredTime: Long
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+type CmsWebhookEventResult {
+    list: [CmsWebhookEvent]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsWebhookEventQuery {
+    listByWebhook(webhookOid: String!): [CmsWebhookEvent]
+    get(oid: String!): CmsWebhookEvent
+    list(searchParam: SearchParam): [CmsWebhookEvent]
+    listWithPage(searchParam: SearchParam): CmsWebhookEventResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CmsWebhookEventMutation {
+    retry(oid: String!): CmsWebhookEvent
+    add(input: CmsWebhookEventInput): CmsWebhookEvent
+    edit(input: CmsWebhookEventInput): CmsWebhookEvent
+    remove(oid: String!): CmsWebhookEvent
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsWebhookEvent: CmsWebhookEventQuery
+}
+
+extend type Mutation {
+    cmsWebhookEvent: CmsWebhookEventMutation
+}

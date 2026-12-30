@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>DualListBox layout</title>
+   
+</head>
+<body>
+<div th:fragment="ui-content (entity, titleI18n)">
+    <!-- start grid-content -->
+    <div th:id="'dual-list-box-'+${entity} +'-cont-wrap'" >
+        <input type="hidden" value="" class="list-condition" />
+        <div class="container mt-4">
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col">
+                        <label class="form-label fw-bold">Available Items</label>
+                        <div class="list-box shadow-sm left-list">
+                            <ul></ul>
+                        </div>
+                    </div>
+
+                    <div class="col-1 d-flex flex-column justify-content-center align-items-center">
+                        <button class="btn btn-outline-secondary ml-0 mr-0 mb-2 w-100 to-right-all" title="Move All to Right"><i class="bi bi-chevron-double-right"></i></button>
+                        <button class="btn btn-primary ml-0 mr-0 mb-2 w-100 to-right" title="Move Selected to Right"><i class="bi bi-chevron-right"></i></button>
+                        <button class="btn btn-success ml-0 mr-0 mb-2 w-100 to-left" title="Move Selected to Left"><i class="bi bi-chevron-left"></i></button>
+                        <button class="btn btn-outline-secondary ml-0 mr-0 w-100 to-left-all" title="Move All to Left"><i class="bi bi-chevron-double-left"></i></button>
+                    </div>
+
+                    <div class="col">
+                        <label class="form-label fw-bold">Selected Items</label>
+                        <div class="list-box shadow-sm right-list">
+                            <ul></ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-2 mb-2">
+                    <button type="button" class="btn btn-secondary me-2 dual-list-box-btn-refresh">초기화</button>
+                    <button type="button" class="btn btn-primary dual-list-box-btn-ok">저장하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* 리스트 박스 기본 스타일 */
+        .list-box {
+            height:400px; /* 리스트박스 높이 지정 */
+            border: 1px solid #ddd;
+            border-radius: .375rem; /* 부트스트랩 기본 radius 값 */
+            padding: 10px;
+            overflow-y: auto; /* 항목이 많아지면 스크롤 생성 */
+            background-color: #fff;
+        }
+
+        .list-box ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* 리스트 아이템 스타일 */
+        .list-box li {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            transition: background-color 0.2s;
+            user-select: none; /* 텍스트 드래그 방지 */
+        }
+        /* 마우스를 올렸을 때 스타일 */
+        .list-box li:hover {
+            background-color: #f8f9fa; /* 부트스트랩 bg-light 색상 */
+        }
+        /* 선택되었을 때 스타일 */
+        .list-box li.selected {
+            background-color: #0d6efd; /* 부트스트랩 primary 색상 */
+            color: white;
+            font-weight: 500;
+        }
+        .btn i {
+            font-size: 1.1rem;
+            vertical-align: middle;
+        }
+    </style>
+
+</div>
+</body>
+
+</html>
+
+

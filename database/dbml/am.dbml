@@ -1,0 +1,375 @@
+// =============================================================================
+// now-am 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - RBAC(Role-Based Access Control) 정책 마스터 및 매핑 관리.
+//   - 역할(Role), 정책(Perm), 주체(Subject), 자원(Resource), 권한 해시(PermHash)
+//     관계를 단일 진실 공급원(SSOT)으로 제공.
+//   - ABAC 속성 기반 세부 조건(AmPermSubjectCond) 지원.
+//
+// 관련 문서:
+//
+// 10개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_am_role             ← AmRoleEntity             (extends AbstractEntity,      역할 마스터)
+//   2. now_am_role_subject     ← AmRoleSubjectEntity      (extends AbstractEditEntity,  역할↔주체 매핑)
+//   3. now_am_role_perm        ← AmRolePermEntity         (extends AbstractEditEntity,  역할↔권한 매핑)
+//   4. now_am_perm             ← AmPermEntity             (extends AbstractEntity,      권한 정책 마스터)
+//   5. now_am_perm_subject     ← AmPermSubjectEntity      (extends AbstractEditEntity,  권한↔주체 매핑)
+//   6. now_am_perm_subject_cond← AmPermSubjectCondEntity  (extends AbstractInsertEntity, ABAC 조건)
+//   7. now_am_resource         ← AmResourceEntity          (extends AbstractTreeEntity,  보호 자원 트리)
+//   8. now_am_perm_hash        ← AmPermHashEntity          (extends AbstractEditEntity,  권한 해시 마스터)
+//   9. now_am_perm_hash_list   ← AmPermHashListEntity      (extends AbstractInsertEntity, 해시↔권한 매핑)
+//   10. now_am_entity_hash     ← AmEntityHashEntity        (extends AbstractEditEntity,  엔티티↔해시 연결)
+//
+// 컨벤션:
+//   - 모든 row는 item_status (ENABLED|DISABLED|TRASHED|DELETED, now-cm 표준)로 관리.
+//     단 AbstractEditEntity/AbstractInsertEntity 상속 entity는 item_status/delete 컬럼 없음 (도메인 정책).
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - AmResourceEntity는 AbstractTreeEntity 상속 (parent_oid/full_path/sort_order/node_depth 4종 자동 포함).
+//   - AbstractInsertEntity (AmPermSubjectCondEntity, AmPermHashListEntity)는 insert_user/insert_time만 상속
+//     (update_user/update_time 미상속 — 감사 추적 불필요한 매핑 테이블).
+//
+// 외부 노출:
+//   - InterService: AmRoleInterService / AmPermInterService / AmResourceInterService
+//     / AmRoleSubjectInterService / AmRolePermInterService / AmPermSubjectInterService
+//     / AmPermSubjectCondInterService / AmPermHashInterService / AmPermHashListInterService
+//     / AmEntityHashInterService (총 10종).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_am_role - 역할 마스터
+// -----------------------------------------------------------------------------
+Table now_am_role {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    group_oid VARCHAR(50) [note: '역할 그룹 OID (cross-domain: now-share ShareGroup, Ref 미생성)']
+    role_id VARCHAR(50) [not null, note: '역할 비즈니스 식별자']
+    role_name VARCHAR(100) [not null, note: '역할 표시 명']
+    role_cate VARCHAR(20) [not null, note: '역할 카테고리']
+    delegate_yn VARCHAR(1) [note: '위임 가능 여부 (Y/N)']
+    role_note VARCHAR(250) [note: '설명']
+    security_level INTEGER [note: '보안 등급']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (role_id) [unique, name: 'uk_now_am_role_comp_role_id']
+        (group_oid) [name: 'idx_now_am_role_comp_group']
+        (item_status) [name: 'idx_now_am_role_comp_use']
+    }
+
+    Note: '역할 마스터 테이블'
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_am_role_subject - 역할↔주체 매핑
+// -----------------------------------------------------------------------------
+Table now_am_role_subject {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    role_oid VARCHAR(50) [not null, note: '역할 OID (now_am_role 참조)']
+    subject_type VARCHAR(20) [not null, note: '주체 타입 (상속 구분자: GROUP, USER 등)']
+    subject_oid VARCHAR(50) [not null, note: '주체 식별자 (HrGroup OID 등, cross-domain)']
+    subject_name VARCHAR(50) [not null, note: '주체 이름 (스냅샷)']
+    start_time BIGINT [note: '적용 시작 일시 (Epoch Milliseconds, entity nullable)']
+    end_time BIGINT [note: '적용 종료 일시 (Epoch Milliseconds, entity nullable, null이면 무기한)']
+
+    // AbstractEditEntity 상속 컬럼 (insert_user/insert_time/update_user/update_time만, delete 컬럼 없음)
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (role_oid, subject_type, subject_oid) [unique, name: 'uk_now_am_role_subject']
+        (subject_type, subject_oid, end_time, start_time, role_oid) [name: 'idx_now_am_role_subject_lookup_time']
+        (role_oid, end_time, start_time) [name: 'idx_now_am_role_subject_role_time']
+    }
+
+    Note: '역할별 매핑 대상 주체 테이블 (단일 테이블 상속 구조)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_am_role_perm - 역할↔권한 매핑
+// -----------------------------------------------------------------------------
+Table now_am_role_perm {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    role_oid VARCHAR(50) [not null, note: '역할 OID (now_am_role 참조)']
+    perm_oid VARCHAR(50) [not null, note: '권한 OID (now_am_perm 참조)']
+
+    // AbstractEditEntity 상속 컬럼
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (role_oid, perm_oid) [unique, name: 'uk_now_am_role_perm']
+        (perm_oid) [name: 'idx_now_am_role_perm_perm_oid']
+    }
+
+    Note: '역할별 보유 권한 매핑 테이블'
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. now_am_perm - 권한 정책 마스터
+// -----------------------------------------------------------------------------
+Table now_am_perm {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']  
+    group_oid VARCHAR(50) [note: '그룹 OID (cross-domain: now-share ShareGroup, Ref 미생성)']
+    client_oid VARCHAR(50) [not null, note: '클라이언트 OID (cross-domain: now-ct, Ref 미생성)']
+    res_type VARCHAR(20) [not null, note: '자원 타입']
+    perm_action VARCHAR(20) [not null, note: '권한 액션 (READ, WRITE 등)']
+    perm_scope VARCHAR(20) [not null, note: '권한 범위']
+    perm_name VARCHAR(100) [not null, note: '권한 표시 명']
+    perm_code VARCHAR(100) [not null, note: '권한 코드']
+    perm_note VARCHAR(250) [note: '권한 설명']
+    ext_id VARCHAR(50) [note: '외부 연동 ID']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (client_oid, perm_code) [unique, name: 'uk_now_am_perm_code']
+        (client_oid, item_status, res_type, perm_action, perm_scope) [name: 'idx_now_am_perm_policy_lookup']
+        (group_oid) [name: 'idx_now_am_perm_group']
+    }
+
+    Note: '상세 권한 정책 마스터 테이블'
+}
+
+
+// -----------------------------------------------------------------------------
+// 5. now_am_perm_subject - 권한↔주체 매핑
+// -----------------------------------------------------------------------------
+Table now_am_perm_subject {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    perm_oid VARCHAR(50) [not null, note: '권한 OID (now_am_perm 참조)']
+    subject_type VARCHAR(20) [not null, note: '주체 타입 (GROUP, USER, ATTR 등)']
+    effect_type VARCHAR(10) [not null, default: 'ALLOW', note: '정책 효과 (ALLOW / DENY)']
+    subject_oid VARCHAR(50) [not null, note: '주체 식별자']
+    subject_name VARCHAR(100) [not null, note: '주체 이름 (스냅샷)']
+    start_time BIGINT [note: '적용 시작 일시 (Epoch Milliseconds, entity nullable)']
+    end_time BIGINT [note: '적용 종료 일시 (Epoch Milliseconds, entity nullable, null이면 무기한)']
+    cascade_yn VARCHAR(1) [note: '종속 전파 여부 (Y/N)']
+    cond_count INTEGER [default: 0, note: '연관 조건 수 (AmPermSubjectCond 집계)']
+
+    // AbstractEditEntity 상속 컬럼
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (perm_oid, subject_type, subject_oid, effect_type) [unique, name: 'uk_now_am_perm_subject']
+        (subject_type, subject_oid, effect_type, end_time, start_time, perm_oid) [name: 'idx_now_am_perm_subject_lookup_time']
+        (perm_oid, effect_type, end_time, start_time) [name: 'idx_now_am_perm_subject_perm_time']
+    }
+
+    Note: '권한별 다이렉트 매핑 주체 정보 테이블'
+}
+
+
+// -----------------------------------------------------------------------------
+// 6. now_am_perm_subject_cond - ABAC 조건
+// -----------------------------------------------------------------------------
+Table now_am_perm_subject_cond {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    perm_subject_oid VARCHAR(50) [not null, note: '권한 주체 OID (now_am_perm_subject 참조)']
+    cond_type VARCHAR(20) [not null, note: '조건 타입 (ABAC 속성: POSITION, GRADE, JOB 등)']
+    cond_oid VARCHAR(50) [not null, note: '조건 식별자 (HrUser.positionOid 등, cross-domain)']
+    cond_name VARCHAR(100) [not null, note: '조건 표시 명 (entity 정합, 현행화 시 추가)']
+
+    // AbstractInsertEntity 상속 컬럼 (insert_user/insert_time만)
+    insert_user VARCHAR(50) [note: '입력자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+
+    Indexes {
+        (perm_subject_oid, cond_type, cond_oid) [unique, name: 'uk_now_am_perm_subject_cond']
+        perm_subject_oid [name: 'idx_now_am_perm_subject_cond_parent']
+    }
+
+    Note: '권한 주체별 세부 허용 조건 (ABAC 컨텍스트용)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 7. now_am_resource - 보호 자원 트리
+// -----------------------------------------------------------------------------
+Table now_am_resource {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    
+    // AbstractTreeEntity 상속 컬럼
+    parent_oid VARCHAR(50) [note: '상위 자원 OID (self-ref, now_am_resource 참조)']
+    full_path VARCHAR(500) [note: '전체 계층 경로 (AbstractTreeEntity length=500)']
+    sort_order BIGINT [note: '정렬 순서 (AbstractTreeEntity)']
+    node_depth INTEGER [note: '깊이 (AbstractTreeEntity Integer, 0이면 root)']
+
+    client_oid VARCHAR(50) [not null, note: '클라이언트 OID (cross-domain: now-ct, Ref 미생성)']
+    res_type VARCHAR(20) [not null, note: '자원 유형 (MENU, API 등)']
+    res_id VARCHAR(50) [not null, note: '자원 식별용 ID']
+    owner_user_oid VARCHAR(50) [note: '소유 사용자 OID (cross-domain: now-hr, Ref 미생성)']
+    owner_group_oid VARCHAR(50) [note: '소유 그룹 OID (cross-domain: now-hr, Ref 미생성)']
+    perm_hash_oid VARCHAR(50) [note: '매핑된 권한 해시 OID (now_am_perm_hash 참조)']
+    res_name VARCHAR(100) [note: '자원 명']
+    res_url VARCHAR(250) [note: '자원 주소/경로']
+    res_icon VARCHAR(50) [note: '아이콘']
+    res_i18n VARCHAR(50) [note: '다국어 키']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (parent_oid, sort_order) [unique, name: 'uk_now_am_resource_sort_order']
+        (client_oid, res_type, res_id) [unique, name: 'uk_now_am_resource_res']
+        (parent_oid, item_status, sort_order) [name: 'idx_now_am_resource_parent_list']
+        (perm_hash_oid) [name: 'idx_now_am_resource_perm_hash']
+        (client_oid, res_type, item_status, sort_order) [name: 'idx_now_am_resource_list']
+        (full_path) [name: 'idx_now_am_resource_full_path']
+    }
+
+    Note: '보호 대상 자원(Resource) 마스터 테이블'
+}
+
+
+// -----------------------------------------------------------------------------
+// 8. now_am_perm_hash - 권한 해시 마스터
+// -----------------------------------------------------------------------------
+Table now_am_perm_hash {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    hash_code VARCHAR(50) [not null, note: '권한 묶음 해시 코드']
+    hash_name VARCHAR(100) [not null, note: '권한 묶음 명칭']
+
+    // AbstractEditEntity 상속 컬럼
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (hash_code) [unique, name: 'uk_now_am_perm_hash_code']
+    }
+
+    Note: '자원에 복합 권한을 효율적으로 매핑하기 위한 권한 해시 마스터'
+}
+
+
+// -----------------------------------------------------------------------------
+// 9. now_am_perm_hash_list - 해시↔권한 매핑
+// -----------------------------------------------------------------------------
+Table now_am_perm_hash_list {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    
+    hash_oid VARCHAR(50) [not null, note: '해시 OID (now_am_perm_hash 참조)']
+    perm_oid VARCHAR(50) [not null, note: '권한 OID (now_am_perm 참조)']
+
+    // AbstractInsertEntity 상속 컬럼 (insert_user/insert_time만)
+    insert_user VARCHAR(50) [note: '입력자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+
+    Indexes {
+        (hash_oid, perm_oid) [unique, name: 'uk_now_am_perm_hash_list']
+        (perm_oid) [name: 'idx_now_am_perm_hash_list_perm_oid']
+    }
+
+    Note: '해시 그룹과 상세 권한 간의 다대다(N:M) 맵핑 테이블'
+}
+
+
+// -----------------------------------------------------------------------------
+// 10. now_am_entity_hash - 엔티티↔해시 연결
+// -----------------------------------------------------------------------------
+Table now_am_entity_hash {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    entity_type VARCHAR(30) [not null, note: '엔티티 유형 (RESOURCE, FOLDER 등)']
+    entity_title VARCHAR(250) [not null, note: '엔티티 이름']
+    perm_hash_oid VARCHAR(50) [note: '매핑된 권한 해시 OID (now_am_perm_hash 참조)']
+
+    // AbstractEditEntity 상속 컬럼
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Note: 'Entity와 perm_hash 연결 테이블'
+}
+
+
+// -----------------------------------------------------------------------------
+// 외래 키 / 논리 연관 관계 정의 (Relationships)
+// -----------------------------------------------------------------------------
+
+// RBAC & 주체 관계
+Ref: now_am_role_subject.role_oid > now_am_role.oid [update: no action, delete: cascade]
+Ref: now_am_role_perm.role_oid > now_am_role.oid [update: no action, delete: cascade]
+Ref: now_am_role_perm.perm_oid > now_am_perm.oid [update: no action, delete: cascade]
+
+// 권한 주체 및 조건 관계
+Ref: now_am_perm_subject.perm_oid > now_am_perm.oid [update: no action, delete: cascade]
+Ref: now_am_perm_subject_cond.perm_subject_oid > now_am_perm_subject.oid [update: no action, delete: cascade]
+
+// 권한 해시 및 자원 관계
+Ref: now_am_perm_hash_list.hash_oid > now_am_perm_hash.oid [update: no action, delete: cascade]
+Ref: now_am_perm_hash_list.perm_oid > now_am_perm.oid [update: no action, delete: cascade]
+Ref: now_am_resource.perm_hash_oid > now_am_perm_hash.oid [update: no action, delete: set null]
+
+// 자원 트리 셀프 참조
+Ref: now_am_resource.parent_oid > now_am_resource.oid [update: no action, delete: cascade]
+
+// EntityHash → PermHash
+Ref: now_am_entity_hash.perm_hash_oid > now_am_perm_hash.oid [update: no action, delete: set null]
+
+// cross-domain Ref 미생성 (별도 task):
+//   - now_am_role.group_oid             → now_share_group.oid (cross-domain: now-share)
+//   - now_am_perm.client_oid            → now_ct_client.oid
+//   - now_am_resource.owner_user_oid    → now_hr_user.oid
+//   - now_am_resource.owner_group_oid   → now_hr_group.oid
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-06-01 | admin  | 최초 작성                                                          |
+// | 1.1  | 2026-10-20 | AI     | 헤더 표준 형식 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | AbstractEntity/AbstractEditEntity/AbstractInsertEntity/AbstractTreeEntity |
+// |      |            |        | 상속 컬럼 정책 명시 (AbstractEditEntity/AbstractInsertEntity는 delete 컬럼 미상속) |
+// |      |            |        | 컬럼 누락 보정: now_am_perm_subject_cond.cond_name (entity 정합성)       |
+// |      |            |        | 잘못된 컬럼 제거: now_am_role_subject.delete_user/delete_time (AbstractEditEntity) |
+// |      |            |        | 컬럼 길이 정정: now_am_role_subject.subject_name VARCHAR(100)→VARCHAR(50) |
+// |      |            |        | nullable 정정: start_time/end_time [not null] 제거 (entity nullable) |
+// |      |            |        | 인덱스 이름 오타 정정: uk_now_am_resource_sort_order) → uk_now_am_resource_sort_order |
+// |      |            |        | now_am_entity_hash.entity_type note 따옴표 오류 정정                     |
+// |      |            |        | AbstractTreeEntity 컬럼 정합: now_am_resource.full_path (VARCHAR(500), node_depth INTEGER) |
+// |      |            |        | Ref 보강: now_am_entity_hash.perm_hash_oid > now_am_perm_hash.oid (도메인 내부)  |
+// |      |            |        | cross-domain Ref 미생성 정책 명시 (별도 task)                            |
+// |1.2   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    |
+// =============================================================================

@@ -1,0 +1,39 @@
+// 파일 저장소의 BOM으로 두 예제 앱을 독립 빌드한다.
+pluginManagement {
+    plugins { id 'org.springframework.boot' version '4.1.2' }
+}
+rootProject.name = 'now-solutions'
+include 'test-support', 'now-minimal', 'now-content'
+project(':now-minimal').projectDir = file('minimal')
+project(':now-content').projectDir = file('sample')
+def fixture = file('test-support/build.gradle').isFile() ? file('test-support') : file('../tools/verification/http')
+if (!new File(fixture, 'build.gradle').isFile()) {
+    throw new GradleException('독립 빌드에는 tools/verification/http의 build.gradle과 src를 test-support에 복사하세요.')
+}
+project(':test-support').projectDir = fixture
+
+def repository = providers.gradleProperty('platformRepository').orNull
+if (!repository || !(uri(repository).scheme in ['https', 'file'])) {
+    throw new GradleException('플랫폼 Maven HTTPS 주소 또는 검증용 로컬 디렉터리를 -PplatformRepository로 지정하세요.')
+}
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'platformRepository'
+                    url = uri(repository)
+                    if (providers.gradleProperty('platformRepositoryUsername').isPresent()) {
+                        credentials(PasswordCredentials)
+                    }
+                }
+            }
+            filter { includeGroup('com.nowone') }
+        }
+        if (gradle.startParameter.offline) {
+            mavenLocal { content { excludeGroup('com.nowone') } }
+        }
+        mavenCentral { content { excludeGroup('com.nowone') } }
+    }
+}

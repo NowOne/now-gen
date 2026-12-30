@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Error</title>
+</head>
+<body>
+<div layout:fragment="content" th:remove="tag">
+    <div class="error-cont">
+        <div class="error-status">
+            <h1>.<span>.</span>.</h1>
+        </div>
+
+        <h2>
+            <!--   span th:text="${error}"> </span -->
+            <span>Please try again later!</span>
+        </h2>
+        <p><span th:text="${error_msg}"> </span></p>
+    </div>
+</div>
+</body>
+</html>

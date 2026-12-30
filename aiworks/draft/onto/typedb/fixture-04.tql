@@ -1,0 +1,2390 @@
+# schema-04 / TypeDB 3.15.0 — fixture
+# 원본 SQL의 legacy OID는 주석 및 매핑 CSV로 보존. UUIDv7 형식 테스트 ID는 외부 생성.
+# name은 직전 논의의 base-entity owns name @card(0..1) 적용 전제.
+# HR 테넌트는 corpcompany0001로 가정. CORP 그룹은 DEPT/VR 의미와 달라 제외.
+# STAFF → employment는 테스트 가정이며 실제 고용 시작일은 원본에 없음.
+# 파일/폴더/책임/자문은 SQL에 근거가 없어 별도 합성 데이터로 표시.
+# SQL의 역할/권한/조건은 RDB에 유지. 빈 DB에 1회 insert.
+insert
+# corpcompany0001
+$x1 isa company,
+    has oid "019b76da-a800-776b-b5d5-22de5d5b043f",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "나우원";
+
+# corpcompany0002
+$x2 isa company,
+    has oid "019b76da-a800-72b7-a69c-dd444261fab3",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "NowOne";
+
+# corpcompany0003
+$x3 isa company,
+    has oid "019b76da-a800-7652-94e7-a8690e46d52c",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "삼성전자";
+
+# corpcompany0004
+$x4 isa company,
+    has oid "019b76da-a800-72f1-9c39-56a0a7ba6119",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "LG";
+
+# corpcompany0005
+$x5 isa company,
+    has oid "019b76da-a800-700c-a2af-589c12eac694",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "네이버";
+
+# corpcompany0006
+$x6 isa company,
+    has oid "019b76da-a800-708e-805e-704637e5d3c5",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨5";
+
+# corpcompany0007
+$x7 isa company,
+    has oid "019b76da-a800-7046-a38f-27f805242499",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨6";
+
+# corpcompany0008
+$x8 isa company,
+    has oid "019b76da-a800-7751-998c-3eacbeaa3698",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨7";
+
+# corpcompany0009
+$x9 isa company,
+    has oid "019b76da-a800-773b-b972-bfcfc5c00f4f",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨8";
+
+# corpcompany0010
+$x10 isa company,
+    has oid "019b76da-a800-73be-b649-4ba06c1d8f28",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨9";
+
+# corpcompany0011
+$x11 isa company,
+    has oid "019b76da-a800-7a13-9ff4-48ddc4836758",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨10";
+
+# corpcompany0012
+$x12 isa company,
+    has oid "019b76da-a800-7128-a08a-1de4009ccecb",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨11";
+
+# corpcompany0013
+$x13 isa company,
+    has oid "019b76da-a800-772b-870a-75ec1aa2ac1f",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨12";
+
+# corpcompany0014
+$x14 isa company,
+    has oid "019b76da-a800-7b48-b7d4-f55be7843951",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨13";
+
+# corpcompany0015
+$x15 isa company,
+    has oid "019b76da-a800-77fa-b76f-75d27ed775fb",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨14";
+
+# corpcompany0016
+$x16 isa company,
+    has oid "019b76da-a800-78d5-ba14-7010326217b6",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨15";
+
+# corpcompany0017
+$x17 isa company,
+    has oid "019b76da-a800-75be-ae4d-333f6d2df73f",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨16";
+
+# corpcompany0018
+$x18 isa company,
+    has oid "019b76da-a800-7054-a071-2b2c530f3042",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨17";
+
+# corpcompany0019
+$x19 isa company,
+    has oid "019b76da-a800-7f61-b0b4-7605692414f6",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨18";
+
+# corpcompany0020
+$x20 isa company,
+    has oid "019b76da-a800-72be-867d-b01cdac414b1",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨19";
+
+# corpcompany0021
+$x21 isa company,
+    has oid "019b76da-a800-70a0-838a-d5ee42317992",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨20";
+
+# corpcompany0022
+$x22 isa company,
+    has oid "019b76da-a800-78e1-b254-339d84a5687c",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_corp_company",
+    has source-version "fixture-04",
+    has name "반디에스앤씨21";
+
+# testoid
+$x23 isa person,
+    has oid "019b76da-a800-7aa3-ae20-99370aeaf4ed",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "Test(테스트)";
+
+# sysuseroid
+$x24 isa person,
+    has oid "019b76da-a800-750d-8bad-a45f49810440",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "Bandisnc";
+
+# useroid0001
+$x25 isa person,
+    has oid "019b76da-a800-76ff-b4ee-1034668c05c0",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "김봉석";
+
+# useroid0002
+$x26 isa person,
+    has oid "019b76da-a800-7a7a-8662-1de5e8907d0e",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "이현균";
+
+# useroid0003
+$x27 isa person,
+    has oid "019b76da-a800-7add-b032-d4b670d6779a",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "김병수";
+
+# useroid0004
+$x28 isa person,
+    has oid "019b76da-a800-7b58-96c8-5de1aa9a7a65",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "류성찬";
+
+# useroid0005
+$x29 isa person,
+    has oid "019b76da-a800-73a4-b38e-e5c16030d1ca",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "이가민";
+
+# useroid0006
+$x30 isa person,
+    has oid "019b76da-a800-7e9c-837b-30c4d1a6818e",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "이창연";
+
+# useroid0007
+$x31 isa person,
+    has oid "019b76da-a800-7263-9397-c1490b1e3d15",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "김종국";
+
+# useroid0008
+$x32 isa person,
+    has oid "019b76da-a800-7b94-aa1b-99f0bb6ba88b",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "하현승";
+
+# useroid0009
+$x33 isa person,
+    has oid "019b76da-a800-76f5-aa98-183271a6961a",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "이용제";
+
+# useroid0010
+$x34 isa person,
+    has oid "019b76da-a800-7cb8-b5b4-01b398468250",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "이주형";
+
+# useroid0011
+$x35 isa person,
+    has oid "019b76da-a800-70c3-a990-e556b8f723ed",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "최재홍";
+
+# useroid0012
+$x36 isa person,
+    has oid "019b76da-a800-72bc-a09d-a0d1728ad828",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "오현택";
+
+# useroid0013
+$x37 isa person,
+    has oid "019b76da-a800-7abb-9cfc-3e388b46feed",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "김도원";
+
+# useroid0014
+$x38 isa person,
+    has oid "019b76da-a800-7fce-b4ca-44f671f70824",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "장동익";
+
+# useroid0015
+$x39 isa person,
+    has oid "019b76da-a800-7fa4-a53f-cfd5bebbd466",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "정형래";
+
+# useroid0016
+$x40 isa person,
+    has oid "019b76da-a800-7fb2-ba9a-d7d8a20703dc",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "김경민";
+
+# useroid0017
+$x41 isa person,
+    has oid "019b76da-a800-7c4d-9573-4c147d483dc9",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "성현아";
+
+# useroid0018
+$x42 isa person,
+    has oid "019b76da-a800-7edf-ac31-151ddc9e3169",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "홍용선";
+
+# useroid0019
+$x43 isa person,
+    has oid "019b76da-a800-7f4f-b552-e69cf89c4b96",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "이호중";
+
+# useroid0020
+$x44 isa person,
+    has oid "019b76da-a800-776b-9696-ac9bb2ce2e0d",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "여주석";
+
+# useroid0021
+$x45 isa person,
+    has oid "019b76da-a800-7527-ae84-185310307f7d",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "신승진";
+
+# useroid0022
+$x46 isa person,
+    has oid "019b76da-a800-7ed7-ac1c-8b05d8ccd4fd",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_user",
+    has source-version "fixture-04",
+    has name "김정민";
+
+# DEPT
+$x47 isa group,
+    has oid "019b76da-a800-7839-9548-33b76d778eaf",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "부서",
+    has group-kind "DEPT";
+
+# VG
+$x48 isa group,
+    has oid "019b76da-a800-7ff6-bd7e-1017fe24e543",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "가상그룹",
+    has group-kind "VR";
+
+# deptoid0002
+$x49 isa group,
+    has oid "019b76da-a800-78ae-8513-bc7da89f6815",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "연구소",
+    has group-kind "DEPT";
+
+# deptoid0003
+$x50 isa group,
+    has oid "019b76da-a800-7889-a474-ff07473f0baf",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "제품개발팀",
+    has group-kind "DEPT";
+
+# deptoid0004
+$x51 isa group,
+    has oid "019b76da-a800-7803-96ad-72c7b5b87b5a",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "서비스개발팀",
+    has group-kind "DEPT";
+
+# deptoid0005
+$x52 isa group,
+    has oid "019b76da-a800-7017-b42a-401dc2d39ccf",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "개발본부",
+    has group-kind "DEPT";
+
+# deptoid0006
+$x53 isa group,
+    has oid "019b76da-a800-7f87-92a8-c0c2be3dec63",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "개발팀",
+    has group-kind "DEPT";
+
+# deptoid0007
+$x54 isa group,
+    has oid "019b76da-a800-752d-9339-4dd17902b634",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "사업본부",
+    has group-kind "DEPT";
+
+# deptoid0008
+$x55 isa group,
+    has oid "019b76da-a800-7a89-bd42-5f46f14713a9",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "솔루션영업팀",
+    has group-kind "DEPT";
+
+# deptoid0009
+$x56 isa group,
+    has oid "019b76da-a800-7243-ba30-acf3b662c22b",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "유통사업팀",
+    has group-kind "DEPT";
+
+# deptoid0010
+$x57 isa group,
+    has oid "019b76da-a800-7e5d-a1ab-042f6e4eee97",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "마케팅영업지원",
+    has group-kind "DEPT";
+
+# deptoid0011
+$x58 isa group,
+    has oid "019b76da-a800-7353-bde0-c0edf5ac3ca6",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "SI사업팀",
+    has group-kind "DEPT";
+
+# deptoid0012
+$x59 isa group,
+    has oid "019b76da-a800-7953-8a24-92f4fe4c9428",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "경영지원팀",
+    has group-kind "DEPT";
+
+# deptoid0013
+$x60 isa group,
+    has oid "019b76da-a800-734b-892c-c9471f928bed",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "외부조직",
+    has group-kind "DEPT";
+
+# vgoid0002
+$x61 isa group,
+    has oid "019b76da-a800-7835-a111-bac9ea9e56b5",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04",
+    has name "테스트",
+    has group-kind "VR";
+
+# res_menu_0000
+$x62 isa application-resource,
+    has oid "019b76da-a800-71ff-aee7-bce2f3cf8c82",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "관리 인덱스";
+
+# res_menu_0001
+$x63 isa menu,
+    has oid "019b76da-a800-7f2a-a02d-94dcd484c2d4",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "관리";
+
+# res_menu_0002
+$x64 isa menu,
+    has oid "019b76da-a800-7b5d-a608-7f4555d8e44e",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "그룹관리";
+
+# res_menu_0003
+$x65 isa menu,
+    has oid "019b76da-a800-7e1e-a0cc-c188aafe4a52",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "회사관리";
+
+# res_menu_0004
+$x66 isa menu,
+    has oid "019b76da-a800-7bef-bd22-c4cb01a584b8",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "스키마관리";
+
+# res_menu_0005
+$x67 isa menu,
+    has oid "019b76da-a800-7a0c-b882-0e07e378721b",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "공통";
+
+# res_menu_0006
+$x68 isa menu,
+    has oid "019b76da-a800-7ce9-9e93-00dd54aa7278",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "공통그룹";
+
+# res_menu_0007
+$x69 isa menu,
+    has oid "019b76da-a800-7b02-ab26-1d385837b9b9",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "설정";
+
+# res_menu_0008
+$x70 isa menu,
+    has oid "019b76da-a800-78d7-ae46-6562de8b7020",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "서버키";
+
+# res_menu_0009
+$x71 isa menu,
+    has oid "019b76da-a800-79e9-874e-d9db9ea53dd8",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "공토코드";
+
+# res_menu_0010
+$x72 isa menu,
+    has oid "019b76da-a800-7d1b-a661-db375a29dbae",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "IP";
+
+# res_menu_0011
+$x73 isa menu,
+    has oid "019b76da-a800-7ec3-a6aa-0bb18869417e",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "AuthCode";
+
+# res_menu_0012
+$x74 isa menu,
+    has oid "019b76da-a800-71b0-ad22-533e1f59d31d",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "이벤트기록";
+
+# res_menu_0013
+$x75 isa menu,
+    has oid "019b76da-a800-7d86-8e81-3079c4801bc2",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "Solid Cache";
+
+# res_menu_0014
+$x76 isa menu,
+    has oid "019b76da-a800-74dc-8684-06e63872cc12",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "DB Cache";
+
+# res_menu_0015
+$x77 isa menu,
+    has oid "019b76da-a800-7910-9f88-9058b99b279f",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "기업";
+
+# res_menu_0016
+$x78 isa menu,
+    has oid "019b76da-a800-7c99-8af3-f933c8df7ab6",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "회사정보";
+
+# res_menu_0020
+$x79 isa menu,
+    has oid "019b76da-a800-76d0-9454-1ab83785d1b3",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "클라이언트";
+
+# res_menu_0021
+$x80 isa menu,
+    has oid "019b76da-a800-7f9d-8183-6556d7cde1d1",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "클라이언트";
+
+# res_menu_0030
+$x81 isa menu,
+    has oid "019b76da-a800-77af-af7d-630d0785d2e6",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "HR";
+
+# res_menu_0031
+$x82 isa menu,
+    has oid "019b76da-a800-774b-86e6-94c12c01b1d2",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "사용자";
+
+# res_menu_0032
+$x83 isa menu,
+    has oid "019b76da-a800-7c5f-bfa4-147a6b74e6fa",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "부서";
+
+# res_menu_0033
+$x84 isa menu,
+    has oid "019b76da-a800-7c91-9876-a46306b35fe8",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "부서 사용자";
+
+# res_menu_0034
+$x85 isa menu,
+    has oid "019b76da-a800-782d-9c50-2db38871c360",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "가상그룹";
+
+# res_menu_0035
+$x86 isa menu,
+    has oid "019b76da-a800-7af2-b60d-ac1befdb87fb",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "가상그룹 사용자";
+
+# res_menu_0036
+$x87 isa menu,
+    has oid "019b76da-a800-727e-af69-df0d5ae8ad13",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "그룹";
+
+# res_menu_0037
+$x88 isa menu,
+    has oid "019b76da-a800-7aa7-9135-f1ab4ada9221",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "그룹 사용자";
+
+# res_menu_0040
+$x89 isa menu,
+    has oid "019b76da-a800-7a59-a7b7-8faafa8c5be0",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "권한 리소스";
+
+# res_menu_0041
+$x90 isa menu,
+    has oid "019b76da-a800-788f-8be5-0675e3a062f3",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "역할";
+
+# res_menu_0042
+$x91 isa menu,
+    has oid "019b76da-a800-7c31-ab91-ce0356e4ae99",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "역할 주체";
+
+# res_menu_0043
+$x92 isa menu,
+    has oid "019b76da-a800-765b-84fb-5c6a4341eb70",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "역할 권한";
+
+# res_menu_0044
+$x93 isa menu,
+    has oid "019b76da-a800-7022-b24d-b3b4a6c88ae1",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "권한";
+
+# res_menu_0045
+$x94 isa menu,
+    has oid "019b76da-a800-71f8-b6e8-9bf1c62e24bd",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "권한 주체";
+
+# res_menu_0046
+$x95 isa menu,
+    has oid "019b76da-a800-7b62-9e8f-98bc32cbb919",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "메뉴";
+
+# res_menu_0047
+$x96 isa menu,
+    has oid "019b76da-a800-76b5-bb37-3afb0c23992c",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "메뉴 권한";
+
+# res_menu_0048
+$x97 isa menu,
+    has oid "019b76da-a800-714a-912e-bca111c715fe",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "리소스";
+
+# res_menu_0049
+$x98 isa menu,
+    has oid "019b76da-a800-75f8-a964-4c8b061e34c2",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "리소스 권한";
+
+# res_menu_0149
+$x99 isa menu,
+    has oid "019b76da-a800-7a5e-b010-923a07ac2388",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "엔티티 권한";
+
+# res_menu_0050
+$x100 isa menu,
+    has oid "019b76da-a800-7295-a5af-eed9c2b78545",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "로그인 관리";
+
+# res_menu_0051
+$x101 isa menu,
+    has oid "019b76da-a800-7bb6-8c29-a7847ecfa6d3",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "로그인 정보";
+
+# res_menu_0052
+$x102 isa menu,
+    has oid "019b76da-a800-767a-8953-2be563dc7884",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "대체 로그인";
+
+# res_menu_0053
+$x103 isa menu,
+    has oid "019b76da-a800-7886-9fe7-5c55fd96b348",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "로그인 사용자";
+
+# res_menu_0054
+$x104 isa menu,
+    has oid "019b76da-a800-78ce-8427-59e7941f5b87",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "로그인 기록";
+
+# res_menu_0055
+$x105 isa menu,
+    has oid "019b76da-a800-7f99-8868-1eb86cef910e",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "로그인 설정";
+
+# res_menu_0060
+$x106 isa menu,
+    has oid "019b76da-a800-7d9a-93f7-eb34019154cd",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "CMS 관리";
+
+# res_menu_0061
+$x107 isa menu,
+    has oid "019b76da-a800-76b5-b1eb-a395dac189ff",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 관리";
+
+# res_menu_0062
+$x108 isa menu,
+    has oid "019b76da-a800-7736-8520-4b057cd4b231",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "게시판";
+
+# res_menu_0063
+$x109 isa menu,
+    has oid "019b76da-a800-75e0-b8da-d054c26ddef8",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 게시판 연결";
+
+# res_menu_0064
+$x110 isa menu,
+    has oid "019b76da-a800-7910-a8b3-ad8b875c1d30",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 미디어 참조";
+
+# res_menu_0065
+$x111 isa menu,
+    has oid "019b76da-a800-70ce-a168-f63a08aa7d8a",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 발행 이벤트";
+
+# res_menu_0066
+$x112 isa menu,
+    has oid "019b76da-a800-726d-a4ba-d314637af2df",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 검토";
+
+# res_menu_0067
+$x113 isa menu,
+    has oid "019b76da-a800-7dd2-8212-de1695dae823",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 개정본";
+
+# res_menu_0068
+$x114 isa menu,
+    has oid "019b76da-a800-750e-8a11-a0557757658a",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 분류 연결";
+
+# res_menu_0069
+$x115 isa menu,
+    has oid "019b76da-a800-7754-98b5-ac5e64b3efd5",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "미리보기 토큰";
+
+# res_menu_0070
+$x116 isa menu,
+    has oid "019b76da-a800-7a9a-bfbb-b04a528babba",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 경로";
+
+# res_menu_0071
+$x117 isa menu,
+    has oid "019b76da-a800-7fb5-862a-2310c7a8e0b4",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "콘텐츠 분류";
+
+# res_menu_0072
+$x118 isa menu,
+    has oid "019b76da-a800-786c-9b96-fd64f1dce1e3",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "웹훅";
+
+# res_menu_0073
+$x119 isa menu,
+    has oid "019b76da-a800-7265-b021-b48fb8e84a37",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "웹훅 이벤트";
+
+# res_menu_0100
+$x120 isa application-resource,
+    has oid "019b76da-a800-7ab0-a382-4a573aeabbea",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "공통0100";
+
+# res_menu_0101
+$x121 isa application-resource,
+    has oid "019b76da-a800-72b2-b836-566ea74fb822",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "공통0101";
+
+# res_menu_0102
+$x122 isa application-resource,
+    has oid "019b76da-a800-7d3b-9297-5bbb10f0db92",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "공통0102";
+
+# res_menu_0080
+$x123 isa menu,
+    has oid "019b76da-a800-771a-99dd-7b138590f809",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "파일관리";
+
+# res_menu_0081
+$x124 isa menu,
+    has oid "019b76da-a800-74c8-9a7d-d108f67690a3",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "폴더관리";
+
+# res_menu_0082
+$x125 isa menu,
+    has oid "019b76da-a800-7ad0-a90e-d99b2aafc916",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "파일";
+
+# res_menu_0083
+$x126 isa menu,
+    has oid "019b76da-a800-778f-8e2c-3e83d6ab820a",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "첨부파일";
+
+# res_menu_0084
+$x127 isa menu,
+    has oid "019b76da-a800-7764-9924-f23893373324",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "파싱문서";
+
+# res_menu_0090
+$x128 isa menu,
+    has oid "019b76da-a800-7aa4-b005-fa6049ea4c38",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "동기화 관리";
+
+# res_menu_0091
+$x129 isa menu,
+    has oid "019b76da-a800-7129-82c4-5f625a4e570b",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "커넥터";
+
+# res_menu_0092
+$x130 isa menu,
+    has oid "019b76da-a800-7549-92b5-8ea9d3c57c75",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "실행";
+
+# res_menu_0093
+$x131 isa menu,
+    has oid "019b76da-a800-769a-bf72-0fb7050d131b",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04",
+    has name "소스매핑";
+
+# org-edge:DEPT [합성/가정]
+(parent: $x1, child: $x47) isa organization-hierarchy,
+    has oid "019b76da-a800-78c1-8ca7-f8a5d3122524",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:VG [합성/가정]
+(parent: $x1, child: $x48) isa organization-hierarchy,
+    has oid "019b76da-a800-714c-95b2-c06381da4fbc",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0002
+(parent: $x47, child: $x49) isa organization-hierarchy,
+    has oid "019b76da-a800-7141-8cfe-64a13cabcd7b",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0003
+(parent: $x49, child: $x50) isa organization-hierarchy,
+    has oid "019b76da-a800-7a16-b9ff-f11f8b9668d5",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0004
+(parent: $x49, child: $x51) isa organization-hierarchy,
+    has oid "019b76da-a800-7074-bb85-747d0fe27848",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0005
+(parent: $x47, child: $x52) isa organization-hierarchy,
+    has oid "019b76da-a800-79e4-bf31-9c70e2f62df2",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0006
+(parent: $x52, child: $x53) isa organization-hierarchy,
+    has oid "019b76da-a800-7572-862c-57c0fa061e04",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0007
+(parent: $x47, child: $x54) isa organization-hierarchy,
+    has oid "019b76da-a800-714f-86c3-99ceb85288ed",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0008
+(parent: $x54, child: $x55) isa organization-hierarchy,
+    has oid "019b76da-a800-74c3-b800-5f6c5a1defb0",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0009
+(parent: $x54, child: $x56) isa organization-hierarchy,
+    has oid "019b76da-a800-7827-b734-cc198578a639",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0010
+(parent: $x54, child: $x57) isa organization-hierarchy,
+    has oid "019b76da-a800-764e-b82e-0b119d54d224",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0011
+(parent: $x54, child: $x58) isa organization-hierarchy,
+    has oid "019b76da-a800-7575-9a1b-4fc82657e57f",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0012
+(parent: $x47, child: $x59) isa organization-hierarchy,
+    has oid "019b76da-a800-72f3-8a94-d1cf5e0c94ed",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:deptoid0013
+(parent: $x47, child: $x60) isa organization-hierarchy,
+    has oid "019b76da-a800-74c1-986f-68b66f38d89a",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# org-edge:vgoid0002
+(parent: $x48, child: $x61) isa organization-hierarchy,
+    has oid "019b76da-a800-74b8-be21-9c071b449143",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "now_hr_group",
+    has source-version "fixture-04";
+
+# employment:testoid [합성/가정]
+(person: $x23, company: $x1) isa employment,
+    has oid "019b76da-a800-7706-86a6-953d7d7305a4",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:sysuseroid [합성/가정]
+(person: $x24, company: $x1) isa employment,
+    has oid "019b76da-a800-7642-8fee-2a4c0bfead6f",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0001 [합성/가정]
+(person: $x25, company: $x1) isa employment,
+    has oid "019b76da-a800-74d4-a189-002b1bf66599",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0002 [합성/가정]
+(person: $x26, company: $x1) isa employment,
+    has oid "019b76da-a800-7b92-9490-ee880d9a4a65",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0003 [합성/가정]
+(person: $x27, company: $x1) isa employment,
+    has oid "019b76da-a800-7bc9-b162-6dcf4bbccd9d",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0004 [합성/가정]
+(person: $x28, company: $x1) isa employment,
+    has oid "019b76da-a800-75b3-920a-30ac6c86752e",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0005 [합성/가정]
+(person: $x29, company: $x1) isa employment,
+    has oid "019b76da-a800-776a-b642-e397316a7d25",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0006 [합성/가정]
+(person: $x30, company: $x1) isa employment,
+    has oid "019b76da-a800-7419-82b4-924a8096f395",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0007 [합성/가정]
+(person: $x31, company: $x1) isa employment,
+    has oid "019b76da-a800-7996-ba2d-068804117a8b",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0008 [합성/가정]
+(person: $x32, company: $x1) isa employment,
+    has oid "019b76da-a800-7bd2-a397-cd9caf48ac40",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0009 [합성/가정]
+(person: $x33, company: $x1) isa employment,
+    has oid "019b76da-a800-714d-90f0-dccfa2ef139b",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0010 [합성/가정]
+(person: $x34, company: $x1) isa employment,
+    has oid "019b76da-a800-75dc-927d-dafd527232f6",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0011 [합성/가정]
+(person: $x35, company: $x1) isa employment,
+    has oid "019b76da-a800-7610-804f-55c8a7fbfded",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0012 [합성/가정]
+(person: $x36, company: $x1) isa employment,
+    has oid "019b76da-a800-7dd4-92eb-0214beb4c2c5",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0013 [합성/가정]
+(person: $x37, company: $x1) isa employment,
+    has oid "019b76da-a800-701c-9c17-7f5aa442c243",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0014 [합성/가정]
+(person: $x38, company: $x1) isa employment,
+    has oid "019b76da-a800-7a7d-85ed-254fe717b215",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0015 [합성/가정]
+(person: $x39, company: $x1) isa employment,
+    has oid "019b76da-a800-7c38-a852-0b099a87429b",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0016 [합성/가정]
+(person: $x40, company: $x1) isa employment,
+    has oid "019b76da-a800-7509-96e7-85410319b0fd",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0017 [합성/가정]
+(person: $x41, company: $x1) isa employment,
+    has oid "019b76da-a800-74d1-9017-c80e1f8d8fde",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0018 [합성/가정]
+(person: $x42, company: $x1) isa employment,
+    has oid "019b76da-a800-7151-b2a8-9393608c8be7",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0019 [합성/가정]
+(person: $x43, company: $x1) isa employment,
+    has oid "019b76da-a800-7442-94ba-8bf0972f4f66",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0020 [합성/가정]
+(person: $x44, company: $x1) isa employment,
+    has oid "019b76da-a800-7f82-8a98-5d544485d7fd",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0021 [합성/가정]
+(person: $x45, company: $x1) isa employment,
+    has oid "019b76da-a800-7165-9d3b-aeb0f2540f51",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# employment:useroid0022 [합성/가정]
+(person: $x46, company: $x1) isa employment,
+    has oid "019b76da-a800-7462-9edb-55a4bbbaab72",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-assumption",
+    has source-version "fixture-04";
+
+# deptuser0001
+(member: $x24, group: $x49) isa organization-membership,
+    has oid "019b76da-a800-7f97-be8b-30ed3807b659",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser0002
+(member: $x24, group: $x52) isa organization-membership,
+    has oid "019b76da-a800-7e39-a50e-9ffcff3c0e90",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser0003
+(member: $x26, group: $x49) isa organization-membership,
+    has oid "019b76da-a800-7903-a9af-896b0f15e9fe",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser0004
+(member: $x27, group: $x49) isa organization-membership,
+    has oid "019b76da-a800-7b9b-bdc6-293c18580c46",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser0005
+(member: $x28, group: $x49) isa organization-membership,
+    has oid "019b76da-a800-7bf5-b144-ab01c739b377",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser0006
+(member: $x25, group: $x49) isa organization-membership,
+    has oid "019b76da-a800-7257-b3bb-c37abae72395",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser0007
+(member: $x29, group: $x49) isa organization-membership,
+    has oid "019b76da-a800-760e-af4c-df00cad4a853",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser0008
+(member: $x28, group: $x50) isa organization-membership,
+    has oid "019b76da-a800-7926-81ea-add764f89bc0",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser0009
+(member: $x27, group: $x51) isa organization-membership,
+    has oid "019b76da-a800-7328-b9bd-8d57bc5c06dc",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser0010
+(member: $x26, group: $x51) isa organization-membership,
+    has oid "019b76da-a800-7697-ab1b-6ae2e3c03e57",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser10
+(member: $x30, group: $x52) isa organization-membership,
+    has oid "019b76da-a800-77e7-aaee-848c825d0735",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser11
+(member: $x29, group: $x52) isa organization-membership,
+    has oid "019b76da-a800-7ad8-a587-787a5437863d",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser12
+(member: $x31, group: $x53) isa organization-membership,
+    has oid "019b76da-a800-7065-87d1-962e759a0e20",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser13
+(member: $x32, group: $x53) isa organization-membership,
+    has oid "019b76da-a800-7d78-9194-7b3b59577ac2",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser14
+(member: $x33, group: $x53) isa organization-membership,
+    has oid "019b76da-a800-78d8-8d38-61c90a94ed08",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser15
+(member: $x34, group: $x53) isa organization-membership,
+    has oid "019b76da-a800-7c22-a15a-f99bd29fb646",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser16
+(member: $x35, group: $x53) isa organization-membership,
+    has oid "019b76da-a800-7de3-8658-e55fbf4f59cd",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser17
+(member: $x46, group: $x54) isa organization-membership,
+    has oid "019b76da-a800-7411-952b-9409498fbcda",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser18
+(member: $x36, group: $x54) isa organization-membership,
+    has oid "019b76da-a800-735d-ac2e-7c4e7a035070",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser19
+(member: $x25, group: $x54) isa organization-membership,
+    has oid "019b76da-a800-7787-8f1d-f1debe5fe1b4",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser20
+(member: $x29, group: $x54) isa organization-membership,
+    has oid "019b76da-a800-7056-9404-d553b5a25f09",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser21
+(member: $x37, group: $x55) isa organization-membership,
+    has oid "019b76da-a800-7edd-b135-34920636697b",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser22
+(member: $x38, group: $x55) isa organization-membership,
+    has oid "019b76da-a800-78c5-a2c7-035fb27539de",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser23
+(member: $x39, group: $x56) isa organization-membership,
+    has oid "019b76da-a800-7739-9363-e272582d0098",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser24
+(member: $x40, group: $x57) isa organization-membership,
+    has oid "019b76da-a800-792f-b771-567fcf1f6c0f",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser25
+(member: $x41, group: $x57) isa organization-membership,
+    has oid "019b76da-a800-72c0-8239-0254560f38c3",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser26
+(member: $x42, group: $x58) isa organization-membership,
+    has oid "019b76da-a800-7d5c-8b14-f217a17ed11a",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser27
+(member: $x43, group: $x58) isa organization-membership,
+    has oid "019b76da-a800-76ef-8dc6-6054c8f59bcb",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser28
+(member: $x29, group: $x59) isa organization-membership,
+    has oid "019b76da-a800-7332-92a4-3ff42db6937e",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser29
+(member: $x25, group: $x59) isa organization-membership,
+    has oid "019b76da-a800-7bdc-919e-a7c24343914b",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2030-01-01T00:00:00.000,
+    has membership-kind "GEN";
+
+# deptuser30
+(member: $x44, group: $x60) isa organization-membership,
+    has oid "019b76da-a800-7de2-b8a3-542d2040ffdc",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# deptuser31
+(member: $x45, group: $x60) isa organization-membership,
+    has oid "019b76da-a800-7e50-8517-83be1a8acd34",
+    has active true,
+    has start-time 2020-02-21T08:24:50.607,
+    has source-system "now_hr_group_user",
+    has source-version "fixture-04",
+    has end-time 2099-12-31T22:59:59.000,
+    has membership-kind "REP";
+
+# menu-edge:res_menu_0002
+(parent: $x63, child: $x64) isa menu-hierarchy,
+    has oid "019b76da-a800-777c-8484-cb066add30de",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0003
+(parent: $x63, child: $x65) isa menu-hierarchy,
+    has oid "019b76da-a800-7997-8025-d0dc5d44fa01",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0004
+(parent: $x63, child: $x66) isa menu-hierarchy,
+    has oid "019b76da-a800-7f1f-92dc-9548b388d842",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0006
+(parent: $x67, child: $x68) isa menu-hierarchy,
+    has oid "019b76da-a800-76c4-bcfb-3e328c1e4883",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0007
+(parent: $x67, child: $x69) isa menu-hierarchy,
+    has oid "019b76da-a800-7441-aad0-6646eb46df2c",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0008
+(parent: $x67, child: $x70) isa menu-hierarchy,
+    has oid "019b76da-a800-79ed-90dc-69b4f695c31b",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0009
+(parent: $x67, child: $x71) isa menu-hierarchy,
+    has oid "019b76da-a800-72fd-a239-afe86cc39804",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0010
+(parent: $x67, child: $x72) isa menu-hierarchy,
+    has oid "019b76da-a800-729a-8f8d-461ba242177c",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0011
+(parent: $x67, child: $x73) isa menu-hierarchy,
+    has oid "019b76da-a800-71bd-b77b-6cbe5f85aac1",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0012
+(parent: $x67, child: $x74) isa menu-hierarchy,
+    has oid "019b76da-a800-7fa1-84a8-8ed6587c42a2",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0013
+(parent: $x67, child: $x75) isa menu-hierarchy,
+    has oid "019b76da-a800-7a4a-b61d-ac2bfd7368ad",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0014
+(parent: $x67, child: $x76) isa menu-hierarchy,
+    has oid "019b76da-a800-7c47-8639-6fc50816509f",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0016
+(parent: $x77, child: $x78) isa menu-hierarchy,
+    has oid "019b76da-a800-7818-a44c-8ee15d9c85bb",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0021
+(parent: $x79, child: $x80) isa menu-hierarchy,
+    has oid "019b76da-a800-7115-9c4b-ce5d78bcfcf1",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0031
+(parent: $x81, child: $x82) isa menu-hierarchy,
+    has oid "019b76da-a800-7ada-b25a-75e52bdc1f12",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0032
+(parent: $x81, child: $x83) isa menu-hierarchy,
+    has oid "019b76da-a800-7f40-91db-6ffe746a0b58",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0033
+(parent: $x81, child: $x84) isa menu-hierarchy,
+    has oid "019b76da-a800-7818-b63d-b4ed248e2c3b",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0034
+(parent: $x81, child: $x85) isa menu-hierarchy,
+    has oid "019b76da-a800-77aa-8102-52cb001b677e",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0035
+(parent: $x81, child: $x86) isa menu-hierarchy,
+    has oid "019b76da-a800-7bb4-9523-a196a6d279ff",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0036
+(parent: $x81, child: $x87) isa menu-hierarchy,
+    has oid "019b76da-a800-70e3-915b-2fe33cc38a30",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0037
+(parent: $x81, child: $x88) isa menu-hierarchy,
+    has oid "019b76da-a800-7237-a057-e0611afb3af3",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0041
+(parent: $x89, child: $x90) isa menu-hierarchy,
+    has oid "019b76da-a800-76ed-9439-44cc2761adbf",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0042
+(parent: $x89, child: $x91) isa menu-hierarchy,
+    has oid "019b76da-a800-7680-af5a-2927aaebb0cb",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0043
+(parent: $x89, child: $x92) isa menu-hierarchy,
+    has oid "019b76da-a800-72f8-b235-9ee9117a0a32",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0044
+(parent: $x89, child: $x93) isa menu-hierarchy,
+    has oid "019b76da-a800-7392-aa70-86605d78c380",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0045
+(parent: $x89, child: $x94) isa menu-hierarchy,
+    has oid "019b76da-a800-7c99-abef-42aa869eee09",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0046
+(parent: $x89, child: $x95) isa menu-hierarchy,
+    has oid "019b76da-a800-7c1b-87b5-03498b6ca6ea",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0047
+(parent: $x89, child: $x96) isa menu-hierarchy,
+    has oid "019b76da-a800-78cd-9d4f-f23e18cc5970",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0048
+(parent: $x89, child: $x97) isa menu-hierarchy,
+    has oid "019b76da-a800-7a87-9c04-6f1ff09284ea",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0049
+(parent: $x89, child: $x98) isa menu-hierarchy,
+    has oid "019b76da-a800-7d55-a4e8-3bf5b1243bc2",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0149
+(parent: $x89, child: $x99) isa menu-hierarchy,
+    has oid "019b76da-a800-774d-a61d-06570c01d3c7",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0051
+(parent: $x100, child: $x101) isa menu-hierarchy,
+    has oid "019b76da-a800-7953-88bd-e938439a3796",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0052
+(parent: $x100, child: $x102) isa menu-hierarchy,
+    has oid "019b76da-a800-7616-8d8b-aaca62a258e0",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0053
+(parent: $x100, child: $x103) isa menu-hierarchy,
+    has oid "019b76da-a800-719d-b069-2228b16270af",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0054
+(parent: $x100, child: $x104) isa menu-hierarchy,
+    has oid "019b76da-a800-7503-b06c-c9c35c271343",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0055
+(parent: $x100, child: $x105) isa menu-hierarchy,
+    has oid "019b76da-a800-7422-a207-91071266c7c2",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0061
+(parent: $x106, child: $x107) isa menu-hierarchy,
+    has oid "019b76da-a800-7eeb-afc0-d6de8861266b",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0062
+(parent: $x106, child: $x108) isa menu-hierarchy,
+    has oid "019b76da-a800-7f94-935d-ceda19ae6a69",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0063
+(parent: $x106, child: $x109) isa menu-hierarchy,
+    has oid "019b76da-a800-7cfd-bbbc-0c6706fd2c8a",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0064
+(parent: $x106, child: $x110) isa menu-hierarchy,
+    has oid "019b76da-a800-7771-89bf-ecaeede981bd",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0065
+(parent: $x106, child: $x111) isa menu-hierarchy,
+    has oid "019b76da-a800-774a-a838-561e2798e216",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0066
+(parent: $x106, child: $x112) isa menu-hierarchy,
+    has oid "019b76da-a800-78e7-bb9b-834bd62373dd",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0067
+(parent: $x106, child: $x113) isa menu-hierarchy,
+    has oid "019b76da-a800-74b9-b8d3-83f1939c2e74",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0068
+(parent: $x106, child: $x114) isa menu-hierarchy,
+    has oid "019b76da-a800-75ab-a3b4-0e45a9e90593",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0069
+(parent: $x106, child: $x115) isa menu-hierarchy,
+    has oid "019b76da-a800-722d-ab56-b61fc06cdc35",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0070
+(parent: $x106, child: $x116) isa menu-hierarchy,
+    has oid "019b76da-a800-763c-a2cb-5db52df87337",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0071
+(parent: $x106, child: $x117) isa menu-hierarchy,
+    has oid "019b76da-a800-7199-a184-6a1e05e596c3",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0072
+(parent: $x106, child: $x118) isa menu-hierarchy,
+    has oid "019b76da-a800-7e77-91b1-ecfb157b0115",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0073
+(parent: $x106, child: $x119) isa menu-hierarchy,
+    has oid "019b76da-a800-7227-9cc5-2d425607356b",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0081
+(parent: $x123, child: $x124) isa menu-hierarchy,
+    has oid "019b76da-a800-7e07-a2c9-e81f3340b236",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0082
+(parent: $x123, child: $x125) isa menu-hierarchy,
+    has oid "019b76da-a800-7672-bf4c-14e9e25545ee",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0083
+(parent: $x123, child: $x126) isa menu-hierarchy,
+    has oid "019b76da-a800-70b2-badf-201518b69ab7",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0084
+(parent: $x123, child: $x127) isa menu-hierarchy,
+    has oid "019b76da-a800-76aa-8405-ceb67e2ac204",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0091
+(parent: $x128, child: $x129) isa menu-hierarchy,
+    has oid "019b76da-a800-72fc-b790-f07d18ec8bd0",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0092
+(parent: $x128, child: $x130) isa menu-hierarchy,
+    has oid "019b76da-a800-74db-ad56-0cad769568c7",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# menu-edge:res_menu_0093
+(parent: $x128, child: $x131) isa menu-hierarchy,
+    has oid "019b76da-a800-71d2-9c7c-d21b719d89a9",
+    has active true,
+    has start-time 2024-12-22T02:40:00.000,
+    has source-system "now_am_resource",
+    has source-version "fixture-04";
+
+# folder-root [합성/가정]
+$x259 isa folder,
+    has oid "019b76da-a800-7219-8705-8c544715fd89",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04",
+    has name "업무문서";
+
+# folder-rnd [합성/가정]
+$x260 isa folder,
+    has oid "019b76da-a800-75d9-ba6b-2f179daf2c81",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04",
+    has name "연구소 문서";
+
+# folder-dev [합성/가정]
+$x261 isa folder,
+    has oid "019b76da-a800-7f63-8ee4-3dd26f4b59e3",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04",
+    has name "개발 문서";
+
+# file-1 [합성/가정]
+$x262 isa file,
+    has oid "019b76da-a800-7dec-a3bf-c98b37438bd1",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04",
+    has name "공통 기술문서.pdf";
+
+# file-2 [합성/가정]
+$x263 isa file,
+    has oid "019b76da-a800-7568-938a-f2cf8c1dca92",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04",
+    has name "개발 계획서.pdf";
+
+# folder-hierarchy:folder-root:folder-rnd [합성/가정]
+(parent: $x259, child: $x260) isa folder-hierarchy,
+    has oid "019b76da-a800-7625-aeed-b2871b7aaf97",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";
+
+# folder-hierarchy:folder-root:folder-dev [합성/가정]
+(parent: $x259, child: $x261) isa folder-hierarchy,
+    has oid "019b76da-a800-712f-b408-6e58a4697650",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";
+
+# folder-content:folder-rnd:file-1 [합성/가정]
+(container: $x260, content: $x262) isa folder-content,
+    has oid "019b76da-a800-7794-a041-4118133398fe",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";
+
+# folder-content:folder-dev:file-1 [합성/가정]
+(container: $x261, content: $x262) isa folder-content,
+    has oid "019b76da-a800-7a7b-9f60-7458d3980784",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";
+
+# folder-content:folder-dev:file-2 [합성/가정]
+(container: $x261, content: $x263) isa folder-content,
+    has oid "019b76da-a800-7507-89ff-090439badb51",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";
+
+# resource-responsibility:deptoid0002:folder-rnd [합성/가정]
+(responsible: $x49, resource: $x260) isa resource-responsibility,
+    has oid "019b76da-a800-704b-a2ff-f04ba9d68c6e",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";
+
+# resource-responsibility:useroid0002:file-2 [합성/가정]
+(responsible: $x26, resource: $x263) isa resource-responsibility,
+    has oid "019b76da-a800-7326-b78b-989a9d3ac215",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";
+
+# advisory-engagement:useroid0002:corpcompany0002 [합성/가정]
+(person: $x26, company: $x2) isa advisory-engagement,
+    has oid "019b76da-a800-784a-af41-1e3f0e701c91",
+    has active true,
+    has start-time 2019-08-20T05:04:46.595,
+    has source-system "fixture-synthetic",
+    has source-version "fixture-04";

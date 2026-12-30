@@ -1,0 +1,187 @@
+server:
+  port: 8021 #java -jar spring-5.jar --server.port=8083
+  servlet:
+    application-display-name: NowOne SSO Web Server
+#    context-path: /sso
+    session:
+      timeout: 7200
+      cookie:
+        name: JSESSIONID     
+  tomcat:
+    max-swallow-size: 5MB         # 서버가 거부할 때 무시할 최대 요청 본문 크기
+    max-http-form-post-size: 5MB  # 폼 포스트 최대 크기
+
+spring:
+  profiles:
+    active: test
+    group:
+      "test":  "test-db, http-upload"
+#      "local": "local-db, http-upload"
+#      "prod": "prod-db, http-upload"
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 150MB
+  messages:
+    basename: messages/message, messages/message-error
+    encoding: UTF-8 
+    #fallback-to-system-locale: false
+  thymeleaf:
+    #enabled: true
+    encoding: UTF-8
+    check-template-location: true
+    prefix: classpath:templates/
+    suffix: .html
+    mode: HTML
+    cache: false  
+    reactive.max-chunk-size: 8192 
+    servlet.produce-partial-output-while-processing: false # 전체 렌더링 후 응답 전송 시도
+  graphql:
+    schema.locations: classpath*:graphqlall/**/, classpath*:graphqlcstm/**/
+    schema.printer.enabled: true
+    http:
+      path: /graphql
+    graphiql:
+      enabled: true
+      path: /gpiq
+
+jasypt:
+  encryptor:
+    bean: jasyptStringEncryptor
+    property:
+      prefix: ENC(
+      suffix: )		
+
+## LOG
+# path이 값이 ${LOG_PATH}로 들어가게됨.
+# max-size: 파일당 최고 용량
+# max-history: # 일자별 로그파일 최대 보관주기(일단위) 만약 해당 설정일 이상된 파일은 자동으로 제거
+# total-size-cap: 초과시 예전 파일부터 삭제      
+logging:
+  #config: classpath:log4j2/log4j2-${spring.profiles.active}.xml
+  file:
+    path: ./logs
+  logback:
+    rollingpolicy:
+      max-file-size: 10 MB
+      max-history: 365
+      total-size-cap: 3 GB
+  level:
+    root: info
+    org.springframework.graphql: debug  
+    #org.springframework.jdbc.datasource.init: DEBUG
+    #com.zaxxer.hikari: DEBUG		
+    
+custapp:
+  profiles:
+    active: test
+  dbname: h2  
+  querydsl.dbname: h2
+  extprop:
+    path: file:/Users/nowone/nowworks/config/custom.cfg.properties
+  yeksthash: 8edc2a2194d9f4d75f642d02866732c4202bd8eb7d10c21923e4d2ba4e53a8545d39.273d36c2be4ce0be119f0b221c22f742b3a5cef29ee264e2bc5d6900d59264d0475ee2ab04002e4c1690baadbe21
+  bdskisv: 92f0034332f2565b7e7fe762
+  #yeksthash: 5c13c6d9a4cdc800c0a54405549043ed86d652fba899a947223044c555a3a4b075e2.b4d4eae1d7ab75c658cc402c92ad597b99b0ec239de9b222c74314fdadf92d7a1c63803046bae3ccf9a3a40b24ef
+  #bdskisv: 25b0ed0615f9cc2fc9ea541b 
+  
+---
+# http-upload 프로필 전용 영역
+
+spring:
+  config:
+    activate:
+      on-profile: http-upload
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 150MB
+
+---
+#-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+# test-db Profile
+#-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+#spring.config.activate.on-profile: test-db
+
+# nowone setting
+custapp:
+  profiles:
+    active: test
+  dbname: h2 
+  querydsl.dbname: h2
+
+spring:
+  config:
+    activate:
+      on-profile: test-db
+  sql:
+    init:
+      mode: always
+      platform: h2
+      #schema-locations: 
+      #  - classpath:/sql/h2/db-schema.sql    
+      # 로컬 데모 구성. E2E는 테스트 클래스패스에서 필요한 목록만 지정한다.
+      data-locations:
+        - classpath:/sql/h2/base/share.sql
+        - classpath:/sql/h2/base/login.sql
+        - classpath:/sql/h2/base/am.sql
+        - optional:classpath:/sql/h2/optional/admin-menu.sql
+        - classpath:/sql/h2/init-corp-data.sql
+        - classpath:/sql/h2/init-ct-data.sql
+        - classpath:/sql/h2/init-hr-data.sql
+        - classpath:/sql/h2/init-login-data.sql
+        - classpath:/sql/h2/init-share-data.sql
+        - classpath:/sql/h2/init-am-data.sql
+        - classpath:/sql/h2/init-flm-data.sql
+        - optional:classpath:/sql/h2/optional/cms-demo-access.sql
+        - optional:classpath:/sql/h2/init-cms-data.sql
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:nowone_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;NON_KEYWORDS=VALUE
+    username: sa
+    password:
+    hikari:
+      driver-class-name: org.h2.Driver
+      jdbc-url: jdbc:h2:mem:nowone_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;NON_KEYWORDS=VALUE
+      username: sa
+      password: 
+  jpa:
+    open-in-view: false
+    database: h2
+    database-platform: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
+    hibernate:
+      multi_tenancy: SCHEMA  # DATABASE | SCHEMA | DISCRIMINATOR
+      tenant_identifier_resolver: com.nowone.cm.tenant.SchemaCurrentTenantIdentifierResolver
+      multi_tenant_connection_provider: com.nowone.cm.tenant.SchemaCurrentTenantIdentifierResolver
+      ddl-auto: create # create create-drop update validate none(default)
+      #naming:
+        #physical_naming_strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        #implicit_naming_strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        session:
+          events:
+            log:
+              LOG_QUERIES_SLOWER_THAN_MS: "500"
+        show_sql: true
+        format_sql: true
+        hbm2ddl:
+          auto: create
+          #import_files: /sql/init-h2.sql
+     
+  h2:    
+    console: 
+      settings:
+        trace: true
+        web-allow-others: true
+      enabled: true
+      path: /h2
+            

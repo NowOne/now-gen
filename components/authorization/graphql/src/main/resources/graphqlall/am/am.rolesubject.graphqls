@@ -1,0 +1,64 @@
+# ==========================================
+# 도메인: AmRoleSubject
+# 설명: AmRoleSubject
+# ==========================================
+type AmRoleSubject{
+    oid: ID!
+    compOid: String
+    roleOid: String
+    subjectType: String # Allowed values: USER, GROUP
+    subjectOid: String
+    subjectName: String
+    subjectId: String
+    startTime: Long
+    endTime: Long
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input AmRoleSubjectInput{
+    oid: String
+    compOid: String
+    roleOid: String
+    subjectType: String # Allowed values: USER, GROUP
+    subjectOid: String
+    subjectName: String
+    startTime: Long
+    endTime: Long
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type AmRoleSubjectResult {
+    list: [AmRoleSubject]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type AmRoleSubjectQuery {
+    get(oid: String!): AmRoleSubject
+    list(searchParam: SearchParam): [AmRoleSubject]
+    listWithPage(searchParam: SearchParam): AmRoleSubjectResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type AmRoleSubjectMutation {
+    add(input: AmRoleSubjectInput): AmRoleSubject
+    edit(input: AmRoleSubjectInput): AmRoleSubject
+    remove(oid: String!): AmRoleSubject
+}
+
+extend type Query {
+    amRoleSubject: AmRoleSubjectQuery
+}
+
+extend type Mutation {
+    amRoleSubject: AmRoleSubjectMutation
+}

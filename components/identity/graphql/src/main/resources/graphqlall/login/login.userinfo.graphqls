@@ -1,0 +1,86 @@
+# ==========================================
+# 도메인: LoginUserInfo
+# 설명: LoginUserInfo
+# ==========================================
+type LoginUserInfo{
+    oid: ID!
+    compOid: String
+    userId: String
+    password: String
+    passwordSalt: String
+    loginStatus: String
+    loginEncValue: String
+    twoFactorYn: String
+    lockedYn: String
+    lockedTime: Long
+    passFailCount: Int
+    passFailTime: Long
+    passChangedTime: Long
+    lastLoginTime: Long
+    preLoginTime: Long
+    loggedCount: Int
+    loginStartTime: Long
+    loginEndTime: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input LoginUserInfoInput{
+    oid: ID!
+    compOid: String
+    userId: String
+    password: String
+    passwordSalt: String
+    loginStatus: String
+    twoFactorYn: String
+    lockedYn: String
+    lockedTime: Long
+    passFailCount: Int
+    passFailTime: Long
+    passChangedTime: Long
+    lastLoginTime: Long
+    preLoginTime: Long
+    loggedCount: Int
+    loginStartTime: Long
+    loginEndTime: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type LoginUserInfoResult {
+    list: [LoginUserInfo]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type LoginUserInfoQuery {
+    get(oid: String!): LoginUserInfo
+    list(searchParam: SearchParam): [LoginUserInfo]
+    listWithPage(searchParam: SearchParam): LoginUserInfoResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type LoginUserInfoMutation {
+    add(input: LoginUserInfoInput): LoginUserInfo
+    edit(input: LoginUserInfoInput): LoginUserInfo
+    remove(oid: String!): LoginUserInfo
+    unlock(oid: String!): String
+    initPassword(oid: String!, newPassword: String): String
+}
+
+extend type Query {
+    loginUserInfo: LoginUserInfoQuery
+}
+
+extend type Mutation {
+    loginUserInfo: LoginUserInfoMutation
+}

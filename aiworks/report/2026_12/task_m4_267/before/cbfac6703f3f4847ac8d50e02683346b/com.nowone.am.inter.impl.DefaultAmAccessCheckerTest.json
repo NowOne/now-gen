@@ -1,0 +1,55 @@
+{
+  "commit": "363012860ede6279bae5b7a5ca9d884518375849",
+  "tree": "clean",
+  "run_id": "cbfac6703f3f4847ac8d50e02683346b",
+  "counts": {
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 10
+  },
+  "cases": [
+    {
+      "name": "check_shouldDeny_whenResourcePermsAreEmpty()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldDeny_whenRequestPathIsEmpty()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldDeny_whenResourceIsInactive()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldAllow_whenPermissionListsIntersect()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldDeny_whenResourceIsMissing()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldDeny_whenUserPermsAreEmpty()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldDeny_whenUserOidIsEmpty()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldDeny_whenPermissionListsDoNotIntersect()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldAllow_whenResourceHasNoPermHash()",
+      "status": "passed"
+    },
+    {
+      "name": "check_shouldDeny_whenYesFlagIsUsedAsItemStatus()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "a626da7c6772aed495b0cc51c49b80791e1b99dc8aeb070636e82cabfdbb5192"
+}

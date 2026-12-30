@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+   
+<!-- Tree 하위 모두 값을 useYn 변경 (oid : 시작 노드) -->
+<entry key="query.cmm.tree.change.self.children.status"><![CDATA[
+UPDATE [tree_table_name]
+SET
+    item_status = :itemStatus,
+    update_time = :updateTime
+WHERE oid IN (
+    WITH RECURSIVE tree_info(oid) AS (
+        SELECT t.oid
+        FROM [tree_table_name] t
+        WHERE t.oid = :oid
+
+        UNION ALL
+
+        SELECT c.oid
+        FROM [tree_table_name] c
+        INNER JOIN tree_info h
+                ON c.parent_oid = h.oid
+    )
+    SELECT oid
+    FROM tree_info
+)
+]]></entry>    
+    
+<entry key="query.cmm.tree.children.path.update"><![CDATA[
+MERGE INTO [tree_table_name] AS target
+USING (
+    WITH RECURSIVE tree_info (oid, parent_oid, full_path) AS (
+        SELECT
+            oid,
+            parent_oid,
+            full_path
+        FROM [tree_table_name]
+        WHERE oid = :parentOid
+
+        UNION ALL
+
+        SELECT
+            g.oid,
+            g.parent_oid,
+            CONCAT(h.full_path, '/', g.oid) AS full_path
+        FROM [tree_table_name] g
+        JOIN tree_info h ON g.parent_oid = h.oid
+    )
+
+    SELECT oid, full_path FROM tree_info WHERE oid <> :parentOid
+) AS source (oid, new_full_path)
+ON target.oid = source.oid
+WHEN MATCHED THEN
+    UPDATE SET 
+        target.full_path = source.new_full_path,
+    	target.node_depth = target.node_depth + :depthOffset
+        
+]]></entry>
+
+
+</properties>
+

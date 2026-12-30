@@ -1,0 +1,90 @@
+{
+  "issue": 117,
+  "milestone": "m100",
+  "branch": "local/task117",
+  "phase": "Stage3 query:null 응답 호환성·안전 진단 최소 수리",
+  "recordedUtc": "2026-11-17T02:39:36.811655+00:00",
+  "passed": true,
+  "liveRequestsPerformedByThisRepair": 0,
+  "databaseWritesPerformedByThisRepair": false,
+  "diagnosis": {
+    "failureEvidence": "stage3-prepare-variants-20261117T023518546574Z.json",
+    "failureEvidencePreserved": true,
+    "failureEvidenceSha256": "b72841b5b9022ef321896824856efb6d69e1a983580b88a733f2f77b48dcc8bc",
+    "observedFailure": "인증·스키마·첫 read query·close 모두 HTTP200. 실패 보고서는 VALIDATION_FAILED만 기록. DB 생성 요청 없음.",
+    "failureTransactionId": "34945d87-60c6-4f5d-9844-79605f4fd907",
+    "independentReadOwner": "부모 에이전트",
+    "independentReadEvidenceOrigin": "부모가 이번 작업 지시에서 제공한 실제 CE 3.14.2 JSON. 수리 담당이 live 재현한 것이 아니다.",
+    "actualResponse": {
+      "queryType": "read",
+      "answerType": "conceptDocuments",
+      "answers": [{"id":"A1"},{"id":"A2"},{"id":"A3"},{"id":"A4"},{"id":"A5"},{"id":"A6"}],
+      "query": null,
+      "warning": null
+    },
+    "rootCause": "query envelope의 허용 키에 query가 없어 정상 query:null 응답을 QUERY_ENVELOPE로 거부했다. 기존 모의 answer fixture가 query nullable 필드를 생략해 자체검증에서 놓쳤다. main의 포괄 except가 안전한 고정 오류 코드까지 제거했다."
+  },
+  "changes": [
+    "typedb_http.py: query 필드는 부재 또는 정확히 null만 허용. 비null query·unknown·truncated·warning 차단 유지.",
+    "typedb_http.py: 명시적 SAFE_ERROR_CODES와 safe_error_code 추가. 정확한 ValidationError 타입·단일 문자열 인자·allowlist 일치만 노출.",
+    "validate.py: 안전 코드만 report.error로 보존하고 임의 예외·알 수 없는 코드·다중 인자는 VALIDATION_FAILED로 대체. 기존 최종 비밀 반사 검사 유지.",
+    "test_validation.py: 부모의 실제 응답 그대로 회귀 추가, 공통 모의 answer를 query:null/warning:null 포함 형태로 개선. 부정 envelope·진단 비밀·정적 실패 코드 allowlist 검사 추가.",
+    "README.md: query:null 호환성과 안전 진단 계약 설명."
+  ],
+  "redGreen": [
+    {
+      "phase": "RED",
+      "command": "PYTHONPATH=aiworks/draft/onto/typedb-validation python3 -m unittest test_validation.HttpBoundaryTests.test_actual_3142_null_query_envelope test_validation.VariantAndEvidenceTests.test_main_preserves_safe_validation_code",
+      "expected": {"exitStatus": 1, "errors": 1, "failures": 1},
+      "actual": {"exitStatus": 1, "errors": 1, "failures": 1, "tests": 2},
+      "log": "EF\n======================================================================\nERROR: test_actual_3142_null_query_envelope (test_validation.HttpBoundaryTests.test_actual_3142_null_query_envelope)\n실패 보고서 이후 부모가 재현한 실제 JSON 그대로이며 새 live 요청은 아니다.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/nowone/nowworks/now-msa/aiworks/draft/onto/typedb-validation/test_validation.py\", line 128, in test_actual_3142_null_query_envelope\n    result = client.query(tx, 'match $x isa account, has object-id $id; fetch { \"id\": $id };')\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/nowone/nowworks/now-msa/aiworks/draft/onto/typedb-validation/typedb_http.py\", line 187, in query\n    require(set(result) <= {\"queryType\", \"answerType\", \"answers\", \"warning\"}, \"QUERY_ENVELOPE\")\n  File \"/Users/nowone/nowworks/now-msa/aiworks/draft/onto/typedb-validation/typedb_http.py\", line 30, in require\n    raise ValidationError(code)\ntypedb_http.ValidationError: QUERY_ENVELOPE\n\n======================================================================\nFAIL: test_main_preserves_safe_validation_code (test_validation.VariantAndEvidenceTests.test_main_preserves_safe_validation_code)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/nowone/nowworks/now-msa/aiworks/draft/onto/typedb-validation/test_validation.py\", line 516, in test_main_preserves_safe_validation_code\n    self.assertEqual(report[\"error\"], \"QUERY_ENVELOPE\")\nAssertionError: 'VALIDATION_FAILED' != 'QUERY_ENVELOPE'\n- VALIDATION_FAILED\n+ QUERY_ENVELOPE\n\n\n----------------------------------------------------------------------\nRan 2 tests in 0.025s\n\nFAILED (failures=1, errors=1)\n",
+      "passed": true
+    },
+    {
+      "phase": "GREEN focused",
+      "command": "PYTHONPATH=aiworks/draft/onto/typedb-validation python3 -m unittest test_validation.HttpBoundaryTests.test_actual_3142_null_query_envelope test_validation.VariantAndEvidenceTests.test_main_preserves_safe_validation_code",
+      "expected": {"exitStatus": 0, "tests": 2, "result": "OK"},
+      "actual": {"exitStatus": 0, "tests": 2, "result": "OK"},
+      "log": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.026s\n\nOK\n",
+      "passed": true
+    },
+    {
+      "phase": "GREEN full final",
+      "command": "python3 -m unittest discover -s aiworks/draft/onto/typedb-validation -p 'test_validation.py'",
+      "expected": {"exitStatus": 0, "tests": 42, "result": "OK"},
+      "actual": {"exitStatus": 0, "tests": 42, "result": "OK"},
+      "log": "..........................................\n----------------------------------------------------------------------\nRan 42 tests in 0.111s\n\nOK\n",
+      "passed": true
+    },
+    {
+      "phase": "정적 공백 검사",
+      "command": "git diff --check",
+      "expected": {"exitStatus": 0, "output": ""},
+      "actual": {"exitStatus": 0, "output": ""},
+      "passed": true
+    }
+  ],
+  "sourceHashes": {
+    "algorithm": "SHA-256",
+    "typedb_http.py": "500b846bdbd0eda3de3a42e012e6232e1fb6f356901b6339cb02bf4a5702f263",
+    "validate.py": "59ef0e87e0ace6e799a329754b88fbd4c49b462ce34ad6d4bdc53c5762c87141",
+    "test_validation.py": "b522f0c2b34d88daade445c97fc4bb4632bd2e24e5cc74db499db5240b9be8e9",
+    "README.md": "d5f2fada26f88e3f265e95f2869c70b886129de578ff89e73b1f33f10a75b4bf",
+    "schema.tql": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+    "functions.tql": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+    "fixture-s1.tql": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+    "queries.json": "d8a74726bf60314daa9538e1eb8f37a00a3eb4518d6dd205d2e725f932dbbc7a"
+  },
+  "originalFourHashCheck": {
+    "expected": "schema/functions/fixture/queries의 SHA-256이 기존 이관 증거와 동일",
+    "actual": "4개 모두 동일: Python hashlib 계산 및 assert 검사 통과",
+    "passed": true
+  },
+  "limitations": [
+    "수리 후 Python live prepare-variants/run은 실행하지 않았다. 실제 DB 준비·24판정 성공을 주장하지 않는다.",
+    "기존 실패 보고서는 변경하지 않고 보존했다. 오프라인 이전 통과 보고서는 당시 해시의 이력이며 현재 실행 소스의 증거로 승계하지 않는다.",
+    "부모 검토 후 사용자 안전 입력을 통한 재시도 안내를 기다린다. 신규 DB가 이미 존재하면 자동 재사용·삭제하지 않는다.",
+    "Graphify는 writer 조정 후 부모 담당이며 이 수리에서는 실행하지 않았다."
+  ],
+  "nextGate": "부모 artifact 검토 및 사용자 안전 입력 재시도 안내 대기"
+}

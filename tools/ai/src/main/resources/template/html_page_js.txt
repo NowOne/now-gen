@@ -1,0 +1,10 @@
+import { AdminPage } from '../admin.page.js';
+import { A2GridComponent } from '../../components/grid/grid.component.js';
+
+export default class ${entityName}Page extends AdminPage {
+    view = 'admin/admin${entityName}';
+    route = '${route}';
+    title = '${entityName}';
+    operation = 'listWithPage${entityName}';
+    primary = new A2GridComponent('${entityName}');
+}

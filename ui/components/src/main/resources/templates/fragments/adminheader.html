@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="header">
+  <nav class="navbar" aria-label="관리자 메뉴">
+    <button type="button" aria-controls="sidebar" aria-expanded="true">메뉴</button>
+    <a th:href="@{/adm}">홈</a>
+    <a id="selected-company" th:href="@{/adm/corp-company}">회사 선택</a>
+    <label><input type="checkbox" id="themeChangerSwitch"> 어두운 화면</label>
+    <label><input type="checkbox" id="cacheEnableSwitch"> 캐시 사용</label>
+    <details>
+      <summary>언어</summary>
+      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+      <button type="button" class="lang-btn" data-lang="en">English</button>
+    </details>
+    <details>
+      <summary th:text="${userInfo?.userName}">사용자</summary>
+      <img th:if="${userInfo?.picture}" th:src="${userInfo?.picture}" width="32" height="32" alt="">
+      <span th:text="${userInfo?.userId}"></span>
+      <a th:href="@{${changePasswordUrl}}">비밀번호 변경</a>
+    </details>
+    <a th:href="@{${logoutUrl}}">로그아웃</a>
+  </nav>
+</th:block>
+</body>
+</html>

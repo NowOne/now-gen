@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:data-user-locale="${userInfo?.userLocale}" th:data-client-locale="${clientLocale}"
+      th:data-attachments="${attachmentEnabled == true}" th:data-notices="${noticeEnabled == true}" th:data-solution-views="${solutionViews}" th:data-company-views="${companyViews}" th:data-role-views="${roleViews}"
+      th:data-draft-policy="${draftPolicy}" th:data-studio-ai="${studioAi}" th:data-grid-engines="${gridEngines}" th:data-page-policies="${pagePolicies}"
+      th:data-language-owner="${userInfo?.oid}" th:data-client-oid="${clientOid}"
+      th:data-company-locale="${companyLocale}" th:data-system-locale="${systemLocale}"
+      th:data-user-zone="${userZone}" th:data-client-zone="${clientZone}"
+      th:data-company-zone="${companyZone}" th:data-system-zone="${systemZone}">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="_context_path" th:content="${contextPath}">
+ <meta name="_csrf" th:content="${_csrf?.token}">
+ <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+ <title>NowOne</title>
+ <link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/dist/vite/nowjs.min.css(version=${mainJsVersion},_fv=${mainFileVersion})}">
+ <script type="module" th:src="@{/webjars/nowjs/{version}/dist/vite/nowjs.min.js(version=${mainJsVersion},_fv=${mainFileVersion})}"></script>
+</head>
+<body>
+ <nav hidden id="allowed" th:utext="${navMenu}"></nav>
+ <div hidden id="server-val-id" th:data-tab-id="${tabId}" th:data-spubk="${spubk}" th:data-check-gql-enc="${checkGQLEnc}"
+      th:data-password="@{${changePasswordUrl}}" th:data-logout-url="@{${logoutUrl}}" th:data-user="${userInfo?.userName}" th:data-company="${userInfo?.compOid}"></div>
+ <div class="now-a2ui" th:data-view="${a2uiView}" th:data-read-only="${a2uiReadOnly == true}" th:data-admin="@{/adm}" th:data-saved-page="${savedPage}" aria-busy="true"></div>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{fragments/adminlayout}">
+<head>
+    <title>Index(Uppy Upload Demo)</title>
+	<style>
+	
+		#drag-drop-area {
+		    max-width: 800px;
+		}
+	
+		#result {
+		    margin-top: 20px;
+		    padding: 10px;
+		    background: #f5f5f5;
+		    border: 1px solid #ddd;
+		    white-space: pre-wrap;
+		}
+
+	</style>
+</head>
+<body>
+<div layout:fragment="content" th:remove="tag" th:fragment="frag-content"> 
+	index 
+	<div id="drag-drop-area"></div>
+
+	<div id="upload-result"></div>
+	<input type='button' id='open-modal-btn' value='클릭해보세요'/>
+	<script>
+	
+	function getCsrfHeaders() {
+		    const csrfToken = document
+		        .querySelector('meta[name="_csrf"]')
+		        ?.getAttribute("content");
+
+		    const csrfHeader = document
+		        .querySelector('meta[name="_csrf_header"]')
+		        ?.getAttribute("content");
+
+		    if (!csrfToken || !csrfHeader) {
+		        return {};
+		    }
+
+		    return {
+		        [csrfHeader]: csrfToken
+		    };
+
+		}	
+	
+
+		/*
+		import {
+		    Uppy,
+		    Dashboard,
+		    XHRUpload
+		} from "https://releases.transloadit.com/uppy/v5.1.0/uppy.min.mjs";
+		*/
+		const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute("content");
+
+		const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute("content");
+	
+		const uploadResult = document.getElementById("upload-result");
+		const { Uppy, Dashboard, XHRUpload } = window.Uppy;
+		const uppy = new Uppy({
+		    autoProceed: false,
+		    restrictions: {
+		        maxNumberOfFiles: 10,
+		        maxFileSize: 100 * 1024 * 1024
+		    }
+		});
+	
+		uppy.use(Dashboard, {
+			inline: false,             // 팝업(모달) 형태로 실행
+			trigger: '#open-modal-btn', // 이 버튼을 누르면 업로드 팝업이 뜸
+			height: 450,
+							    proudlyDisplayPoweredByUppy: false,
+							    showProgressDetails: true,
+								showRemoveButtonAfterComplete: true,
+							    note: "최대 100MB"
+		});
+		/*
+		uppy.use(Dashboard, {
+				    target: "#drag-drop-area",
+				    inline: true,
+				    height: 450,
+				    proudlyDisplayPoweredByUppy: false,
+				    showProgressDetails: true,
+					showRemoveButtonAfterComplete: true,
+				    note: "최대 100MB"
+				});
+	    */
+		uppy.setMeta({
+		    category: "BOARD"
+		});
+	
+		uppy.use(XHRUpload, {
+		    endpoint: "/api/upload",
+		    method: "POST",
+		    fieldName: "file",
+		    formData: true,
+			/*
+		    headers: {
+		        //"X-CSRF-TOKEN": "xxxx"
+		    }*/
+			headers: getCsrfHeaders()
+		});
+	
+		uppy.on("file-added", file => {
+		    console.log("파일 추가");
+		    console.log(file);
+		});
+	
+		uppy.on("upload-progress", (file, progress) => {
+		    console.log(file.name);
+		    console.log(progress.bytesUploaded);
+		    console.log(progress.bytesTotal);
+		});
+	
+		uppy.on("upload-success", (file, response) => {
+		    console.log("업로드 성공");
+		    console.log(response.body);
+			
+			const body = response.body || {};
+			
+			const newFileOid = body.fileOid;
+		    if(newFileOid) {
+			    uppy.setMeta({
+			        fileOid: newFileOid
+			    });
+			}
+			
+		    const itemOid = body.itemOid;
+		    if (!itemOid) {
+		        console.warn('서버 응답에 itemOid가 없습니다.', body);
+		        return;
+		    }
+
+		    uppy.setFileMeta(file.id, {
+		        itemOid: itemOid
+		    });
+
+		    console.log('매핑 완료', {
+		        uppyFileId: file.id,
+		        itemOid: itemOid
+		    });
+			
+		});
+	
+		uppy.on("upload-error", (file, error) => {
+		    console.error(error);
+		});
+		
+		uppy.on('file-removed', async function (file, reason) {
+			console.log(arguments);
+		    const itemOid = file.meta?.itemOid;
+		    if (!itemOid) {
+		        // 아직 서버에 업로드되지 않은 파일
+		        return;
+		    }
+			/*
+		    if (reason !== 'removed-by-user') {
+		        return;
+		    }
+			*/
+
+		    try {
+		        const response = await fetch(
+		            `/api/upload/${encodeURIComponent(itemOid)}`,
+		            {
+		                method: 'DELETE',
+		                headers: getCsrfHeaders()
+		            }
+		        );
+
+		        if (!response.ok) {
+		            throw new Error(
+		                `파일 삭제 실패: HTTP ${response.status}`
+		            );
+
+		        }
+
+		        console.log('서버 파일 삭제 완료:', itemOid);
+
+		    } catch (error) {
+		        console.error('서버 파일 삭제 실패:', error);
+
+		    }
+
+		});
+	
+		uppy.on("complete", resultInfo => {
+		    console.log(resultInfo);
+		    uploadResult.textContent = JSON.stringify(resultInfo.successful, null, 4);
+		});
+
+	</script>
+</div>    
+</body>
+
+</html>    
+

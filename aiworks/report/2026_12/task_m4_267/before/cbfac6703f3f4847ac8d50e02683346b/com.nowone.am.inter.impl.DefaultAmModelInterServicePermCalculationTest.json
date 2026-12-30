@@ -1,0 +1,47 @@
+{
+  "commit": "363012860ede6279bae5b7a5ca9d884518375849",
+  "tree": "clean",
+  "run_id": "cbfac6703f3f4847ac8d50e02683346b",
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 8
+  },
+  "cases": [
+    {
+      "name": "퍼미션이 없는 사용자는 빈 목록을 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "캐시 히트 시 서비스를 호출하지 않고 캐시된 결과를 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "거부 대상(DENY_USER)에 해당하는 퍼미션은 산정에서 제외된다",
+      "status": "passed"
+    },
+    {
+      "name": "퍼미션 대상 조건이 불충족되면 해당 퍼미션은 산정되지 않는다",
+      "status": "passed"
+    },
+    {
+      "name": "캐시 미스 시 서비스를 호출하고 결과를 캐시에 저장한다",
+      "status": "passed"
+    },
+    {
+      "name": "서비스가 null을 반환하면 null을 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "역할에 연결된 퍼미션이 사용자에게 산정된다",
+      "status": "passed"
+    },
+    {
+      "name": "비활성 퍼미션은 산정에서 제외된다",
+      "status": "passed"
+    }
+  ],
+  "sha256": "8f0444de26d67f433b280f1613c8e2ae2abec23186905145f3da45d1182bc72f"
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    
+ 	<entry key="http-action.url-mapping.api-hi">testHtmlAction</entry>
+ 	<entry key="http-action.url-mapping.api-hi-test">testRestAction</entry>
+ 	
+ 	<entry key="http-action.url-mapping.cm-login">defaultLoginHttpAction</entry>
+ 	<entry key="http-action.url-mapping.hi-change-pw">defaultChangePwHttpAction</entry>
+ 	
+ 	
+ 	<!-- admin -->
+ 	<entry key="http-action.url-mapping.admin-login">defaultAdminLoginHttpAction</entry>
+ 	<entry key="http-action.url-mapping.admin-change-pw">defaultAdminChangePwHttpAction</entry>
+ 	<entry key="http-action.url-mapping.api-hi-admin-change-company">defaultChangeCompanyRestHttpAction</entry>
+ 	
+ 	
+ 	<!-- SNS -->
+ 	<entry key="http-action.url-mapping.cm-sns-auth">defaultSnsAuthHttpAction</entry>
+ 	<entry key="http-action.url-mapping.cm-sns-result">defaultSnsResultHttpAction</entry>
+ 	<entry key="http-action.url-mapping.cm-sns-register">defaultSnsLoginHttpAction</entry>
+</properties>

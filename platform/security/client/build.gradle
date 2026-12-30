@@ -1,0 +1,10 @@
+dependencies {
+    api project(':now-cm-cmm')
+    api project(':now-cm-crypto')
+    api project(':now-cm-web-http-client')
+
+    implementation project(':now-cm-token-jwt')
+    // 기본 제공자는 설정에 따라 런타임에 로드하며 테스트 픽스처만 직접 생성한다.
+    runtimeOnly project(':now-cm-crypto-bc')
+    testCompileOnly project(':now-cm-crypto-bc')
+}

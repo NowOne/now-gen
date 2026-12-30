@@ -1,0 +1,27 @@
+{
+  "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+  "tree": "clean",
+  "run_id": "c6e950bad956484ea7e800b293e39c8b",
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 3
+  },
+  "cases": [
+    {
+      "name": "missingResourceDeniesOrdinaryAccessButAdminCanInvokeGraphQl()",
+      "status": "passed"
+    },
+    {
+      "name": "anonymousGraphQlRequestStopsBeforeRoleLookupAndBusinessOperation()",
+      "status": "passed"
+    },
+    {
+      "name": "enabledResourceAllowsOrdinaryAccessButNonAdminCannotInvokeGraphQl()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "674d9d8686f24cfdb713feef2a6592a6a052e9ce28bddcda2798b48c4c59217f"
+}

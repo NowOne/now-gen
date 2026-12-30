@@ -1,0 +1,73 @@
+# ==========================================
+# 도메인: ShareGroup
+# 설명: ShareGroup
+# ==========================================
+type ShareGroup{
+    oid: ID!
+    compOid:String
+    parentOid: String
+    groupType: String
+    groupName: String
+    groupId: String
+    groupNote: String
+    sortOrder: Long
+    nodeDepth: Int
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input ShareGroupInput{
+    oid: String
+    compOid:String
+    parentOid: String
+    groupType: String
+    groupName: String
+    groupId: String
+    groupNote: String
+    sortOrder: Long
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type ShareGroupResult {
+    list: [ShareGroup]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type ShareGroupQuery {
+    get(oid: String!): ShareGroup
+    list(searchParam: SearchParam): [ShareGroup]
+    listWithPage(searchParam: SearchParam): ShareGroupResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type ShareGroupMutation {
+    add(input: ShareGroupInput): ShareGroup
+    edit(input: ShareGroupInput): ShareGroup
+    remove(oid: String!): ShareGroup
+    changeParentOrder(oid: String!, parentOid: String!, preOid: String): ShareGroup
+    changeUseYn(oid: String!, useYn: String!): ShareGroup
+}
+
+extend type Query {
+    shareGroup: ShareGroupQuery
+}
+
+extend type Mutation {
+    shareGroup: ShareGroupMutation
+}

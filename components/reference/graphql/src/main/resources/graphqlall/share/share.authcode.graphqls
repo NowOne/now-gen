@@ -1,0 +1,64 @@
+# ==========================================
+# 도메인: ShareAuthCode
+# 설명: ShareAuthCode
+# ==========================================
+type ShareAuthCode{
+    oid: ID!
+    compOid:String
+    userOid: String
+    userId: String
+    clientOid: String
+    clientId: String
+    sid: String
+    queryString: String
+    customInfo: String
+    expired: String
+    maxExpiredTime: Long
+    expiredTime: Long
+    insertTime: Long
+}
+
+input ShareAuthCodeInput{
+    oid: String
+    compOid:String
+    userOid: String
+    userId: String
+    clientOid: String
+    clientId: String
+    sid: String
+    queryString: String
+    customInfo: String
+    expired: String
+    maxExpiredTime: Long
+    expiredTime: Long
+    insertTime: Long
+}
+
+type ShareAuthCodeResult {
+    list: [ShareAuthCode]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type ShareAuthCodeQuery {
+    get(oid: String!): ShareAuthCode
+    list(searchParam: SearchParam): [ShareAuthCode]
+    listWithPage(searchParam: SearchParam): ShareAuthCodeResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type ShareAuthCodeMutation {
+    add(input: ShareAuthCodeInput): ShareAuthCode
+    edit(input: ShareAuthCodeInput): ShareAuthCode
+    remove(oid: String!): ShareAuthCode
+}
+
+extend type Query {
+    shareAuthCode: ShareAuthCodeQuery
+}
+
+extend type Mutation {
+    shareAuthCode: ShareAuthCodeMutation
+}

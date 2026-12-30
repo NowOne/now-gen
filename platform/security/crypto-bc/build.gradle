@@ -1,0 +1,29 @@
+dependencies {
+    implementation "org.bouncycastle:bcprov-jdk18on:${bouncycastleVersion}"
+
+    api project(':now-cm-cmm')
+    api project(':now-cm-crypto')
+
+    testImplementation project(':now-cm-web-http-client')
+}
+
+// 기본 검사에서는 명시적 클래스 파일 제외로 외부 통신 경로를 차단한다.
+tasks.named('test', Test) {
+    exclude '**/MsgCryptoSsoManualIntegrationTest*.class'
+}
+
+// check/build에는 연결하지 않는다. 태스크 선택과 환경 동의가 모두 필요하다.
+tasks.register('manualSsoIntegrationTest', Test) {
+    description = '별도 승인된 환경에서만 실행하는 수동 SSO 통합 검사'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    include '**/MsgCryptoSsoManualIntegrationTest.class'
+    outputs.upToDateWhen { false }
+    doFirst {
+        if (System.getenv('NOW_CRYPTO_SSO_OPT_IN') != 'true') {
+            throw new GradleException('수동 SSO 검사에는 명시적 환경 동의가 필요합니다.')
+        }
+    }
+}

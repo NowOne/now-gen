@@ -1,0 +1,53 @@
+# ==========================================
+# 도메인: HrGroupMeta
+# 설명: HrGroupMeta
+# ==========================================
+type HrGroupMeta{
+    oid: ID!
+    groupOid: String
+    metaType: String
+    metaValue: String
+    metaName: String
+    itemStatus: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input HrGroupMetaInput{
+    oid: String
+    groupOid: String
+    metaType: String
+    metaValue: String
+    metaName: String
+    itemStatus: String
+}
+
+type HrGroupMetaResult {
+    list: [HrGroupMeta]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type HrGroupMetaQuery {
+    get(oid: String!): HrGroupMeta
+    list(searchParam: SearchParam): [HrGroupMeta]
+    listWithPage(searchParam: SearchParam): HrGroupMetaResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type HrGroupMetaMutation {
+    add(input: HrGroupMetaInput): HrGroupMeta
+    edit(input: HrGroupMetaInput): HrGroupMeta
+    remove(oid: String!): HrGroupMeta
+}
+
+extend type Query {
+    hrGroupMeta: HrGroupMetaQuery
+}
+
+extend type Mutation {
+    hrGroupMeta: HrGroupMetaMutation
+}

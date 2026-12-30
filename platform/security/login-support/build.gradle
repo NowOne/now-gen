@@ -1,0 +1,4 @@
+dependencies {
+    api project(":now-cm-action")
+    api project(":now-cm-cmm")
+}

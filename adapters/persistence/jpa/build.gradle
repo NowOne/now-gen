@@ -1,0 +1,20 @@
+dependencies {
+    // 공개 시그니처로 노출되는 외부 타입은 소비자의 컴파일 클래스패스에 포함한다(compileOnlyApi).
+    // 런타임에는 포함되지 않으므로 소비자와 실행 환경이 직접 제공해야 한다.
+    compileOnlyApi "org.springframework.data:spring-data-jpa:${springDataJpaVersion}"
+    compileOnlyApi "jakarta.persistence:jakarta.persistence-api:${jakartaPersistenceApiVersion}"
+
+    // jakarta.validation-api 는 엔티티 필드 애노테이션(@NotNull, @Size)으로 런타임 참조되므로 implementation 유지
+    implementation "jakarta.validation:jakarta.validation-api:${jakartaValidationApiVersion}"
+    implementation "org.modelmapper:modelmapper:${modelmapperVersion}"
+    implementation "net.openhft:zero-allocation-hashing:${zahVersion}"
+
+    api project(':now-cm-data')
+
+    api project(':now-cm-repository')
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    testImplementation 'org.springframework.boot:spring-boot-starter-validation'
+    testRuntimeOnly 'com.h2database:h2'
+}

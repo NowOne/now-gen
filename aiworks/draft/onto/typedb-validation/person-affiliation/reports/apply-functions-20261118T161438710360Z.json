@@ -1,0 +1,279 @@
+{
+  "operation": "apply-functions",
+  "url": "http://localhost:8000",
+  "database": "test_db",
+  "status": "passed",
+  "writesPerformed": true,
+  "sourceSha256": {
+    "typedb_http.py": "84df3233ee7bf807de4d5f041491f2f67dccb31ed31faa33ca2c63a16f79ccf0",
+    "validate.py": "178877e8e3c497596c2eb3edc3a14a46f598bbeeaee85e603d63193c3b4ebd82",
+    "test_validation.py": "099eb2c3649eaa2a819c9cbcc855aefe684990846141726f1edba51996cb7348",
+    "README.md": "92ee17e77a84ab95a1b04d695992caaccf5993e1538ee94b2b1f90a9bdef9e02",
+    ".gitignore": "c85e8d8700e3c0c746369b52b54f65ff7a706a8d27a515e693be1e2d93670d1c",
+    "schema.tql": "b634064cb87cd7935f28ef08965427bbcbb6843a90630c20a1f634b82157feb6",
+    "functions.tql": "6aaa8a6b4d63073e77c02c1ea559bd3cb0c0540b9e04fd75f934b8cee8ba8e41",
+    "fixture.tql": "3f5e6064f7b974335f5aa273900f7b4177505e009769e300add2b33acd67abed",
+    "queries.json": "7564509ddf9bca3ec342012c3ae78bc97d4f1817788198e317ea8246e9e27497"
+  },
+  "version": {
+    "distribution": "TypeDB CE",
+    "version": "3.15.0"
+  },
+  "undefined": [
+    "active-advisories",
+    "active-affiliations",
+    "active-descendants",
+    "active-employment-memberships",
+    "active-employments",
+    "active-group-descendants",
+    "active-group-edges",
+    "active-memberships",
+    "deny-candidates",
+    "group-children",
+    "live-principals",
+    "live-relations",
+    "live-resources",
+    "organization-children",
+    "organization-edges",
+    "organization-reachable",
+    "raw-organization-edges",
+    "read-candidates",
+    "read-policies",
+    "read-policy-include-descendants",
+    "resource-children",
+    "resource-descendants",
+    "resource-edges",
+    "resource-reachable",
+    "resource-responsibilities",
+    "workforce-users"
+  ],
+  "defined": [
+    "active-advisories",
+    "active-affiliations",
+    "active-descendants",
+    "active-employment-memberships",
+    "active-employments",
+    "active-group-descendants",
+    "active-group-edges",
+    "active-memberships",
+    "deny-candidates",
+    "group-children",
+    "live-principals",
+    "live-relations",
+    "live-resources",
+    "organization-children",
+    "organization-edges",
+    "organization-reachable",
+    "raw-organization-edges",
+    "read-candidates",
+    "read-policies",
+    "read-policy-include-descendants",
+    "resource-children",
+    "resource-descendants",
+    "resource-descendants-of",
+    "resource-edges",
+    "resource-reachable",
+    "resource-responsibilities",
+    "workforce-users"
+  ],
+  "sourceBundleSha256": "1e345f23d4363322f55b1d0238af5ffcc7455316071306bed79662d626c40a7d",
+  "existingFunctions": [
+    "active-advisories",
+    "active-affiliations",
+    "active-descendants",
+    "active-employment-memberships",
+    "active-employments",
+    "active-group-descendants",
+    "active-group-edges",
+    "active-memberships",
+    "deny-candidates",
+    "group-children",
+    "live-principals",
+    "live-relations",
+    "live-resources",
+    "organization-children",
+    "organization-edges",
+    "organization-reachable",
+    "raw-organization-edges",
+    "read-candidates",
+    "read-policies",
+    "read-policy-include-descendants",
+    "resource-children",
+    "resource-descendants",
+    "resource-edges",
+    "resource-reachable",
+    "resource-responsibilities",
+    "workforce-users"
+  ],
+  "declaredFunctions": [
+    "active-advisories",
+    "active-affiliations",
+    "active-descendants",
+    "active-employment-memberships",
+    "active-employments",
+    "active-group-descendants",
+    "active-group-edges",
+    "active-memberships",
+    "deny-candidates",
+    "group-children",
+    "live-principals",
+    "live-relations",
+    "live-resources",
+    "organization-children",
+    "organization-edges",
+    "organization-reachable",
+    "raw-organization-edges",
+    "read-candidates",
+    "read-policies",
+    "read-policy-include-descendants",
+    "resource-children",
+    "resource-descendants",
+    "resource-descendants-of",
+    "resource-edges",
+    "resource-reachable",
+    "resource-responsibilities",
+    "workforce-users"
+  ],
+  "transactions": [
+    {
+      "transactionId": "f663ca4a-5c3f-4638-a598-976c41fb2dfd",
+      "type": "schema",
+      "closed": true,
+      "committed": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    }
+  ]
+}

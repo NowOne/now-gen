@@ -1,0 +1,18 @@
+dependencies {
+    api project(":now-cm-cache")
+    api project(":now-hr-api")
+    api project(":now-cm-crypto")
+
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-tx:${springVersion}"
+    implementation project(":now-cm-validator")
+    implementation project(":now-share-api")
+    implementation "com.google.code.gson:gson:${gsonVersion}"
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    testImplementation project(":now-hr-persistence-jpa")
+    testImplementation "org.modelmapper:modelmapper:${modelmapperVersion}"
+
+    testRuntimeOnly 'com.h2database:h2'
+}

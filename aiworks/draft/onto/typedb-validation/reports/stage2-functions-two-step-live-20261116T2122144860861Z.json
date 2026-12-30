@@ -1,0 +1,2174 @@
+{
+  "stage": 2,
+  "issue": 117,
+  "database": "kf_s1_20261116_r01",
+  "passed": true,
+  "committed": true,
+  "exitCode": 0,
+  "checks": [
+    {
+      "phase": "query-level-basic",
+      "label": "V01/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 51
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V01/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "40A73B736124B5576960AFA796E3D914F58884078867ED8AF54CA75A87D1E716",
+      "expected": [
+        {
+          "responsibility": "R1",
+          "responsibleOrganization": "O2",
+          "memberOrganization": "O2",
+          "application": "AP1",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "membership": "M1",
+          "user": "U1"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP1",
+          "memberOrganization": "O2",
+          "membership": "M1",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "responsibility": "R1",
+          "responsibleOrganization": "O2",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4872
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V01/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "A644A601F5ECA8A9457C646ECA27564327917EB8F3AEE13FE66CDA451FCC6C19",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 16
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V02/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V02/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "F34F5B939AC57A9CEF829758C456E8BDD1281D2CF83C511865E2C884B33A4CBD",
+      "expected": [
+        {
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "memberOrganization": "O2",
+          "application": "AP2",
+          "path": "H1",
+          "policy": "P-DESC-v1",
+          "membership": "M1",
+          "user": "U1"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O2",
+          "membership": "M1",
+          "path": "H1",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 5056
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V02/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "C62C0D44005A8E08ECF1D29DEDC554EC99E71C4CE8CEE534534BBBAD10F57277",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V06/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A2\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "0774F707AC9480EAD79BDF057CED04AD6914F856DE171C137A019034555A8A50",
+      "expected": [
+        {
+          "user": "U2",
+          "link": "L2"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L2",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V06/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "030781E01A2F0B64CF0C249097712AE91C7B4672F67008AB1C6A771A36E19094",
+      "expected": [
+        {
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "memberOrganization": "O1",
+          "application": "AP2",
+          "path": "",
+          "policy": "P-DESC-v1",
+          "membership": "M3",
+          "user": "U2"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O1",
+          "membership": "M3",
+          "path": "",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 6138
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "V06/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "25771DB9EC3E0D32053012CFDEE9F4FAD0BCC3285A54561F9044BC0F7F8114CE",
+      "expected": [
+        {
+          "denial": "B1"
+        }
+      ],
+      "actual": [
+        {
+          "denial": "B1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "G1",
+      "template": "management-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "9907183B1CF4557AD6B04DA81AC01E0EBB0E9AD07DA03E4F06E07F79FAD682ED",
+      "expected": [
+        {
+          "management": "G1"
+        }
+      ],
+      "actual": [
+        {
+          "management": "G1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 10
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "G1-outside-document",
+      "template": "management-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "4480ED17C8AC6B0D3B3ABD97303E56A183F888A18DF21ED7481D3943198B5594",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-basic",
+      "label": "G1-outside-user",
+      "template": "management-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "57B405EEB19850945F18233E07BCBE3AD90D337ECED60453C75B8321CAD9C070",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V01/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V01/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "40A73B736124B5576960AFA796E3D914F58884078867ED8AF54CA75A87D1E716",
+      "expected": [
+        {
+          "responsibility": "R1",
+          "responsibleOrganization": "O2",
+          "memberOrganization": "O2",
+          "application": "AP1",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "membership": "M1",
+          "user": "U1"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP1",
+          "memberOrganization": "O2",
+          "membership": "M1",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "responsibility": "R1",
+          "responsibleOrganization": "O2",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4163
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V01/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "A644A601F5ECA8A9457C646ECA27564327917EB8F3AEE13FE66CDA451FCC6C19",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V02/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V02/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "F34F5B939AC57A9CEF829758C456E8BDD1281D2CF83C511865E2C884B33A4CBD",
+      "expected": [
+        {
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "memberOrganization": "O2",
+          "application": "AP2",
+          "path": "H1",
+          "policy": "P-DESC-v1",
+          "membership": "M1",
+          "user": "U1"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O2",
+          "membership": "M1",
+          "path": "H1",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4226
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V02/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "C62C0D44005A8E08ECF1D29DEDC554EC99E71C4CE8CEE534534BBBAD10F57277",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V03/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V03/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D6\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "B3B15273DD12D1081B33B45191C4E40816312BBD8D63ACC3970F80AC97A78CB9",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 3641
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V03/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D6\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "7CD40D0BD29C87C4EDA0FED28FADC71E3CCE7AC87CDEA16E409F8CEA3DCA3414",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V04/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A2\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "0774F707AC9480EAD79BDF057CED04AD6914F856DE171C137A019034555A8A50",
+      "expected": [
+        {
+          "user": "U2",
+          "link": "L2"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L2",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V04/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D6\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "2DA309EA63E8D1E9DAD942234088E37BC1EE1437CB761E2DDEEAF0034E5C14A4",
+      "expected": [
+        {
+          "responsibility": "R6",
+          "responsibleOrganization": "O1",
+          "memberOrganization": "O1",
+          "application": "AP6",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "membership": "M3",
+          "user": "U2"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP6",
+          "memberOrganization": "O1",
+          "membership": "M3",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "responsibility": "R6",
+          "responsibleOrganization": "O1",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 5657
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V04/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D6\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "1CFEBB38F3DEC941140C6029F298889C88804FA7CFE80B2568C2655FF8037448",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V05/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A2\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "0774F707AC9480EAD79BDF057CED04AD6914F856DE171C137A019034555A8A50",
+      "expected": [
+        {
+          "user": "U2",
+          "link": "L2"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L2",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V05/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D3\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "1937352815AB3CD9E6B92C232CCAAD012F1111F5D1F4E3ED796CF0064AD2E6F1",
+      "expected": [
+        {
+          "responsibility": "R4",
+          "responsibleOrganization": "O3",
+          "memberOrganization": "O3",
+          "application": "AP3",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "membership": "M2",
+          "user": "U2"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP3",
+          "memberOrganization": "O3",
+          "membership": "M2",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "responsibility": "R4",
+          "responsibleOrganization": "O3",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 11107
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V05/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D3\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "567DF330BDFC7AE720103BE9E8A101E2B706BF3C17B5010383963594BDE58444",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V06/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A2\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "0774F707AC9480EAD79BDF057CED04AD6914F856DE171C137A019034555A8A50",
+      "expected": [
+        {
+          "user": "U2",
+          "link": "L2"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L2",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V06/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "030781E01A2F0B64CF0C249097712AE91C7B4672F67008AB1C6A771A36E19094",
+      "expected": [
+        {
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "memberOrganization": "O1",
+          "application": "AP2",
+          "path": "",
+          "policy": "P-DESC-v1",
+          "membership": "M3",
+          "user": "U2"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O1",
+          "membership": "M3",
+          "path": "",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 6581
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V06/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "25771DB9EC3E0D32053012CFDEE9F4FAD0BCC3285A54561F9044BC0F7F8114CE",
+      "expected": [
+        {
+          "denial": "B1"
+        }
+      ],
+      "actual": [
+        {
+          "denial": "B1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V07/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A3\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "B46D65A368DC9560FC84E761C1238EA9C11964462B3B2B29C150239247FF55FB",
+      "expected": [
+        {
+          "user": "U3",
+          "link": "L3"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L3",
+          "user": "U3"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V07/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D1\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "1B1E7914478C7D54FCD11BA30339C7F3737CD1533DBEA7BA7E95878BA9DF82CC",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 3712
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V07/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "38E11D09F6F393C32C2F1D785BE9512DC0DACF13630D6BDEB12A11471480E1BC",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 7
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V08/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A4\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "6273C559F367C17C81CB57991240B3E0FB90DF8FF8527C2F28734D4C64D09255",
+      "expected": [
+        {
+          "user": "U4",
+          "link": "L4"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L4",
+          "user": "U4"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V08/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U4\"; $d isa document, has object-id \"D1\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "154B3CC979EC3B95486A98FE3A5BBC6D6861C232CBF46A49DF899FB21FAEE507",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 1912
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V08/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U4\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "9DEB8A6301B1EEFDB32218BEFC8B8E7A8184A7E1708F498476DB2EC8FFCBF853",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V09/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A5\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "F9B853A4C6124E780DE3C4201036EAA35867336BA64313B58A0F232EFD528344",
+      "expected": [
+        {
+          "user": "U5",
+          "link": "L5"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L5",
+          "user": "U5"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V09/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U5\"; $d isa document, has object-id \"D1\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "76DBF501A6A844F833142370E01E478698944F77BA1BFF10AAC1E8495D8513AC",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 4565
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V09/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U5\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "7E1020EB493DA9628418DE48E14B7DB59D4867247C457DA97DF500EF58230410",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V10/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A6\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DCB173055E9094948447F4253403851F483F0338456D9C70B07D039A61FA9E7B",
+      "expected": [
+        {
+          "user": "U6",
+          "link": "L6"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L6",
+          "user": "U6"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V10/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U6\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "DD74106829EC9F91B08C5384C79DACB9DAFD18AEF68DD49B195A2F2E54012D61",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 3747
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V10/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U6\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "7307C65DB2BDDA4228FA0D217AD30664D47CD4FB4720DF6EA7AD1160467E555C",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V11/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V11/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D4\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "D94818B39C8BD3B3A4E74AE15150739F6338C8F0F1DCCBFEBF36CCBA3432EFAC",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 154
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V11/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D4\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "3A9AFD6594EE20FD4A641C06F5A8E3F1F8CE80E530C628D4E6B8BAC51732559C",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V12/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V12/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D5\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "759E1D0136059B35E422C2145A6E2B91EC2FB636CC70198D7D693A40CBAEBF52",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 1177
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V12/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D5\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "126D83CC17193C78809023EC597B50E38F013854EBC751F160E6F78F5B305A0B",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V13/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "DBA294B9698915DE404F9A1E11A754C2ED6D365D79CF0043BAC5A2D4B37F4C73",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V13/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $action = \"WRITE\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "1BEF2459465FC6ED6DC85BAB288940833570659DAB2DB4A7445686E3997F1A8F",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 6
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V13/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "A644A601F5ECA8A9457C646ECA27564327917EB8F3AEE13FE66CDA451FCC6C19",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V14/identity",
+      "template": "resolve-account",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A3\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "B46D65A368DC9560FC84E761C1238EA9C11964462B3B2B29C150239247FF55FB",
+      "expected": [
+        {
+          "user": "U3",
+          "link": "L3"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L3",
+          "user": "U3"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V14/candidate",
+      "template": "read-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\nwith fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\nwith fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\nwith fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\nwith fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "C83007FFA2B900707C2F7A006214AFB8875A665751B1A00239792F911DEE3313",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 3758
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "V14/denial",
+      "template": "active-read-denials",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "99F7A3A432965A57BB32959DD504DB8B7480E941C408402AF7C5B1ECDBF68875",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "G1",
+      "template": "management-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "9907183B1CF4557AD6B04DA81AC01E0EBB0E9AD07DA03E4F06E07F79FAD682ED",
+      "expected": [
+        {
+          "management": "G1"
+        }
+      ],
+      "actual": [
+        {
+          "management": "G1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "G1-outside-document",
+      "template": "management-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\nmatch $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "4480ED17C8AC6B0D3B3ABD97303E56A183F888A18DF21ED7481D3943198B5594",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "query-level-focused",
+      "label": "G1-outside-user",
+      "template": "management-candidates",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "query": "with fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\nmatch $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "57B405EEB19850945F18233E07BCBE3AD90D337ECED60453C75B8321CAD9C070",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V01/identity",
+      "template": "resolve-account",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "E1B343BA6E10E04CB5FF36D8D214B8F510CF1D2D31326CD500B22DEBBF094130",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 17
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V01/candidate",
+      "template": "read-candidates",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "036435743EA3F06D86CD38CCFD57B074F0E65342646E79B533B9D61AE0040499",
+      "expected": [
+        {
+          "responsibility": "R1",
+          "responsibleOrganization": "O2",
+          "memberOrganization": "O2",
+          "application": "AP1",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "membership": "M1",
+          "user": "U1"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP1",
+          "memberOrganization": "O2",
+          "membership": "M1",
+          "path": "",
+          "policy": "P-DIRECT-v1",
+          "responsibility": "R1",
+          "responsibleOrganization": "O2",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4320
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V01/denial",
+      "template": "active-read-denials",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "B2D0109D83C6DB5FB4A6B0DF5021855D17E7D6B7157E881F900829DEA9FC17A8",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 22
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V02/identity",
+      "template": "resolve-account",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match let $id = \"A1\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "E1B343BA6E10E04CB5FF36D8D214B8F510CF1D2D31326CD500B22DEBBF094130",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V02/candidate",
+      "template": "read-candidates",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "1867F09B866865A537195CD30D12BFF869437B1AB5075D8F83B8B33BE5468C79",
+      "expected": [
+        {
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "memberOrganization": "O2",
+          "application": "AP2",
+          "path": "H1",
+          "policy": "P-DESC-v1",
+          "membership": "M1",
+          "user": "U1"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O2",
+          "membership": "M1",
+          "path": "H1",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 4323
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V02/denial",
+      "template": "active-read-denials",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "60859B08A15B66CEC22951E46B0A45AE59238553EB46512C57971DA5EE4CE5E1",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V06/identity",
+      "template": "resolve-account",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match let $id = \"A2\"; let $t = 2026-11-16T00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "AFD8D3BB7D6D0677A39D6688A81F33C707D4C44685DD2D25EB4D298346D52E0B",
+      "expected": [
+        {
+          "user": "U2",
+          "link": "L2"
+        }
+      ],
+      "actual": [
+        {
+          "link": "L2",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V06/candidate",
+      "template": "read-candidates",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $action = \"READ\"; $action == \"READ\"; let $t = 2026-11-16T00:00:00; let $p, $ap, $r, $m, $responsible, $member, $path in read-candidates($u, $d, $t); $u has object-id $uid; $p has object-id $pid; $ap has fact-id $apid; $r has fact-id $rid; $m has fact-id $mid; $responsible has object-id $roid; $member has object-id $moid; fetch { \"user\": $uid, \"policy\": $pid, \"application\": $apid, \"responsibility\": $rid, \"membership\": $mid, \"responsibleOrganization\": $roid, \"memberOrganization\": $moid, \"path\": $path };",
+      "querySha256": "AA210384DA5FEF9AABFC055A10183E92BC2AAB77073B30F81925A740E97C279A",
+      "expected": [
+        {
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "memberOrganization": "O1",
+          "application": "AP2",
+          "path": "",
+          "policy": "P-DESC-v1",
+          "membership": "M3",
+          "user": "U2"
+        }
+      ],
+      "actual": [
+        {
+          "application": "AP2",
+          "memberOrganization": "O1",
+          "membership": "M3",
+          "path": "",
+          "policy": "P-DESC-v1",
+          "responsibility": "R2",
+          "responsibleOrganization": "O1",
+          "user": "U2"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 6077
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "V06/denial",
+      "template": "active-read-denials",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U2\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $b in active-read-denials($u, $d, $t); $b has fact-id $bid; fetch { \"denial\": $bid };",
+      "querySha256": "3C7DCC359404853B932D0714B258BC29B9481A373653870A9B075A694A648846",
+      "expected": [
+        {
+          "denial": "B1"
+        }
+      ],
+      "actual": [
+        {
+          "denial": "B1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 3
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "G1",
+      "template": "management-candidates",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D2\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "DC4F6AE46ABB6659123875C89901BA7D48407A9673A34D1517B3E46E92CC5A38",
+      "expected": [
+        {
+          "management": "G1"
+        }
+      ],
+      "actual": [
+        {
+          "management": "G1"
+        }
+      ],
+      "passed": true,
+      "elapsedMilliseconds": 9
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "G1-outside-document",
+      "template": "management-candidates",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U3\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "1395F1A1730BAA15431C1248585D8527616521A59B1129092F006FD991399A89",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 1
+    },
+    {
+      "phase": "persisted-basic",
+      "label": "G1-outside-user",
+      "template": "management-candidates",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "query": "match $u isa workforce-user, has object-id \"U1\"; $d isa document, has object-id \"D1\"; let $t = 2026-11-16T00:00:00; let $g in management-candidates($u, $d, $t); $g has fact-id $gid; fetch { \"management\": $gid };",
+      "querySha256": "40C89EA9649CE9296AAD188FFF2C4CCE1EBC7879B4C42CB0B2A9D7CAC954A5D1",
+      "expected": [],
+      "actual": [],
+      "passed": true,
+      "elapsedMilliseconds": 2
+    }
+  ],
+  "witnesses": [
+    {
+      "user": "U1",
+      "case": "V01",
+      "link": "L1",
+      "phase": "query-level-basic",
+      "candidate": {
+        "application": "AP1",
+        "memberOrganization": "O2",
+        "membership": "M1",
+        "path": "",
+        "policy": "P-DIRECT-v1",
+        "responsibility": "R1",
+        "responsibleOrganization": "O2",
+        "user": "U1"
+      },
+      "account": "A1",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U1",
+      "case": "V02",
+      "link": "L1",
+      "phase": "query-level-basic",
+      "candidate": {
+        "application": "AP2",
+        "memberOrganization": "O2",
+        "membership": "M1",
+        "path": "H1",
+        "policy": "P-DESC-v1",
+        "responsibility": "R2",
+        "responsibleOrganization": "O1",
+        "user": "U1"
+      },
+      "account": "A1",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U2",
+      "case": "V06",
+      "link": "L2",
+      "phase": "query-level-basic",
+      "candidate": {
+        "application": "AP2",
+        "memberOrganization": "O1",
+        "membership": "M3",
+        "path": "",
+        "policy": "P-DESC-v1",
+        "responsibility": "R2",
+        "responsibleOrganization": "O1",
+        "user": "U2"
+      },
+      "account": "A2",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U1",
+      "case": "V01",
+      "link": "L1",
+      "phase": "query-level-focused",
+      "candidate": {
+        "application": "AP1",
+        "memberOrganization": "O2",
+        "membership": "M1",
+        "path": "",
+        "policy": "P-DIRECT-v1",
+        "responsibility": "R1",
+        "responsibleOrganization": "O2",
+        "user": "U1"
+      },
+      "account": "A1",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U1",
+      "case": "V02",
+      "link": "L1",
+      "phase": "query-level-focused",
+      "candidate": {
+        "application": "AP2",
+        "memberOrganization": "O2",
+        "membership": "M1",
+        "path": "H1",
+        "policy": "P-DESC-v1",
+        "responsibility": "R2",
+        "responsibleOrganization": "O1",
+        "user": "U1"
+      },
+      "account": "A1",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U2",
+      "case": "V04",
+      "link": "L2",
+      "phase": "query-level-focused",
+      "candidate": {
+        "application": "AP6",
+        "memberOrganization": "O1",
+        "membership": "M3",
+        "path": "",
+        "policy": "P-DIRECT-v1",
+        "responsibility": "R6",
+        "responsibleOrganization": "O1",
+        "user": "U2"
+      },
+      "account": "A2",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U2",
+      "case": "V05",
+      "link": "L2",
+      "phase": "query-level-focused",
+      "candidate": {
+        "application": "AP3",
+        "memberOrganization": "O3",
+        "membership": "M2",
+        "path": "",
+        "policy": "P-DIRECT-v1",
+        "responsibility": "R4",
+        "responsibleOrganization": "O3",
+        "user": "U2"
+      },
+      "account": "A2",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U2",
+      "case": "V06",
+      "link": "L2",
+      "phase": "query-level-focused",
+      "candidate": {
+        "application": "AP2",
+        "memberOrganization": "O1",
+        "membership": "M3",
+        "path": "",
+        "policy": "P-DESC-v1",
+        "responsibility": "R2",
+        "responsibleOrganization": "O1",
+        "user": "U2"
+      },
+      "account": "A2",
+      "transaction": "708ff88e-bf45-4bee-9600-95e89a1461f9"
+    },
+    {
+      "user": "U1",
+      "case": "V01",
+      "link": "L1",
+      "phase": "persisted-basic",
+      "candidate": {
+        "application": "AP1",
+        "memberOrganization": "O2",
+        "membership": "M1",
+        "path": "",
+        "policy": "P-DIRECT-v1",
+        "responsibility": "R1",
+        "responsibleOrganization": "O2",
+        "user": "U1"
+      },
+      "account": "A1",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3"
+    },
+    {
+      "user": "U1",
+      "case": "V02",
+      "link": "L1",
+      "phase": "persisted-basic",
+      "candidate": {
+        "application": "AP2",
+        "memberOrganization": "O2",
+        "membership": "M1",
+        "path": "H1",
+        "policy": "P-DESC-v1",
+        "responsibility": "R2",
+        "responsibleOrganization": "O1",
+        "user": "U1"
+      },
+      "account": "A1",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3"
+    },
+    {
+      "user": "U2",
+      "case": "V06",
+      "link": "L2",
+      "phase": "persisted-basic",
+      "candidate": {
+        "application": "AP2",
+        "memberOrganization": "O1",
+        "membership": "M3",
+        "path": "",
+        "policy": "P-DESC-v1",
+        "responsibility": "R2",
+        "responsibleOrganization": "O1",
+        "user": "U2"
+      },
+      "account": "A2",
+      "transaction": "bf8a3111-d659-4a99-b498-d4e2142463e3"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "708ff88e-bf45-4bee-9600-95e89a1461f9",
+      "closed": true,
+      "type": "read",
+      "phase": "query-level-basic",
+      "closeAttempted": true
+    },
+    {
+      "id": "086b2155-01d5-4979-8a68-0bae3b9cc420",
+      "closed": true,
+      "phase": "persist-nine-functions",
+      "committed": true,
+      "closeAttempted": true,
+      "type": "schema"
+    },
+    {
+      "id": "bf8a3111-d659-4a99-b498-d4e2142463e3",
+      "closed": true,
+      "type": "read",
+      "phase": "persisted-basic",
+      "closeAttempted": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/708ff88e-bf45-4bee-9600-95e89a1461f9/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/086b2155-01d5-4979-8a68-0bae3b9cc420/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/086b2155-01d5-4979-8a68-0bae3b9cc420/commit",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/086b2155-01d5-4979-8a68-0bae3b9cc420/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases/kf_s1_20261116_r01/schema",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/query",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/bf8a3111-d659-4a99-b498-d4e2142463e3/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    }
+  ],
+  "hashes": {
+    "schema.tql": "6C2E6289A3D53CAC18C02EECF52868237673427B2AFA59829C26DD2BBE463D53",
+    "functions.tql": "3BD74572313C4B99C278171D41208CD6483D813DC4BC958DBD21E0FE498921ED",
+    "TypeDbClient.ps1": "34F8AFEFA3043991898232235A199700DB6DB776C929E4E62E435926E93B2CD8",
+    "queries.json": "5E567AA586C39EB88D46564E080ECA6A64689FE40246913CF65512746DEA03D9",
+    "fixture-s1.tql": "314A7FBDDCA1EE2E392B3AAF240A891FBFEF30DDDFFFBD1A7F3F24DBF3454F34"
+  },
+  "commandTemplate": "Offline DateKind String+UTC/escaping regression; verify current owned PID/start/path/listeners; connect; one query-level READ transaction: basic V01/V02/V06 and G1/outside, then V01..V14 raw evidence/denials; define nine functions and commit only after all PASS; GET normalized schema; new persisted READ transaction basic same outputs; finally close every transaction and save actual queries/hash/rows/audit.",
+  "offlineRenderer": {
+    "placeholdersRemaining": 0,
+    "dateKind": "String",
+    "exactTime": "2026-11-16T00:00:00",
+    "passed": true,
+    "escapedStrings": true
+  },
+  "ownership": {
+    "pid": 21248,
+    "startedUtc": "2026-11-16T21:08:59.6497165Z",
+    "verified": true
+  },
+  "persistedFunctionNames": [
+    "active-descendants",
+    "active-memberships",
+    "active-read-denials",
+    "descendant-paths",
+    "management-candidates",
+    "read-candidates",
+    "read-policies",
+    "resolve-account",
+    "valid-organizations"
+  ],
+  "finishedUtc": "2026-11-16T21:23:42.7432282Z",
+  "schemaDefinitionQuery": "# #117/m100 Stage 2: UTC datetime 입력, [시작, 종료) 및 종료 부재.\n# 고정 비순환 가상 조직 그래프 전용이다. 문자열이 증가하는 재귀는 순환 종료를 보장하지 않는다.\n# 경로 문자열은 상위→하위 순서 H fact-id를 |로 연결한다. 직접 소속은 빈 문자열이다.\n# 이 함수들은 원시 후보만 반환하며 평가 완전성·최종 ALLOW를 추정하지 않는다.\ndefine\nfun valid-organizations($t: datetime) -> { organization }:\nmatch\n    $o isa organization, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $o has valid-until $absent-end; }; } or { $o has valid-until $e; $t < $e; };\nreturn { $o };\n\nfun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\n\nfun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:\nmatch\n    $ap isa policy-application, links (policy: $p, document: $d), has active true, has valid-from $s;\n    $p has action \"READ\", has include-descendants $desc-attribute;\n    let $desc = $desc-attribute;\n    $s <= $t;\n    { not { $ap has valid-until $absent-end; }; } or { $ap has valid-until $e; $t < $e; };\nreturn { $p, $ap, $desc };\n\nfun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:\nmatch\n    $u has active true;\n    let $o in valid-organizations($t);\n    $m isa organization-membership, links (user: $u, organization: $o), has active true, has valid-from $s, has membership-kind $kind-attribute;\n    let $kind = $kind-attribute;\n    { $kind == \"representative\"; } or { $kind == \"general\"; };\n    $s <= $t;\n    { not { $m has valid-until $absent-end; }; } or { $m has valid-until $e; $t < $e; };\nreturn { $o, $m, $kind };\n\n# 도달 조직과 하나의 연결된 전체 경로를 같은 튜플로 유지한다.\n# 복수 유효 경로는 각 튜플로 반환하며 서로 다른 가지의 H를 합치지 않는다.\nfun descendant-paths($root: organization, $t: datetime) -> { organization, string }:\nmatch\n    let $valid-root in valid-organizations($t);\n    $root is $valid-root;\n    let $child in valid-organizations($t);\n    $h isa organization-hierarchy, links (parent: $root, child: $child), has fact-id $hid, has active true, has valid-from $s;\n    $s <= $t;\n    { not { $h has valid-until $absent-end; }; } or { $h has valid-until $e; $t < $e; };\n    {\n        $target is $child;\n        let $path = $hid;\n    } or {\n        let $target, $tail in descendant-paths($child, $t);\n        let $path = $hid + \"|\" + $tail;\n    };\nreturn { $target, $path };\n\nfun active-descendants($root: organization, $t: datetime) -> { organization }:\nmatch\n    let $target, $path in descendant-paths($root, $t);\nreturn { $target };\n\nfun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:\nmatch\n    let $p, $ap, $desc in read-policies($d, $t);\n    let $member-org, $m, $kind in active-memberships($u, $t);\n    let $responsible in valid-organizations($t);\n    $r isa document-responsibility, links (organization: $responsible, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $r has valid-until $absent-end; }; } or { $r has valid-until $e; $t < $e; };\n    {\n        $responsible is $member-org;\n        let $path = \"\";\n    } or {\n        $desc == true;\n        let $reached, $desc-path in descendant-paths($responsible, $t);\n        $reached is $member-org;\n        let $path = $desc-path;\n    };\nreturn { $p, $ap, $r, $m, $responsible, $member-org, $path };\n\nfun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:\nmatch\n    $b isa read-denial, links (subject: $u, document: $d), has action \"READ\", has active true, has valid-from $s;\n    $s <= $t;\n    { not { $b has valid-until $absent-end; }; } or { $b has valid-until $e; $t < $e; };\nreturn { $b };\n\n# 해당 문서의 사용자 READ 금지 등록·해제만. 열람·관리자 지정 권한이 아니다.\nfun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:\nmatch\n    $g isa document-management, links (manager: $u, document: $d), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $g has valid-until $absent-end; }; } or { $g has valid-until $e; $t < $e; };\nreturn { $g };\n\n# 계정 연결과 후보 조회는 같은 READ 거래의 별도 쿼리로 실행한다.\n# resolve-account가 반환한 사용자·L이 정확히 한 쌍일 때만 그 사용자를 다음 조회에 전달한다.\n# 요청 행위 READ 검사는 queries.json의 두 번째 DB 쿼리가 수행한다.\n",
+  "schemaDefinitionSha256": "3BD74572313C4B99C278171D41208CD6483D813DC4BC958DBD21E0FE498921ED",
+  "functionSignatures": [
+    "fun valid-organizations($t: datetime) -> { organization }:",
+    "fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:",
+    "fun read-policies($d: document, $t: datetime) -> { policy-version, policy-application, boolean }:",
+    "fun active-memberships($u: workforce-user, $t: datetime) -> { organization, organization-membership, string }:",
+    "fun descendant-paths($root: organization, $t: datetime) -> { organization, string }:",
+    "fun active-descendants($root: organization, $t: datetime) -> { organization }:",
+    "fun read-candidates($u: workforce-user, $d: document, $t: datetime) -> { policy-version, policy-application, document-responsibility, organization-membership, organization, organization, string }:",
+    "fun active-read-denials($u: workforce-user, $d: document, $t: datetime) -> { read-denial }:",
+    "fun management-candidates($u: workforce-user, $d: document, $t: datetime) -> { document-management }:"
+  ],
+  "shellExitCode": 0,
+  "finalDecisionValidated": false,
+  "scope": "V01~V14 원시 후보·금지 및 관리 범위, 두 단계 동일 거래 증거. Stage3 최종24 판단 검증 아님.",
+  "postValidationMetadata": {
+    "file": "queries.json",
+    "change": "검증 이후 productionEvidenceFlow 상태·보고서 경로 및 pending 설명만 갱신. 쿼리 템플릿·함수 본문 변경 없음.",
+    "sha256": "D8A74726BF60314DAA9538E1EB8F37A00A3EB4518D6DD205D2E725F932DBBC7A"
+  }
+}

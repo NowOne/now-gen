@@ -1,0 +1,9 @@
+{
+  "mode": "recovery",
+  "passed": false,
+  "attempts": 0,
+  "sourceHash": "F376C0387342C610407D9A5972789F4FF181091B3CECC67613094FC853517BA8",
+  "previousPid": 16500,
+  "failure": "복구 중단. 자원 보존. 자동 재시도/종료/삭제 없음.",
+  "http": []
+}

@@ -1,0 +1,51 @@
+{
+  "commit": "363012860ede6279bae5b7a5ca9d884518375849",
+  "tree": "clean",
+  "run_id": "89f9b51ca683408c893b9f5f43f5ba24",
+  "counts": {
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 9
+  },
+  "cases": [
+    {
+      "name": "roleList_afterClearAll_shouldCallServiceAgain()",
+      "status": "passed"
+    },
+    {
+      "name": "roleList_cacheHit_shouldNotCallService()",
+      "status": "passed"
+    },
+    {
+      "name": "listRoles_shouldOnlyAccessRoleCache()",
+      "status": "passed"
+    },
+    {
+      "name": "listMenus_shouldAlsoListPerms()",
+      "status": "passed"
+    },
+    {
+      "name": "roleList_afterRemoveSpecificUser_shouldCallServiceForThatUser()",
+      "status": "passed"
+    },
+    {
+      "name": "permList_cacheHit_shouldNotCallService()",
+      "status": "passed"
+    },
+    {
+      "name": "menuList_afterClearAll_shouldCallServiceAgain()",
+      "status": "passed"
+    },
+    {
+      "name": "permList_afterClearAll_shouldCallServiceAgain()",
+      "status": "passed"
+    },
+    {
+      "name": "menuList_cacheHit_shouldNotCallService()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "f52e752be3a733da08c24d4851dbe8dbbf15ded3fe4566fbdaf2e981561248d5"
+}

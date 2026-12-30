@@ -1,0 +1,92 @@
+# ==========================================
+# 도메인: CmsBoard
+# 설명: CmsBoard
+# ==========================================
+
+type CmsBoard{
+	oid: ID!
+    compOid: String
+    boardType: String
+    boardCode: String
+    boardName: String
+    boardSlug: String
+    boardDesc: String
+    parentOid: String
+    sortOrder: Long
+    nodeDepth: Int
+    fullPath: String
+    ownerUserOid: String
+    defaultYn: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input CmsBoardInput{
+	oid: String
+    compOid: String
+    boardType: String
+    boardCode: String
+    boardName: String
+    boardSlug: String
+    boardDesc: String
+    parentOid: String
+    sortOrder: Long
+    nodeDepth: Int
+    fullPath: String
+    ownerUserOid: String
+    defaultYn: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+type CmsBoardResult {
+    list: [CmsBoard]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsBoardQuery {
+    listByParent(parentOid: String): [CmsBoard]
+    listTree(rootOid: String): [CmsBoard]
+    get(oid: String!): CmsBoard
+    list(searchParam: SearchParam): [CmsBoard]
+    listWithPage(searchParam: SearchParam): CmsBoardResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CmsBoardMutation {
+    disable(oid: String!): CmsBoard
+    enable(oid: String!): CmsBoard
+    setDefault(oid: String!): CmsBoard
+    move(oid: String!, parentOid: String): CmsBoard
+    add(input: CmsBoardInput): CmsBoard
+    edit(input: CmsBoardInput): CmsBoard
+    remove(oid: String!): CmsBoard
+    # parentOid 는 nullable 이다. null/빈 값은 루트(부모 없음) 이동을 뜻하며,
+    # move(oid, parentOid) 와 동일하게 서버가 루트로 정규화한다.
+    changeParentOrder(oid: String!, parentOid:String, preOid:String): CmsBoard
+    changeUseYn(oid: String!, useYn:String!): CmsBoard
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsBoard: CmsBoardQuery
+}
+
+extend type Mutation {
+    cmsBoard: CmsBoardMutation
+}

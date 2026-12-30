@@ -1,0 +1,430 @@
+{
+  "now-am": {
+    "roots": [
+      "components/authorization"
+    ],
+    "quick": {
+      ":now-am-application": [
+        "com.nowone.am.inter.impl.DefaultAmAccessCheckerTest",
+        "com.nowone.am.inter.impl.GqlAmAccessCheckerTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceCacheInvalidationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceIntegrationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceMenuCalculationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServicePermCalculationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceRoleCalculationTest"
+      ],
+      ":now-admin-mvc-server": [
+        "com.nowone.web.mvc.spring.config.AmAuthorizationWiringTest"
+      ]
+    },
+    "gate": {
+      ":now-am-graphql": [
+        "com.nowone.am.graphql.controller.AmGraphQLAuthorizationTest",
+        "com.nowone.am.graphql.controller.AmResourceGqlControllerTest"
+      ]
+    },
+    "full": {
+      ":now-am-application": [
+        "com.nowone.am.service.event.AmEntityHashEventListenerTest",
+        "com.nowone.am.service.event.AmPermEventListenerTest",
+        "com.nowone.am.service.event.AmPermHashEventListenerTest",
+        "com.nowone.am.service.event.AmPermSubjectCondEventListenerTest",
+        "com.nowone.am.service.event.AmResourceEventListenerTest",
+        "com.nowone.am.service.event.AmRoleEventListenerTest",
+        "com.nowone.am.service.event.AmRolePermEventListenerTest",
+        "com.nowone.am.service.event.AmRoleSubjectEventListenerTest",
+        "com.nowone.am.service.impl.DefaultAmCacheInvalidationServiceTest",
+        "com.nowone.am.service.impl.DefaultAmEntityHashServiceTest",
+        "com.nowone.am.service.impl.DefaultAmPermHashServiceTest",
+        "com.nowone.am.service.impl.DefaultAmPermServiceTest",
+        "com.nowone.am.service.impl.DefaultAmPermSubjectServiceTest",
+        "com.nowone.am.service.impl.DefaultAmResourceServiceTest",
+        "com.nowone.am.service.impl.DefaultAmRoleSubjectServiceTest"
+      ]
+    },
+    "probe": {
+      "module": ":now-am-application",
+      "test": "com.nowone.am.inter.impl.DefaultAmAccessCheckerTest",
+      "target": "com.nowone.am.inter.impl.DefaultAmAccessChecker"
+    }
+  },
+  "now-hr": {
+    "roots": [
+      "components/organization"
+    ],
+    "quick": {
+      ":now-hr-api": [
+        "com.nowone.hr.cmm.dto.HrUserTest"
+      ],
+      ":now-hr-application": [
+        "com.nowone.hr.inter.impl.DefaultHrGroupInterServiceTest",
+        "com.nowone.hr.inter.impl.DefaultHrUserInfoInterServiceTest"
+      ],
+      ":now-admin-mvc-server": [
+        "com.nowone.web.mvc.spring.config.HrGroupAuditIntegrationTest"
+      ]
+    },
+    "gate": {
+      ":now-hr-graphql": [
+        "com.nowone.hr.graphql.controller.HrGraphqlAssemblyTest",
+        "com.nowone.hr.graphql.service.impl.DefaultHrGroupGqlServiceTest",
+        "com.nowone.hr.graphql.service.impl.DefaultHrGroupUserGqlServiceTest",
+        "com.nowone.hr.graphql.service.impl.DefaultHrUserGqlServiceTest",
+        "com.nowone.hr.graphql.controller.HrGroupMutationGqlControllerTest",
+        "com.nowone.hr.graphql.controller.HrGroupQueryGqlControllerTest",
+        "com.nowone.hr.graphql.controller.HrGroupUserMutationGqlControllerTest",
+        "com.nowone.hr.graphql.controller.HrUserMutationGqlControllerTest",
+        "com.nowone.hr.graphql.controller.HrUserQueryGqlControllerTest"
+      ]
+    },
+    "full": {
+      ":now-hr-application": [
+        "com.nowone.hr.service.event.HrGroupCacheInvalidationTest",
+        "com.nowone.hr.service.event.HrGroupEventListenerTest",
+        "com.nowone.hr.service.event.HrGroupMetaEventListenerTest",
+        "com.nowone.hr.service.event.HrGroupUserEventListenerTest",
+        "com.nowone.hr.service.event.HrGroupUserHistoryRecorderTest",
+        "com.nowone.hr.service.event.HrGroupUserHistoryTest",
+        "com.nowone.hr.service.event.HrUserEventListenerTest",
+        "com.nowone.hr.service.event.HrUserMetaEventListenerTest",
+        "com.nowone.hr.service.event.HrUserRollbackFailureTest",
+        "com.nowone.hr.service.impl.DefaultHrGroupLifecyclePolicyTest",
+        "com.nowone.hr.service.impl.DefaultHrGroupMetaServiceTest",
+        "com.nowone.hr.service.impl.DefaultHrGroupServiceTest",
+        "com.nowone.hr.service.impl.DefaultHrGroupUserServiceTest",
+        "com.nowone.hr.service.impl.DefaultHrUserMetaServiceTest",
+        "com.nowone.hr.service.impl.DefaultHrUserServiceTest",
+        "com.nowone.hr.service.impl.DefaultHrUserStatusServiceTest",
+        "com.nowone.hr.service.impl.HrGroupOrderIntegrationTest",
+        "com.nowone.hr.service.impl.HrGroupPartialEditIntegrationTest",
+        "com.nowone.hr.service.impl.HrGroupUserConcurrencyIntegrationTest",
+        "com.nowone.hr.service.impl.HrGroupUserHistoryIntegrationTest",
+        "com.nowone.hr.service.impl.HrGroupUserPeriodOverlapTest",
+        "com.nowone.hr.service.impl.HrGroupUserQueryIntegrationTest",
+        "com.nowone.hr.service.impl.HrGroupUserSchemaIntegrationTest",
+        "com.nowone.hr.service.impl.HrMetaRemovalIntegrationTest",
+        "com.nowone.hr.service.impl.HrUserLifecycleIntegrationTest",
+        "com.nowone.hr.service.impl.HrUserTransitionPolicyTest",
+        "com.nowone.hr.service.validator.HrUserValidatorTest"
+      ]
+    },
+    "probe": {
+      "module": ":now-hr-application",
+      "test": "com.nowone.hr.service.validator.HrUserValidatorTest",
+      "target": "com.nowone.hr.service.validator.HrUserValidator"
+    }
+  },
+  "now-corp": {
+    "roots": [
+      "components/company"
+    ],
+    "quick": {
+      ":now-corp-application": [
+        "com.nowone.corp.inter.impl.DefaultCorpModelInterServiceTest"
+      ]
+    },
+    "gate": {},
+    "full": {},
+    "probe": {
+      "module": ":now-corp-application",
+      "test": "com.nowone.corp.inter.impl.DefaultCorpModelInterServiceTest",
+      "target": "com.nowone.corp.inter.impl.DefaultCorpModelInterService"
+    }
+  },
+  "now-ct": {
+    "roots": [
+      "components/client"
+    ],
+    "quick": {
+      ":now-ct-application": [
+        "com.nowone.ct.inter.impl.DefaultCtInterServiceTest"
+      ]
+    },
+    "gate": {},
+    "full": {},
+    "probe": {
+      "module": ":now-ct-application",
+      "test": "com.nowone.ct.inter.impl.DefaultCtInterServiceTest",
+      "target": "com.nowone.ct.inter.impl.DefaultCtInterService"
+    }
+  },
+  "now-login": {
+    "roots": [
+      "components/identity"
+    ],
+    "quick": {
+      ":now-login-application": [
+        "com.nowone.login.inter.impl.DefaultLoginUserInterServiceTest"
+      ]
+    },
+    "gate": {
+      ":now-login-application": [
+        "com.nowone.login.service.impl.DefaultLoginAlkServiceTest"
+      ]
+    },
+    "full": {},
+    "probe": {
+      "module": ":now-login-application",
+      "test": "com.nowone.login.inter.impl.DefaultLoginUserInterServiceTest",
+      "target": "com.nowone.login.inter.impl.DefaultLoginUserInterService"
+    }
+  },
+  "now-inter": {
+    "roots": [
+      "adapters/integration"
+    ],
+    "quick": {
+      ":common-impl": [
+        "com.nowone.common.service.impl.DefaultEventHistoryServiceTest",
+        "com.nowone.common.service.impl.DefaultPasswordInterServiceValidationTest",
+        "com.nowone.common.service.impl.DefaultSnsInterServiceTest"
+      ],
+      ":now-admin-mvc-server": [
+        "com.nowone.web.mvc.spring.config.SnsCallbackSecurityTest"
+      ]
+    },
+    "gate": {
+      ":web-common-impl": [
+        "com.nowone.web.http.action.impl.DefaultSnsAuthHttpActionTest",
+        "com.nowone.web.service.impl.PersistHttpParamServiceTest"
+      ]
+    },
+    "full": {},
+    "probe": {
+      "module": ":common-impl",
+      "test": "com.nowone.common.service.impl.DefaultEventHistoryServiceTest",
+      "target": "com.nowone.common.service.impl.DefaultEventHistoryService"
+    }
+  },
+  "now-share": {
+    "roots": [
+      "components/reference"
+    ],
+    "quick": {
+      ":now-share-application": [
+        "com.nowone.share.inter.impl.DefaultShareEventHistoryInterServiceTest",
+        "com.nowone.share.inter.impl.DefaultSharePersistCacheInterServiceTest",
+        "com.nowone.share.inter.impl.ShareCacheTtlDelegationTest",
+        "com.nowone.share.inter.impl.ShareModelCacheReloadTest",
+        "com.nowone.share.inter.impl.SharePersistCacheConsumeDelegationTest",
+        "com.nowone.share.inter.impl.ShareSolidCacheJsonContractTest",
+        "com.nowone.share.inter.impl.ShareSolidCacheLoggingTest"
+      ]
+    },
+    "gate": {
+      ":now-share-graphql": [
+        "com.nowone.share.graphql.service.impl.DefaultShareDbCacheGqlServiceTest",
+        "com.nowone.share.graphql.service.impl.DefaultShareSolidCacheGqlServiceTest",
+        "com.nowone.share.graphql.controller.ShareGraphqlSchemaTest"
+      ]
+    },
+    "full": {
+      ":now-share-application": [
+        "com.nowone.share.service.event.ShareGroupEventListenerTest",
+        "com.nowone.share.service.impl.DefaultShareGroupServiceTest",
+        "com.nowone.share.service.impl.DefaultShareHistoryServiceTest",
+        "com.nowone.share.service.impl.ShareDbCacheConsumeConversionTest"
+      ],
+      ":now-share-persistence-jpa": [
+        "com.nowone.share.persistence.jpa.ShareCacheKeyContractTest",
+        "com.nowone.share.persistence.jpa.ShareCacheTtlContractTest",
+        "com.nowone.share.persistence.jpa.ShareDbCacheConsumeContractTest"
+      ]
+    },
+    "probe": {
+      "module": ":now-share-application",
+      "test": "com.nowone.share.inter.impl.DefaultSharePersistCacheInterServiceTest",
+      "target": "com.nowone.share.inter.impl.DefaultSharePersistCacheInterService"
+    }
+  },
+  "now-cms": {
+    "roots": [
+      "components/content"
+    ],
+    "quick": {
+      ":now-cms-api": [
+        "com.nowone.cms.cmm.dto.CmsContentDtoTest",
+        "com.nowone.cms.cmm.dto.CmsPreviewTokenDtoTest",
+        "com.nowone.cms.cmm.util.CmsBoardPathTest",
+        "com.nowone.cms.cmm.util.CmsPubEventKeyTest",
+        "com.nowone.cms.cmm.util.CmsRoutePathTest",
+        "com.nowone.cms.cmm.util.CmsSceneValidatorTest",
+        "com.nowone.cms.cmm.util.CmsTaxonTreePathTest",
+        "com.nowone.cms.cmm.util.CmsWebhookSignatureTest"
+      ]
+    },
+    "gate": {
+      ":now-cms-application": [
+        "com.nowone.cms.inter.impl.DefaultCmsContentInterServiceTest",
+        "com.nowone.cms.inter.impl.DefaultCmsContentMediaRefInterServiceTest",
+        "com.nowone.cms.inter.impl.DefaultCmsRouteInterServiceTest"
+      ],
+      ":now-cms-graphql": [
+        "com.nowone.cms.graphql.controller.CmsBoardGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsContentBoardGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsContentGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsContentMediaRefGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsPreviewTokenGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsRouteGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsSceneValidationQueryGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsTaxonGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsWebhookEventGqlControllerTest",
+        "com.nowone.cms.graphql.controller.CmsWebhookGqlControllerTest",
+        "com.nowone.cms.graphql.service.impl.DefaultCmsBoardGqlServiceTest"
+      ]
+    },
+    "full": {
+      ":now-cms-application": [
+        "com.nowone.cms.service.util.CmsBoardGuardTest",
+        "com.nowone.cms.service.util.CmsRouteGuardTest",
+        "com.nowone.cms.service.util.CmsWebhookGuardTest",
+        "com.nowone.cms.service.util.CmsPubEventGuardTest",
+        "com.nowone.cms.service.util.CmsPreviewTokenGuardTest",
+        "com.nowone.cms.service.util.CmsPostSummaryTest"
+      ],
+      ":now-cms-persistence-jpa": [
+        "com.nowone.cms.persistence.jpa.CmsBoardConstraintTest",
+        "com.nowone.cms.persistence.jpa.CmsRouteConstraintTest",
+        "com.nowone.cms.persistence.jpa.CmsWebhookConstraintTest",
+        "com.nowone.cms.persistence.jpa.CmsTaxonConstraintTest"
+      ]
+    },
+    "probe": {
+      "module": ":now-cms-api",
+      "test": "com.nowone.cms.cmm.util.CmsRoutePathTest",
+      "target": "com.nowone.cms.cmm.util.CmsRoutePath"
+    }
+  },
+  "now-cm": {
+    "roots": [
+      "platform",
+      "adapters/persistence",
+      "adapters/messaging",
+      "adapters/storage",
+      "ui/components"
+    ],
+    "quick": {
+      ":now-cm-cmm": [
+        "com.nowone.cm.context.CmRequestContextTest",
+        "com.nowone.cm.context.CmScopeContextTest",
+        "com.nowone.cm.util.HtmlEscapeUtilTest",
+        "com.nowone.cm.util.DataNormUtilTest",
+        "com.nowone.cm.util.MaskingUtilTest",
+        "com.nowone.cm.util.UrlUtilTest"
+      ],
+      ":now-cm-access": [
+        "com.nowone.solutions.access.SolutionAccountsTest"
+      ]
+    },
+    "gate": {
+      ":now-cm-data": [
+        "com.nowone.cm.data.search.SearchParamTest",
+        "com.nowone.cm.data.search.SearchInputTest",
+        "com.nowone.cm.data.search.RestSearchContractTest"
+      ],
+      ":now-cm-event": [
+        "com.nowone.cm.event.abst.AbstractEventContractTest",
+        "com.nowone.cm.event.abst.AbstractEventListenerRoutingTest"
+      ],
+      ":now-cm-service": [
+        "com.nowone.cm.service.abst.AbstractTreeServiceTest"
+      ]
+    },
+    "full": {
+      ":now-cm-cache": [
+        "com.nowone.cm.cache.impl.DefaultCmCacheTest"
+      ],
+      ":now-cm-graphql-controller": [
+        "com.nowone.cm.graphql.controller.GqlBatchLoadHelperTest",
+        "com.nowone.cm.graphql.controller.AbstractBaseQueryGqlControllerTest"
+      ],
+      ":now-cm-graphql": [
+        "com.nowone.cm.graphql.CommonSchemaTest"
+      ],
+      ":now-cm-restclient-service": [
+        "com.nowone.cm.restclient.AbstractTreeRestRepositoryTest"
+      ],
+      ":now-cm-repository": [
+        "com.nowone.cm.persistence.CmRepositoryContractTest"
+      ],
+      ":now-cm-data-jpa": [
+        "com.nowone.cm.data.jpa.persistence.abst.OffsetLimitPageableTest"
+      ],
+      ":now-cm-webmvc": [
+        "com.nowone.web.mvc.cm.filter.impl.CmRequestContextFilterTest"
+      ]
+    },
+    "probe": {
+      "module": ":now-cm-cmm",
+      "test": "com.nowone.cm.util.HtmlEscapeUtilTest",
+      "target": "com.nowone.cm.util.HtmlEscapeUtil"
+    }
+  },
+  "now-flm": {
+    "roots": [
+      "components/file"
+    ],
+    "quick": {
+      ":now-flm-application": [
+        "com.nowone.flm.service.impl.DefaultFlmFileInterServiceTest"
+      ]
+    },
+    "gate": {},
+    "full": {},
+    "probe": {
+      "module": ":now-flm-application",
+      "test": "com.nowone.flm.service.impl.DefaultFlmFileInterServiceTest",
+      "target": "com.nowone.flm.service.impl.DefaultFlmFileInterService"
+    }
+  },
+  "now-mvc-server": {
+    "roots": [
+      "solutions/admin"
+    ],
+    "quick": {
+      ":now-admin-mvc-server": [
+        "com.nowone.web.mvc.spring.exception.GlobalErrorAdviceContractTest",
+        "com.nowone.web.mvc.spring.exception.GraphQlDataFetcherExceptionResolverContractTest",
+        "com.nowone.web.mvc.controller.a2ui.A2uiPageControllerTest",
+        "com.nowone.web.mvc.spring.config.AmAuthorizationWiringTest",
+        "com.nowone.cms.graphql.CmsContentGraphQlContractTest",
+        "com.nowone.web.mvc.spring.config.HrGroupAuditIntegrationTest",
+        "com.nowone.web.mvc.spring.config.SnsCallbackSecurityTest"
+      ]
+    },
+    "gate": {},
+    "full": {},
+    "probe": {
+      "module": ":now-admin-mvc-server",
+      "test": "com.nowone.web.mvc.controller.a2ui.A2uiPageControllerTest",
+      "target": "com.nowone.web.mvc.controller.a2ui.A2uiPageController"
+    }
+  },
+  "solutions": {
+    "roots": [
+      "solutions/minimal",
+      "solutions/sample",
+      "tools/verification/http"
+    ],
+    "quick": {
+      ":now-cm-access": [
+        "com.nowone.solutions.access.SolutionAccountsTest"
+      ],
+      ":now-minimal": [
+        "com.nowone.solutions.minimal.MinimalApplicationTest"
+      ]
+    },
+    "gate": {
+      ":now-content": [
+        "com.nowone.solutions.content.ContentApplicationTest"
+      ]
+    },
+    "full": {},
+    "probe": {
+      "module": ":now-content",
+      "test": "com.nowone.solutions.content.ContentApplicationTest",
+      "target": "com.nowone.solutions.content.SpaceController"
+    }
+  }
+}

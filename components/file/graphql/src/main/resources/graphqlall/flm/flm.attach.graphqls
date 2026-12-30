@@ -1,0 +1,70 @@
+# ==========================================
+# 도메인: FlmAttach
+# 설명: FlmAttach
+# ==========================================
+
+type FlmAttach{
+	oid: ID!
+    compOid: String
+    bizType: String
+    bizOid: String
+    bizTitle: String
+    fileCount: Int
+    fileSize: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deleteUser: String
+    deleteTime: Long
+}
+
+input FlmAttachInput{
+	oid: String
+    compOid: String
+    bizType: String
+    bizOid: String
+    bizTitle: String
+    fileCount: Int
+    fileSize: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deleteUser: String
+    deleteTime: Long
+}
+
+type FlmAttachResult {
+    list: [FlmAttach]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type FlmAttachQuery {
+    get(oid: String!): FlmAttach
+    list(searchParam: SearchParam): [FlmAttach]
+    listWithPage(searchParam: SearchParam): FlmAttachResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type FlmAttachMutation {
+    add(input: FlmAttachInput): FlmAttach
+    edit(input: FlmAttachInput): FlmAttach
+    remove(oid: String!): FlmAttach
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    flmAttach: FlmAttachQuery
+}
+
+extend type Mutation {
+    flmAttach: FlmAttachMutation
+}

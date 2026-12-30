@@ -1,0 +1,158 @@
+// =============================================================================
+// now-corp 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - 고객사(회사) 마스터 및 그룹(트리 구조) 관리.
+//   - 회사별 멀티테넌트 스키마 확장(CorpSchemaEntity) 관리.
+//   - 다른 도메인은 본 도메인의 회사/그룹 정보를 InterService를 통해 참조.
+//
+// 관련 문서:
+//
+// 3개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_corp_company ← CorpCompanyEntity (extends AbstractEntity, 회사 마스터)
+//   2. now_corp_group   ← CorpGroupEntity   (extends AbstractTreeEntity, 회사 그룹 트리)
+//   3. now_corp_schema  ← CorpSchemaEntity  (extends AbstractEntity, 회사별 멀티테넌트 스키마)
+//
+// 컨벤션:
+//   - multi-tenant 도메인이므로 entity는 두 모듈에 분리 정의된다:
+//     - now-corp-persistence-jpa-entity        : 공용 entity (default schema = public)
+//     - now-corp-persistence-jpa-entity-schema : 스키마별 entity (schema = public_schema 등, SchemaCurrentTenantIdentifierResolver로 동적 활성화)
+//     두 모듈의 동일 클래스 entity는 컬럼 집합이 동일하며, DBML은 통합 표현한다.
+//   - 모든 row는 item_status (ENABLED|DISABLED|TRASHED|DELETED, now-cm 표준)로 관리.
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - CorpGroupEntity는 AbstractTreeEntity 상속 (parent_oid/full_path/sort_order/node_depth 4종 자동 포함).
+//
+// 외부 노출:
+//   - InterService: CorpCompanyInterService / CorpGroupInterService / CorpSchemaInterService
+//     (다른 도메인은 InterService를 통해서만 접근).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_corp_company - 회사 마스터
+// -----------------------------------------------------------------------------
+Table now_corp_company {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_name VARCHAR(100) [not null, note: '회사 명']
+    comp_id VARCHAR(50) [not null, note: '회사 비즈니스 식별자']
+    group_oid VARCHAR(50) [not null, note: '소속 그룹 OID (now_corp_group 참조)']
+    user_count BIGINT [default: 0, note: '소속 사용자 수 (캐시)']
+    comp_note VARCHAR(250) [note: '회사 설명']
+    subscribe_time BIGINT [default: 0, note: '구독 시작 일시 (Epoch Milliseconds)']
+    unsubscribe_time BIGINT [default: 0, note: '구독 종료 일시 (Epoch Milliseconds)']
+    subscribe_yn VARCHAR(1) [default: 'Y', note: '구독 여부 (Y/N)']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Note: '고객사/회사 기본 정보'
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_corp_group - 회사 그룹 (트리 구조)
+// -----------------------------------------------------------------------------
+Table now_corp_group {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+
+    // AbstractTreeEntity 상속 컬럼
+    parent_oid VARCHAR(50) [note: '부모 그룹 OID (self-ref, now_corp_group 참조)']
+    full_path VARCHAR(500) [note: '전체 계층 경로']
+    sort_order BIGINT [default: 0, note: '정렬 순서']
+    node_depth BIGINT [default: 0, note: '깊이 (0이면 root)']
+
+    // entity 자체 필드
+    group_type VARCHAR(50) [not null, note: '그룹 타입']
+    group_id VARCHAR(50) [note: '그룹 비즈니스 식별자']
+    group_name VARCHAR(100) [not null, note: '그룹 명']
+    group_note VARCHAR(250) [note: '그룹 설명']
+
+    // AbstractTreeEntity의 sort_order와 동일 명이라 중복 표기 회피 — entity에 직접 선언된 sort_order만 사용
+    // (AbstractTreeEntity 상속 컬럼과 entity 자체 필드명이 동일하여 entity의 직접 선언값 우선)
+
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (parent_oid, sort_order) [unique, name: 'uk_now_corp_group_sort_order']
+        parent_oid [name: 'idx_now_corp_group_parent_oid']
+    }
+
+    Note: '회사 그룹/마스터 그룹 정보 (트리 구조)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_corp_schema - 회사별 멀티테넌트 스키마
+// -----------------------------------------------------------------------------
+Table now_corp_schema {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (now_corp_company 참조)']
+    schema_id VARCHAR(200) [note: '스키마 비즈니스 식별자']
+    schema_title VARCHAR(200) [not null, note: '스키마 표시 명']
+    sort_order BIGINT [default: 0, note: '정렬 순서']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Note: '회사별 멀티테넌트 스키마/테넌트 확장 설정 정보'
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. 외래 키 / 논리 연관 관계 정의 (Relationships)
+// -----------------------------------------------------------------------------
+
+// 그룹 트리 구조 셀프 참조
+Ref: now_corp_group.parent_oid > now_corp_group.oid [update: no action, delete: no action]
+
+// 회사가 소속된 그룹 매핑
+Ref: now_corp_company.group_oid > now_corp_group.oid [update: no action, delete: no action]
+
+// 멀티테넌시 스키마 → 회사 매핑 (entity의 comp_oid 컬럼 기반)
+Ref: now_corp_schema.comp_oid > now_corp_company.oid [update: no action, delete: no action]
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-06-01 | admin  | 최초 작성                                                          |
+// | 1.1  | 2026-10-20 | AI     | 헤더 표준 형식 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | multi-tenant entity 분리 정책(entity / entity-schema) 명시            |
+// |      |            |        | AbstractEntity/AbstractEditEntity/AbstractTreeEntity 상속 컬럼 검증  |
+// |      |            |        | Ref 정정: now_corp_schema.comp_id(잘못) → now_corp_schema.comp_oid(정확)  |
+// |      |            |        | 인덱스 이름 오타 정정: uk_now_corp_group_sort_order) → uk_now_corp_group_sort_order |
+// |      |            |        | 컬럼 note 보강 (PK/외부 참조 등)                                    |
+// | 1.2  | 2026-11-12 | AI     | #112 예외 도메인: comp_oid 컬럼 유지(회사 OID). 테넌트는 스키마로 구분    |
+//
+// =============================================================================

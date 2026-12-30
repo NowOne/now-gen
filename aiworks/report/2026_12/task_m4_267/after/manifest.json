@@ -1,0 +1,97 @@
+{
+  "commit": "517b352ba22cb24521ea6da00347954a130332a7",
+  "tree": "99bd3ac78f16e5f95b683cef11803d74a6cd0fca",
+  "environment": {
+    "os": "Windows-11-10.0-amd64",
+    "jdk": "25.0.1-Eclipse-Adoptium-25.0.1-8-LTS",
+    "gradle": "9.1.0"
+  },
+  "declarations": {
+    ":now-am:now-am-cmm": {},
+    ":now-am:now-am-inter": {},
+    ":now-am:now-am-inter-default": {
+      "Test": 54
+    },
+    ":now-am:now-am-service": {},
+    ":now-am:now-am-service-default": {
+      "Test": 48,
+      "Disabled": 1
+    },
+    ":now-am:now-am-persistence": {},
+    ":now-am:now-am-persistence-jpa": {
+      "Test": 4
+    },
+    ":now-am:now-am-graphql-service": {},
+    ":now-am:now-am-graphql-service-default": {},
+    ":now-am:now-am-graphql-service-default-controller": {
+      "Test": 17
+    },
+    ":now-am:now-am-webmvc": {}
+  },
+  "scopes": {
+    "A": {
+      ":now-am:now-am-inter-default": [
+        "com.nowone.am.inter.impl.DefaultAmAccessCheckerTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceCacheInvalidationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceIntegrationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceMenuCalculationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServicePermCalculationTest",
+        "com.nowone.am.inter.impl.DefaultAmModelInterServiceRoleCalculationTest"
+      ],
+      ":now-mvc-server:now-admin-mvc-server": [
+        "com.nowone.web.mvc.spring.config.AmAuthorizationWiringTest"
+      ]
+    },
+    "B": {
+      ":now-am:now-am-service-default": [
+        "com.nowone.am.service.event.AmEntityHashEventListenerTest",
+        "com.nowone.am.service.event.AmPermHashEventListenerTest",
+        "com.nowone.am.service.event.AmPermSubjectCondEventListenerTest",
+        "com.nowone.am.service.event.AmResourceEventListenerTest",
+        "com.nowone.am.service.event.AmRoleEventListenerTest",
+        "com.nowone.am.service.event.AmRolePermEventListenerTest",
+        "com.nowone.am.service.event.AmRoleSubjectEventListenerTest",
+        "com.nowone.am.service.impl.DefaultAmCacheInvalidationServiceTest",
+        "com.nowone.am.service.impl.DefaultAmPermHashServiceTest",
+        "com.nowone.am.service.impl.DefaultAmPermServiceTest",
+        "com.nowone.am.service.impl.DefaultAmPermSubjectServiceTest",
+        "com.nowone.am.service.impl.DefaultAmResourceServiceTest",
+        "com.nowone.am.service.impl.DefaultAmRoleSubjectServiceTest"
+      ]
+    }
+  },
+  "commands": {
+    "A": [
+      "./gradlew",
+      "--offline",
+      "--console=plain",
+      "--continue",
+      ":now-am:now-am-inter-default:test",
+      "--rerun",
+      "--tests",
+      "com.nowone.am.inter.impl.DefaultAmAccessCheckerTest",
+      "--tests",
+      "com.nowone.am.inter.impl.DefaultAmModelInterService*Test",
+      ":now-mvc-server:now-admin-mvc-server:test",
+      "--rerun",
+      "--tests",
+      "com.nowone.web.mvc.spring.config.AmAuthorizationWiringTest",
+      "-x",
+      ":now-cm:now-cm-webui:minifyJS"
+    ],
+    "B": [
+      "./gradlew",
+      "--offline",
+      "--console=plain",
+      "--continue",
+      ":now-am:now-am-service-default:test",
+      "--rerun",
+      "--tests",
+      "com.nowone.am.service.event.*Test",
+      "--tests",
+      "com.nowone.am.service.impl.*Test",
+      "-x",
+      ":now-cm:now-cm-webui:minifyJS"
+    ]
+  }
+}

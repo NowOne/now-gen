@@ -1,0 +1,140 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+ 
+package ${packageName}.persistence.rest.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import ${basePackage}.cm.data.search.DataParam;
+import ${basePackage}.cm.data.search.PageResult;
+import ${basePackage}.cm.data.search.SearchInput;
+import ${basePackage}.cm.dto.CmmDTO;
+import ${basePackage}.cm.dto.GeneralDTO;
+import ${basePackage}.cm.persistence.CmRepository;
+import ${basePackage}.cm.restclient.controller.AbstractRepositoryRestController;
+
+import ${packageName}.cmm.dto.${entityName};
+import ${packageName}.persistence.${entityName}Repository;
+
+@RequestMapping("/rs_repository")
+@Controller("${varEntityName}RestRepositoryController")
+public class ${entityName}RestRepositoryController 
+        extends AbstractRepositoryRestController<${entityName}.DTO, ${entityName}.Input, ${idType}> {
+	
+	protected final ${entityName}Repository repository;
+	
+	public ${entityName}RestRepositoryController(${entityName}Repository repository) {
+		this.repository = repository;
+    }
+    
+    @Override
+    protected ${entityName}.DTO inputToDTO(${entityName}.Input input) {
+        return input.toDTO(); 
+    }
+    
+    @Override
+    protected ${idType} inputToID(${entityName}.Input input) {
+        ${dtoGetterKey}  
+        return ${newId}; 
+    }
+    
+    @Override
+    protected CmRepository<${entityName}.DTO, ${idType}> getCmRepository(){
+        return repository;
+    }
+    
+    @PostMapping(value = "/addAll${entityName}")
+    public ResponseEntity<CmmDTO.Response<Boolean>> addAll${entityName}(@RequestBody CmmDTO.Request<List<${entityName}.Input>> request) {
+        CmmDTO.Response<Boolean> respResult = addAll(request);
+        
+        return ResponseEntity.ok(respResult);
+    }
+
+	@PostMapping(value = "/add${entityName}")
+	public ResponseEntity<CmmDTO.Response<${entityName}.DTO>> add${entityName}(@RequestBody CmmDTO.Request<${entityName}.Input> request) {
+	    CmmDTO.Response<${entityName}.DTO> respResult = add(request);
+        
+        return ResponseEntity.ok(respResult);
+	}
+	
+	@PostMapping(value = "/edit${entityName}")
+	public ResponseEntity<CmmDTO.Response<${entityName}.DTO>> edit${entityName}(@RequestBody CmmDTO.Request<${entityName}.Input> request) {
+	   CmmDTO.Response<${entityName}.DTO> respResult = edit(request);
+        
+        return ResponseEntity.ok(respResult);
+	}
+
+	@PostMapping(value = "/remove${entityName}")
+	public ResponseEntity<CmmDTO.Response<${entityName}.DTO>> remove${entityName}(@RequestBody CmmDTO.Request<${entityName}.Input> request) {
+		CmmDTO.Response<${entityName}.DTO> respResult = remove(request);
+        
+        return ResponseEntity.ok(respResult);
+	}
+	
+	@PostMapping(value = "/get${entityName}")
+	public ResponseEntity<CmmDTO.Response<${entityName}.DTO>> get${entityName}(@RequestBody CmmDTO.Request<${entityName}.Input> request) {
+		CmmDTO.Response<${entityName}.DTO> respResult = get(request);
+        
+        return ResponseEntity.ok(respResult);
+	}
+	
+	@PostMapping(value = "/getFirst${entityName}")
+    public ResponseEntity<CmmDTO.Response<${entityName}.DTO>> getFirst${entityName}(@RequestBody CmmDTO.Request<SearchInput.Param> request) {
+        CmmDTO.Response<${entityName}.DTO> respResult = getFirst(request);
+        
+        return ResponseEntity.ok(respResult);
+    }
+	
+	@PostMapping(value = "/list${entityName}")
+	public ResponseEntity<CmmDTO.Response<List<${entityName}.DTO>>> list${entityName}(@RequestBody CmmDTO.Request<SearchInput.Param> request) {
+		CmmDTO.Response<List<${entityName}.DTO>> respResult = list(request);
+        
+        return ResponseEntity.ok(respResult);
+	}
+	
+	@PostMapping(value = "/listWithPage${entityName}")
+	public ResponseEntity<CmmDTO.Response<PageResult<${entityName}.DTO>>> listWithPage${entityName}(@RequestBody CmmDTO.Request<SearchInput.Param> request) {
+		CmmDTO.Response<PageResult<${entityName}.DTO>> respResult = listWithPage(request);
+        
+        return ResponseEntity.ok(respResult);
+	}
+	
+	@PostMapping(value = "/count${entityName}")
+	public ResponseEntity<CmmDTO.Response<Long>> count${entityName}(@RequestBody CmmDTO.Request<SearchInput.Param> request) {
+		CmmDTO.Response<Long> respResult = count(request);
+        
+        return ResponseEntity.ok(respResult);
+	}
+	
+	@PostMapping(value = "/countAll${entityName}")
+	public ResponseEntity<CmmDTO.Response<Long>> countAll${entityName}() {
+		CmmDTO.Response<Long> respResult = countAll();
+        
+        return ResponseEntity.ok(respResult);
+	}
+	
+	@PostMapping(value = "/callByType${entityName}")
+    public ResponseEntity<CmmDTO.Response<GeneralDTO>> callByType${entityName}(
+    		@RequestBody CmmDTO.Request<DataParam> request) {
+    	
+        CmmDTO.Response<GeneralDTO> respResult = this.callByType(request);
+
+        return ResponseEntity.ok(respResult);
+    }
+	
+	// 소스 생성후 추가된 메소드  =========================================================
+
+}

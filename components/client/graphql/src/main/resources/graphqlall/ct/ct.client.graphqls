@@ -1,0 +1,110 @@
+# ==========================================
+# 도메인: CtClient
+# 설명: CtClient
+# ==========================================
+
+type CtClient{
+	oid: ID!
+    compOid: String
+    groupOid: String
+    clientId: String
+    clientSecret: String
+    clientName: String
+    clientApp: String
+    clientType: String
+    grantTypes: String
+    checkUriYn: String
+    checkIpYn: String
+    checkUserYn: String
+    twoFactorYn: String
+    clientValidTime: Long
+    maxLoginCount: Int
+    nextAge: Int
+    maxAge: Int
+    startTime: Long
+    endTime: Long
+    sortOrder: Long
+    eamYn: String
+    httpLink: String
+    customType: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    fourthStr: String
+    fifthStr: String
+    sixthStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input CtClientInput{
+	oid: String
+    compOid: String
+    groupOid: String
+    clientId: String
+    clientSecret: String
+    clientName: String
+    clientApp: String
+    clientType: String
+    grantTypes: String
+    checkUriYn: String
+    checkIpYn: String
+    checkUserYn: String
+    twoFactorYn: String
+    clientValidTime: Long
+    maxLoginCount: Int
+    nextAge: Int
+    maxAge: Int
+    startTime: Long
+    endTime: Long
+    sortOrder: Long
+    eamYn: String
+    httpLink: String
+    customType: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    fourthStr: String
+    fifthStr: String
+    sixthStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type CtClientResult {
+    list: [CtClient]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CtClientQuery {
+    get(oid: String!): CtClient
+    list(searchParam: SearchParam): [CtClient]
+    listWithPage(searchParam: SearchParam): CtClientResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CtClientMutation {
+    add(input: CtClientInput): CtClient
+    edit(input: CtClientInput): CtClient
+    remove(oid: String!): CtClient
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    ctClient: CtClientQuery
+}
+
+extend type Mutation {
+    ctClient: CtClientMutation
+}

@@ -1,0 +1,39 @@
+{
+  "issue": 117,
+  "milestone": "m100",
+  "branch": "local/task117",
+  "input": "실행 중인 승인 인스턴스 PID 16500, TypeDB 3.13.6",
+  "scope": "schema endpoint 표현 확인과 읽기 전용 회귀 검증",
+  "probe": {
+    "method": "GET",
+    "url": "http://127.0.0.1:18000/v1/databases/kf_s1_20261116_r01/schema",
+    "status": 200,
+    "contentType": "text/plain; charset=utf-8",
+    "classification": "plain-text",
+    "startsWithDefine": true,
+    "exitCode": 0
+  },
+  "regression": {
+    "command": ". ./aiworks/draft/onto/typedb-validation/TypeDbClient.ps1; Assert-TypeDbContext; $null=Connect-TypeDb (Get-TypeDbCredential); $result=Invoke-TypeDbHttp GET '/v1/databases/kf_s1_20261116_r01/schema'; Close-TypeDbClient",
+    "guards": "실제 실행 명령은 Get-NetTCPConnection으로 127.0.0.1:18000 소유 PID 16500 확인 후 위 요청을 실행함",
+    "schemaIsString": true,
+    "startsWithDefine": true,
+    "persistedFunctionCount": 0,
+    "functionCountPattern": "(?m)^\\s*fun\\s+",
+    "schemaUtf8Sha256": "A3F394C2EEF838075477C9B2C6493D9738877C005FCCC813D75AD11F90311F7A",
+    "clientSha256": "34F8AFEFA3043991898232235A199700DB6DB776C929E4E62E435926E93B2CD8",
+    "exitCode": 0
+  },
+  "audit": [
+    { "method": "GET", "path": "/v1/version", "status": 200 },
+    { "method": "POST", "path": "/v1/signin", "status": 200, "body": "보존하지 않음" },
+    { "method": "GET", "path": "/v1/databases", "status": 200 },
+    { "method": "GET", "path": "/v1/databases/kf_s1_20261116_r01/schema", "status": 200 }
+  ],
+  "staticChecks": {
+    "parser": "[Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)",
+    "diff": "git diff --check -- aiworks/draft/onto/typedb-validation/TypeDbClient.ps1",
+    "exitCode": 0
+  },
+  "limitations": "함수 트랜잭션·DB 변경·서버 제어·커밋 없음. 인증 본문·토큰·원시 schema는 보고서에 보존하지 않음."
+}

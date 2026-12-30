@@ -1,0 +1,271 @@
+// =============================================================================
+// now-login 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - 사용자 인증/세션/로그인 이력 관리.
+//   - 회사별 로그인 정책(config), 소셜 계정 연동(ALK), 현재 로그인 세션(in_user),
+//     사용자 보안 정보(user_info)를 단일 진실 공급원(SSOT)으로 제공.
+//   - 비밀번호 해시/암호화/만료/잠금 정책을 통합 관리.
+//
+// 관련 문서:
+//
+// 5개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_login_alk        ← LoginAlkEntity        (extends AbstractEntity, 소셜/외부 연동 계정)
+//   2. now_login_config     ← LoginConfigEntity     (extends AbstractEntity, 회사별 로그인 정책 설정)
+//   3. now_login_history    ← LoginHistoryEntity    (extends AbstractEntity, 로그인 인증 이력)
+//   4. now_login_in_user    ← LoginInUserEntity     (extends AbstractEntity, 현재 로그인 세션/디바이스)
+//   5. now_login_user_info  ← LoginUserInfoEntity   (extends AbstractEntity, 사용자 보안/마스터)
+//
+// 컨벤션:
+//   - multi-tenant 도메인이므로 entity는 두 모듈에 분리 정의된다:
+//     - now-login-persistence-jpa-entity        : 공용 entity (default schema = public)
+//     - now-login-persistence-jpa-entity-schema : 스키마별 entity (schema = public_schema 등, SchemaCurrentTenantIdentifierResolver로 동적 활성화)
+//     두 모듈의 동일 클래스 entity는 컬럼 집합이 동일하며, DBML은 통합 표현한다.
+//     build 디렉터리의 entity는 빌드 산출물이므로 분석 대상에서 제외한다.
+//   - 모든 row는 item_status (ENABLED|DISABLED|TRASHED|DELETED, now-cm 표준)로 관리.
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - user_id는 시스템 전역 유일 (운영 정책). JPA 생성 스키마와 운영 DB 모두
+//     `(user_id) [unique]` 인덱스를 운영 정책으로 유지한다.
+//
+// 외부 노출:
+//   - InterService: LoginConfigInterService / LoginUserInfoInterService / LoginInUserInterService
+//     / LoginHistoryInterService / LoginAlkInterService (총 5종).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_login_alk - 소셜/외부 연동 계정
+// -----------------------------------------------------------------------------
+Table now_login_alk {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (cross-domain: now-corp)']
+    alk_type VARCHAR(20) [not null, note: '연동 타입 (SOCIAL, LDAP, SAML, OAUTH 등)']
+    alk_site VARCHAR(20) [not null, note: '연동 사이트 (KAKAO, NAVER, GOOGLE, ... )']
+    alk_id VARCHAR(250) [not null, note: '외부 시스템의 사용자 ID']
+    user_oid VARCHAR(50) [not null, note: '내부 사용자 OID (now_login_user_info 참조)']
+    user_id VARCHAR(50) [note: '내부 사용자 비즈니스 ID (조회 보조)']
+    alk_note VARCHAR(250) [note: '연동 계정 설명']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+    fourth_str VARCHAR(250) [note: '확장 문자열 4']
+    fifth_str VARCHAR(250) [note: '확장 문자열 5']
+    custom_info VARCHAR(2000) [note: '연동 계정 커스텀 정보 (JSON)']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (alk_type, alk_site, alk_id) [unique, name: 'uk_login_alk_comp_type_site_id']
+        (user_oid, item_status) [name: 'idx_login_alk_comp_user_use']
+    }
+
+    Note: '연동 로그인 및 소셜 계정 매핑 정보 (ALK)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_login_config - 회사별 로그인 정책
+// -----------------------------------------------------------------------------
+Table now_login_config {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    config_id VARCHAR(50) [not null, note: '설정 비즈니스 식별자']
+    config_group VARCHAR(50) [not null, note: '설정 그룹']
+    config_title VARCHAR(250) [not null, note: '설정 표시 명']
+    config_value VARCHAR(4000) [not null, note: '설정 값 (JSON 등)']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (config_group, config_id) [unique, name: 'uk_login_config_group_id']
+        (config_group, item_status) [name: 'idx_login_config_group']
+    }
+
+    Note: '회사별 로그인 정책/설정 정보'
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_login_history - 로그인 인증 이력
+// -----------------------------------------------------------------------------
+Table now_login_history {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (cross-domain: now-corp)']
+    user_oid VARCHAR(50) [note: '사용자 OID (now_login_user_info 참조)']
+    user_id VARCHAR(100) [not null, note: '사용자 비즈니스 ID (조회 보조)']
+    user_name VARCHAR(250) [note: '사용자 표시 명']
+    client_oid VARCHAR(50) [note: '클라이언트 OID (cross-domain: now-ct, Ref 미생성)']
+    client_id VARCHAR(250) [note: '클라이언트 비즈니스 ID (조회 보조)']
+    login_ip VARCHAR(50) [not null, note: '로그인 IP']
+    session_id VARCHAR(250) [note: '세션 ID']
+    success_yn VARCHAR(1) [default: 'Y', note: '성공 여부 (Y/N)']
+    user_type VARCHAR(50) [not null, note: '사용자 타입 (EMPLOYEE, EXTERNAL, SYSTEM 등)']
+    auth_type VARCHAR(50) [not null, note: '인증 타입 (PASSWORD, OAUTH, 2FA, FIDO 등)']
+    message VARCHAR(2000) [note: '인증 결과 메시지']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    custom_info VARCHAR(2000) [note: '커스텀 정보 (JSON)']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (comp_oid, insert_time) [name: 'ix_login_hist_comp_time']
+        (comp_oid, user_oid, insert_time) [name: 'ix_login_hist_comp_user_time']
+    }
+
+    Note: '로그인 인증 이력 레코드 (감사 추적)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. now_login_in_user - 현재 로그인 세션/디바이스
+// -----------------------------------------------------------------------------
+Table now_login_in_user {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (cross-domain: now-corp)']
+    user_oid VARCHAR(50) [not null, note: '사용자 OID (now_login_user_info 참조)']
+    client_oid VARCHAR(50) [not null, note: '클라이언트 OID (cross-domain: now-ct, Ref 미생성)']
+    login_ip VARCHAR(60) [note: '로그인 IP']
+    auth_method VARCHAR(20) [note: '인증 방법 (PASSWORD, OAUTH, 2FA 등)']
+    login_device VARCHAR(20) [note: '로그인 디바이스 (WEB, MOBILE, ... )']
+    once_id VARCHAR(100) [note: '1회용 ID (검증용)']
+    session_id VARCHAR(100) [note: '세션 ID']
+    device_id VARCHAR(100) [note: '디바이스 ID']
+    bws_enc_value VARCHAR(250) [note: 'BWS 암호화 값']
+    login_param VARCHAR(1000) [note: '로그인 파라미터 (JSON)']
+    expired_yn VARCHAR(1) [default: 'Y', note: '만료 여부 (Y/N)']
+    expired_time BIGINT [default: 0, note: '만료 일시 (Epoch Milliseconds)']
+    expired_cause VARCHAR(250) [note: '만료 사유']
+    start_time BIGINT [default: 0, note: '세션 시작 일시 (Epoch Milliseconds)']
+    next_age INT [default: 0, note: '다음 갱신 주기(초)']
+    next_expired_time BIGINT [default: 0, note: '다음 만료 일시']
+    max_expired_time BIGINT [default: 0, note: '최대 만료 일시']
+    last_conn_time BIGINT [default: 0, note: '마지막 연결 시각']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(250) [note: '확장 문자열 3']
+    fourth_str VARCHAR(250) [note: '확장 문자열 4']
+    fifth_str VARCHAR(250) [note: '확장 문자열 5']
+    custom_info VARCHAR(2000) [note: '커스텀 정보 (JSON)']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (comp_oid, session_id) [unique, name: 'uk_login_in_comp_session']
+        (comp_oid, user_oid, expired_yn) [name: 'ix_login_in_comp_user_exp']
+        (comp_oid, expired_yn, expired_time) [name: 'ix_login_in_comp_exp_time']
+        (comp_oid, next_expired_time) [name: 'ix_login_in_comp_next_exp_time']
+        once_id [name: 'ix_login_in_once']
+    }
+
+    Note: '현재 로그인 중인 사용자 세션/디바이스 정보'
+}
+
+
+// -----------------------------------------------------------------------------
+// 5. now_login_user_info - 사용자 보안/마스터
+// -----------------------------------------------------------------------------
+Table now_login_user_info {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (cross-domain: now-corp)']
+    user_id VARCHAR(50) [not null, note: '사용자 비즈니스 ID (entity length=50, 운영 정책상 시스템 유일)']
+    pass_word VARCHAR(250) [not null, note: '비밀번호 해시']
+    password_salt VARCHAR(100) [note: '비밀번호 salt']
+    login_status VARCHAR(20) [not null, note: '로그인 상태 (ACTIVE, LOCKED, DISABLED 등)']
+    login_enc_value VARCHAR(250) [note: '로그인 암호화 값']
+    two_factor_yn VARCHAR(1) [default: 'Y', not null, note: '2차 인증 사용 여부 (Y/N)']
+    locked_yn VARCHAR(1) [default: 'Y', not null, note: '계정 잠금 여부 (Y/N)']
+    locked_time BIGINT [default: 0, note: '잠금 시작 일시 (Epoch Milliseconds)']
+    hr_access_yn VARCHAR(1) [note: '동기화된 HR 로그인 가능 여부. 미확인 시 NULL이며 인증은 HR 상태 원본 확인']
+    hr_linked_yn VARCHAR(1) [note: '명시적으로 N인 독립 시스템 계정만 HR 조회 생략. Y 또는 NULL이면 HR 연결 확인']
+    pass_fail_count INT [default: 0, note: '비밀번호 실패 횟수']
+    pass_fail_time BIGINT [default: 0, note: '비밀번호 마지막 실패 시각']
+    pass_changed_time BIGINT [default: 0, note: '비밀번호 최종 변경 시각']
+    last_login_time BIGINT [default: 0, note: '마지막 로그인 시각']
+    pre_login_time BIGINT [default: 0, note: '직전 로그인 시각']
+    logged_count INT [default: 0, note: '누적 로그인 횟수']
+    login_start_time BIGINT [default: 0, note: '현재 세션 시작 시각']
+    login_end_time BIGINT [default: 0, note: '현재 세션 종료 시각']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (user_id) [unique, name: 'uk_login_user_user_id', note: '시스템 전역 유일. 회사가 달라도 같은 ID 등록 금지']
+        (comp_oid, locked_yn, locked_time) [name: 'ix_login_user_comp_lock_time']
+        (comp_oid, item_status, login_status) [name: 'ix_login_user_comp_use_status']
+    }
+
+    Note: '로그인 사용자 보안 및 마스터 정보'
+}
+
+
+// -----------------------------------------------------------------------------
+// 6. 비식별/논리적 연관 관계 정의 (Logical Relationships)
+// -----------------------------------------------------------------------------
+// 엔티티 소스에 명시적 @ManyToOne은 없으나, 시스템 무결성 조망을 위한 논리 매핑이다.
+
+Ref: now_login_alk.user_oid > now_login_user_info.oid [update: no action, delete: no action]
+
+Ref: now_login_in_user.user_oid > now_login_user_info.oid [update: no action, delete: no action]
+
+Ref: now_login_history.user_oid > now_login_user_info.oid [update: no action, delete: no action]
+
+// cross-domain 참조는 Ref 미생성 (별도 task):
+//   - now_login_history.client_oid    → now_ct_client.oid
+//   - now_login_in_user.client_oid    → now_ct_client.oid
+//   - 모든 *_alk.alk_id, *.user_id     → 외부 시스템 ID (cross-system)
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-06-01 | admin  | 최초 작성                                                          |
+// | 1.1  | 2026-10-20 | AI     | 헤더 표준 형식 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | multi-tenant entity 분리 정책(entity / entity-schema) 명시            |
+// |      |            |        | build 디렉터리 entity 분석 제외 정책 명시                              |
+// |      |            |        | 컬럼 길이 정정: now_login_user_info.user_id (VARCHAR(200)→VARCHAR(50), entity 정합) |
+// |      |            |        | 중복 Indexes 블록 제거 (라인 138-148)                                |
+// |      |            |        | (user_id) [unique] 운영 정책 명시 (entity 미선언, DBML 유지)            |
+// |      |            |        | AbstractEntity/AbstractEditEntity 상속 컬럼 검증                      |
+// | 1.2  | 2026-11-12 | AI     | #112 예외 도메인: comp_oid 컬럼 유지(회사 OID). 테넌트는 스키마로 구분    |
+//
+// =============================================================================

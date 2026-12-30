@@ -1,0 +1,7 @@
+mutation RestoreCmsRevision($oid: String!, $revision: String!, $current: String!) {
+  cmsContent {
+    restore(oid: $oid, revisionOid: $revision, draftRevOid: $current) {
+      oid draftRevOid liveRevOid cntTitle
+    }
+  }
+}

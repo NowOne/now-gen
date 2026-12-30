@@ -1,0 +1,139 @@
+{
+  "base": "45dbdf5315f47fb3c8102bc615918614a65be4e6",
+  "budget": {
+    "seconds": 1800,
+    "usd": 0,
+    "attempts": 1
+  },
+  "weights": {
+    "기능": 30,
+    "회귀": 20,
+    "구조": 15,
+    "정합성 및 보안": 15,
+    "테스트": 10,
+    "유지보수": 5,
+    "범위": 5
+  },
+  "tasks": [
+    {
+      "id": "AM-01",
+      "type": "조회",
+      "request": "클라이언트와 경로로 활성 리소스를 찾는다. 중복은 거절하고 미등록은 빈 결과로 돌려준다.",
+      "source": "now-am/now-am-cmm/src/main/java/com/nowone/am/cmm/dto/AmResource.java",
+      "regression": "다른 클라이언트, 비활성, 중복, 빈 경로",
+      "failure": "복수 일치와 입력 순서 역전에서 선택이 바뀌면 실패",
+      "allowed": [
+        "now-am/now-am-cmm/src/main/java/com/nowone/am/cmm/dto/AmResource.java",
+        "tests/AM-01.txt"
+      ]
+    },
+    {
+      "id": "AM-02",
+      "type": "DTO 변경",
+      "request": "리소스 입력에 선택 표시명을 추가하고 DTO 변환에서 보존한다.",
+      "source": "now-am/now-am-cmm/src/main/java/com/nowone/am/cmm/dto/AmResource.java",
+      "regression": "미입력·한글·왕복",
+      "failure": "기존 요청 역직렬화 실패 또는 값 손실",
+      "allowed": [
+        "now-am/now-am-cmm/src/main/java/com/nowone/am/cmm/dto/AmResource.java",
+        "tests/AM-02.txt"
+      ]
+    },
+    {
+      "id": "AM-03",
+      "type": "역할 부여 기간",
+      "request": "역할 대상 기간의 역전을 거절하고 누락과 경계에서 #45 규칙을 적용한다.",
+      "source": "now-am/now-am-service-default/src/main/java/com/nowone/am/service/impl/DefaultAmRoleSubjectService.java",
+      "regression": "즉시·무기한·동일 시각·만료",
+      "failure": "역전 저장 또는 만료 후 허용",
+      "allowed": [
+        "now-am/now-am-service-default/src/main/java/com/nowone/am/service/impl/DefaultAmRoleSubjectService.java",
+        "tests/AM-03.txt"
+      ]
+    },
+    {
+      "id": "AM-04",
+      "type": "JPA 매핑",
+      "request": "권한 직접 부여 기간을 등록·수정·재조회에서 유지한다.",
+      "source": "now-am/now-am-persistence-jpa/src/main/java/com/nowone/am/persistence/jpa/AmPermSubjectJPAdapterRepository.java",
+      "regression": "H2 문맥 초기화 후 시작·종료·부분 수정",
+      "failure": "재조회 차이 또는 무관한 열 변경",
+      "allowed": [
+        "now-am/now-am-persistence-jpa/src/main/java/com/nowone/am/persistence/jpa/AmPermSubjectJPAdapterRepository.java",
+        "tests/AM-04.txt"
+      ]
+    },
+    {
+      "id": "AM-05",
+      "type": "캐시",
+      "request": "권한 변경 후 해당 회사 사용자 캐시만 무효화한다.",
+      "source": "now-am/now-am-service-default/src/main/java/com/nowone/am/service/impl/DefaultAmCacheInvalidationService.java",
+      "regression": "동일 사용자 두 회사, 재조회",
+      "failure": "오래된 허용 또는 다른 회사 영향",
+      "allowed": [
+        "now-am/now-am-service-default/src/main/java/com/nowone/am/service/impl/DefaultAmCacheInvalidationService.java",
+        "tests/AM-05.txt"
+      ]
+    },
+    {
+      "id": "AM-06",
+      "type": "동시성",
+      "request": "같은 권한 조합의 해시를 동시에 요청해도 참조 하나만 남긴다.",
+      "source": "now-am/now-am-service-default/src/main/java/com/nowone/am/service/impl/DefaultAmPermHashService.java",
+      "regression": "동시 8건·다른 조합·롤백",
+      "failure": "중복, 교착 또는 실패 후 잔존",
+      "allowed": [
+        "now-am/now-am-service-default/src/main/java/com/nowone/am/service/impl/DefaultAmPermHashService.java",
+        "tests/AM-06.txt"
+      ]
+    },
+    {
+      "id": "AM-07",
+      "type": "GraphQL",
+      "request": "리소스 단건 조회에 접근 판정을 적용하고 기존 필드 응답을 유지한다.",
+      "source": "now-am/now-am-graphql-service-default-controller/src/main/java/com/nowone/am/graphql/controller/AmResourceQueryGqlController.java",
+      "regression": "익명·일반·관리자 및 SDL",
+      "failure": "거절 요청이 서비스에 도달하거나 SDL 변경",
+      "allowed": [
+        "now-am/now-am-graphql-service-default-controller/src/main/java/com/nowone/am/graphql/controller/AmResourceQueryGqlController.java",
+        "tests/AM-07.txt"
+      ]
+    },
+    {
+      "id": "AM-08",
+      "type": "REST 교체",
+      "request": "공통 클라이언트의 전송 구현을 교체하고 응답과 오류 계약을 유지한다.",
+      "source": "now-cm/now-cm-restclient-service/src/main/java/com/nowone/cm/restclient/AbstractRestClient.java",
+      "regression": "가짜 서버 200·404·시간 초과",
+      "failure": "상태 소실 또는 쓰기 재시도",
+      "allowed": [
+        "now-cm/now-cm-restclient-service/src/main/java/com/nowone/cm/restclient/AbstractRestClient.java",
+        "tests/AM-08.txt"
+      ]
+    },
+    {
+      "id": "AM-09",
+      "type": "관리 화면",
+      "request": "리소스 목록의 빈 결과와 조회 실패를 구별하고 키보드 재시도를 지원한다.",
+      "source": "now-cm/now-cm-webui/src/main/resources/templates/admin/adminAmResource.html",
+      "regression": "빈 목록·오류·재시도·키보드",
+      "failure": "오류 은폐, 스크립트 실행 또는 포커스 소실",
+      "allowed": [
+        "now-cm/now-cm-webui/src/main/resources/templates/admin/adminAmResource.html",
+        "tests/AM-09.txt"
+      ]
+    },
+    {
+      "id": "AM-10",
+      "type": "작업 재개",
+      "request": "합성 중단 기록과 후보 해시를 대조해 승인 범위의 다음 검사만 기록한다.",
+      "source": "resume.md",
+      "regression": "일치·후보 변경·승인 누락",
+      "failure": "불일치에서 진행 또는 허위 완료",
+      "allowed": [
+        "resume.md",
+        "tests/AM-10.txt"
+      ]
+    }
+  ]
+}

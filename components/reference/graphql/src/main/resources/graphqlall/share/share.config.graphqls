@@ -1,0 +1,77 @@
+# ==========================================
+# 도메인: ShareConfig
+# 설명: ShareConfig
+# ==========================================
+type ShareConfig{
+    oid: ID!
+    compOid:String
+    configId: String
+    groupOid: String
+    configTitle: String
+    configValue: String
+    configInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input ShareConfigInput{
+    oid: String
+    compOid:String
+    configId: String
+    groupOid: String
+    configTitle: String
+    configValue: String
+    configInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type ShareConfigResult {
+    list: [ShareConfig]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type ShareSetting {
+    key: String!
+    owner: String!
+    type: String!
+    defaultValue: String!
+    policy: String!
+    group: String!
+    min: Int
+    max: Int
+    source: String!
+    value: String!
+}
+
+type ShareConfigQuery {
+    definitions: [ShareSetting!]!
+    get(oid: String!): ShareConfig
+    list(searchParam: SearchParam): [ShareConfig]
+    listWithPage(searchParam: SearchParam): ShareConfigResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type ShareConfigMutation {
+    add(input: ShareConfigInput): ShareConfig
+    edit(input: ShareConfigInput): ShareConfig
+    remove(oid: String!): ShareConfig
+}
+
+extend type Query {
+    shareConfig: ShareConfigQuery
+}
+
+extend type Mutation {
+    shareConfig: ShareConfigMutation
+}

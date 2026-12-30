@@ -1,0 +1,214 @@
+.scroll {
+  container: grid-body / inline-size;
+}
+/* 긴 목록과 폭이 넓은 열은 문서에서 함께 이동하고 표 머리글은 화면에 고정한다. */
+.panel:has(> .scroll),
+.scroll > .tabulator,
+.scroll .tabulator .tabulator-tableholder {
+  overflow: visible;
+}
+.scroll .tabulator .tabulator-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: max-content;
+  min-width: 100%;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+th,
+td {
+  padding: 11px clamp(9px, 1.05vw, 17px);
+  border-top: 1px solid var(--line);
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--muted);
+  font-size: 13px;
+  color: var(--soft);
+  font-weight: 600;
+}
+th button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+th svg {
+  width: 13px;
+  color: #99a7bb;
+}
+.records th:last-child,
+.records td:last-child {
+  width: 1%;
+}
+.records td:last-child button {
+  padding-inline: 8px;
+  color: var(--soft);
+}
+.records td:last-child button:hover {
+  color: var(--accent);
+  background: var(--active);
+}
+.records td:last-child {
+  padding-block: 6px;
+}
+[data-status],
+.person,
+.initial {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.person {
+  font-weight: 550;
+  vertical-align: middle;
+}
+.initial {
+  flex: none;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--active);
+  color: var(--accent);
+  font-size: 12px;
+}
+.initial::before {
+  content: attr(data-initial);
+}
+.initial[data-tone='1'] {
+  color: var(--positive);
+  background: color-mix(in srgb, currentColor 10%, var(--card));
+}
+.initial[data-tone='2'] {
+  color: var(--soft);
+  background: color-mix(in srgb, currentColor 12%, var(--card));
+}
+[data-status] {
+  color: var(--soft);
+  background: color-mix(in srgb, currentColor 9%, var(--card));
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+[data-status]::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+[data-status='ENABLED'] {
+  color: var(--positive);
+}
+[data-status='DELETED'],
+[data-status='TRASHED'] {
+  color: var(--negative);
+}
+tbody tr:hover {
+  background: var(--muted);
+}
+/* 패널의 실제 폭에 맞춰 긴 행을 펼친다. 헤더의 정렬과 페이지별 선택 버튼을 유지한다. */
+@container grid-body (max-width: 700px) {
+  .records,
+  .records thead,
+  .records tbody {
+    display: block;
+  }
+  .records thead {
+    position: sticky;
+    top: 0;
+    background: var(--muted);
+    z-index: 1;
+    border-block: 1px solid var(--line);
+  }
+  .records thead tr {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    gap: 4px 12px;
+  }
+  .records th {
+    position: static;
+    font-size: 12px;
+    border: 0;
+    padding: 0;
+  }
+  .records th button {
+    gap: 4px;
+  }
+  .records th:last-child,
+  .records th:has(button:disabled) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .records tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 10px;
+    padding: 12px 15px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .records td,
+  .records td:last-child {
+    width: auto;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+  }
+  .records td[data-label] {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    grid-column: 1 / -1;
+  }
+  .records td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 28%;
+    color: var(--soft);
+    font-size: 12px;
+  }
+  .records td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .records td:first-child {
+    grid-column: 1;
+  }
+  .records td:first-child button {
+    text-align: left;
+  }
+  .records td:first-child::before {
+    display: none;
+  }
+}
+
+.dialog-card:has(> .selection-grid) {
+  width: min(1080px, 95vw);
+}
+.selection-grid tbody tr {
+  cursor: pointer;
+}
+.selection-grid td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,7 @@
+{
+  "now-[projectName]-api": "components/[component]/api",
+  "now-[projectName]-application": "components/[component]/application",
+  "now-[projectName]-persistence-jpa": "components/[component]/persistence-jpa",
+  "now-[projectName]-graphql": "components/[component]/graphql",
+  "now-[projectName]-starter": "components/[component]/starter"
+}

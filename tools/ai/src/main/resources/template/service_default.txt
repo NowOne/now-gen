@@ -1,0 +1,85 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+ 
+package ${packageName}.service.impl;
+
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import ${basePackage}.cm.data.id.IdGenerator;
+import ${basePackage}.cm.service.abst.AbstractCmService;
+import ${basePackage}.cm.util.StringCheck;
+import ${basePackage}.cm.event.EventPublisher;
+import ${packageName}.cmm.dto.${entityName};
+import ${packageName}.persistence.${entityName}Repository;
+import ${packageName}.service.${entityName}Service;
+
+
+@Service("default${entityName}Service")
+public class Default${entityName}Service extends AbstractCmService<${entityName}.DTO, ${idType}, ${entityName}Repository>
+        implements ${entityName}Service {
+
+    protected final EventPublisher eventPublisher;
+
+    public Default${entityName}Service(
+            IdGenerator idGenerator,
+            ${entityName}Repository ${varEntityName}Repository,
+            EventPublisher eventPublisher) {
+        super(idGenerator, ${varEntityName}Repository);
+        this.eventPublisher = eventPublisher;
+    }
+
+    @Override
+    @Transactional
+    public ${entityName}.DTO add(${entityName}.DTO dto) {
+        
+        ${initializeId}
+
+        ${entityName}.DTO savedDTO = super.add(dto);
+        
+        // 이벤트 발행
+        eventPublisher.publish(new ${entityName}.Event(${entityName}.Event.ADD, savedDTO, dto));
+        
+        return savedDTO;
+    }
+    
+    @Override
+    @Transactional
+    public ${entityName}.DTO edit(${entityName}.DTO dto) {
+        ${entityName}.DTO preDTO = get(${idGetter});
+        
+        ${entityName}.DTO savedDTO = super.edit(dto);
+        
+        // 이벤트 발행
+        eventPublisher.publish(new ${entityName}.Event(${entityName}.Event.EDIT, savedDTO, preDTO));
+        
+        return savedDTO;
+    }
+    
+    @Override
+    @Transactional
+    public ${entityName}.DTO remove(${entityName}.DTO dto) {
+        ${entityName}.DTO beforeDTO = get(${idGetter});
+        
+        if(beforeDTO == null) {
+            return null;
+        }
+        
+        ${entityName}.DTO savedDTO = super.remove(dto);
+
+        // 이벤트 발행
+        eventPublisher.publish(new ${entityName}.Event(${entityName}.Event.REMOVE, savedDTO, beforeDTO));
+
+        return savedDTO;
+    }
+    
+
+}

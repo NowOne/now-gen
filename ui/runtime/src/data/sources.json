@@ -1,0 +1,576 @@
+{
+  "departments": {
+    "domain": {
+      "description": "회사 조직의 부서",
+      "aliases": [
+        "departments",
+        "부서",
+        "조직",
+        "부서 목록",
+        "department"
+      ],
+      "identity": "oid",
+      "displayField": "groupName",
+      "defaultColumns": [
+        "groupName",
+        "groupId"
+      ],
+      "hierarchy": {
+        "parent": "parentOid"
+      }
+    },
+    "hierarchical": true,
+    "source": "hr-dept-user",
+    "entity": "HrGroup",
+    "label": "부서",
+    "columns": [
+      "groupName",
+      "groupId"
+    ],
+    "fieldAliases": {
+      "groupName": [
+        "부서 이름",
+        "부서명"
+      ],
+      "groupId": [
+        "부서 ID",
+        "부서 아이디",
+        "부서 코드"
+      ]
+    },
+    "searchable": [
+      "oid",
+      "groupType",
+      "groupId",
+      "groupName",
+      "itemStatus"
+    ],
+    "fixedFilters": {
+      "groupType": "DEPT"
+    },
+    "operation": "listWithPageHrGroup",
+    "access": "GQL:HrGroupQuery.listWithPage"
+  },
+  "members": {
+    "domain": {
+      "description": "부서에 속한 사용자와 직무",
+      "aliases": [
+        "members",
+        "부서 사용자",
+        "소속",
+        "부서원",
+        "소속 사용자",
+        "membership"
+      ],
+      "identity": "oid",
+      "displayField": "userName",
+      "defaultColumns": [
+        "userName",
+        "jobName",
+        "orgYn"
+      ]
+    },
+    "hierarchical": false,
+    "source": "hr-dept-user",
+    "entity": "HrGroupUser",
+    "label": "부서 사용자",
+    "columns": [
+      "userName",
+      "jobName",
+      "orgYn"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "userOid",
+      "userName",
+      "groupOid",
+      "orgYn",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageHrGroupUser",
+    "access": "GQL:HrGroupUserQuery.listWithPage"
+  },
+  "users": {
+    "domain": {
+      "description": "사용자 계정과 직위",
+      "aliases": [
+        "users",
+        "사용자",
+        "계정",
+        "사용자 목록",
+        "account"
+      ],
+      "identity": "oid",
+      "displayField": "userName",
+      "defaultColumns": [
+        "userName",
+        "userId",
+        "positionName"
+      ]
+    },
+    "hierarchical": false,
+    "source": "hr-user",
+    "entity": "HrUser",
+    "label": "사용자",
+    "columns": [
+      "userName",
+      "userId",
+      "positionName"
+    ],
+    "fieldAliases": {
+      "userName": [
+        "이름",
+        "성명",
+        "사용자 이름"
+      ],
+      "userId": [
+        "아이디",
+        "로그인 ID",
+        "로그인 아이디",
+        "사용자 ID"
+      ]
+    },
+    "searchable": [
+      "oid",
+      "userId",
+      "userName",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageHrUser",
+    "access": "GQL:HrUserQuery.listWithPage"
+  },
+  "codes": {
+    "domain": {
+      "description": "분류별 공통 코드",
+      "aliases": [
+        "codes",
+        "공통 코드",
+        "코드 목록",
+        "common codes"
+      ],
+      "identity": "oid",
+      "displayField": "codeName",
+      "defaultColumns": [
+        "codeName",
+        "code",
+        "codeType"
+      ]
+    },
+    "hierarchical": false,
+    "source": "share-code",
+    "entity": "ShareCode",
+    "label": "공통 코드",
+    "columns": [
+      "codeName",
+      "code",
+      "codeType"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "codeType",
+      "code",
+      "codeName",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageShareCode",
+    "access": "GQL:ShareCodeQuery.listWithPage"
+  },
+  "companies": {
+    "domain": {
+      "description": "회사 기본 정보",
+      "aliases": [
+        "companies",
+        "회사",
+        "법인",
+        "company"
+      ],
+      "identity": "oid",
+      "displayField": "compName",
+      "defaultColumns": [
+        "compName",
+        "compId"
+      ]
+    },
+    "hierarchical": false,
+    "source": "corp-company",
+    "entity": "CorpCompany",
+    "label": "회사",
+    "columns": [
+      "compName",
+      "compId"
+    ],
+    "fieldAliases": {
+      "compName": [
+        "회사 이름",
+        "회사명"
+      ],
+      "compId": [
+        "회사 ID",
+        "회사 아이디"
+      ]
+    },
+    "searchable": [
+      "oid",
+      "compName",
+      "compId",
+      "groupOid",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageCorpCompany",
+    "access": "GQL:CorpCompanyQuery.listWithPage"
+  },
+  "groups": {
+    "domain": {
+      "description": "회사의 계층형 분류",
+      "aliases": [
+        "groups",
+        "그룹",
+        "회사 그룹",
+        "company groups"
+      ],
+      "identity": "oid",
+      "displayField": "groupName",
+      "defaultColumns": [
+        "groupName",
+        "groupId"
+      ],
+      "hierarchy": {
+        "parent": "parentOid"
+      }
+    },
+    "hierarchical": true,
+    "source": "corp-group",
+    "entity": "CorpGroup",
+    "label": "그룹",
+    "columns": [
+      "groupName",
+      "groupId"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "groupType",
+      "groupName",
+      "groupId",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageCorpGroup",
+    "access": "GQL:CorpGroupQuery.listWithPage"
+  },
+  "roles": {
+    "domain": {
+      "description": "관리 권한을 부여하는 역할",
+      "aliases": [
+        "roles",
+        "역할",
+        "역할 목록",
+        "role"
+      ],
+      "identity": "oid",
+      "displayField": "roleName",
+      "defaultColumns": [
+        "roleName",
+        "roleId"
+      ]
+    },
+    "hierarchical": false,
+    "source": "am-role",
+    "entity": "AmRole",
+    "label": "역할",
+    "columns": [
+      "roleName",
+      "roleId"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "groupOid",
+      "roleId",
+      "roleName",
+      "roleCate",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageAmRole",
+    "access": "GQL:AmRoleQuery.listWithPage"
+  },
+  "resources": {
+    "domain": {
+      "description": "접근 대상 리소스",
+      "aliases": [
+        "resources",
+        "리소스",
+        "자원",
+        "resource"
+      ],
+      "identity": "oid",
+      "displayField": "resName",
+      "defaultColumns": [
+        "resName",
+        "resType"
+      ],
+      "hierarchy": {
+        "parent": "parentOid"
+      }
+    },
+    "hierarchical": true,
+    "source": "am-resource",
+    "entity": "AmResource",
+    "label": "리소스",
+    "columns": [
+      "resName",
+      "resType"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "resType",
+      "resId",
+      "resName",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageAmResource",
+    "access": "GQL:AmResourceQuery.listWithPage"
+  },
+  "roleGroups": {
+    "domain": {
+      "description": "역할을 분류하는 그룹",
+      "aliases": [
+        "roleGroups",
+        "역할 그룹",
+        "역할 분류",
+        "role groups"
+      ],
+      "identity": "oid",
+      "displayField": "groupName",
+      "defaultColumns": [
+        "groupName",
+        "groupId"
+      ],
+      "hierarchy": {
+        "parent": "parentOid"
+      }
+    },
+    "hierarchical": true,
+    "source": "am-role",
+    "entity": "ShareGroup",
+    "label": "역할 그룹",
+    "columns": [
+      "groupName",
+      "groupId"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "groupType",
+      "groupName",
+      "groupId",
+      "itemStatus"
+    ],
+    "fixedFilters": {
+      "groupType": "ROLE"
+    },
+    "operation": "listWithPageShareGroup",
+    "access": "GQL:ShareGroupQuery.listWithPage"
+  },
+  "rolePermissions": {
+    "domain": {
+      "description": "역할에 부여된 권한",
+      "aliases": [
+        "rolePermissions",
+        "역할 권한",
+        "역할권한 목록",
+        "role permissions"
+      ],
+      "identity": "oid",
+      "displayField": "permName",
+      "defaultColumns": [
+        "permName",
+        "permCode"
+      ]
+    },
+    "hierarchical": false,
+    "source": "am-role-perm",
+    "entity": "AmRolePerm",
+    "label": "역할 권한",
+    "columns": [
+      "permName",
+      "permCode"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "roleOid",
+      "permOid"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageAmRolePerm",
+    "access": "GQL:AmRolePermQuery.listWithPage"
+  },
+  "roleSubjects": {
+    "domain": {
+      "description": "역할을 부여받은 대상",
+      "aliases": [
+        "roleSubjects",
+        "역할 대상자",
+        "역할 대상",
+        "role subjects"
+      ],
+      "identity": "oid",
+      "displayField": "subjectName",
+      "defaultColumns": [
+        "subjectName",
+        "subjectType"
+      ]
+    },
+    "hierarchical": false,
+    "source": "am-role-subject",
+    "entity": "AmRoleSubject",
+    "label": "역할 대상자",
+    "columns": [
+      "subjectName",
+      "subjectType"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "roleOid",
+      "subjectType"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageAmRoleSubject",
+    "access": "GQL:AmRoleSubjectQuery.listWithPage"
+  },
+  "boards": {
+    "domain": {
+      "description": "계층형 게시판",
+      "aliases": [
+        "boards",
+        "게시판",
+        "board"
+      ],
+      "identity": "oid",
+      "displayField": "boardName",
+      "defaultColumns": [
+        "boardName",
+        "boardCode"
+      ],
+      "hierarchy": {
+        "parent": "parentOid"
+      }
+    },
+    "hierarchical": true,
+    "source": "cms-board",
+    "entity": "CmsBoard",
+    "label": "게시판",
+    "columns": [
+      "boardName",
+      "boardCode"
+    ],
+    "fieldAliases": {},
+    "searchable": [
+      "oid",
+      "boardType",
+      "boardCode",
+      "boardName",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageCmsBoard",
+    "access": "GQL:CmsBoardQuery.listWithPage"
+  },
+  "boardPosts": {
+    "domain": {
+      "description": "게시판에 배치된 글",
+      "aliases": [
+        "boardPosts",
+        "게시글",
+        "게시판 글",
+        "board posts"
+      ],
+      "identity": "oid",
+      "displayField": "cntTitle",
+      "defaultColumns": [
+        "cntTitle",
+        "cntStatus"
+      ]
+    },
+    "hierarchical": false,
+    "source": "cms-content-board",
+    "entity": "CmsContentBoard",
+    "label": "게시글",
+    "columns": [
+      "cntTitle",
+      "cntStatus"
+    ],
+    "fieldAliases": {
+      "cntTitle": [
+        "제목",
+        "글 제목"
+      ],
+      "cntStatus": [
+        "게시 상태"
+      ]
+    },
+    "searchable": [
+      "oid",
+      "cntOid",
+      "boardOid",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageCmsContentBoard",
+    "access": "GQL:CmsContentBoardQuery.listWithPage"
+  },
+  "posts": {
+    "domain": {
+      "description": "콘텐츠 제목과 상태",
+      "aliases": [
+        "posts",
+        "게시물",
+        "콘텐츠",
+        "content"
+      ],
+      "identity": "oid",
+      "displayField": "cntTitle",
+      "defaultColumns": [
+        "cntTitle",
+        "cntStatus"
+      ]
+    },
+    "hierarchical": false,
+    "source": "cms-content",
+    "entity": "CmsContent",
+    "label": "게시물",
+    "columns": [
+      "cntTitle",
+      "cntStatus"
+    ],
+    "fieldAliases": {
+      "cntTitle": [
+        "제목",
+        "글 제목"
+      ],
+      "cntStatus": [
+        "게시 상태"
+      ]
+    },
+    "searchable": [
+      "oid",
+      "cntStatus",
+      "cntTitle",
+      "itemStatus"
+    ],
+    "fixedFilters": {},
+    "operation": "listWithPageCmsContent",
+    "access": "GQL:CmsContentQuery.listWithPage"
+  }
+}

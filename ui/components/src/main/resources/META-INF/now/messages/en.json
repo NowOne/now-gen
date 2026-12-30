@@ -1,0 +1,13 @@
+{
+  "action.create": "New",
+  "action.update": "Edit",
+  "action.save": "Save",
+  "action.delete": "Delete",
+  "action.cancel": "Cancel",
+  "action.search": "Search",
+  "action.reset": "Reset",
+  "action.more": "Actions",
+  "field.codeName": "code name",
+  "field.userName": "Name",
+  "field.itemStatus": "Status"
+}

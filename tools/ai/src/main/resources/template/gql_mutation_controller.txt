@@ -1,0 +1,62 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+ 
+package ${packageName}.graphql.controller;
+
+import org.springframework.graphql.data.method.annotation.MutationMapping;
+import org.springframework.graphql.data.method.annotation.SchemaMapping;
+import org.springframework.stereotype.Controller;
+
+import ${basePackage}.cm.graphql.controller.AbstractBaseMutationGqlController;
+import ${basePackage}.cm.service.LoggedInfoService;
+import ${packageName}.cmm.dto.${entityName};
+import ${basePackage}.cm.graphql.service.GqlService;
+
+@Controller("${varEntityName}MutationGqlController")
+@SchemaMapping(typeName = "${entityName}Mutation")
+public class ${entityName}MutationGqlController 
+    extends AbstractBaseMutationGqlController<${entityName}.DTO, ${entityName}.Input, ${idType}> {
+
+	public ${entityName}MutationGqlController(
+	    GqlService<${entityName}.DTO, ${idType}> ${varEntityName}GqlService,
+	    LoggedInfoService loggedInfoService
+	) {
+		super(${varEntityName}GqlService, loggedInfoService);
+    }
+    
+    @Override
+    protected ${entityName}.DTO inputToDTO(${entityName}.Input input) {
+        applyAuditUser(input);
+        return input.toDTO(); 
+    }
+    
+    @Override
+	protected ${entityName}.DTO idToDTO(${idType} id) {
+        return ${entityName}.DTO.builder()
+				.${idName}(id)
+				.updateUser(loginUserOid())
+				.build();
+	}
+    
+    @MutationMapping(name = "${varEntityName}")
+    public ${entityName}MutationGate gateMutation() {
+        return ${entityName}MutationGate.INSTANCE;
+    }
+    
+    public static final class ${entityName}MutationGate {
+
+        private static final ${entityName}MutationGate INSTANCE = new ${entityName}MutationGate();
+
+        private ${entityName}MutationGate() {}
+    }
+	
+	// 소스 생성후 추가된 메소드  =========================================================
+
+}

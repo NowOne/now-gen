@@ -1,0 +1,24 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+ 
+package ${packageName}.service;
+
+import ${basePackage}.cm.service.CmService;
+import ${packageName}.cmm.dto.${entityName};
+
+/**
+ * ${entityName}Service
+ * 
+ */
+public interface ${entityName}Service extends CmService<${entityName}.DTO, ${idType}> {
+
+    // 소스 생성후 추가된 메소드  =========================================================
+    
+}

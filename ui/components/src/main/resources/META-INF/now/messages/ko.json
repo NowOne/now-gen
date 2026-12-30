@@ -1,0 +1,13 @@
+{
+  "action.create": "등록",
+  "action.update": "수정",
+  "action.save": "저장",
+  "action.delete": "삭제",
+  "action.cancel": "취소",
+  "action.search": "검색",
+  "action.reset": "초기화",
+  "action.more": "작업",
+  "field.codeName": "이름",
+  "field.userName": "이름",
+  "field.itemStatus": "상태"
+}

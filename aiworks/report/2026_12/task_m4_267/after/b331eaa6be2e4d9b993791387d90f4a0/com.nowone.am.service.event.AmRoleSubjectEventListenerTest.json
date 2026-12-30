@@ -1,0 +1,39 @@
+{
+  "commit": "517b352ba22cb24521ea6da00347954a130332a7",
+  "tree": "clean",
+  "run_id": "b331eaa6be2e4d9b993791387d90f4a0",
+  "counts": {
+    "passed": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 6
+  },
+  "cases": [
+    {
+      "name": "onEdited_userType_shouldInvalidateCacheForSpecificUser()",
+      "status": "passed"
+    },
+    {
+      "name": "onRemoved_userType_shouldInvalidateCacheForSpecificUser()",
+      "status": "passed"
+    },
+    {
+      "name": "onAdded_groupType_whenRepositoryThrows_shouldFallbackToFullInvalidation()",
+      "status": "passed"
+    },
+    {
+      "name": "onAdded_nullDto_shouldFallbackToFullInvalidation()",
+      "status": "passed"
+    },
+    {
+      "name": "onAdded_userType_shouldInvalidateCacheForSpecificUser()",
+      "status": "passed"
+    },
+    {
+      "name": "onAdded_groupType_shouldInvalidateCacheForGroupMembers()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "af7ef08c09c31c50083ff75505cbad00e2a6f4110bbc46fe0dde8ab0f0fff24f"
+}

@@ -1,0 +1,8 @@
+dependencies {
+    implementation "org.springframework:spring-tx:${springVersion}"
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation project(":now-share-application")
+
+    runtimeOnly project(":now-share-persistence-jpa")
+    runtimeOnly project(":now-share-graphql")
+}

@@ -1,0 +1,2438 @@
+{
+  "tree": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tree",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "ExampleTree_HrGroup"
+          ]
+        },
+        {
+          "id": "ExampleTree_HrGroup",
+          "component": "A2TreeUI",
+          "kind": "ExampleTree",
+          "entity": "HrGroup"
+        }
+      ]
+    }
+  },
+  "select-company": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "select-company",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "List_CorpCompany"
+          ]
+        },
+        {
+          "id": "List_CorpCompany",
+          "component": "A2ListUI",
+          "kind": "List",
+          "entity": "CorpCompany"
+        }
+      ]
+    }
+  },
+  "test1": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "test1",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Navigation_AmResource"
+          ]
+        },
+        {
+          "id": "Navigation_AmResource",
+          "component": "A2ListUI",
+          "kind": "Navigation",
+          "entity": "AmResource"
+        }
+      ]
+    }
+  },
+  "index": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "index",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Dashboard_FlmAttach"
+          ]
+        },
+        {
+          "id": "Dashboard_FlmAttach",
+          "component": "A2UploadUI",
+          "kind": "Dashboard",
+          "entity": "FlmAttach"
+        }
+      ]
+    }
+  },
+  "corp-company": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "corp-company",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_CorpCompany",
+            "SelectTree_CorpGroup"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_CorpGroup",
+            "Grid_CorpCompany"
+          ]
+        },
+        {
+          "id": "SimpleTree_CorpGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "CorpGroup"
+        },
+        {
+          "id": "Grid_CorpCompany",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CorpCompany"
+        },
+        {
+          "id": "SelectGrid_CorpCompany",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "CorpCompany"
+        },
+        {
+          "id": "SelectTree_CorpGroup",
+          "component": "A2ModalUI",
+          "kind": "SelectTree",
+          "entity": "CorpGroup"
+        }
+      ]
+    }
+  },
+  "corp-company-view": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "corp-company-view",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "View_CorpCompany"
+          ]
+        },
+        {
+          "id": "View_CorpCompany",
+          "component": "A2ViewUI",
+          "kind": "View",
+          "entity": "CorpCompany"
+        }
+      ]
+    }
+  },
+  "corp-group": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "corp-group",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_CorpGroup"
+          ]
+        },
+        {
+          "id": "Tree_CorpGroup",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "CorpGroup"
+        }
+      ]
+    }
+  },
+  "corp-schema": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "corp-schema",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_CorpCompany"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CorpSchema"
+          ]
+        },
+        {
+          "id": "Grid_CorpSchema",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CorpSchema"
+        },
+        {
+          "id": "SelectGrid_CorpCompany",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "CorpCompany"
+        }
+      ]
+    }
+  },
+  "share-config": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-config",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_ShareGroup",
+            "Grid_ShareConfig"
+          ]
+        },
+        {
+          "id": "SimpleTree_ShareGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "ShareGroup"
+        },
+        {
+          "id": "Grid_ShareConfig",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareConfig"
+        }
+      ]
+    }
+  },
+  "share-serverkey": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-serverkey",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ShareServerKey"
+          ]
+        },
+        {
+          "id": "Grid_ShareServerKey",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareServerKey"
+        }
+      ]
+    }
+  },
+  "share-code": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-code",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ShareCode"
+          ]
+        },
+        {
+          "id": "Grid_ShareCode",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareCode"
+        }
+      ]
+    }
+  },
+  "share-ipfilter": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-ipfilter",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ShareIpFilter"
+          ]
+        },
+        {
+          "id": "Grid_ShareIpFilter",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareIpFilter"
+        }
+      ]
+    }
+  },
+  "share-authcode": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-authcode",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ShareAuthCode"
+          ]
+        },
+        {
+          "id": "Grid_ShareAuthCode",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareAuthCode"
+        }
+      ]
+    }
+  },
+  "share-group": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-group",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_ShareGroup"
+          ]
+        },
+        {
+          "id": "Tree_ShareGroup",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "ShareGroup"
+        }
+      ]
+    }
+  },
+  "share-history": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-history",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ShareHistory"
+          ]
+        },
+        {
+          "id": "Grid_ShareHistory",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareHistory"
+        }
+      ]
+    }
+  },
+  "share-solidcache": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-solidcache",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ShareSolidCache"
+          ]
+        },
+        {
+          "id": "Grid_ShareSolidCache",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareSolidCache"
+        }
+      ]
+    }
+  },
+  "share-dbcache": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "share-dbcache",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ShareDbCache"
+          ]
+        },
+        {
+          "id": "Grid_ShareDbCache",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ShareDbCache"
+        }
+      ]
+    }
+  },
+  "ct-client": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ct-client",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CtClient"
+          ]
+        },
+        {
+          "id": "Grid_CtClient",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CtClient"
+        }
+      ]
+    }
+  },
+  "hr-user": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hr-user",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "InputGrid_ShareIpFilter",
+            "SelectGrid_ShareCode",
+            "InputGrid_HrUserMeta"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_HrUser"
+          ]
+        },
+        {
+          "id": "Grid_HrUser",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "HrUser"
+        },
+        {
+          "id": "InputGrid_ShareIpFilter",
+          "component": "A2ModalUI",
+          "kind": "InputGrid",
+          "entity": "ShareIpFilter"
+        },
+        {
+          "id": "SelectGrid_ShareCode",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "ShareCode"
+        },
+        {
+          "id": "InputGrid_HrUserMeta",
+          "component": "A2ModalUI",
+          "kind": "InputGrid",
+          "entity": "HrUserMeta"
+        }
+      ]
+    }
+  },
+  "hr-dept": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hr-dept",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "InputGrid_HrGroupMeta"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_HrGroup"
+          ]
+        },
+        {
+          "id": "Tree_HrGroup",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "HrGroup"
+        },
+        {
+          "id": "InputGrid_HrGroupMeta",
+          "component": "A2ModalUI",
+          "kind": "InputGrid",
+          "entity": "HrGroupMeta"
+        }
+      ]
+    }
+  },
+  "hr-dept-user": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hr-dept-user",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_HrUser",
+            "ViewModal_HrUser"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_HrGroup",
+            "Grid_HrGroupUser"
+          ]
+        },
+        {
+          "id": "SimpleTree_HrGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "HrGroup"
+        },
+        {
+          "id": "Grid_HrGroupUser",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "HrGroupUser"
+        },
+        {
+          "id": "SelectGrid_HrUser",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "HrUser"
+        },
+        {
+          "id": "ViewModal_HrUser",
+          "component": "A2ModalUI",
+          "kind": "ViewModal",
+          "entity": "HrUser"
+        }
+      ]
+    }
+  },
+  "hr-vugroup": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hr-vugroup",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_HrGroup"
+          ]
+        },
+        {
+          "id": "Tree_HrGroup",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "HrGroup"
+        }
+      ]
+    }
+  },
+  "hr-vugroup-user": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hr-vugroup-user",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_HrUser",
+            "ViewModal_HrUser"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_HrGroup",
+            "Grid_HrGroupUser"
+          ]
+        },
+        {
+          "id": "SimpleTree_HrGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "HrGroup"
+        },
+        {
+          "id": "Grid_HrGroupUser",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "HrGroupUser"
+        },
+        {
+          "id": "SelectGrid_HrUser",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "HrUser"
+        },
+        {
+          "id": "ViewModal_HrUser",
+          "component": "A2ModalUI",
+          "kind": "ViewModal",
+          "entity": "HrUser"
+        }
+      ]
+    }
+  },
+  "hr-group": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hr-group",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "InputGrid_HrGroupMeta"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_HrGroup"
+          ]
+        },
+        {
+          "id": "Tree_HrGroup",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "HrGroup"
+        },
+        {
+          "id": "InputGrid_HrGroupMeta",
+          "component": "A2ModalUI",
+          "kind": "InputGrid",
+          "entity": "HrGroupMeta"
+        }
+      ]
+    }
+  },
+  "hr-group-user": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hr-group-user",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_HrUser",
+            "SelectGrid_ShareCode",
+            "ViewModal_HrUser"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_HrGroup",
+            "Grid_HrGroupUser"
+          ]
+        },
+        {
+          "id": "SimpleTree_HrGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "HrGroup"
+        },
+        {
+          "id": "Grid_HrGroupUser",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "HrGroupUser"
+        },
+        {
+          "id": "SelectGrid_HrUser",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "HrUser"
+        },
+        {
+          "id": "SelectGrid_ShareCode",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "ShareCode"
+        },
+        {
+          "id": "ViewModal_HrUser",
+          "component": "A2ModalUI",
+          "kind": "ViewModal",
+          "entity": "HrUser"
+        }
+      ]
+    }
+  },
+  "am-role": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-role",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_ShareGroup",
+            "Grid_AmRole"
+          ]
+        },
+        {
+          "id": "SimpleTree_ShareGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "ShareGroup"
+        },
+        {
+          "id": "Grid_AmRole",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmRole"
+        }
+      ]
+    }
+  },
+  "am-role-subject": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-role-subject",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_HrUser",
+            "SelectTree_HrGroup"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_ShareGroup",
+            "List_AmRole",
+            "Grid_AmRoleSubject"
+          ]
+        },
+        {
+          "id": "SimpleTree_ShareGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "ShareGroup"
+        },
+        {
+          "id": "List_AmRole",
+          "component": "A2ListUI",
+          "kind": "List",
+          "entity": "AmRole"
+        },
+        {
+          "id": "Grid_AmRoleSubject",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmRoleSubject"
+        },
+        {
+          "id": "SelectGrid_HrUser",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "HrUser"
+        },
+        {
+          "id": "SelectTree_HrGroup",
+          "component": "A2ModalUI",
+          "kind": "SelectTree",
+          "entity": "HrGroup"
+        }
+      ]
+    }
+  },
+  "am-role-perm": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-role-perm",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_AmPerm"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_ShareGroup",
+            "List_AmRole",
+            "Grid_AmRolePerm"
+          ]
+        },
+        {
+          "id": "SimpleTree_ShareGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "ShareGroup"
+        },
+        {
+          "id": "List_AmRole",
+          "component": "A2ListUI",
+          "kind": "List",
+          "entity": "AmRole"
+        },
+        {
+          "id": "Grid_AmRolePerm",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmRolePerm"
+        },
+        {
+          "id": "SelectGrid_AmPerm",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "AmPerm"
+        }
+      ]
+    }
+  },
+  "am-perm": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-perm",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_AmPerm"
+          ]
+        },
+        {
+          "id": "Grid_AmPerm",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmPerm"
+        }
+      ]
+    }
+  },
+  "am-perm-subject": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-perm-subject",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_HrUser",
+            "SelectTree_HrGroup",
+            "InputGrid_AmPermSubjectCond"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_ShareGroup",
+            "List_AmPerm",
+            "Grid_AmPermSubject"
+          ]
+        },
+        {
+          "id": "SimpleTree_ShareGroup",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "ShareGroup"
+        },
+        {
+          "id": "List_AmPerm",
+          "component": "A2ListUI",
+          "kind": "List",
+          "entity": "AmPerm"
+        },
+        {
+          "id": "Grid_AmPermSubject",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmPermSubject"
+        },
+        {
+          "id": "SelectGrid_HrUser",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "HrUser"
+        },
+        {
+          "id": "SelectTree_HrGroup",
+          "component": "A2ModalUI",
+          "kind": "SelectTree",
+          "entity": "HrGroup"
+        },
+        {
+          "id": "InputGrid_AmPermSubjectCond",
+          "component": "A2ModalUI",
+          "kind": "InputGrid",
+          "entity": "AmPermSubjectCond"
+        }
+      ]
+    }
+  },
+  "am-resource": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-resource",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_AmResource"
+          ]
+        },
+        {
+          "id": "Grid_AmResource",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmResource"
+        }
+      ]
+    }
+  },
+  "am-menu": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-menu",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_AmResource"
+          ]
+        },
+        {
+          "id": "Tree_AmResource",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "AmResource"
+        }
+      ]
+    }
+  },
+  "am-menu-perm": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-menu-perm",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_AmPerm"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_AmResource",
+            "Grid_AmPermHashList"
+          ]
+        },
+        {
+          "id": "SimpleTree_AmResource",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "AmResource"
+        },
+        {
+          "id": "Grid_AmPermHashList",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmPermHashList"
+        },
+        {
+          "id": "SelectGrid_AmPerm",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "AmPerm"
+        }
+      ]
+    }
+  },
+  "am-resource-perm": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-resource-perm",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectGrid_AmPerm"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "List_AmResource",
+            "Grid_AmPermHashList"
+          ]
+        },
+        {
+          "id": "List_AmResource",
+          "component": "A2ListUI",
+          "kind": "List",
+          "entity": "AmResource"
+        },
+        {
+          "id": "Grid_AmPermHashList",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmPermHashList"
+        },
+        {
+          "id": "SelectGrid_AmPerm",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "AmPerm"
+        }
+      ]
+    }
+  },
+  "am-entity-hash": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "am-entity-hash",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_AmEntityHash"
+          ]
+        },
+        {
+          "id": "Grid_AmEntityHash",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "AmEntityHash"
+        }
+      ]
+    }
+  },
+  "login-user-info": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "login-user-info",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "InputGrid_ShareIpFilter",
+            "SelectGrid_HrUser"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_LoginUserInfo"
+          ]
+        },
+        {
+          "id": "Grid_LoginUserInfo",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "LoginUserInfo"
+        },
+        {
+          "id": "InputGrid_ShareIpFilter",
+          "component": "A2ModalUI",
+          "kind": "InputGrid",
+          "entity": "ShareIpFilter"
+        },
+        {
+          "id": "SelectGrid_HrUser",
+          "component": "A2ModalUI",
+          "kind": "SelectGrid",
+          "entity": "HrUser"
+        }
+      ]
+    }
+  },
+  "login-alk": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "login-alk",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_LoginAlk"
+          ]
+        },
+        {
+          "id": "Grid_LoginAlk",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "LoginAlk"
+        }
+      ]
+    }
+  },
+  "login-history": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "login-history",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_LoginHistory"
+          ]
+        },
+        {
+          "id": "Grid_LoginHistory",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "LoginHistory"
+        }
+      ]
+    }
+  },
+  "login-inuser": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "login-inuser",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_LoginInUser"
+          ]
+        },
+        {
+          "id": "Grid_LoginInUser",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "LoginInUser"
+        }
+      ]
+    }
+  },
+  "login-config": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "login-config",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_LoginConfig"
+          ]
+        },
+        {
+          "id": "Grid_LoginConfig",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "LoginConfig"
+        }
+      ]
+    }
+  },
+  "flm-attach": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flm-attach",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "GridModal_FlmFileItem",
+            "Upload_FlmAttach"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_FlmAttach"
+          ]
+        },
+        {
+          "id": "Grid_FlmAttach",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "FlmAttach"
+        },
+        {
+          "id": "GridModal_FlmFileItem",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "FlmFileItem"
+        },
+        {
+          "id": "Upload_FlmAttach",
+          "component": "A2UploadUI",
+          "kind": "Upload",
+          "entity": "FlmAttach"
+        }
+      ]
+    }
+  },
+  "flm-file-folder": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flm-file-folder",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_FlmFileFolder"
+          ]
+        },
+        {
+          "id": "Tree_FlmFileFolder",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "FlmFileFolder"
+        }
+      ]
+    }
+  },
+  "flm-file-manager": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flm-file-manager",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "SelectTree_FlmFileFolder",
+            "Upload_FlmFile"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "Folder_FlmFileFolder",
+            "Grid_FlmFile"
+          ]
+        },
+        {
+          "id": "Folder_FlmFileFolder",
+          "component": "A2TreeUI",
+          "kind": "Folder",
+          "entity": "FlmFileFolder"
+        },
+        {
+          "id": "Grid_FlmFile",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "FlmFile"
+        },
+        {
+          "id": "SelectTree_FlmFileFolder",
+          "component": "A2ModalUI",
+          "kind": "SelectTree",
+          "entity": "FlmFileFolder"
+        },
+        {
+          "id": "Upload_FlmFile",
+          "component": "A2UploadUI",
+          "kind": "Upload",
+          "entity": "FlmFile"
+        }
+      ]
+    }
+  },
+  "cms-content": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-content",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "GridModal_CmsContentRevision",
+            "GridModal_CmsContentReview"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsContent"
+          ]
+        },
+        {
+          "id": "Grid_CmsContent",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsContent"
+        },
+        {
+          "id": "GridModal_CmsContentRevision",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "CmsContentRevision"
+        },
+        {
+          "id": "GridModal_CmsContentReview",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "CmsContentReview"
+        }
+      ]
+    }
+  },
+  "cms-board": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-board",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_CmsBoard"
+          ]
+        },
+        {
+          "id": "Tree_CmsBoard",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "CmsBoard"
+        }
+      ]
+    }
+  },
+  "cms-content-board": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-content-board",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_CmsBoard",
+            "Grid_CmsContentBoard"
+          ]
+        },
+        {
+          "id": "SimpleTree_CmsBoard",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "CmsBoard"
+        },
+        {
+          "id": "Grid_CmsContentBoard",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsContentBoard"
+        }
+      ]
+    }
+  },
+  "cms-content-media-ref": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-content-media-ref",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsContentMediaRef"
+          ]
+        },
+        {
+          "id": "Grid_CmsContentMediaRef",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsContentMediaRef"
+        }
+      ]
+    }
+  },
+  "cms-content-pub-event": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-content-pub-event",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsContentPubEvent"
+          ]
+        },
+        {
+          "id": "Grid_CmsContentPubEvent",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsContentPubEvent"
+        }
+      ]
+    }
+  },
+  "cms-content-review": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-content-review",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsContentReview"
+          ]
+        },
+        {
+          "id": "Grid_CmsContentReview",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsContentReview"
+        }
+      ]
+    }
+  },
+  "cms-content-revision": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-content-revision",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsContentRevision"
+          ]
+        },
+        {
+          "id": "Grid_CmsContentRevision",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsContentRevision"
+        }
+      ]
+    }
+  },
+  "cms-preview-token": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-preview-token",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsPreviewToken"
+          ]
+        },
+        {
+          "id": "Grid_CmsPreviewToken",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsPreviewToken"
+        }
+      ]
+    }
+  },
+  "cms-content-taxon": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-content-taxon",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body",
+            "GridModal_CmsContentRevision",
+            "GridModal_CmsContentReview",
+            "GridModal_CmsContentTaxon",
+            "Connect_CmsContentTaxon"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Row",
+          "children": [
+            "SimpleTree_CmsTaxon",
+            "Grid_CmsContent"
+          ]
+        },
+        {
+          "id": "SimpleTree_CmsTaxon",
+          "component": "A2TreeUI",
+          "kind": "SimpleTree",
+          "entity": "CmsTaxon"
+        },
+        {
+          "id": "Grid_CmsContent",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsContent"
+        },
+        {
+          "id": "GridModal_CmsContentRevision",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "CmsContentRevision"
+        },
+        {
+          "id": "GridModal_CmsContentReview",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "CmsContentReview"
+        },
+        {
+          "id": "GridModal_CmsContentTaxon",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "CmsContentTaxon"
+        },
+        {
+          "id": "Connect_CmsContentTaxon",
+          "component": "A2ModalUI",
+          "kind": "Connect",
+          "entity": "CmsContentTaxon"
+        }
+      ]
+    }
+  },
+  "cms-route": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-route",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsRoute"
+          ]
+        },
+        {
+          "id": "Grid_CmsRoute",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsRoute"
+        }
+      ]
+    }
+  },
+  "cms-taxon": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-taxon",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Tree_CmsTaxon"
+          ]
+        },
+        {
+          "id": "Tree_CmsTaxon",
+          "component": "A2TreeUI",
+          "kind": "Tree",
+          "entity": "CmsTaxon"
+        }
+      ]
+    }
+  },
+  "cms-webhook": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-webhook",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsWebhook"
+          ]
+        },
+        {
+          "id": "Grid_CmsWebhook",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsWebhook"
+        }
+      ]
+    }
+  },
+  "cms-webhook-event": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cms-webhook-event",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_CmsWebhookEvent"
+          ]
+        },
+        {
+          "id": "Grid_CmsWebhookEvent",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "CmsWebhookEvent"
+        }
+      ]
+    }
+  }
+}

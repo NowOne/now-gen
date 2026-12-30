@@ -1,0 +1,76 @@
+# ==========================================
+# 도메인: ShareCode
+# 설명: ShareCode
+# ==========================================
+
+type ShareCode{
+    oid: ID!
+    compOid:String
+    codeType: String
+    code: String
+    codeName: String
+    codeNote: String
+    sortOrder: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input ShareCodeInput{
+    clearCodeNote: Boolean
+    defaultSortOrder: Boolean
+    oid: String
+    compOid:String
+    codeType: String
+    code: String
+    codeName: String
+    codeNote: String
+    sortOrder: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type ShareCodeResult {
+    list: [ShareCode]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type ShareCodeQuery {
+    get(oid: String!): ShareCode
+    list(searchParam: SearchParam): [ShareCode]
+    listWithPage(searchParam: SearchParam): ShareCodeResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type ShareCodeIssue {
+    row: Int!
+    column: Int!
+    field: String!
+    reason: String!
+}
+
+type ShareCodeMutation {
+    validateRows(rows: [ShareCodeInput!]!): [ShareCodeIssue!]!
+    add(input: ShareCodeInput): ShareCode
+    edit(input: ShareCodeInput): ShareCode
+    remove(oid: String!): ShareCode
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    shareCode: ShareCodeQuery
+}
+
+extend type Mutation {
+    shareCode: ShareCodeMutation
+}

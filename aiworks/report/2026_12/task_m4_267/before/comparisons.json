@@ -1,0 +1,14 @@
+{
+  "A": {
+    "comparison": "READY",
+    "reasons": [],
+    "pass_rate_delta_pp": 0.0
+  },
+  "B": {
+    "comparison": "HOLD",
+    "reasons": [
+      "INCOMPLETE"
+    ],
+    "pass_rate_delta_pp": null
+  }
+}

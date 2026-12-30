@@ -1,0 +1,1034 @@
+{
+  "REQ-002.1": [
+    "SolutionAssemblyTest",
+    "hr-jar"
+  ],
+  "REQ-002.2": [
+    "hr-jar"
+  ],
+  "REQ-006.1": [
+    "hr-jar"
+  ],
+  "REQ-006.2": [
+    "hr-jar"
+  ],
+  "REQ-007.1": [
+    "CompanyIsolationTest",
+    "E2eDataTest",
+    "HrGroupUserQueryIntegrationTest",
+    "cms",
+    "tenant"
+  ],
+  "REQ-007.2": [
+    "CompanyIsolationTest",
+    "CompanyPoolTest",
+    "tenant"
+  ],
+  "REQ-008.1": [
+    "hr-jar"
+  ],
+  "REQ-008.2": [
+    "CmsMenuAccessTest",
+    "hr-jar"
+  ],
+  "REQ-009.1": [
+    "AccountBoundariesTest",
+    "HrLoginAccessTest"
+  ],
+  "REQ-009.2": [
+    "AccountBoundariesTest",
+    "HrLoginAccessTest"
+  ],
+  "REQ-010.1": [
+    "CompanyLoginTest",
+    "GoogleSsoDiscoveryTest",
+    "hr"
+  ],
+  "REQ-010.2": [
+    "AccountBoundariesTest",
+    "DefaultSnsInterServiceTest",
+    "HrLoginAccessTest",
+    "LoginFailureCleanupTest"
+  ],
+  "REQ-011.1": [
+    "AmAuthorizationWiringTest",
+    "DefaultAmModelInterServiceCacheInvalidationTest",
+    "DefaultAmModelInterServiceRoleCalculationTest"
+  ],
+  "REQ-011.2": [
+    "AmAuthorizationWiringTest",
+    "DefaultAmAccessCheckerTest"
+  ],
+  "REQ-012.1": [
+    "AmAuthorizationWiringTest",
+    "DefaultAmAccessCheckerTest",
+    "GqlAmAccessCheckerTest"
+  ],
+  "REQ-012.2": [
+    "AccessDecisionBoundaryTest",
+    "AmAuthorizationWiringTest",
+    "DefaultAmAccessCheckerTest",
+    "GqlAmAccessCheckerTest",
+    "ProtectedHistoryAccessTest"
+  ],
+  "REQ-013.1": [
+    "HrGroupUserQueryIntegrationTest"
+  ],
+  "REQ-013.2": [
+    "HrGroupUserHistoryIntegrationTest",
+    "HrGroupUserQueryIntegrationTest"
+  ],
+  "REQ-014.1": [
+    "CompanyIsolationTest",
+    "tenant"
+  ],
+  "REQ-014.2": [
+    "CompanyIsolationTest",
+    "tenant"
+  ],
+  "REQ-015.1": [
+    "CompanyLoginTest",
+    "tenant"
+  ],
+  "REQ-015.2": [
+    "CompanyLoginTest",
+    "tenant"
+  ],
+  "REQ-016.1": [
+    "docs"
+  ],
+  "REQ-016.2": [
+    "docs"
+  ],
+  "REQ-017.1": [
+    "SnsSignupTransactionTest"
+  ],
+  "REQ-017.2": [
+    "SnsSignupTransactionTest"
+  ],
+  "REQ-018.1": [
+    "SnsSignupTransactionTest"
+  ],
+  "REQ-018.2": [
+    "HrLoginAccessTest"
+  ],
+  "REQ-019.1": [
+    "SnsSignupTransactionTest"
+  ],
+  "REQ-019.2": [
+    "SnsSignupTransactionTest",
+    "hr-jar"
+  ],
+  "REQ-020.1": [
+    "CompanyLoginTest"
+  ],
+  "REQ-020.2": [
+    "CompanyLoginTest",
+    "LoginSessionExpirationTest"
+  ],
+  "REQ-021.1": [
+    "CompanyLoginTest",
+    "DefaultLoginInterServiceTest"
+  ],
+  "REQ-021.2": [
+    "AccountBoundariesTest",
+    "CompanyLoginTest",
+    "LoginSessionExpirationTest"
+  ],
+  "REQ-022.1": [
+    "DefaultLoginUserInfoGqlServiceTest",
+    "PasswordPolicyIntegrationTest"
+  ],
+  "REQ-022.2": [
+    "DefaultLoginUserInfoGqlServiceTest",
+    "PasswordPolicyIntegrationTest"
+  ],
+  "REQ-023.1": [
+    "HrLoginAccessTest"
+  ],
+  "REQ-023.2": [
+    "HrLoginAccessTest"
+  ],
+  "REQ-025.1": [
+    "AccessDecisionBoundaryTest",
+    "DefaultEventHistoryServiceTest",
+    "DefaultLoginHistoryTest",
+    "RegisteredEventListenerHistoryTest"
+  ],
+  "REQ-025.2": [
+    "AmAuthorizationWiringTest",
+    "GqlAmAccessCheckerTest",
+    "ProtectedHistoryAccessTest"
+  ],
+  "REQ-026.1": [
+    "AccessDecisionBoundaryTest",
+    "ShareModelCacheIntegrationTest",
+    "SnsSignupTransactionTest"
+  ],
+  "REQ-026.2": [
+    "HrGroupUserHistoryRecorderTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-028.1": [
+    "AccountBoundariesTest",
+    "HrUserLifecycleIntegrationTest"
+  ],
+  "REQ-028.2": [
+    "AccountBoundariesTest",
+    "DefaultEventHistoryServiceTest",
+    "HrUserLifecycleIntegrationTest"
+  ],
+  "REQ-030.1": [
+    "DefaultShareHistoryServiceTest",
+    "ProtectedHistoryAccessTest",
+    "RegisteredEventListenerRollbackTest",
+    "ui-browser"
+  ],
+  "REQ-030.2": [
+    "AmAuthorizationWiringTest",
+    "DefaultShareHistoryServiceTest",
+    "ProtectedHistoryAccessTest",
+    "ShareHistoryRollbackIntegrationTest"
+  ],
+  "REQ-031.1": [
+    "DefaultEventHistoryServiceTest"
+  ],
+  "REQ-031.2": [
+    "DefaultEventHistoryServiceTest",
+    "DefaultShareHistoryServiceTest",
+    "RegisteredEventListenerRollbackTest"
+  ],
+  "REQ-032.1": [
+    "FieldGradeTest",
+    "GraphQlFieldPolicyTest",
+    "HrUserLifecycleIntegrationTest",
+    "StaticKeyCryptorIvContractTest"
+  ],
+  "REQ-032.2": [
+    "CmsWebhookDeliveryIntegrationTest",
+    "DefaultEventHistoryServiceTest",
+    "DefaultShareHistoryServiceTest",
+    "FieldGradeTest",
+    "GraphQlDataFetcherExceptionResolverContractTest",
+    "GraphQlFieldPolicyTest",
+    "HrLoginAccessTest",
+    "ProtectedHistoryAccessTest"
+  ],
+  "REQ-033.1": [
+    "DbmlGenerationTest",
+    "ShareSettingsIntegrationTest",
+    "ui-unit"
+  ],
+  "REQ-033.2": [
+    "DbmlGenerationTest",
+    "ShareModelCacheIntegrationTest",
+    "ui-unit"
+  ],
+  "REQ-037.1": [
+    "DbmlGenerationTest",
+    "ProjectGenerationTest"
+  ],
+  "REQ-037.2": [
+    "ProjectGenerationTest"
+  ],
+  "REQ-038.1": [
+    "ProjectGenerationTest"
+  ],
+  "REQ-038.2": [
+    "ProjectGenerationTest"
+  ],
+  "REQ-039.1": [
+    "DbmlGenerationTest",
+    "ProjectGenerationTest"
+  ],
+  "REQ-039.2": [
+    "DbmlGenerationTest",
+    "ProjectGenerationTest"
+  ],
+  "REQ-040.1": [
+    "CmsContentGraphQlContractTest",
+    "CmsContentTransactionIntegrationTest",
+    "cms"
+  ],
+  "REQ-040.2": [
+    "CmsContentGraphQlContractTest",
+    "CmsContentTransactionIntegrationTest",
+    "a2ui",
+    "ui-unit"
+  ],
+  "REQ-041.1": [
+    "a2ui"
+  ],
+  "REQ-041.2": [
+    "a2ui",
+    "ui-browser"
+  ],
+  "REQ-042-1.1": [
+    "A2uiPageStoreTest",
+    "A2uiSurfaceContractTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-042-1.2": [
+    "A2uiPageStoreTest",
+    "A2uiSurfaceContractTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-042.1": [
+    "A2uiPageStoreTest",
+    "A2uiSurfaceContractTest",
+    "a2ui",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-042.2": [
+    "A2uiPageStoreTest",
+    "A2uiSurfaceContractTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-043.1": [
+    "A2uiPageControllerTest",
+    "AmGraphQLAuthorizationTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-043.2": [
+    "A2uiPageControllerTest",
+    "A2uiPageStoreTest",
+    "AmGraphQLAuthorizationTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-044.1": [
+    "A2uiSurfaceContractTest",
+    "a2ui",
+    "cms",
+    "hr",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-044.2": [
+    "A2uiPageStoreTest",
+    "A2uiSurfaceContractTest",
+    "a2ui",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-045.1": [
+    "A2uiPageStoreTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-045.2": [
+    "A2uiPageStoreTest",
+    "GraphQlFieldPolicyTest",
+    "ui-unit"
+  ],
+  "REQ-046.1": [
+    "A2uiPageStoreTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-046.2": [
+    "A2uiPageStoreTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-047.1": [
+    "a2ui",
+    "ui-browser",
+    "visual"
+  ],
+  "REQ-047.2": [
+    "ui-browser"
+  ],
+  "REQ-048.1": [
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-048.2": [
+    "ui-browser"
+  ],
+  "REQ-049.1": [
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-049.2": [
+    "ShareMessageIntegrationTest",
+    "ui-browser"
+  ],
+  "REQ-050.1": [
+    "ui-browser"
+  ],
+  "REQ-050.2": [
+    "ui-browser"
+  ],
+  "REQ-051.1": [
+    "CmsAttachmentBrowserTest",
+    "CmsAttachmentNoticeIntegrationTest",
+    "DefaultCmsContentMediaRefServiceTest",
+    "FileHttpContractTest"
+  ],
+  "REQ-051.2": [
+    "CmsAttachmentBrowserTest",
+    "CmsContentTransactionIntegrationTest",
+    "DefaultCmsContentMediaRefServiceTest"
+  ],
+  "REQ-052.1": [
+    "FileHttpContractTest"
+  ],
+  "REQ-052.2": [
+    "AbstractFileUploadControllerTest",
+    "FileHttpContractTest"
+  ],
+  "REQ-054.1": [
+    "AdminFileAccessCheckerTest",
+    "CmsAttachmentNoticeIntegrationTest"
+  ],
+  "REQ-054.2": [
+    "CmsAttachmentNoticeIntegrationTest",
+    "FileHttpContractTest",
+    "FlmUploadPolicyTest"
+  ],
+  "REQ-056.1": [
+    "FileScanPolicyTest",
+    "FlmUploadPolicyTest"
+  ],
+  "REQ-056.2": [
+    "FileScanPolicyTest",
+    "FlmUploadPolicyTest"
+  ],
+  "REQ-057.1": [
+    "AdminFileAccessCheckerTest",
+    "CmsAttachmentNoticeIntegrationTest",
+    "FileHttpContractTest"
+  ],
+  "REQ-057.2": [
+    "CmsAttachmentNoticeIntegrationTest",
+    "FileHttpContractTest"
+  ],
+  "REQ-059.1": [
+    "AbstractFileDownControllerTest",
+    "AbstractFileUploadControllerTest",
+    "AttachmentConversionTest",
+    "FileHttpContractTest"
+  ],
+  "REQ-059.2": [
+    "FileScanPolicyTest",
+    "FlmUploadPolicyTest"
+  ],
+  "REQ-061.1": [
+    "JdbcNoticeCenterTest",
+    "NoticeDeliveryIntegrationTest",
+    "NoticeIntegrationTest"
+  ],
+  "REQ-061.2": [
+    "JdbcNoticeCenterTest",
+    "NoticeIntegrationTest"
+  ],
+  "REQ-062.1": [
+    "JdbcNoticeCenterTest",
+    "NoticeDeliveryIntegrationTest"
+  ],
+  "REQ-062.2": [
+    "JdbcNoticeCenterTest"
+  ],
+  "REQ-063.1": [
+    "JdbcNoticeCenterTest",
+    "JdbcNoticeProcessTest"
+  ],
+  "REQ-063.2": [
+    "JdbcNoticeCenterTest"
+  ],
+  "REQ-064.1": [
+    "AbstractEventListenerRoutingTest",
+    "CmsAttachmentNoticeIntegrationTest",
+    "JdbcNoticeCenterTest",
+    "JdbcNoticeProcessTest"
+  ],
+  "REQ-064.2": [
+    "CmsAttachmentNoticeIntegrationTest",
+    "CmsWebhookWorkerIntegrationTest",
+    "JdbcNoticeCenterTest"
+  ],
+  "REQ-065.1": [
+    "CmsAttachmentNoticeIntegrationTest",
+    "JdbcNoticeCenterTest"
+  ],
+  "REQ-065.2": [
+    "JdbcNoticeCenterTest"
+  ],
+  "REQ-067.1": [
+    "JdbcNoticeCenterTest",
+    "NoticeIntegrationTest"
+  ],
+  "REQ-067.2": [
+    "JdbcNoticeCenterTest",
+    "NoticeDeliveryIntegrationTest",
+    "NoticeIntegrationTest"
+  ],
+  "REQ-069.1": [
+    "JdbcNoticeCenterTest"
+  ],
+  "REQ-069.2": [
+    "JdbcNoticeCenterTest"
+  ],
+  "REQ-079.1": [
+    "DefaultHrUserServiceTest",
+    "HrGroupPartialEditIntegrationTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-079.2": [
+    "HrGroupPartialEditIntegrationTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-080.1": [
+    "A2uiPageStoreTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-browser"
+  ],
+  "REQ-080.2": [
+    "A2uiPageStoreTest",
+    "CmsRouteConcurrencyIntegrationTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-browser"
+  ],
+  "REQ-086.1": [
+    "AbstractBaseQueryGqlControllerTest",
+    "JpaPageOffsetContractTest",
+    "RestSearchContractTest"
+  ],
+  "REQ-086.2": [
+    "AbstractBaseQueryGqlControllerTest",
+    "AbstractRestClientContractTest"
+  ],
+  "REQ-087.1": [
+    "ui-browser"
+  ],
+  "REQ-087.2": [
+    "ui-browser"
+  ],
+  "REQ-088.1": [
+    "CmsMenuAccessTest",
+    "CompanyIsolationTest",
+    "DefaultAmAccessCheckerTest",
+    "DefaultAmResourceServiceTest"
+  ],
+  "REQ-088.2": [
+    "AmAuthorizationWiringTest",
+    "CompanyIsolationTest",
+    "DefaultAmAccessCheckerTest",
+    "DefaultAmModelInterServiceMenuCalculationTest"
+  ],
+  "REQ-089.1": [
+    "CompanyIsolationTest",
+    "DefaultAmAccessCheckerTest",
+    "DefaultAmModelInterServiceMenuCalculationTest",
+    "DefaultAmResourceServiceTest"
+  ],
+  "REQ-089.2": [
+    "CompanyIsolationTest",
+    "DefaultAmAccessCheckerTest",
+    "DefaultAmModelInterServiceMenuCalculationTest"
+  ],
+  "REQ-090.1": [
+    "ClientNavigationTest",
+    "ClientResolutionTest",
+    "DefaultAmModelInterServiceMenuCalculationTest",
+    "ui-unit"
+  ],
+  "REQ-090.2": [
+    "DefaultAmCacheInvalidationServiceTest",
+    "DefaultAmModelInterServiceMenuCalculationTest"
+  ],
+  "REQ-091.1": [
+    "ClientResolutionTest",
+    "DefaultAmAccessCheckerTest"
+  ],
+  "REQ-091.2": [
+    "AdminClientAdmissionTest",
+    "ClientResolutionTest",
+    "DefaultHrGroupInterServiceTest"
+  ],
+  "REQ-092.1": [
+    "ClientNavigationTest"
+  ],
+  "REQ-092.2": [
+    "ClientNavigationTest"
+  ],
+  "REQ-093.1": [
+    "ClientResolutionTest"
+  ],
+  "REQ-093.2": [
+    "ClientResolutionTest"
+  ],
+  "REQ-094.1": [
+    "ClientResolutionTest"
+  ],
+  "REQ-094.2": [
+    "ClientResolutionTest",
+    "CmsMenuAccessTest",
+    "DefaultAmAccessCheckerTest"
+  ],
+  "REQ-094.3": [
+    "ClientResolutionTest"
+  ],
+  "REQ-094.4": [
+    "ClientResolutionTest"
+  ],
+  "REQ-094.5": [
+    "ClientResolutionTest"
+  ],
+  "REQ-094.6": [
+    "ClientResolutionTest",
+    "DefaultAmAccessCheckerTest"
+  ],
+  "REQ-095.1": [
+    "ClientResolutionTest"
+  ],
+  "REQ-095.2": [
+    "ClientResolutionTest"
+  ],
+  "REQ-096.1": [
+    "hr-jar"
+  ],
+  "REQ-096.2": [
+    "hr-jar"
+  ],
+  "REQ-097.1": [
+    "ClientNavigationTest"
+  ],
+  "REQ-097.2": [
+    "ClientNavigationTest"
+  ],
+  "REQ-098.1": [
+    "ShareConfigDefinitionsTest",
+    "ShareSettingsIntegrationTest"
+  ],
+  "REQ-098.2": [
+    "ShareConfigDefinitionsTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-099.1": [
+    "ShareConfigDefinitionsTest",
+    "ShareSettingsIntegrationTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-099.2": [
+    "ShareConfigDefinitionsTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-100.1": [
+    "ShareModelCacheIntegrationTest",
+    "ShareSettingsIntegrationTest"
+  ],
+  "REQ-100.2": [
+    "ShareConfigDefinitionsTest"
+  ],
+  "REQ-101.1": [
+    "ShareModelCacheIntegrationTest",
+    "ShareSettingsIntegrationTest",
+    "ui-unit"
+  ],
+  "REQ-101.2": [
+    "ShareConfigDefinitionsTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-102.1": [
+    "ShareConfigDefinitionsTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-102.2": [
+    "ShareConfigDefinitionsTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-103.1": [
+    "CacheConfigTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-103.2": [
+    "CacheConfigTest",
+    "ShareCacheTtlDelegationTest"
+  ],
+  "REQ-104.1": [
+    "DefaultCmCacheTest",
+    "ShareCacheTtlContractTest"
+  ],
+  "REQ-104.2": [
+    "CacheConfigTest",
+    "ShareCacheTtlContractTest",
+    "ShareCacheTtlDelegationTest"
+  ],
+  "REQ-106.1": [
+    "DefaultHrUserServiceTest",
+    "HrUserLifecycleIntegrationTest"
+  ],
+  "REQ-106.2": [
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-107.1": [
+    "DefaultHrGroupUserGqlServiceTest",
+    "DefaultHrUserGqlServiceTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-107.2": [
+    "DefaultHrGroupUserServiceTest",
+    "HrUserLifecycleIntegrationTest",
+    "ShareModelCacheIntegrationTest"
+  ],
+  "REQ-109.1": [
+    "ShareCodeConcurrentOrderTest",
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-109.2": [
+    "DefaultHrUserServiceTest",
+    "HrUserLifecycleIntegrationTest"
+  ],
+  "REQ-110.1": [
+    "CompanyIsolationTest",
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-110.2": [
+    "CompanyIsolationTest",
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-111.1": [
+    "AbstractTreeServiceTest",
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-111.2": [
+    "CompanyIsolationTest",
+    "SchemaCurrentTenantIdentifierResolverTest",
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-112.1": [
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-112.2": [
+    "DefaultHrGroupLifecyclePolicyTest",
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-114.1": [
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-114.2": [
+    "ShareGroupTreeIntegrationTest"
+  ],
+  "REQ-115.1": [
+    "DefaultAmAccessCheckerTest",
+    "ShareGroupVisibilityTest"
+  ],
+  "REQ-115.2": [
+    "AmGraphQLAuthorizationTest",
+    "ShareGroupVisibilityTest"
+  ],
+  "REQ-116.1": [
+    "ui-browser"
+  ],
+  "REQ-116.2": [
+    "ui-browser"
+  ],
+  "REQ-117.1": [
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-117.2": [
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-118.1": [
+    "a2ui"
+  ],
+  "REQ-118.2": [
+    "a2ui",
+    "ui-browser"
+  ],
+  "REQ-119.1": [
+    "ui-browser"
+  ],
+  "REQ-119.2": [
+    "ui-browser"
+  ],
+  "REQ-123.1": [
+    "a2ui",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-123.2": [
+    "AmGraphQLAuthorizationTest",
+    "GraphQlFieldPolicyTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-124.1": [
+    "ShareCodeConcurrentOrderTest",
+    "ShareCodeRowValidationTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-124.2": [
+    "HrUserRollbackFailureTest",
+    "HrUserValidatorTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest"
+  ],
+  "REQ-125.1": [
+    "ShareCodeBrowserTest",
+    "ShareCodeRowValidationTest",
+    "ValidatorContractTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-125.2": [
+    "A2uiDraftControllerTest",
+    "AmGraphQLAuthorizationTest",
+    "GraphQlFieldPolicyTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeRowValidationTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-126.1": [
+    "GraphQlDataFetcherExceptionResolverContractTest",
+    "ui-unit"
+  ],
+  "REQ-126.2": [
+    "GraphQlDataFetcherExceptionResolverContractTest",
+    "ui-unit"
+  ],
+  "REQ-127.1": [
+    "AdminMessageControllerTest",
+    "ShareMessageIntegrationTest",
+    "ui-browser"
+  ],
+  "REQ-127.2": [
+    "AdminMessageControllerTest",
+    "ShareMessageIntegrationTest",
+    "ui-browser"
+  ],
+  "REQ-128.1": [
+    "ui-unit"
+  ],
+  "REQ-128.2": [
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-129.1": [
+    "ui-unit"
+  ],
+  "REQ-129.2": [
+    "ui-unit"
+  ],
+  "REQ-132.1": [
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-132.2": [
+    "A2uiDraftServiceTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-133.1": [
+    "DefaultCmsContentBoardServiceTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-unit"
+  ],
+  "REQ-133.2": [
+    "DefaultCmsContentBoardServiceTest",
+    "HrUserLifecycleIntegrationTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-unit"
+  ],
+  "REQ-135.1": [
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-135.2": [
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-136.1": [
+    "DefaultCmsContentBoardServiceTest",
+    "DefaultCmsContentTaxonServiceTest",
+    "a2ui",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-136.2": [
+    "CmsContentTransactionIntegrationTest",
+    "CmsEditorialIntegrationTest",
+    "DefaultCmsContentBoardServiceTest",
+    "DefaultCmsContentTaxonServiceTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-137.1": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "CmsEditorialIntegrationTest",
+    "DefaultCmsContentServiceTest",
+    "ui-browser"
+  ],
+  "REQ-137.2": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "CmsContentTransactionIntegrationTest",
+    "ui-browser"
+  ],
+  "REQ-138.1": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "ui-browser"
+  ],
+  "REQ-138.2": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "ui-browser"
+  ],
+  "REQ-139.1": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "ui-browser"
+  ],
+  "REQ-139.2": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "ui-browser"
+  ],
+  "REQ-161.1": [
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-161.2": [
+    "a2ui",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-162.1": [
+    "AdminStateControllerTest",
+    "ui-browser"
+  ],
+  "REQ-162.2": [
+    "AdminStateControllerTest"
+  ],
+  "REQ-163.1": [
+    "AbstractHttpLoginSuccessServiceTest",
+    "ClientNavigationTest"
+  ],
+  "REQ-163.2": [
+    "ClientNavigationTest",
+    "ui-browser"
+  ],
+  "REQ-164.1": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "AdminSessionControllerTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-164.2": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "AdminSessionControllerTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-165.1": [
+    "ui-browser"
+  ],
+  "REQ-165.2": [
+    "AdminSessionControllerTest",
+    "ui-browser"
+  ],
+  "REQ-166.1": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "FileA2uiPageRepositoryTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ShareCodeRowValidationTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-166.2": [
+    "A2uiDraftControllerTest",
+    "A2uiDraftServiceTest",
+    "FileA2uiPageRepositoryTest",
+    "ShareCodeBrowserTest",
+    "ShareCodeConcurrentOrderTest",
+    "ui-browser",
+    "ui-unit"
+  ],
+  "REQ-167.1": [
+    "ui-browser"
+  ],
+  "REQ-167.2": [
+    "ui-browser"
+  ],
+  "REQ-172.1": [
+    "ui-browser"
+  ],
+  "REQ-172.2": [
+    "ui-browser"
+  ],
+  "REQ-173.1": [
+    "ui-browser"
+  ],
+  "REQ-173.2": [
+    "a2ui",
+    "ui-browser"
+  ],
+  "REQ-175.1": [
+    "ui-browser"
+  ],
+  "REQ-175.2": [
+    "ui-browser"
+  ],
+  "REQ-176.1": [
+    "DefaultHrUserGqlServiceTest",
+    "HrProfilePolicyTest",
+    "ui-browser"
+  ],
+  "REQ-176.2": [
+    "HrProfilePolicyTest"
+  ],
+  "REQ-177.1": [
+    "AdminProfileControllerTest",
+    "HrProfilePolicyTest",
+    "HrUserLifecycleIntegrationTest"
+  ],
+  "REQ-177.2": [
+    "AdminProfileControllerTest",
+    "HrUserLifecycleIntegrationTest",
+    "ui-browser"
+  ],
+  "REQ-178.1": [
+    "ContentApplicationTest"
+  ],
+  "REQ-178.2": [
+    "ContentApplicationTest"
+  ],
+  "REQ-179.1": [
+    "workflow"
+  ],
+  "REQ-179.2": [
+    "TreeAssemblyPerformanceTest",
+    "hr-load",
+    "perf"
+  ]
+}

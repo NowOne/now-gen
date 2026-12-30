@@ -1,0 +1,79 @@
+
+scalar Long
+scalar BigDecimal
+scalar Date
+scalar DateTime
+
+enum YnNType {
+    Y
+    N
+}
+
+enum SortOrder {
+    ASC
+    DESC
+}
+
+enum OpType {
+    EQUAL
+    NOT_EQUAL
+    LIKE
+    LIKE_FIRST
+    LIKE_LAST
+    LIKE_BOTH
+    LT
+    LE
+    GT
+    GE
+    NULL
+    NOT_NULL
+    IN
+    NOT_IN
+}
+
+input Sort {
+    column: String!
+    order: SortOrder
+}
+
+input SearchColumn {
+    column: String!
+    keyword: String!
+    opType: OpType
+}
+
+input SearchParamEntry {
+    key: String!
+    value: String!
+}
+
+input SearchGroup {
+    or: Boolean
+    columnList: [SearchColumn!]
+    groups: [SearchGroup!]
+}
+
+input SearchParam {
+    group: SearchGroup
+    columnList:[SearchColumn]
+    needPage: Boolean
+    isAll: Boolean
+    isOrigin: Boolean
+    isOr: Boolean
+    offset: Int
+    limit: Int
+    page: Int
+    size: Int
+    sortList:[Sort]
+    params:[SearchParamEntry]
+}
+
+type StringMap {
+    key: String!
+    value: String!
+}
+
+type LongMap {
+    key: String!
+    value: Long!
+}

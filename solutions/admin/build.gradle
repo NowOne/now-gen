@@ -1,0 +1,208 @@
+import javax.inject.Inject
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.component.SoftwareComponentFactory
+
+plugins {
+    id 'org.springframework.boot'
+    id 'maven-publish'
+}
+
+jar {
+    // 실행용 bootJar와 출력 파일을 분리한다.
+    archiveClassifier = 'plain'
+}
+
+configurations {
+    all {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+        // uppy 가 전이 의존하는 webjars npm 모듈.
+        // Maven Central 에 등록된 버전 부재로 빌드 실패하므로 exclude 처리.
+        exclude group: 'org.webjars.npm', module: 'combine-errors'
+    }
+}
+
+// 두 배포판이 같은 앱 클래스를 쓴다. 업무 구현과 선택 자원은 런타임 의존성으로 결정한다.
+sourceSets.test.compileClasspath += configurations.runtimeClasspath
+configurations {
+    sharedRuntimeOnly {
+        canBeConsumed = false
+        canBeResolved = false
+    }
+    runtimeOnly.extendsFrom(sharedRuntimeOnly)
+    minimalRuntimeClasspath {
+        canBeConsumed = false
+        canBeResolved = true
+        extendsFrom implementation, sharedRuntimeOnly
+        attributes {
+            configurations.runtimeClasspath.attributes.keySet().each { key ->
+                attribute(key, configurations.runtimeClasspath.attributes.getAttribute(key))
+            }
+        }
+    }
+}
+
+tasks.register('minimalBootJar', org.springframework.boot.gradle.tasks.bundling.BootJar) {
+    group = 'build'
+    description = 'Packages the HR-enabled minimum server'
+    mainClass = 'com.nowone.NowAdminMvcServerApplication'
+    targetJavaVersion.set(tasks.named('bootJar').flatMap { it.targetJavaVersion })
+    archiveClassifier = 'minimal'
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    classpath = files(sourceSets.main.output, configurations.minimalRuntimeClasspath)
+}
+
+abstract class MinimalServerPublishingServices {
+    @Inject
+    abstract SoftwareComponentFactory getSoftwareComponentFactory()
+}
+
+def minimalServerJar = tasks.register('minimalServerJar', Jar) {
+    archiveBaseName = 'now-admin-mvc-server-minimal'
+    archiveClassifier = ''
+    from(sourceSets.main.output)
+}
+
+def minimalServerElements = configurations.create('minimalServerElements') {
+    canBeConsumed = true
+    canBeResolved = false
+    extendsFrom configurations.implementation, configurations.sharedRuntimeOnly
+    attributes {
+        configurations.runtimeElements.attributes.keySet().each { key ->
+            attribute(key, configurations.runtimeElements.attributes.getAttribute(key))
+        }
+    }
+    outgoing.capability("${project.group}:now-admin-mvc-server-minimal:${project.version}")
+    outgoing.artifact(minimalServerJar)
+}
+
+def minimumComponent = objects.newInstance(MinimalServerPublishingServices)
+        .softwareComponentFactory.adhoc('minimalServer')
+components.add(minimumComponent)
+minimumComponent.addVariantsFromConfiguration(minimalServerElements) {
+    mapToMavenScope('runtime')
+}
+
+publishing {
+    publications {
+        minimalServer(MavenPublication) {
+            artifactId = 'now-admin-mvc-server-minimal'
+            from components.minimalServer
+            versionMapping {
+                usage('java-runtime') {
+                    fromResolutionOf('minimalRuntimeClasspath')
+                }
+            }
+        }
+    }
+}
+
+tasks.register('minimalServerProjectDependencies') {
+    group = 'help'
+    description = 'Lists the platform projects required by the HR-enabled minimum server'
+    doLast {
+        def resolution = configurations.minimalRuntimeClasspath.incoming.resolutionResult
+        def projects = resolution.allComponents.collect { it.id }
+                .findAll { it instanceof ProjectComponentIdentifier && it != resolution.root.id }
+        projects.collect { it.projectPath }.unique().sort().each { println "project=${it}" }
+    }
+}
+
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-graphql'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation "org.springframework:spring-aop:${springVersion}"
+    implementation "org.aspectj:aspectjweaver:${aspectjVersion}"
+
+    implementation "com.github.ulisesbocchio:jasypt-spring-boot-starter:${jasyptSpringBootStarterVersion}"
+
+    implementation "com.graphql-java:graphql-java-extended-scalars:${graphqlJavaExtendedScalarsVersion}"
+
+    compileOnly 'org.projectlombok:lombok'
+
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
+    implementation "io.github.openfeign.querydsl:querydsl-sql-spring:${queryDslOpenfeignVersion}"
+
+    implementation "com.google.code.gson:gson:${gsonVersion}"
+    implementation "com.github.ben-manes.caffeine:caffeine:${caffeineVersion}"
+
+    // common
+    implementation project(":now-cm-crypto-bc")
+    implementation project(":now-cm-crypto-jasypt")
+    implementation project(":now-cm-graphql")
+    implementation project(":now-cm-graphql-service")
+    implementation project(":now-cm-graphql-controller")
+    implementation project(":now-cm-webmvc")
+    implementation project(":now-cm-webmvc-boot")
+    implementation project(":now-cm-webmvc-upload")
+    implementation project(":now-cm-event-spring")
+    implementation project(":now-cm-multi-tenant")
+    implementation project(":now-cm-sns")
+
+    implementation project(':now-cm-a2ui-service')
+    implementation project(":now-cm-webui")
+
+    // 서버 코드가 호출하는 업무 계약
+    implementation project(":now-ct-api")
+    implementation project(":now-flm-api")
+    implementation project(":now-share-api")
+
+    // 기본 배포와 CMS 확장
+    sharedRuntimeOnly project(":now-share-starter")
+    sharedRuntimeOnly project(":now-corp-starter")
+    sharedRuntimeOnly project(":now-hr-starter")
+    sharedRuntimeOnly project(":now-am-starter")
+    sharedRuntimeOnly project(":now-ct-starter")
+    sharedRuntimeOnly project(":now-login-starter")
+    sharedRuntimeOnly project(":now-flm-starter")
+    runtimeOnly project(":now-cms-starter")
+
+    // inter
+    implementation project(":common-impl")
+    implementation project(":web-common")
+    implementation project(":web-common-impl")
+    implementation project(":security-impl")
+    implementation project(":web-admin-impl")
+
+    // javascript
+    implementation "org.webjars.npm:jquery:${jqueryVersion}"
+
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    implementation 'org.springframework.boot:spring-boot-h2console' // boot 4.0 추가해야 console 설정 가능
+    sharedRuntimeOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'io.projectreactor:reactor-test'
+    testImplementation "com.nimbusds:oauth2-oidc-sdk:${nimbusdsOidcVersion}"
+    testImplementation 'org.springframework.graphql:spring-graphql-test'
+    testImplementation "org.modelmapper:modelmapper:${modelmapperVersion}"
+}
+
+tasks.named('test') {
+    inputs.file(rootProject.file('tools/verification/export-cms-queries.cjs'))
+    inputs.file(rootProject.file('ui/runtime/src/data/operations.json'))
+    inputs.file(rootProject.file('ui/catalog/a2ui-admin.catalog.json'))
+    inputs.dir(rootProject.file('ui/runtime/test/fixtures/a2ui'))
+    inputs.files(rootProject.fileTree('ui/runtime/test/js') {
+        include 'a2ui-*.cjs', 'crud-*.cjs', 'model-server.cjs'
+    })
+    inputs.files(rootProject.fileTree('ui/runtime/test') { include '*.mjs' })
+    // 모델 실행과 측정은 이전 결과를 재사용할 수 없다.
+    outputs.upToDateWhen { !System.getenv('A2UI_COMPARE_ROUNDS') && !System.getenv('A2UI_MODEL_BUILD') }
+    // 브라우저 시나리오를 켰을 때 기본 실행의 건너뛴 결과를 재사용하지 않는다.
+    ['A2UI_E2E', 'NOWJS_GOOGLE_DISCOVERY', 'NOW_TEST_MODE', 'NOWJS_TEST_JAR'].each { key ->
+        inputs.property(key, providers.environmentVariable(key).orElse(''))
+    }
+}

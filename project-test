@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""저장소 루트에서 실행하는 테스트 명령."""
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools/verification/test"))
+from project_test import main
+
+if __name__ == "__main__":
+    sys.exit(main())

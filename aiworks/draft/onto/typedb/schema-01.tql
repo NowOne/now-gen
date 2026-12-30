@@ -1,0 +1,690 @@
+# =============================================================================
+# TypeDB Ontology Schema
+#
+# Target:
+#   - TypeDB 3.15.0
+#
+# 목적:
+#   - 조직 및 문서 온톨로지 검증
+#   - 외부 RDB / CMS 데이터 동기화
+#   - 조직 및 Resource 계층 관계 표현
+#   - Resource 책임 및 관리 관계 표현
+#   - READ 정책 할당 및 적용 관계 검증
+#
+# =============================================================================
+# 설계 원칙
+# =============================================================================
+#
+# 1. 모든 Entity와 Relation은 oid를 식별 키로 사용한다.
+#
+# 2. oid는 외부 시스템에서 생성한 UUIDv7이다.
+#    - 외부 시스템에서 전역 유일성을 보장한다.
+#    - TypeDB는 oid를 별도로 생성하지 않는다.
+#    - source-oid는 사용하지 않는다.
+#    - Entity와 Relation 사이의 전역 유일성도 외부 시스템이 보장한다.
+#
+# 3. source-system은 데이터 원천 시스템을 식별한다.
+#    source-version은 원천 데이터 버전을 나타낸다.
+#    sync-time은 TypeDB 동기화 완료 시각이다.
+#
+# 4. datetime은 UTC로 정규화한 timezone 없는 값이다.
+#
+# 5. 유효기간은 [start-time, end-time)으로 해석한다.
+#    - start-time 포함
+#    - end-time 제외
+#    - end-time이 없으면 종료되지 않은 관계이다.
+#    - end-time이 존재하면 start-time < end-time이어야 한다.
+#    - 기간 정합성은 별도 검증한다.
+#
+# 6. active는 관리상 활성 상태를 나타낸다.
+#    실제 유효성은 active와 유효기간을 함께 평가한다.
+#
+#    effective =
+#        active == true
+#        AND start-time <= now
+#        AND (end-time IS NULL OR now < end-time)
+#
+# 7. snapshot은 사용하지 않는다.
+#
+# 8. Entity와 Relation은 각각 공통 추상 부모를 사용한다.
+#
+# 9. principal, organization, resource, affiliation은
+#    논리적인 추상 타입이다.
+#    직접 인스턴스를 생성하지 않는 것을 원칙으로 한다.
+#
+# 10. TypeDB 3.15.0의 하위 타입 @abstract 제약(ANN9)을 고려하여
+#     논리 추상 타입은 concrete로 선언한다.
+#     직접 인스턴스 존재 여부는 별도 검증한다.
+#
+# 11. 계층 관계의 순환 및 자기 참조 여부는 별도 검증한다.
+#
+# 12. 실제 시스템 인가는 별도 계층에서 수행한다.
+#     온톨로지는 권한 및 책임 관계를 표현한다.
+#
+# 13. TypeDB에는 현재 조직 계층만 유지한다.
+#     - 조직 이동 시 기존 organization-hierarchy를 제거한다.
+#     - 새로운 organization-hierarchy를 생성한다.
+#     - 조직 이동 이력은 원본 RDB에서 관리한다.
+#     - 변경 작업은 트랜잭션 단위로 수행한다.
+#
+# 14. 현재 유효한 업무 관계의 중복은 별도 검증한다.
+#     - 동일 Person-Group 소속은 최대 하나이다.
+#     - Person당 REP 소속은 최대 하나이다.
+#     - 동일 Person-Company-관계종류 조합은 최대 하나이다.
+#     - 종료된 업무 관계의 이력은 허용한다.
+#
+# 15. 동기화 시 동일 oid는 새로운 객체로 생성하지 않는다.
+#     - 기존 객체가 있으면 갱신한다.
+#     - source-version으로 변경 여부를 판단할 수 있다.
+#     - 원본 삭제 및 동기화 실패 처리는 별도 정책으로 관리한다.
+#
+# =============================================================================
+# 온톨로지 원칙
+# =============================================================================
+#
+# principal:
+#   - 책임을 지거나 정책을 할당받는 주체
+#   - Person과 Organization을 포함한다.
+#
+# organization:
+#   - Company와 Group의 공통 상위 타입
+#   - 부모 Organization을 최대 하나만 가진다.
+#   - 현재 조직 계층만 유지한다.
+#
+# resource:
+#   - 책임 및 정책의 대상
+#   - Document, Folder, Application Resource를 포함한다.
+#   - 여러 부모 Resource를 가질 수 있다.
+#
+# resource-responsibility:
+#   - Principal이 Resource에 대한 업무 및 관리 책임을 가진다.
+#   - OWNER / MANAGER 역할을 구분하지 않는다.
+#   - 책임 관계 자체는 접근 권한을 부여하지 않는다.
+#
+# access-policy:
+#   - READ 접근 정책을 표현한다.
+#   - ALLOW 또는 DENY 효과를 가진다.
+#
+# policy-assignment:
+#   - 정책을 Principal에게 할당한다.
+#   - Organization 정책은 직접 소속 Person에게 적용된다.
+#   - include-descendants=true이면 하위 조직까지 확장한다.
+#
+# policy-application:
+#   - 정책을 Resource에 적용한다.
+#   - include-descendants=true이면 하위 Resource까지 확장한다.
+#
+# =============================================================================
+# 정책 평가 원칙
+# =============================================================================
+#
+# 1. 기본 정책은 DENY이다.
+#
+# 2. 유효한 DENY 정책이 하나라도 있으면 접근을 거부한다.
+#
+# 3. DENY가 없고 유효한 ALLOW 정책이 있으면 접근을 허용한다.
+#
+# 4. 직접 정책과 상속 정책을 모두 평가한다.
+#
+# 5. Entity 및 Relation의 active와 유효기간을 검사한다.
+#
+# 6. 비활성 Entity 또는 비활성 계층 관계를 통과하여
+#    정책을 상속하지 않는다.
+#
+# 7. Organization 정책 상속:
+#
+#    Person:
+#      - 직접 할당된 정책만 적용한다.
+#      - include-descendants는 의미가 없다.
+#
+#    Organization + include-descendants=false:
+#      - 해당 Organization에 적용한다.
+#      - 직접 소속 Person에게 적용한다.
+#      - 하위 Organization으로 확장하지 않는다.
+#
+#    Organization + include-descendants=true:
+#      - 해당 Organization에 적용한다.
+#      - 모든 유효한 하위 Organization에 적용한다.
+#      - 각 Organization의 직접 소속 Person에게 적용한다.
+#
+# 8. Resource 정책 상속:
+#
+#    include-descendants=false:
+#      - 지정된 Resource에만 적용한다.
+#
+#    include-descendants=true:
+#      - 지정된 Resource에 적용한다.
+#      - 유효한 하위 Resource에 적용한다.
+#
+# 9. Resource가 여러 부모를 가지면 모든 유효한 경로를 평가한다.
+#    - 한 경로가 비활성화되어도 다른 유효한 경로는 평가한다.
+#    - 서로 다른 경로에서 ALLOW와 DENY가 발생하면 DENY 우선이다.
+#
+# 10. 정책 상속 및 충돌 평가는 별도 인가 계층에서 수행한다.
+#
+# =============================================================================
+
+define
+
+# =============================================================================
+# Common Attributes
+# =============================================================================
+
+# 외부 시스템에서 생성한 UUIDv7(외부에서 전역 유일성 보장)
+attribute oid, value string;
+
+# 관리상 활성 상태
+attribute active, value boolean;
+
+# 업무상 유효기간 [start-time, end-time) - UTC timezone-less datetime
+attribute start-time, value datetime;
+attribute end-time, value datetime;
+
+
+# =============================================================================
+# Source Synchronization
+# =============================================================================
+
+# 원천 시스템 식별자
+attribute source-system, value string;
+
+# 원천 데이터 버전
+attribute source-version, value string;
+
+# TypeDB 동기화 완료 시각
+attribute sync-time, value datetime;
+
+
+# =============================================================================
+# Domain Attributes
+# =============================================================================
+
+# Group 종류
+# DEPT : 부서
+# VR   : 가상 그룹
+attribute group-kind, value string @values("DEPT", "VR");
+
+# Group 소속 종류
+# REP : 대표 소속
+# GEN : 일반 소속
+attribute membership-kind, value string @values("REP", "GEN");
+
+# 현재 지원하는 접근 행위
+attribute action, value string @values("READ");
+
+# 하위 계층 포함 여부
+#
+# policy-assignment:
+#   false 또는 없음:
+#     지정된 Organization과 직접 소속 Person에게 적용한다.
+#
+#   true:
+#     하위 Organization 및 그 구성원까지 확장한다.
+#
+# policy-application:
+#   false 또는 없음:
+#     지정된 Resource에만 적용한다.
+#
+#   true:
+#     하위 Resource까지 확장한다.
+#
+# Person에 대한 policy-assignment에서는 의미가 없다.
+attribute include-descendants, value boolean;
+
+# 정책 효과
+#
+# ALLOW : 접근 허용
+# DENY  : 접근 거부
+attribute access-effect, value string @values("ALLOW", "DENY");
+
+
+# =============================================================================
+# Base Entity
+#
+# 모든 Entity의 공통 부모
+#
+# - oid는 필수 식별 키
+# - active와 start-time은 필수
+# - end-time은 선택
+# - 동기화 메타데이터는 선택
+#
+# 유효기간 정합성은 별도 검증한다.
+# =============================================================================
+
+entity base-entity @abstract,
+    owns oid @key,
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1);
+
+
+# =============================================================================
+# Base Relation
+#
+# 모든 Relation의 공통 부모
+#
+# Entity와 동일한 식별 및 유효기간 모델을 사용한다.
+# =============================================================================
+
+relation base-relation @abstract,
+    owns oid @key,
+    owns active @card(1),
+    owns start-time @card(1),
+    owns end-time @card(0..1),
+    owns source-system @card(0..1),
+    owns source-version @card(0..1),
+    owns sync-time @card(0..1);
+
+
+# =============================================================================
+# Principal
+#
+# 책임 또는 정책 할당의 주체
+#
+# 하위 타입:
+#   - person
+#   - organization
+#
+# principal 자체는 논리 추상 타입이다.
+# =============================================================================
+
+entity principal sub base-entity,
+    plays resource-responsibility:responsible @card(0..),
+    plays policy-assignment:subject @card(0..);
+
+
+# =============================================================================
+# Person
+#
+# 사람을 표현한다.
+#
+# - Company와 업무 관계를 맺을 수 있다.
+# - Group에 소속될 수 있다.
+# - Principal로서 Resource 책임자가 될 수 있다.
+#
+# 업무 관계 및 Group 소속은 독립적으로 관리한다.
+# =============================================================================
+
+entity person sub principal,
+    plays affiliation:person @card(0..),
+    plays organization-membership:member @card(0..);
+
+
+# =============================================================================
+# Organization
+#
+# Company와 Group의 공통 부모
+#
+# - 여러 하위 Organization을 가질 수 있다.
+# - 부모 Organization은 최대 하나만 가진다.
+# - Company와 Group 모두 동일한 제약을 상속한다.
+# - 부모가 없는 Organization은 루트 조직이다.
+#
+# 현재 조직 계층만 TypeDB에 유지한다.
+#
+# 조직 이동:
+#   1. 기존 organization-hierarchy 제거
+#   2. 새로운 organization-hierarchy 생성
+#   3. 동일 트랜잭션에서 변경
+#
+# 조직 이동 이력은 원본 RDB에서 관리한다.
+#
+# 주의:
+#   @card(0..1)은 active 및 유효기간과 관계없이
+#   저장된 모든 organization-hierarchy 관계를 대상으로 한다.
+# =============================================================================
+
+entity organization sub principal,
+    plays organization-hierarchy:parent @card(0..),
+    plays organization-hierarchy:child @card(0..1);
+
+
+# =============================================================================
+# Company
+#
+# 회사 조직
+#
+# - Organization의 계층 제약을 상속한다.
+# - Affiliation의 대상이 된다.
+# - 다른 Company 또는 Group의 부모/자식이 될 수 있다.
+# =============================================================================
+
+entity company sub organization,
+    plays affiliation:company @card(0..);
+
+
+# =============================================================================
+# Group
+#
+# 부서 또는 가상 그룹
+#
+# - Organization의 계층 제약을 상속한다.
+# - 부모 Organization을 최대 하나만 가진다.
+# - 여러 하위 Organization을 가질 수 있다.
+# - Person의 소속 대상이 된다.
+#
+# group-kind:
+#   DEPT : 부서
+#   VR   : 가상 그룹
+# =============================================================================
+
+entity group sub organization,
+    owns group-kind @card(1),
+    plays organization-membership:group @card(0..);
+
+
+# =============================================================================
+# Resource
+#
+# 책임 및 정책의 대상
+#
+# 하위 타입:
+#   - document
+#   - folder
+#   - application-resource
+#
+# Resource는 계층 구조를 가질 수 있다.
+# 하나의 Resource가 여러 부모를 갖는 것도 허용한다.
+#
+# resource 자체는 논리 추상 타입이다.
+#
+# 비활성 Resource는 정책 평가 대상에서 제외한다.
+# =============================================================================
+
+entity resource sub base-entity,
+    plays resource-hierarchy:parent @card(0..),
+    plays resource-hierarchy:child @card(0..),
+    plays resource-responsibility:resource @card(0..),
+    plays policy-application:resource @card(0..);
+
+
+# =============================================================================
+# Document
+#
+# CMS 등 외부 시스템에서 관리하는 문서
+# =============================================================================
+
+entity document sub resource;
+
+
+# =============================================================================
+# Folder
+#
+# Resource 계층 구성을 위한 폴더
+# =============================================================================
+
+entity folder sub resource;
+
+
+# =============================================================================
+# Application Resource
+#
+# 애플리케이션에서 사용하는 보호 대상 Resource
+# =============================================================================
+
+entity application-resource sub resource;
+
+
+# =============================================================================
+# Access Policy
+#
+# 접근 정책 정의
+#
+# - action은 현재 READ만 허용한다.
+# - access-effect는 ALLOW 또는 DENY 필수이다.
+# - 하나의 정책은 여러 Principal과 Resource에 연결될 수 있다.
+#
+# 정책 충돌 처리:
+#   1. 직접 정책과 상속 정책을 모두 수집한다.
+#   2. 유효한 DENY가 하나라도 존재하면 거부한다.
+#   3. DENY가 없고 유효한 ALLOW가 존재하면 허용한다.
+#   4. 적용 정책이 없으면 기본 거부한다.
+#
+# 비활성 정책은 평가에서 제외한다.
+#
+# 실제 인가 실행은 별도 계층에서 담당한다.
+# =============================================================================
+
+entity access-policy sub base-entity,
+    owns action @card(1),
+    owns access-effect @card(1),
+    plays policy-application:policy @card(0..),
+    plays policy-assignment:policy @card(0..);
+
+
+# =============================================================================
+# Affiliation
+#
+# Person과 Company 사이의 업무 관계
+#
+# 하위 타입:
+#   - employment
+#   - advisory-engagement
+#
+# Group 소속은 organization-membership으로 표현한다.
+#
+# 동일 Person-Company-관계종류 조합에 대해
+# 현재 유효한 관계는 최대 하나만 허용한다.
+#
+# 서로 다른 관계 종류는 동시에 존재할 수 있다.
+# 종료된 업무 관계의 이력은 허용한다.
+#
+# 중복 및 유효기간 중첩 여부는 별도 검증한다.
+#
+# affiliation 자체는 논리 추상 타입이다.
+# =============================================================================
+
+relation affiliation sub base-relation,
+    relates person @card(1),
+    relates company @card(1);
+
+
+# =============================================================================
+# Employment
+#
+# Person과 Company 사이의 고용 관계
+#
+# affiliation의 person/company 역할을 상속한다.
+#
+# 동일 Person-Company에 대해 현재 유효한
+# employment 관계는 최대 하나만 허용한다.
+# =============================================================================
+
+relation employment sub affiliation;
+
+
+# =============================================================================
+# Advisory Engagement
+#
+# Person과 Company 사이의 자문 및 외부 협력 관계
+#
+# affiliation의 person/company 역할을 상속한다.
+#
+# 동일 Person-Company에 대해 현재 유효한
+# advisory-engagement 관계는 최대 하나만 허용한다.
+# =============================================================================
+
+relation advisory-engagement sub affiliation;
+
+
+# =============================================================================
+# Organization Membership
+#
+# Person의 Group 소속 관계
+#
+# membership-kind:
+#   REP : 대표 소속
+#   GEN : 일반 소속
+#
+# 한 Person은 여러 Group에 소속될 수 있다.
+#
+# 중복 제한:
+#   - 동일 Person-Group의 현재 유효한 소속은 최대 하나이다.
+#   - Person당 현재 유효한 REP 소속은 최대 하나이다.
+#   - GEN 소속은 여러 Group에 존재할 수 있다.
+#   - 종료된 소속 이력은 허용한다.
+#
+# 중복 및 유효기간 중첩 여부는 별도 검증한다.
+#
+# 이 관계는 Company와의 고용 관계를 의미하지 않는다.
+# =============================================================================
+
+relation organization-membership sub base-relation,
+    owns membership-kind @card(1),
+    relates member @card(1),
+    relates group @card(1);
+
+
+# =============================================================================
+# Organization Hierarchy
+#
+# Organization 사이의 부모-자식 관계
+#
+# - 부모 Organization은 여러 자식을 가질 수 있다.
+# - 자식 Organization은 부모를 최대 하나만 가진다.
+# - Company와 Group 모두 부모 또는 자식이 될 수 있다.
+# - 부모가 없는 Organization은 루트 조직이다.
+#
+# 현재 조직 계층만 유지한다.
+#
+# 조직 이동:
+#   - 기존 관계를 제거한다.
+#   - 새로운 관계를 생성한다.
+#   - 변경 이력은 원본 RDB에서 관리한다.
+#
+# 순환 관계 및 자기 참조는 별도 검증한다.
+#
+# 정책 상속:
+#   - 유효한 계층 관계만 탐색한다.
+#   - 비활성 Organization을 통과하지 않는다.
+#   - 비활성 계층 관계를 통과하지 않는다.
+# =============================================================================
+
+relation organization-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+
+
+# =============================================================================
+# Resource Responsibility
+#
+# Principal이 Resource에 대한 업무 및 관리 책임을 가진다.
+#
+# - Person 또는 Organization이 책임자가 될 수 있다.
+# - 하나의 Resource에 여러 책임자를 지정할 수 있다.
+# - 별도의 OWNER / MANAGER 구분은 사용하지 않는다.
+# - 관리 책임은 실제 접근 권한과 동일하지 않다.
+#
+# 현재 관리 책임에는 READ 금지 정책의
+# 등록 및 해제 책임을 포함한다.
+#
+# 단, 책임 관계 자체는 READ 권한을 부여하지 않는다.
+# =============================================================================
+
+relation resource-responsibility sub base-relation,
+    relates responsible @card(1),
+    relates resource @card(1);
+
+
+# =============================================================================
+# Resource Hierarchy
+#
+# Resource 사이의 부모-자식 관계
+#
+# - Folder와 Document 등의 계층 관계를 표현한다.
+# - 하나의 Resource는 여러 부모를 가질 수 있다.
+# - 순환 관계 및 자기 참조는 별도 검증한다.
+#
+# 정책 상속:
+#   - 유효한 계층 관계만 탐색한다.
+#   - 비활성 Resource를 통과하지 않는다.
+#   - 비활성 계층 관계를 통과하지 않는다.
+#
+# 다중 부모:
+#   - 모든 유효한 상속 경로를 평가한다.
+#   - 한 경로가 비활성화되어도 다른 경로는 유지한다.
+#   - 서로 다른 경로에서 정책이 충돌하면 DENY 우선이다.
+# =============================================================================
+
+relation resource-hierarchy sub base-relation,
+    relates parent @card(1),
+    relates child @card(1);
+
+
+# =============================================================================
+# Policy Assignment
+#
+# Principal에게 Access Policy를 할당한다.
+#
+# include-descendants:
+#
+#   Person:
+#     - 해당 Person에게만 적용한다.
+#     - include-descendants 값은 의미가 없다.
+#
+#   Organization + false 또는 없음:
+#     - 해당 Organization에 적용한다.
+#     - 직접 소속 Person에게 적용한다.
+#     - 하위 Organization으로 확장하지 않는다.
+#
+#   Organization + true:
+#     - 해당 Organization에 적용한다.
+#     - 하위 Organization으로 확장한다.
+#     - 각 Organization의 직접 소속 Person에게 적용한다.
+#
+# 정책 평가 시:
+#   - Principal의 유효성을 확인한다.
+#   - Access Policy의 유효성을 확인한다.
+#   - Policy Assignment의 유효성을 확인한다.
+#   - Organization Hierarchy의 유효성을 확인한다.
+#   - Organization Membership의 유효성을 확인한다.
+#
+# 비활성 Entity 또는 Relation을 통과하여
+# 정책을 상속하지 않는다.
+#
+# 실제 상속 평가는 별도 인가 계층에서 수행한다.
+# =============================================================================
+
+relation policy-assignment sub base-relation,
+    owns include-descendants @card(0..1),
+    relates subject @card(1),
+    relates policy @card(1);
+
+
+# =============================================================================
+# Policy Application
+#
+# Access Policy를 Resource에 적용한다.
+#
+# include-descendants:
+#
+#   false 또는 없음:
+#     - 지정된 Resource에만 적용한다.
+#
+#   true:
+#     - 지정된 Resource에 적용한다.
+#     - 유효한 하위 Resource까지 확장한다.
+#
+# 정책 평가 시:
+#   - Access Policy의 유효성을 확인한다.
+#   - Policy Application의 유효성을 확인한다.
+#   - Resource의 유효성을 확인한다.
+#   - Resource Hierarchy의 유효성을 확인한다.
+#
+# 비활성 Entity 또는 Relation을 통과하여
+# 정책을 상속하지 않는다.
+#
+# Resource가 여러 부모를 가지는 경우:
+#   - 모든 유효한 경로를 평가한다.
+#   - ALLOW와 DENY가 충돌하면 DENY를 우선한다.
+#
+# 실제 상속 평가는 별도 인가 계층에서 수행한다.
+# =============================================================================
+
+relation policy-application sub base-relation,
+    owns include-descendants @card(0..1),
+    relates policy @card(1),
+    relates resource @card(1);

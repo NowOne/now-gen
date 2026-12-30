@@ -1,0 +1,53 @@
+# ==========================================
+# 도메인: AmPermSubjectCond
+# 설명: AmPermSubjectCond
+# ==========================================
+type AmPermSubjectCond{
+    oid: ID!
+    permSubjectOid: String
+    condType: String
+    condOid: String
+    condName: String
+    insertUser: String
+    insertTime: Long
+}
+
+input AmPermSubjectCondInput{
+    oid: String
+    permSubjectOid: String
+    condType: String
+    condOid: String
+    condName: String
+    insertUser: String
+    insertTime: Long
+}
+
+type AmPermSubjectCondResult {
+    list: [AmPermSubjectCond]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type AmPermSubjectCondQuery {
+    get(oid: String!): AmPermSubjectCond
+    list(searchParam: SearchParam): [AmPermSubjectCond]
+    listWithPage(searchParam: SearchParam): AmPermSubjectCondResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type AmPermSubjectCondMutation {
+    add(input: AmPermSubjectCondInput): AmPermSubjectCond
+    edit(input: AmPermSubjectCondInput): AmPermSubjectCond
+    remove(oid: String!): AmPermSubjectCond
+}
+
+extend type Query {
+    amPermSubjectCond: AmPermSubjectCondQuery
+}
+
+extend type Mutation {
+    amPermSubjectCond: AmPermSubjectCondMutation
+}

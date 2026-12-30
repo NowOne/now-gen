@@ -1,0 +1,23 @@
+{
+  "command": [
+    "./gradlew",
+    "--offline",
+    "--console=plain",
+    "--continue",
+    ":now-am:now-am-inter-default:test",
+    "--rerun",
+    "--tests",
+    "com.nowone.am.inter.impl.DefaultAmAccessCheckerTest",
+    "--tests",
+    "com.nowone.am.inter.impl.DefaultAmModelInterService*Test",
+    ":now-mvc-server:now-admin-mvc-server:test",
+    "--rerun",
+    "--tests",
+    "com.nowone.web.mvc.spring.config.AmAuthorizationWiringTest",
+    "-x",
+    ":now-cm:now-cm-webui:minifyJS"
+  ],
+  "exit_code": 0,
+  "previous_count": 7,
+  "elapsed_ns": 24476202800
+}

@@ -1,0 +1,503 @@
+# =============================================================================
+# #117/m100 Stage 1 — TypeDB 3.15.0 Ontology Fixture
+#
+# T = 2026-11-16T00:00:00 UTC
+# 기본 시작 = 2025-12-31T15:00:00 UTC
+#
+# 종료 시각이 없으면 end-time을 저장하지 않는다.
+#
+# 기존 ID는 주석으로 보존한다.
+# oid는 UUIDv7 형식의 테스트 식별자이다.
+#
+# A1~A6, L1~L6:
+#   새 스키마에 account/account-link가 없어 제외한다.
+#
+# O1: company
+# O2~O6: group
+# M3: employment로 변환
+#
+# READ:
+#   ALLOW 정책 2개
+#   DENY 정책 1개
+#
+# G1:
+#   resource-responsibility로 변환
+#   별도 관리 권한을 부여하지 않는다.
+# =============================================================================
+
+insert
+
+# =============================================================================
+# Person (6)
+# =============================================================================
+
+$u1 isa person,
+    has oid "01a1e1a7-4c00-733c-91bd-3a4e7948744a",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # U1
+
+$u2 isa person,
+    has oid "01a1e1a7-4c00-773a-9e4f-d58b137e4ba9",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # U2
+
+$u3 isa person,
+    has oid "01a1e1a7-4c00-71a2-b1a8-2d5423b9e3c0",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # U3
+
+# U4는 비활성 사용자
+$u4 isa person,
+    has oid "01a1e1a7-4c00-7cc7-86b7-243d6c56c9a7",
+    has active false,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # U4
+
+$u5 isa person,
+    has oid "01a1e1a7-4c00-7591-b958-43e8be4f8a27",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # U5
+
+$u6 isa person,
+    has oid "01a1e1a7-4c00-7f6c-a21c-852863ad0469",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # U6
+
+
+# =============================================================================
+# Company (1)
+# =============================================================================
+
+$o1 isa company,
+    has oid "01a1e1a7-4c00-7f3a-8c18-ea2d4d75cfc7",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # O1
+
+
+# =============================================================================
+# Group (5)
+# =============================================================================
+
+$o2 isa group,
+    has oid "01a1e1a7-4c00-71ae-934c-72de7b9bc9f2",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has group-kind "DEPT"; # O2
+
+$o3 isa group,
+    has oid "01a1e1a7-4c00-797a-81e5-155476d0875f",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has group-kind "DEPT"; # O3
+
+$o4 isa group,
+    has oid "01a1e1a7-4c00-7843-addc-517462a91033",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has group-kind "DEPT"; # O4
+
+# O5는 비활성 조직
+$o5 isa group,
+    has oid "01a1e1a7-4c00-7489-95f5-ea79cceb75d9",
+    has active false,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has group-kind "DEPT"; # O5
+
+$o6 isa group,
+    has oid "01a1e1a7-4c00-7990-b0d3-b44ed34023e8",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has group-kind "DEPT"; # O6
+
+
+# =============================================================================
+# Document (6)
+# =============================================================================
+
+$d1 isa document,
+    has oid "01a1e1a7-4c00-7c7e-89f7-48e1e3e39d8d",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # D1
+
+$d2 isa document,
+    has oid "01a1e1a7-4c00-744a-9a7c-3cb51ff5fa1d",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # D2
+
+$d3 isa document,
+    has oid "01a1e1a7-4c00-70cd-a400-0db62be8dec6",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # D3
+
+$d4 isa document,
+    has oid "01a1e1a7-4c00-765a-b982-34db75508c19",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # D4
+
+$d5 isa document,
+    has oid "01a1e1a7-4c00-7e23-8610-003d2c44a7d3",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # D5
+
+$d6 isa document,
+    has oid "01a1e1a7-4c00-7bfb-8387-5f19c7a10f1f",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # D6
+
+
+# =============================================================================
+# Access Policy (3)
+# =============================================================================
+
+# P-DIRECT-v1: READ ALLOW
+$pdirect isa access-policy,
+    has oid "01a1e1a7-4c00-77ed-ac43-6dea0d39bfee",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has action "READ",
+    has access-effect "ALLOW";
+
+# P-DESC-v1: READ ALLOW
+$pdesc isa access-policy,
+    has oid "01a1e1a7-4c00-7bf0-9312-843d8dec3ab5",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has action "READ",
+    has access-effect "ALLOW";
+
+# P-DENY-v1: READ DENY
+$pdeny isa access-policy,
+    has oid "01a1e1a7-4c00-728d-b5a5-23d10d15e505",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has action "READ",
+    has access-effect "DENY";
+
+
+# =============================================================================
+# Organization Hierarchy (3)
+#
+# O1 (Company)
+# ├── O2 (Group)
+# └── O5 (Group, inactive)
+#      └── O6 (Group)
+# =============================================================================
+
+(parent: $o1, child: $o2) isa organization-hierarchy,
+    has oid "01a1e1a7-4c00-7721-9066-b68acbbdb280",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # H1
+
+(parent: $o1, child: $o5) isa organization-hierarchy,
+    has oid "01a1e1a7-4c00-7812-9fda-5a22e454f790",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # H2
+
+(parent: $o5, child: $o6) isa organization-hierarchy,
+    has oid "01a1e1a7-4c00-7f7f-9606-95ec171dc579",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # H3
+
+
+# =============================================================================
+# Organization Membership (7)
+# =============================================================================
+
+(member: $u1, group: $o2) isa organization-membership,
+    has oid "01a1e1a7-4c00-7e35-b98f-8916681bf0bc",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has membership-kind "REP"; # M1
+
+(member: $u2, group: $o3) isa organization-membership,
+    has oid "01a1e1a7-4c00-7cad-8ab1-b6684b80cf7c",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has membership-kind "REP"; # M2
+
+(member: $u3, group: $o4) isa organization-membership,
+    has oid "01a1e1a7-4c00-7f2a-bf06-42ed50c77235",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has membership-kind "REP"; # M4
+
+# U4는 비활성 Person이므로 정책 상속 대상에서 제외
+(member: $u4, group: $o2) isa organization-membership,
+    has oid "01a1e1a7-4c00-756c-94ee-03de9cdce71d",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has membership-kind "REP"; # M5
+
+# M6은 T에 종료됨
+(member: $u5, group: $o2) isa organization-membership,
+    has oid "01a1e1a7-4c00-752b-bd5b-b83ce526b04f",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has end-time 2026-11-16T00:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has membership-kind "GEN"; # M6
+
+(member: $u6, group: $o6) isa organization-membership,
+    has oid "01a1e1a7-4c00-750d-a789-b429aefa1d25",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has membership-kind "REP"; # M7
+
+(member: $u5, group: $o4) isa organization-membership,
+    has oid "01a1e1a7-4c00-7696-97a9-ca492f279cf0",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1",
+    has membership-kind "REP"; # M8
+
+
+# =============================================================================
+# Employment (1)
+#
+# M3 변환:
+# U2는 O1 Company에 고용 관계를 가진다.
+# 고용 관계만으로 READ 권한을 상속하지 않는다.
+# =============================================================================
+
+(person: $u2, company: $o1) isa employment,
+    has oid "20a3196a-0976-753f-89ec-d5d7234b6517",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-hr",
+    has source-version "S1"; # M3
+
+
+# =============================================================================
+# Resource Responsibility (7)
+#
+# 기존 R1~R6 및 G1
+# 책임 관계는 READ 권한을 자동 부여하지 않는다.
+# =============================================================================
+
+(responsible: $o2, resource: $d1) isa resource-responsibility,
+    has oid "01a1e1a7-4c00-7bce-ab74-5b1b4af766cc",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # R1
+
+(responsible: $o1, resource: $d2) isa resource-responsibility,
+    has oid "01a1e1a7-4c00-7e18-8244-e9b94857059b",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # R2
+
+(responsible: $o2, resource: $d3) isa resource-responsibility,
+    has oid "01a1e1a7-4c00-7287-8209-4c8cc3a842a5",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # R3
+
+(responsible: $o3, resource: $d3) isa resource-responsibility,
+    has oid "01a1e1a7-4c00-7b26-9d23-4144265dce0b",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # R4
+
+(responsible: $o2, resource: $d5) isa resource-responsibility,
+    has oid "01a1e1a7-4c00-7898-8df7-24b2b64143af",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # R5
+
+(responsible: $o1, resource: $d6) isa resource-responsibility,
+    has oid "01a1e1a7-4c00-7ce5-bfa7-08058194889f",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-document",
+    has source-version "S1"; # R6
+
+# G1: U3은 D2에 대한 관리 책임을 가진다.
+# 기존의 제한적인 READ 금지 관리 권한은 새 모델에서 구분되지 않는다.
+(responsible: $u3, resource: $d2) isa resource-responsibility,
+    has oid "01a1e1a7-4c00-76ec-a056-37fdfd4679a3",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-security",
+    has source-version "S1"; # G1
+
+
+# =============================================================================
+# Policy Application — ALLOW (5)
+# =============================================================================
+
+(policy: $pdirect, resource: $d1) isa policy-application,
+    has oid "01a1e1a7-4c00-7a7b-aa73-b8d8be05c868",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants false; # AP1
+
+(policy: $pdesc, resource: $d2) isa policy-application,
+    has oid "01a1e1a7-4c00-76f9-9702-f2b2aaf9c37e",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants true; # AP2
+
+(policy: $pdirect, resource: $d3) isa policy-application,
+    has oid "01a1e1a7-4c00-7fdb-b629-6c9817b37001",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants false; # AP3
+
+(policy: $pdirect, resource: $d4) isa policy-application,
+    has oid "01a1e1a7-4c00-73d7-8d0a-d8f4c928b8db",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants false; # AP4
+
+(policy: $pdirect, resource: $d6) isa policy-application,
+    has oid "01a1e1a7-4c00-766e-977e-d451ed219ce3",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants false; # AP6
+
+
+# =============================================================================
+# Policy Assignment — ALLOW (4)
+#
+# O2: 직접 소속 Person에게 적용
+# O3: 직접 소속 Person에게 적용
+# O4: 직접 소속 Person에게 적용
+# O1: 하위 Organization 및 구성원에게 적용
+#
+# 단, 비활성 O5를 경유하는 O6에는 상속되지 않는다.
+# =============================================================================
+
+(subject: $o2, policy: $pdirect) isa policy-assignment,
+    has oid "a7444f81-39ff-7aed-8260-23301a7bbe89",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants false; # PA-ALLOW-O2-DIRECT
+
+(subject: $o3, policy: $pdirect) isa policy-assignment,
+    has oid "0c92c561-3de2-7b70-9fc5-87b79cf848c2",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants false; # PA-ALLOW-O3-DIRECT
+
+(subject: $o4, policy: $pdirect) isa policy-assignment,
+    has oid "ff7d5754-6406-7336-ba11-4f02a8617106",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants false; # PA-ALLOW-O4-DIRECT
+
+(subject: $o1, policy: $pdesc) isa policy-assignment,
+    has oid "084c08dd-b52a-7552-a694-6a25fd398787",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-policy",
+    has source-version "S1",
+    has include-descendants true; # PA-ALLOW-O1-DESC
+
+
+# =============================================================================
+# Policy Assignment / Application — DENY
+#
+# 기존 B1:
+# U2의 D2 READ 접근을 명시적으로 거부한다.
+#
+# DENY는 ALLOW보다 우선한다.
+# =============================================================================
+
+(subject: $u2, policy: $pdeny) isa policy-assignment,
+    has oid "01a1e1a7-4c00-7dba-914f-4c64fdbe33a0",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-security",
+    has source-version "S1"; # PA-DENY
+
+(policy: $pdeny, resource: $d2) isa policy-application,
+    has oid "01a1e1a7-4c00-7cf2-a4ed-eb165c3ccf68",
+    has active true,
+    has start-time 2025-12-31T15:00:00,
+    has source-system "fixture-security",
+    has source-version "S1",
+    has include-descendants false; # AP-DENY
+
+# =============================================================================
+# END FIXTURE-S1
+# =============================================================================

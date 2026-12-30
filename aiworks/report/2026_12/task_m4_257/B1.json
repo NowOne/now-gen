@@ -1,0 +1,265 @@
+{
+  "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+  "tree": "clean",
+  "run_id": "b599347406454024a67d7c14072c8a04",
+  "version": 1,
+  "kind": "standard",
+  "environment": {
+    "os": "Mac-OS-X-27.2.1-aarch64",
+    "jdk": "25.0.2-Homebrew-25.0.2",
+    "gradle": "9.1.0"
+  },
+  "started_at": "2026-12-15T09:52:19.305014+00:00",
+  "finished_at": "2026-12-15T09:52:21.629087+00:00",
+  "required": {
+    "com.nowone.am.service.event.AmEntityHashEventListenerTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.event.AmPermHashEventListenerTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.event.AmPermSubjectCondEventListenerTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.event.AmResourceEventListenerTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.event.AmRoleEventListenerTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.event.AmRolePermEventListenerTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.event.AmRoleSubjectEventListenerTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.impl.DefaultAmCacheInvalidationServiceTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.impl.DefaultAmPermHashServiceTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.impl.DefaultAmPermServiceTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.impl.DefaultAmPermSubjectServiceTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.impl.DefaultAmResourceServiceTest": ":now-am:now-am-service-default",
+    "com.nowone.am.service.impl.DefaultAmRoleSubjectServiceTest": ":now-am:now-am-service-default"
+  },
+  "checks": [
+    {
+      "id": "com.nowone.am.service.event.AmEntityHashEventListenerTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 1
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.event.AmEntityHashEventListenerTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.event.AmPermHashEventListenerTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "total": 2
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.event.AmPermHashEventListenerTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.event.AmPermSubjectCondEventListenerTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 2
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.event.AmPermSubjectCondEventListenerTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.event.AmResourceEventListenerTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "total": 2
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.event.AmResourceEventListenerTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.event.AmRoleEventListenerTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 3
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.event.AmRoleEventListenerTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.event.AmRolePermEventListenerTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 6
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.event.AmRolePermEventListenerTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.event.AmRoleSubjectEventListenerTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 6
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.event.AmRoleSubjectEventListenerTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.impl.DefaultAmCacheInvalidationServiceTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 10
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.impl.DefaultAmCacheInvalidationServiceTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.impl.DefaultAmPermHashServiceTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 2
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.impl.DefaultAmPermHashServiceTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.impl.DefaultAmPermServiceTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 2
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.impl.DefaultAmPermServiceTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.impl.DefaultAmPermSubjectServiceTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 1
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.impl.DefaultAmPermSubjectServiceTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.impl.DefaultAmResourceServiceTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 1
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.impl.DefaultAmResourceServiceTest.json"
+      }
+    },
+    {
+      "id": "com.nowone.am.service.impl.DefaultAmRoleSubjectServiceTest",
+      "status": "EXECUTED",
+      "exit_code": 1,
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 1,
+        "total": 10
+      },
+      "evidence": {
+        "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+        "tree": "clean",
+        "run_id": "b599347406454024a67d7c14072c8a04",
+        "path": "b599347406454024a67d7c14072c8a04/com.nowone.am.service.impl.DefaultAmRoleSubjectServiceTest.json"
+      }
+    }
+  ]
+}

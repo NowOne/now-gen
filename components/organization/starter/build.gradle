@@ -1,0 +1,11 @@
+dependencies {
+    implementation "org.springframework:spring-tx:${springVersion}"
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation project(":now-cm-cache")
+    implementation project(":now-cm-validator")
+    implementation project(":now-share-api")
+    implementation project(":now-hr-application")
+
+    runtimeOnly project(":now-hr-persistence-jpa")
+    runtimeOnly project(":now-hr-graphql")
+}

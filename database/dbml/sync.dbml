@@ -1,0 +1,224 @@
+// =============================================================================
+// now-sync 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - 외부 시스템(Connector)과 내부 File/Folder 사이의 데이터 동기화(Sync) 관리.
+//   - Connector 마스터, 개별 실행(Run), 외부 Item과 내부 자원 간 매핑(Source Mapping)을
+//     단일 진실 공급원(SSOT)으로 제공.
+//
+// 관련 문서:
+//
+// 3개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_sync_connector      ← SyncConnectorEntity       (extends AbstractEntity, Connector 마스터)
+//   2. now_sync_run            ← SyncRunEntity             (implements Serializable 직접, Connector 1회 실행)
+//   3. now_sync_source_mapping ← SyncSourceMappingEntity   (implements Serializable 직접, 외부↔내부 매핑)
+//
+// 컨벤션:
+//   - 모든 row는 item_status (NORMAL|DELETED 또는 ENABLED|DISABLED|DELETED, now-cm 표준)로 관리.
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - SyncConnectorEntity는 AbstractEntity 상속 (item_status/delete_user/delete_time 6종 자동 포함).
+//   - SyncRunEntity, SyncSourceMappingEntity는 AbstractEntity를 상속하지 않고 컬럼을 직접 선언함
+//     (도메인 신설 초기 단계의 잔재; 향후 표준화 필요). DBML은 이를 그대로 반영한다.
+//
+// 외부 노출:
+//   - InterService: SyncConnectorInterService / SyncRunInterService / SyncSourceMappingInterService
+//     (다른 도메인은 InterService를 통해서만 접근).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_sync_connector - Connector 마스터
+// -----------------------------------------------------------------------------
+Table now_sync_connector {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    connector_name VARCHAR(100) [not null, note: 'Connector 표시 이름']
+    connector_type VARCHAR(30) [not null, note: 'Connector 유형 (S3, GOOGLE_DRIVE, FILE_SYSTEM, REST 등)']
+    source_root VARCHAR(1000) [note: '외부 Source의 동기화 시작 위치']
+    config_json TEXT [note: 'Connector별 설정 JSON (Credential 자체 저장 비권장)']
+    last_sync_time BIGINT [default: 0, note: '마지막 동기화 시도 시간 (Epoch Milliseconds)']
+    last_success_time BIGINT [default: 0, note: '마지막 성공 시간 (Epoch Milliseconds)']
+    last_cursor VARCHAR(2000) [note: '마지막 성공 Sync의 checkpoint/cursor']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (connector_type) [name: 'idx_now_sync_connector_comp_type']
+        (item_status) [name: 'idx_now_sync_connector_comp_status']
+    }
+
+    Note: '''
+    Connector Master.
+
+    Connector가 무엇을 어디에서 어떻게 동기화할 것인지에 대한
+    설정과 마지막 성공 checkpoint를 관리한다.
+
+    실행 상태와 실행 이력은 now_sync_run에서 관리한다.
+
+    last_cursor는 성공한 실행의 cursor만 반영한다.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_sync_run - Connector 1회 실행
+// -----------------------------------------------------------------------------
+Table now_sync_run {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK, 한 번의 동기화 실행 OID)']
+    connector_oid VARCHAR(50) [not null, note: '실행 대상 Connector OID (now_sync_connector 참조)']
+    run_type VARCHAR(20) [not null, note: '실행 유형 (MANUAL, BATCH, SCHEDULE, API, REALTIME)']
+    run_status VARCHAR(20) [not null, default: 'READY', note: '실행 상태 (READY, RUNNING, SUCCESS, PARTIAL, FAILED, CANCELLED)']
+    external_run_id VARCHAR(100) [note: 'Spring Batch JobExecution ID 등 외부 실행 ID (논리적 묶음용)']
+    start_time BIGINT [default: 0, note: 'Sync 시작 시간 (Epoch Milliseconds)']
+    end_time BIGINT [default: 0, note: 'Sync 종료 시간 (Epoch Milliseconds)']
+    scaned_count BIGINT [default: 0, note: '외부에서 발견한 전체 Item 수']
+    created_count BIGINT [default: 0, note: '신규 생성에 성공한 Item 수']
+    updated_count BIGINT [default: 0, note: '변경 동기화에 성공한 Item 수']
+    deleted_count BIGINT [default: 0, note: '삭제 처리에 성공한 Item 수']
+    moved_count BIGINT [default: 0, note: 'folder가 변경된 경우 Item 수']
+    skipped_count BIGINT [default: 0, note: '변경 없음 또는 정책에 의해 Skip한 Item 수']
+    error_count BIGINT [default: 0, note: '처리 실패 Item 수']
+    start_cursor VARCHAR(2000) [note: '실행 시작 시 사용한 checkpoint/cursor']
+    end_cursor VARCHAR(2000) [note: '실행에서 획득한 다음 checkpoint/cursor']
+    error_code VARCHAR(100) [note: 'Run 자체 오류 코드']
+    error_msg VARCHAR(2000) [note: 'Run 자체 오류 메시지']
+
+    // AbstractEntity 미상속 — 직접 선언된 컬럼만
+    insert_user VARCHAR(50) [note: '수동 실행 시 사용자 OID 등']
+    update_user VARCHAR(50) [note: '수정자 (현재 미사용)']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+
+    Indexes {
+        (connector_oid, start_time) [name: 'idx_now_sync_run_comp_conn_time']
+        (run_status) [name: 'idx_now_sync_run_comp_status']
+        (run_type) [name: 'idx_now_sync_run_comp_type']
+        (external_run_id) [name: 'idx_now_sync_run_comp_external']
+    }
+
+    Note: '''
+    Connector 하나에 대한 한 번의 동기화 실행.
+
+    MANUAL, BATCH, SCHEDULE, API 등 실행 방법과 관계없이
+    Connector별로 하나의 Run을 생성한다.
+
+    Batch에서 여러 Connector를 실행하는 경우에도
+    Connector마다 각각 별도의 Run을 생성한다.
+
+    external_run_id를 사용하면 동일 Batch/Scheduler 실행에서
+    생성된 여러 Run을 논리적으로 묶어 조회할 수 있다.
+
+    PARTIAL은 일부 Source Item은 성공하고
+    일부 Source Item은 실패한 경우를 의미한다.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_sync_source_mapping - 외부↔내부 영속 매핑
+// -----------------------------------------------------------------------------
+Table now_sync_source_mapping {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    connector_oid VARCHAR(50) [not null, note: 'Source를 소유하는 Connector OID (now_sync_connector 참조)']
+    source_id VARCHAR(1000) [not null, note: '외부 시스템의 고유 Item ID']
+    source_parent_id VARCHAR(1000) [note: '외부 Parent Item ID']
+    source_type VARCHAR(20) [not null, note: '외부 Item 유형 (FILE, FOLDER)']
+    source_name VARCHAR(500) [note: '외부 Item 이름']
+    source_path VARCHAR(2000) [note: '외부 시스템 기준 논리 경로']
+    source_uri VARCHAR(2000) [note: '외부 Source URI']
+    source_version VARCHAR(500) [note: '마지막 성공 Sync의 외부 Version/Revision ID']
+    source_etag VARCHAR(500) [note: '마지막 성공 Sync의 외부 ETag']
+    source_size BIGINT [default: 0, note: '마지막 성공 Sync의 외부 Source 크기']
+    source_modified_time BIGINT [default: 0, note: '마지막 성공 Sync의 외부 Source 최종 수정 시간']
+    folder_oid VARCHAR(50) [note: '내부 Folder OID (cross-domain: now-flm)']
+    file_oid VARCHAR(50) [note: '내부 논리 File OID (cross-domain: now-flm)']
+    file_item_oid VARCHAR(50) [note: '마지막 성공 Sync의 File Item OID (cross-domain: now-flm)']
+    last_seen_run_oid VARCHAR(50) [note: '마지막으로 Source 존재를 확인한 Run OID (now_sync_run 참조)']
+    last_sync_run_oid VARCHAR(50) [note: '마지막으로 성공적으로 동기화한 Run OID (now_sync_run 참조)']
+    last_seen_time BIGINT [default: 0, note: '마지막으로 외부 Source 존재를 확인한 시간']
+    last_sync_time BIGINT [default: 0, note: '마지막 성공 동기화 시간']
+    sync_status VARCHAR(20) [not null, default: 'PENDING', note: '동기화 상태 (PENDING, SYNCED, FAILED, DELETED)']
+    last_error_code VARCHAR(100) [note: '마지막 동기화 오류 코드']
+    last_error_msg VARCHAR(2000) [note: '마지막 동기화 오류 메시지']
+    last_error_time BIGINT [default: 0, note: '마지막 동기화 오류 발생 시간']
+
+    // AbstractEntity 미상속 — 직접 선언된 컬럼만
+    item_status VARCHAR(20) [not null, default: 'NORMAL', note: '폴더 상태: NORMAL, DELETED']
+    insert_user VARCHAR(50) [note: '입력자 (현재 미사용)']
+    update_user VARCHAR(50) [note: '수정자 (현재 미사용)']
+    delete_user VARCHAR(50) [note: '삭제자 (현재 미사용)']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (connector_oid, source_id) [unique, name: 'uk_now_sync_source_mapping_unique']
+        (connector_oid, sync_status) [name: 'idx_now_sync_source_mapping_status']
+        (connector_oid, last_seen_run_oid) [name: 'idx_now_sync_source_mapping_seen_run']
+        (file_oid) [name: 'idx_now_sync_source_mapping_file']
+        (folder_oid) [name: 'idx_now_sync_source_mapping_folder']
+    }
+
+    Note: '''
+    외부 Connector Item과 내부 File/Folder 사이의 영속 Mapping.
+
+    하나의 Connector에서 동일 source_id는 하나의 Mapping만 유지한다.
+
+    Sync Run에 직접 소속되지 않고 여러 Run에 걸쳐 동일 Mapping을 유지한다.
+
+    source_version, source_etag, source_size, source_modified_time은
+    마지막 성공 Sync 시점의 외부 Source 상태를 저장한다.
+
+    last_seen_run_oid:
+      마지막으로 외부 Source 존재를 확인한 Run.
+
+    last_sync_run_oid:
+      마지막으로 실제 동기화에 성공한 Run.
+
+    동기화 실패 시 마지막 성공 Source 상태는 변경하지 않고
+    sync_status와 last_error_* 정보를 갱신한다.
+
+    SourceMappingStore의 영속 저장소 역할을 한다.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. 외래 키 / 논리 연관 관계 정의 (Relationships)
+// -----------------------------------------------------------------------------
+
+// Run → Connector 매핑
+Ref: now_sync_run.connector_oid > now_sync_connector.oid [delete: cascade]
+
+// SourceMapping → Connector 매핑
+Ref: now_sync_source_mapping.connector_oid > now_sync_connector.oid [delete: cascade]
+
+// SourceMapping → Run (마지막 존재 확인)
+Ref: now_sync_source_mapping.last_seen_run_oid > now_sync_run.oid [delete: set null]
+
+// SourceMapping → Run (마지막 동기화 성공)
+Ref: now_sync_source_mapping.last_sync_run_oid > now_sync_run.oid [delete: set null]
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-10-14 | admin  | 최초 작성 (Connector/Run/SourceMapping 3개 Table)                  |
+// | 1.1  | 2026-10-20 | AI     | 헤더 표준 형식 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | AbstractEntity 상속 일관성 미흡 명시 (1 entity만 상속, 2 entity는 직접 선언) |
+// |      |            |        | 인덱스 명명 규칙 적용 ([name: 'idx_...'] / [unique, name: 'uk_...'])       |
+// |      |            |        | inline `ref: > ...` → 명시적 `Ref:` 라인으로 분리 (가독성 향상)            |
+// |      |            |        | 컬럼 note 보강 (cross-domain 참조 명시)                                  |
+// |1.2   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    |
+// =============================================================================

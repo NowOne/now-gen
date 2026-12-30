@@ -1,0 +1,702 @@
+{
+  "command": "pwsh -NoProfile -File aiworks/draft/onto/typedb-validation/Start-IsolatedTypeDb.ps1 -Recover",
+  "exitCode": 1,
+  "passed": false,
+  "failure": "백업 해시 검증 후 합계 계산에서 OrderedDictionary bytes 속성의 Measure-Object 바인딩 오류. 서버 시작 이전 중단.",
+  "backup": "D:\\now_works\\now-msa\\docs\\draft\\onto\\typedb-validation\\runtime\\r01-backup-20261116T2107183126995Z",
+  "fileCount": 137,
+  "totalBytes": 776525.0,
+  "sourceHashesStillMatch": true,
+  "manifest": [
+    {
+      "path": "data\\_server_id",
+      "bytes": 16,
+      "sha256": "AFD7B560547FCC415CCFC32D8A1AE42AA0365A5C5F559F0BCFC798114D4133C9"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix11\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix11\\000008.sst",
+      "bytes": 3347,
+      "sha256": "C80FFE250ACEB92C212E8B3481F5A4BC2265DD85B80DB39F013354BE7B72860F"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix11\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix11\\MANIFEST-000005",
+      "bytes": 237,
+      "sha256": "1C4BF56E94D6CDC23184F3E835F1AC9687AE52548C95245A2DA7E9D25D69305F"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix11\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "12F5F6C374041800B8830206D6C45ACBD3706EA7F3D349279A43DBCCAF7FCB6A"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix15\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix15\\000008.sst",
+      "bytes": 1874,
+      "sha256": "D8AA846C299369B6D1658BFF2405749A4D26EFB97D3FC3F012DC047DBDD01BEF"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix15\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix15\\MANIFEST-000005",
+      "bytes": 287,
+      "sha256": "196034C331B50A22AD80F9D6C7C4DA9F1C3ABAEE09A9CE850A204C2592127B88"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix15\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "78E83118D3378CEE9763CDDB65F2F1DC1080DEC17A7E554A260607367F52C8B5"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix16\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix16\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix16\\MANIFEST-000005",
+      "bytes": 116,
+      "sha256": "5BA7CCFB516EAE376C6D2D6FBECE919548A55339918D5707018C45F58A526D5D"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix16\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "FDBFF99C8E183CCF677570803C3F4244E0589D2C9A9B7D530115602CEEE20367"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix17\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix17\\000008.sst",
+      "bytes": 1743,
+      "sha256": "C37DAC90010C03F9D86EEA2327D198ED3F2A38B82BA4A842D891D1B6FFF2DDDC"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix17\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix17\\MANIFEST-000005",
+      "bytes": 271,
+      "sha256": "536572B52B656E8329954BB6D6F75149DA144AD450EA29A20BE1D854AFE3A0A2"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix17\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "92E98A258B38B3047B84C1A34251D9699E8E7108F345486B77CC37DB937B7410"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix25\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix25\\000008.sst",
+      "bytes": 1723,
+      "sha256": "D651C69BD1779CBA7191212776C2C051D1EB102710472587B1439545F1380430"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix25\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix25\\MANIFEST-000005",
+      "bytes": 295,
+      "sha256": "5CF3049673EED05E427A3580FF4517C7E90E80EC63564DC438A658E49DA2BB29"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\OptimisedPrefix25\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "C93A03AA4665CAF8641CD518D84C1B4BDFFDD53B381960D928338A1A4DB14C6D"
+    },
+    {
+      "path": "data\\_system\\checkpoint\\1794840814199360\\STORAGE_METADATA",
+      "bytes": 22,
+      "sha256": "88D623377F643CEFC768185AFA616B8725EBE6B0F488845ACC95F5E026D62D2C"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\000008.sst",
+      "bytes": 3347,
+      "sha256": "C80FFE250ACEB92C212E8B3481F5A4BC2265DD85B80DB39F013354BE7B72860F"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\IDENTITY",
+      "bytes": 36,
+      "sha256": "68813A585F91BB14E031813BA16D35E5E80B889A423CE22ED5DC0DA65AAB871A"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\LOG",
+      "bytes": 49160,
+      "sha256": "FFDCAD1397717C153A68813378048BA9AD93E2C5FC9E9890D14A5D81E034534E"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\MANIFEST-000005",
+      "bytes": 237,
+      "sha256": "1C4BF56E94D6CDC23184F3E835F1AC9687AE52548C95245A2DA7E9D25D69305F"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix11\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "12F5F6C374041800B8830206D6C45ACBD3706EA7F3D349279A43DBCCAF7FCB6A"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\000008.sst",
+      "bytes": 1874,
+      "sha256": "D8AA846C299369B6D1658BFF2405749A4D26EFB97D3FC3F012DC047DBDD01BEF"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\IDENTITY",
+      "bytes": 36,
+      "sha256": "8D276E489EE9EBACE11DC05F80A2408E06D17B67ABA67DECE7BB5335D807B1CD"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\LOG",
+      "bytes": 49146,
+      "sha256": "0562B022809400E98F5EA7E92AFDAAEE20C32BA3A4F43D7034F8EE0CD8E4941B"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\MANIFEST-000005",
+      "bytes": 287,
+      "sha256": "196034C331B50A22AD80F9D6C7C4DA9F1C3ABAEE09A9CE850A204C2592127B88"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix15\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "78E83118D3378CEE9763CDDB65F2F1DC1080DEC17A7E554A260607367F52C8B5"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix16\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix16\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix16\\IDENTITY",
+      "bytes": 36,
+      "sha256": "1CBD1F50AE9EC1F476C620A1D85A8FBE5A4C47220816DF7415B633B8CE587BEC"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix16\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix16\\LOG",
+      "bytes": 41383,
+      "sha256": "6C98FEC5BAE046D9759A8DDFAF4E8B4CF00D1DE23C7E239B8F819ADB98362F92"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix16\\MANIFEST-000005",
+      "bytes": 116,
+      "sha256": "5BA7CCFB516EAE376C6D2D6FBECE919548A55339918D5707018C45F58A526D5D"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix16\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "FDBFF99C8E183CCF677570803C3F4244E0589D2C9A9B7D530115602CEEE20367"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\000008.sst",
+      "bytes": 1743,
+      "sha256": "C37DAC90010C03F9D86EEA2327D198ED3F2A38B82BA4A842D891D1B6FFF2DDDC"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\IDENTITY",
+      "bytes": 36,
+      "sha256": "FB5F609C46AF7348DD59ABD83D62131A54ABEA52AB3EAC614A5845B6989C15A5"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\LOG",
+      "bytes": 49156,
+      "sha256": "C8C586D1F1958AED1B5A9A68FC4E3569FB820B41B1EA069FAACE67C3958D5C57"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\MANIFEST-000005",
+      "bytes": 271,
+      "sha256": "536572B52B656E8329954BB6D6F75149DA144AD450EA29A20BE1D854AFE3A0A2"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix17\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "92E98A258B38B3047B84C1A34251D9699E8E7108F345486B77CC37DB937B7410"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\000008.sst",
+      "bytes": 1723,
+      "sha256": "D651C69BD1779CBA7191212776C2C051D1EB102710472587B1439545F1380430"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\IDENTITY",
+      "bytes": 36,
+      "sha256": "B07BE27C1680FC80D10F77BEA3BBBD67369100DD292FC027F4CC85C2EFA2D16B"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\LOG",
+      "bytes": 49155,
+      "sha256": "106089132AA3FA8B46299EF965656A6DD0E421D739269CA0AC4ACABD51A6717F"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\MANIFEST-000005",
+      "bytes": 295,
+      "sha256": "5CF3049673EED05E427A3580FF4517C7E90E80EC63564DC438A658E49DA2BB29"
+    },
+    {
+      "path": "data\\_system\\storage\\OptimisedPrefix25\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "C93A03AA4665CAF8641CD518D84C1B4BDFFDD53B381960D928338A1A4DB14C6D"
+    },
+    {
+      "path": "data\\_system\\wal\\wal-0000000000000000000000000",
+      "bytes": 1622,
+      "sha256": "DA02DA7CDD5A7F6027257EBE239A89E1F77A51F1CDA998BFDD7AB07D0BE56096"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix11\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix11\\000008.sst",
+      "bytes": 17066,
+      "sha256": "FE6207D5E854321F4236E2882A18795BD65DDB546967168B971FF1762EBC10F3"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix11\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix11\\MANIFEST-000005",
+      "bytes": 251,
+      "sha256": "8D47666FA3221D8B0996E84674A51731AF9E4A37006D7DE8CB846965658C4695"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix11\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "12F5F6C374041800B8830206D6C45ACBD3706EA7F3D349279A43DBCCAF7FCB6A"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix15\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix15\\000008.sst",
+      "bytes": 19239,
+      "sha256": "9D88EEA364E53C4AA761895E7D39E53E1F406190D2C9D3EA08801D54F413B813"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix15\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix15\\MANIFEST-000005",
+      "bytes": 291,
+      "sha256": "E6FF7A451AB18DE1D168B707717621395E1E851869BA005E49D549CD39011E67"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix15\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "78E83118D3378CEE9763CDDB65F2F1DC1080DEC17A7E554A260607367F52C8B5"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix16\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix16\\000008.sst",
+      "bytes": 2947,
+      "sha256": "61268A3C8013D4E1192607675325A45C5528F9E2953AACB596D90D183B72076F"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix16\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix16\\MANIFEST-000005",
+      "bytes": 277,
+      "sha256": "8CF86F5C448A4E8AF997B2E54272D46C11C2BC48E15C1A95895CC875A02B8978"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix16\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "FDBFF99C8E183CCF677570803C3F4244E0589D2C9A9B7D530115602CEEE20367"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix17\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix17\\000008.sst",
+      "bytes": 7235,
+      "sha256": "C13554B6E2C4A7A8E59BA8BD7A66B3C49243E942E6EBA86705F002EFF8A86971"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix17\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix17\\MANIFEST-000005",
+      "bytes": 287,
+      "sha256": "2EBDC3316EB83C045D729FE94EB33694A3B898933543DA84CDE72E8FB7CA848B"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix17\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "92E98A258B38B3047B84C1A34251D9699E8E7108F345486B77CC37DB937B7410"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix25\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix25\\000008.sst",
+      "bytes": 10133,
+      "sha256": "C45DA6F70DA20EEAA5DD184A56577EC076F69AE2282889B99D09FAEF51FFF661"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix25\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix25\\MANIFEST-000005",
+      "bytes": 298,
+      "sha256": "646B2F2552B9E97AC1E427008944B845AC380480729793B461A184F06A0AE8AB"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\OptimisedPrefix25\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "C93A03AA4665CAF8641CD518D84C1B4BDFFDD53B381960D928338A1A4DB14C6D"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\checkpoint\\1794840938358425\\STORAGE_METADATA",
+      "bytes": 22,
+      "sha256": "88D623377F643CEFC768185AFA616B8725EBE6B0F488845ACC95F5E026D62D2C"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\000008.sst",
+      "bytes": 17066,
+      "sha256": "FE6207D5E854321F4236E2882A18795BD65DDB546967168B971FF1762EBC10F3"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\IDENTITY",
+      "bytes": 36,
+      "sha256": "C9DA4351134DA067E396DAD82A27CF0D199BE4EAE1012B0F16A16A82E814AA48"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\LOG",
+      "bytes": 45065,
+      "sha256": "78EBE63FA470DDCD068BDD39328A8CE28284AB208118F8044FD5AF93E3590C0A"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\MANIFEST-000005",
+      "bytes": 251,
+      "sha256": "8D47666FA3221D8B0996E84674A51731AF9E4A37006D7DE8CB846965658C4695"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix11\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "12F5F6C374041800B8830206D6C45ACBD3706EA7F3D349279A43DBCCAF7FCB6A"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\000008.sst",
+      "bytes": 19239,
+      "sha256": "9D88EEA364E53C4AA761895E7D39E53E1F406190D2C9D3EA08801D54F413B813"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\IDENTITY",
+      "bytes": 36,
+      "sha256": "9A14F555E5535A009986408297EDE55E1209965B8E35B3EDDF8125B587D6B72F"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\LOG",
+      "bytes": 45066,
+      "sha256": "4DD0429B30E8932A59438E4ACA19B36BFCD202BCD72812CBBED63F309E8EBFC9"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\MANIFEST-000005",
+      "bytes": 291,
+      "sha256": "E6FF7A451AB18DE1D168B707717621395E1E851869BA005E49D549CD39011E67"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix15\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "78E83118D3378CEE9763CDDB65F2F1DC1080DEC17A7E554A260607367F52C8B5"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\000008.sst",
+      "bytes": 2947,
+      "sha256": "61268A3C8013D4E1192607675325A45C5528F9E2953AACB596D90D183B72076F"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\IDENTITY",
+      "bytes": 36,
+      "sha256": "05808076132B0F93D47E30F4CEBF255FFFD0B060863D125665873A89CEF2C9C3"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\LOG",
+      "bytes": 45048,
+      "sha256": "54FB2034F7462A5FE86F829FC998A405E309D425CC8C9C952577769BE4323BCF"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\MANIFEST-000005",
+      "bytes": 277,
+      "sha256": "8CF86F5C448A4E8AF997B2E54272D46C11C2BC48E15C1A95895CC875A02B8978"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix16\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "FDBFF99C8E183CCF677570803C3F4244E0589D2C9A9B7D530115602CEEE20367"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\000008.sst",
+      "bytes": 7235,
+      "sha256": "C13554B6E2C4A7A8E59BA8BD7A66B3C49243E942E6EBA86705F002EFF8A86971"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\IDENTITY",
+      "bytes": 36,
+      "sha256": "8341A9061A1403DE3FAFE1C38FF24C67C90EBB99D2DAD7D1940D565CD706137C"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\LOG",
+      "bytes": 45059,
+      "sha256": "502A8820B9DDC99984DC1AC27B7365F801B99644545933F2567CB69A8B8AEE22"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\MANIFEST-000005",
+      "bytes": 287,
+      "sha256": "2EBDC3316EB83C045D729FE94EB33694A3B898933543DA84CDE72E8FB7CA848B"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix17\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "92E98A258B38B3047B84C1A34251D9699E8E7108F345486B77CC37DB937B7410"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\000004.log",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\000008.sst",
+      "bytes": 10133,
+      "sha256": "C45DA6F70DA20EEAA5DD184A56577EC076F69AE2282889B99D09FAEF51FFF661"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\CURRENT",
+      "bytes": 16,
+      "sha256": "9C283F6E81028B9EB0760D918EE4BC0AA256ED3B926393C1734C760C4BD724FD"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\IDENTITY",
+      "bytes": 36,
+      "sha256": "8B00A10D52A7F2EDAE4D00BD01B8A0970F0DADDD27D1542AC823F3702908B91E"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\LOCK",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\LOG",
+      "bytes": 45064,
+      "sha256": "F82516EAFDB67EA59CE354748545267205791090D59B0E4717F12D53CD369B90"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\MANIFEST-000005",
+      "bytes": 298,
+      "sha256": "646B2F2552B9E97AC1E427008944B845AC380480729793B461A184F06A0AE8AB"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\storage\\OptimisedPrefix25\\OPTIONS-000007",
+      "bytes": 7888,
+      "sha256": "C93A03AA4665CAF8641CD518D84C1B4BDFFDD53B381960D928338A1A4DB14C6D"
+    },
+    {
+      "path": "data\\kf_s1_20261116_r01\\wal\\wal-0000000000000000000000000",
+      "bytes": 14128,
+      "sha256": "9BFB1F680B3EBEA38B94A36067237D9C22639412B2E54A95210FFA6A0CB751AF"
+    },
+    {
+      "path": "logs\\stderr.log",
+      "bytes": 225,
+      "sha256": "10570E037CEDACB789E6E58BC4EAAE15C05FD065584B0CC0E9E5261EBA0757DE"
+    },
+    {
+      "path": "logs\\stdout.log",
+      "bytes": 1354,
+      "sha256": "3F9059ADA185B95561A511133668A0F3AE5BBEAA7170C03CCE6337573C6107E4"
+    },
+    {
+      "path": "logs\\typedb.log.2026-11-16-14",
+      "bytes": 225,
+      "sha256": "10570E037CEDACB789E6E58BC4EAAE15C05FD065584B0CC0E9E5261EBA0757DE"
+    },
+    {
+      "path": "process.json",
+      "bytes": 1335,
+      "sha256": "D253EE7A1DA8908E88B5A21F1374E4B57D4347C896702D849874841AFF398C87"
+    }
+  ],
+  "fix": "명시적으로 bytes 값을 추출하는 합계 계산으로 수정. 재기동 재시도는 하지 않음.",
+  "parserAfterFix": "PASS",
+  "sourceHash": "6200BA63E43B679FA7BF4F93F16FC5307A38997F3EBDD8D73A63BEAEAD140285",
+  "serverStarted": false,
+  "databaseRequests": 0
+}

@@ -1,0 +1,10 @@
+dependencies {
+    api "org.springframework:spring-web:${springVersion}"
+    api project(":now-cm-data")
+    api project(":now-cm-repository")
+
+    testImplementation project(":now-cm-service")
+    testImplementation "org.springframework:spring-test:${springVersion}"
+    testImplementation "tools.jackson.core:jackson-databind:${jacksonVersion}"
+    testRuntimeOnly "org.slf4j:slf4j-api:${slf4jVersion}"
+}

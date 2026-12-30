@@ -1,0 +1,74 @@
+# ==========================================
+# 도메인: CmsContentMediaRef
+# 설명: CmsContentMediaRef
+# ==========================================
+
+type CmsContentMediaRef{
+	oid: ID!
+    compOid: String
+    cntOid: String
+    revOid: String
+    fieldKey: String
+    mediaOid: String
+    sortOrder: Long
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input CmsContentMediaRefInput{
+	oid: String
+    compOid: String
+    cntOid: String
+    revOid: String
+    fieldKey: String
+    mediaOid: String
+    sortOrder: Long
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+type CmsContentMediaRefResult {
+    list: [CmsContentMediaRef]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsContentMediaRefQuery {
+    get(oid: String!): CmsContentMediaRef
+    list(searchParam: SearchParam): [CmsContentMediaRef]
+    listWithPage(searchParam: SearchParam): CmsContentMediaRefResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+    listByRevision(cntOid: String!, revOid: String!): [CmsContentMediaRef]
+    listByMedia(mediaOid: String!): [CmsContentMediaRef]
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CmsContentMediaRefMutation {
+    add(input: CmsContentMediaRefInput): CmsContentMediaRef
+    edit(input: CmsContentMediaRefInput): CmsContentMediaRef
+    remove(oid: String!): CmsContentMediaRef
+    connect(cntOid: String!, revOid: String!, fieldKey: String!, mediaOid: String!, sortOrder: Long): CmsContentMediaRef
+    unlink(oid: String!): CmsContentMediaRef
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsContentMediaRef: CmsContentMediaRefQuery
+}
+
+extend type Mutation {
+    cmsContentMediaRef: CmsContentMediaRefMutation
+}

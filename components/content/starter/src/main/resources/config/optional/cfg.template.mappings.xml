@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <!-- FLM -->
+    <entry key="ttpl.admin.flm-attach">admin/adminFlmAttach</entry>
+    <entry key="ttpl.admin.flm-file-folder">admin/adminFlmFileFolder</entry>
+    <entry key="ttpl.admin.flm-file-manager">admin/adminFlmFileManager</entry>
+
+    <!-- CMS -->
+    <entry key="ttpl.admin.cms-content">admin/adminCmsContent</entry>
+    <entry key="ttpl.admin.cms-board">admin/adminCmsBoard</entry>
+    <entry key="ttpl.admin.cms-content-board">admin/adminCmsContentBoard</entry>
+    <entry key="ttpl.admin.cms-content-media-ref">admin/adminCmsContentMediaRef</entry>
+    <entry key="ttpl.admin.cms-content-pub-event">admin/adminCmsContentPubEvent</entry>
+    <entry key="ttpl.admin.cms-content-review">admin/adminCmsContentReview</entry>
+    <entry key="ttpl.admin.cms-content-revision">admin/adminCmsContentRevision</entry>
+    <entry key="ttpl.admin.cms-preview-token">admin/adminCmsPreviewToken</entry>
+    <entry key="ttpl.admin.cms-content-taxon">admin/adminCmsContentTaxon</entry>
+    <entry key="ttpl.admin.cms-route">admin/adminCmsRoute</entry>
+    <entry key="ttpl.admin.cms-taxon">admin/adminCmsTaxon</entry>
+    <entry key="ttpl.admin.cms-webhook">admin/adminCmsWebhook</entry>
+    <entry key="ttpl.admin.cms-webhook-event">admin/adminCmsWebhookEvent</entry>
+</properties>

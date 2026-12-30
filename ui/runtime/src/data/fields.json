@@ -1,0 +1,7625 @@
+{
+  "HrGroup": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "parentOid",
+      "label": "부모아이디",
+      "en": "Parent ID",
+      "header": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "groupType",
+      "label": "타입",
+      "en": "Group type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "default": "DEPT",
+      "choices": [
+        {
+          "value": "DEPT",
+          "label": "부서",
+          "en": "Department"
+        },
+        {
+          "value": "VG",
+          "label": "가상그룹",
+          "en": "Virtual Group"
+        }
+      ]
+    },
+    {
+      "name": "groupId",
+      "label": "아이디",
+      "en": "Group ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "groupName",
+      "label": "이름",
+      "en": "Group name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "groupNote",
+      "label": "설명",
+      "en": "Group note",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sortOrder",
+      "label": "순서",
+      "en": "Sort order",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "default": "0",
+      "numeric": true
+    },
+    {
+      "name": "syncYn",
+      "label": "동기화여부",
+      "en": "Synchronized",
+      "view": true,
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "syncSource",
+      "label": "동기화원본",
+      "en": "Sync source",
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "metaList",
+      "label": "메타 데이터",
+      "en": "Metadata",
+      "view": true,
+      "choices": [
+        {
+          "value": "metaType",
+          "label": "타입",
+          "en": "Meta type"
+        },
+        {
+          "value": "metaName",
+          "label": "이름",
+          "en": "Meta name"
+        },
+        {
+          "value": "metaValue",
+          "label": "내용",
+          "en": "Meta value"
+        }
+      ]
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    }
+  ],
+  "CorpCompany": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "groupOid",
+      "label": "그룹",
+      "en": "Group",
+      "required": true,
+      "type": "ModalSelect"
+    },
+    {
+      "name": "compId",
+      "label": "아이디",
+      "en": "ID",
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true,
+      "max": 30
+    },
+    {
+      "name": "compName",
+      "label": "이름",
+      "en": "Name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "AutoComplete",
+      "max": 50
+    },
+    {
+      "name": "userCount",
+      "label": "사용자 수",
+      "en": "User count",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "compNote",
+      "label": "Note",
+      "en": "Note",
+      "view": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "subscribeTime",
+      "label": "구독일",
+      "en": "Subscribe time",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "unsubscribeTime",
+      "label": "해지일",
+      "en": "Unsubscribe time",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "subscribeYn",
+      "label": "구독여부",
+      "en": "Subscribed",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "구독",
+          "en": "Subscribed"
+        },
+        {
+          "value": "N",
+          "label": "해지",
+          "en": "Unsubscribed"
+        }
+      ]
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "view": true,
+      "type": "InputText"
+    }
+  ],
+  "AmResource": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "parentOid",
+      "label": "부모 아이디",
+      "en": "Parent ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "clientOid",
+      "label": "클라이언트",
+      "en": "Client record ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "resType",
+      "label": "리소스 타입",
+      "en": "Resource type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "COMMON",
+          "label": "일반",
+          "en": "COMMON"
+        },
+        {
+          "value": "USER",
+          "label": "사용자",
+          "en": "USER"
+        },
+        {
+          "value": "CMS",
+          "label": "CMS",
+          "en": "CMS"
+        }
+      ]
+    },
+    {
+      "name": "resId",
+      "label": "리소스 아이디",
+      "en": "Resource ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "permHashOid",
+      "label": "권한 해시 아이디",
+      "en": "Permission hash ID",
+      "view": true
+    },
+    {
+      "name": "resName",
+      "label": "이름",
+      "en": "Resource name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "resUrl",
+      "label": "URL",
+      "en": "Resource URL",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "resIcon",
+      "label": "아이콘",
+      "en": "Resource icon",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "resI18n",
+      "label": "다국어",
+      "en": "Translation key",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "ownerUserOid",
+      "label": "주인 아이디",
+      "en": "Owner user ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "ownerGroupOid",
+      "label": "주인 그룹",
+      "en": "Owner group ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fullPath",
+      "label": "전체 경로",
+      "en": "Full path",
+      "view": true
+    },
+    {
+      "name": "sortOrder",
+      "label": "정렬 순서",
+      "en": "Sort order",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "FlmAttach": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "bizType",
+      "label": "엔티티 타입",
+      "en": "Biz type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "bizOid",
+      "label": "엔티티 아이디",
+      "en": "Biz ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "bizTitle",
+      "label": "엔티티 제목",
+      "en": "Biz title",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fileCount",
+      "label": "개수",
+      "en": "File count",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "fileSize",
+      "label": "크기",
+      "en": "File size",
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제시간",
+      "en": "Deleted at",
+      "view": true
+    }
+  ],
+  "CorpGroup": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "parentOid",
+      "label": "부모아이디",
+      "en": "Parent ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "groupType",
+      "label": "타입",
+      "en": "Cate Id",
+      "header": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "COMPANY",
+          "label": "회사",
+          "en": "Company"
+        },
+        {
+          "value": "CONFIG",
+          "label": "설정",
+          "en": "Config"
+        }
+      ]
+    },
+    {
+      "name": "groupName",
+      "label": "이름",
+      "en": "Name",
+      "header": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "groupId",
+      "label": "아이디",
+      "en": "Group ID",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "groupNote",
+      "label": "설명",
+      "en": "Group note",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sortOrder",
+      "label": "순서",
+      "en": "Sort order",
+      "view": true,
+      "type": "InputText",
+      "default": "0",
+      "numeric": true
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    }
+  ],
+  "CorpSchema": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden",
+      "default": ""
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "ModalSelect",
+      "readonly": true
+    },
+    {
+      "name": "schemaId",
+      "label": "스키마 아이디",
+      "en": "Schema ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "schemaTitle",
+      "label": "제목",
+      "en": "Schema title",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sortOrder",
+      "label": "순서",
+      "en": "Sort order",
+      "view": true,
+      "type": "InputText",
+      "default": "0",
+      "numeric": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "ShareGroup": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "parentOid",
+      "label": "부모아이디",
+      "en": "Parent ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "groupType",
+      "label": "타입",
+      "en": "Cate Id",
+      "header": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ROLE",
+          "label": "역할",
+          "en": "Role"
+        },
+        {
+          "value": "PERM",
+          "label": "권한",
+          "en": "Permission"
+        },
+        {
+          "value": "CONFIG",
+          "label": "설정",
+          "en": "Config"
+        }
+      ]
+    },
+    {
+      "name": "groupName",
+      "label": "이름",
+      "en": "Name",
+      "header": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "groupId",
+      "label": "아이디",
+      "en": "Group ID",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "groupNote",
+      "label": "설명",
+      "en": "Group note",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sortOrder",
+      "label": "순서",
+      "en": "Sort order",
+      "view": true,
+      "type": "InputText",
+      "default": "0",
+      "numeric": true
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    }
+  ],
+  "ShareConfig": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "configId",
+      "label": "아이디",
+      "en": "Id",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "groupOid",
+      "label": "그룹 아이디",
+      "en": "Group ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "configTitle",
+      "label": "제목",
+      "en": "Title",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "configValue",
+      "label": "설정값",
+      "en": "Value",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "required": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "configInfo",
+      "label": "정보",
+      "en": "Info",
+      "sort": false,
+      "view": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "ShareServerKey": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "keyType",
+      "label": "키 타입",
+      "en": "Key Type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENCRYPT",
+          "label": "ENCRYPT",
+          "en": "ENCRYPT"
+        },
+        {
+          "value": "SIGN",
+          "label": "SIGN",
+          "en": "SIGN"
+        }
+      ]
+    },
+    {
+      "name": "keyVersion",
+      "label": "버전",
+      "en": "Version",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "expired",
+      "label": "폐기",
+      "en": "Expired",
+      "header": true,
+      "sort": false,
+      "view": true
+    },
+    {
+      "name": "expiredTime",
+      "label": "폐기 시간",
+      "en": "Expired Time",
+      "header": true,
+      "sort": false,
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "publicKey",
+      "label": "공개키",
+      "en": "Public Key",
+      "view": true
+    },
+    {
+      "name": "privateKey",
+      "label": "개인키",
+      "en": "Private Key",
+      "view": true
+    }
+  ],
+  "ShareCode": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "codeType",
+      "max": 20,
+      "label": "타입",
+      "en": "code type",
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "POSITION",
+          "label": "직위",
+          "en": "Position"
+        },
+        {
+          "value": "GRADE",
+          "label": "직급",
+          "en": "Grade"
+        },
+        {
+          "value": "DUTY",
+          "label": "직책",
+          "en": "Duty"
+        },
+        {
+          "value": "JOB",
+          "label": "직무",
+          "en": "Job"
+        },
+        {
+          "value": "EMPL_TYPE",
+          "label": "고용형태",
+          "en": "Employment Type"
+        }
+      ]
+    },
+    {
+      "name": "code",
+      "max": 200,
+      "label": "코드",
+      "en": "Code",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "codeName",
+      "max": 200,
+      "label": "이름",
+      "en": "code name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "codeNote",
+      "max": 2000,
+      "label": "설명",
+      "en": "code note",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sortOrder",
+      "label": "정렬 순서",
+      "en": "sort order",
+      "header": true,
+      "order": "ASC",
+      "view": true,
+      "type": "InputText",
+      "default": "0",
+      "numeric": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "ShareIpFilter": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "entityType",
+      "label": "타입",
+      "en": "Entity type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "CLIENT",
+          "label": "클라이언트",
+          "en": "CLIENT"
+        },
+        {
+          "value": "COMMON",
+          "label": "공통",
+          "en": "COMMON"
+        },
+        {
+          "value": "USER",
+          "label": "사용자",
+          "en": "USER"
+        },
+        {
+          "value": "ADMIN",
+          "label": "관리자",
+          "en": "ADMIN"
+        }
+      ]
+    },
+    {
+      "name": "entityOid",
+      "label": "엔티티",
+      "en": "Entity ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "ipTitle",
+      "label": "제목",
+      "en": "IP label",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "ipValue",
+      "label": "IP",
+      "en": "IP",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "ipType",
+      "label": "IP 타입",
+      "en": "IP type",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "IPV4",
+          "label": "IPV4",
+          "en": "IPV4"
+        },
+        {
+          "value": "IPV6",
+          "label": "IPV6",
+          "en": "IPV6"
+        }
+      ]
+    },
+    {
+      "name": "accessType",
+      "label": "접근 타입",
+      "en": "Access type",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ALLOW",
+          "label": "허용",
+          "en": "ALLOW"
+        },
+        {
+          "value": "DENY",
+          "label": "차단",
+          "en": "DENY"
+        }
+      ]
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "ShareAuthCode": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "userOid",
+      "label": "사용자 OID",
+      "en": "User record ID",
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "userId",
+      "label": "사용자 ID",
+      "en": "User ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientOid",
+      "label": "Client OID",
+      "en": "Client record ID",
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientId",
+      "label": "Client ID",
+      "en": "Client ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sid",
+      "label": "Sid",
+      "en": "Session ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "queryString",
+      "label": "Query String",
+      "en": "Query string",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "customInfo",
+      "label": "추가 정보",
+      "en": "Custom info",
+      "view": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "expired",
+      "label": "만료",
+      "en": "Expired",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Switch"
+    },
+    {
+      "name": "maxExpiredTime",
+      "label": "만료 유효 기간",
+      "en": "Maximum expiration time",
+      "header": true,
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "expiredTime",
+      "label": "만료 시간",
+      "en": "Expiration time",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    }
+  ],
+  "ShareHistory": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "sessionId",
+      "label": "세션 아이디",
+      "en": "Session ID",
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "requestId",
+      "label": "요청 아이디",
+      "en": "Request ID",
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "requestSeq",
+      "label": "요청 순서",
+      "en": "Request number",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientOid",
+      "label": "크라이언트 아이디",
+      "en": "Client record ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "actorUserOid",
+      "label": "실행 사용자",
+      "en": "Actor ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "actorClientIp",
+      "label": "IP",
+      "en": "Client IP address",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "actorUserAgent",
+      "label": "브라우저",
+      "en": "User agent",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "actionType",
+      "label": "액션 타입",
+      "en": "Action type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "targetType",
+      "label": "타겟 타입",
+      "en": "Target type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "targetOid",
+      "label": "타겟 고유아이디",
+      "en": "Target ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "targetKey1",
+      "label": "타겟 키1",
+      "en": "Target key1",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "targetKey2",
+      "label": "타겟 키2",
+      "en": "Target key2",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "targetVersion",
+      "label": "버전 번호",
+      "en": "Target version",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "eventTime",
+      "label": "이벤트 시간",
+      "en": "Event time",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "histSummary",
+      "label": "요약",
+      "en": "Hist summary",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "histReason",
+      "label": "이유",
+      "en": "Hist reason",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "histBefore",
+      "label": "변경전 데이터",
+      "en": "Hist before",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "histAfter",
+      "label": "변경후 데이터",
+      "en": "Hist after",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "histSystem",
+      "label": "변경 시스템",
+      "en": "Hist system",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "histChecksum",
+      "label": "체크썸",
+      "en": "Hist checksum",
+      "view": true
+    },
+    {
+      "name": "rollbackOid",
+      "label": "로백 히스토리 아아디",
+      "en": "Rollback ID",
+      "view": true
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "view": true
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "view": true
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "view": true
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    }
+  ],
+  "ShareSolidCache": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "cacheKey",
+      "label": "캐시 키",
+      "en": "Cache key",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "cacheGroup",
+      "label": "그룹",
+      "en": "Cache group",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cacheValue",
+      "label": "캐시 값",
+      "en": "Cache value",
+      "view": true,
+      "required": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "byteSize",
+      "label": "사이즈",
+      "en": "size",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력일",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "expiresAt",
+      "label": "만료일",
+      "en": "Expires at",
+      "view": true,
+      "type": "DataPicker"
+    }
+  ],
+  "ShareDbCache": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "cacheKey",
+      "label": "캐시 키",
+      "en": "Cache key",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "cacheGroup",
+      "label": "그룹",
+      "en": "Cache group",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cacheValue",
+      "label": "캐시 값",
+      "en": "Cache value",
+      "view": true,
+      "required": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "byteSize",
+      "label": "사이즈",
+      "en": "size",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력일",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "expiresAt",
+      "label": "만료일",
+      "en": "Expires at",
+      "view": true,
+      "type": "DataPicker"
+    }
+  ],
+  "CtClient": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "groupOid",
+      "label": "groupOid",
+      "en": "Group ID",
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientId",
+      "label": "clientId",
+      "en": "Client ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientSecret",
+      "label": "clientSecret",
+      "en": "Client secret",
+      "view": true
+    },
+    {
+      "name": "clientName",
+      "label": "clientName",
+      "en": "Client name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientApp",
+      "label": "clientApp",
+      "en": "Client application",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientType",
+      "label": "clientType",
+      "en": "Client type",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "grantTypes",
+      "label": "grantTypes",
+      "en": "Grant types",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "checkUriYn",
+      "label": "checkUriYn",
+      "en": "Check URI",
+      "view": true,
+      "type": "YnSelect",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "checkIpYn",
+      "label": "checkIpYn",
+      "en": "Check IP address",
+      "view": true,
+      "type": "YnSelect",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "checkUserYn",
+      "label": "checkUserYn",
+      "en": "Check user",
+      "view": true,
+      "type": "YnSelect",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "twoFactorYn",
+      "label": "twoFactorYn",
+      "en": "Two-factor authentication",
+      "view": true,
+      "type": "YnSelect",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "clientValidTime",
+      "label": "clientValidTime",
+      "en": "Client validity period",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "maxLoginCount",
+      "label": "maxLoginCount",
+      "en": "Maximum sign-ins",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "nextAge",
+      "label": "nextAge",
+      "en": "Renewal period",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "maxAge",
+      "label": "maxAge",
+      "en": "Maximum age",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "startTime",
+      "label": "startTime",
+      "en": "Start time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "endTime",
+      "label": "endTime",
+      "en": "End time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "sortOrder",
+      "label": "sortOrder",
+      "en": "Sort order",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "eamYn",
+      "label": "eamYn",
+      "en": "Enterprise access management",
+      "view": true,
+      "type": "YnSelect",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "httpLink",
+      "label": "httpLink",
+      "en": "HTTP link",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "customType",
+      "label": "customType",
+      "en": "Custom type",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fourthStr",
+      "label": "커스텀 정보4",
+      "en": "Custom field 4",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fifthStr",
+      "label": "커스텀 정보5",
+      "en": "Custom field 5",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sixthStr",
+      "label": "커스텀 정보6",
+      "en": "Custom field 6",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "HrUser": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "userId",
+      "label": "아이디",
+      "en": "User ID",
+      "header": true,
+      "filter": true,
+      "op": "LIKE_LAST",
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "userStatus",
+      "label": "상태",
+      "en": "Status",
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "INIT",
+          "label": "초기 등록",
+          "en": "Init"
+        },
+        {
+          "value": "ACTIVE",
+          "label": "활성",
+          "en": "Active"
+        },
+        {
+          "value": "REJECT",
+          "label": "거부",
+          "en": "Reject"
+        },
+        {
+          "value": "OUT",
+          "label": "탈퇴",
+          "en": "Out"
+        }
+      ]
+    },
+    {
+      "name": "division",
+      "label": "구분",
+      "en": "Division",
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "EMPLOYEE",
+          "label": "임직원",
+          "en": "Employee"
+        },
+        {
+          "value": "CONTRACTOR",
+          "label": "계약직",
+          "en": "Contractor"
+        },
+        {
+          "value": "EXTERNAL",
+          "label": "외부회원",
+          "en": "External user"
+        },
+        {
+          "value": "SYSTEM",
+          "label": "시스템 계정",
+          "en": "System account"
+        }
+      ]
+    },
+    {
+      "name": "userName",
+      "label": "이름",
+      "en": "Name",
+      "header": true,
+      "filter": true,
+      "op": "LIKE_LAST",
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "userEmail",
+      "label": "이메일",
+      "en": "Email",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "handPhone",
+      "label": "휴대폰",
+      "en": "Mobile phone",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "userGender",
+      "label": "남성/여성",
+      "en": "Gender",
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "M",
+          "label": "남성",
+          "en": "Male"
+        },
+        {
+          "value": "F",
+          "label": "여성",
+          "en": "Female"
+        }
+      ]
+    },
+    {
+      "name": "birthDay",
+      "label": "생일",
+      "en": "Date of birth",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "personalEmail",
+      "label": "개인 메일",
+      "en": "Personal Email",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "homePhone",
+      "label": "집전화",
+      "en": "Home Phone",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "positionOid",
+      "label": "직위",
+      "en": "Position ID",
+      "filter": true,
+      "view": true,
+      "type": "OptionSelect"
+    },
+    {
+      "name": "gradeOid",
+      "label": "직급",
+      "en": "Grade ID",
+      "filter": true,
+      "view": true,
+      "type": "OptionSelect"
+    },
+    {
+      "name": "dutyOid",
+      "label": "직책",
+      "en": "Duty ID",
+      "filter": true,
+      "view": true,
+      "type": "OptionSelect"
+    },
+    {
+      "name": "userPicture",
+      "label": "사진",
+      "en": "Picture",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "userLocale",
+      "label": "언어",
+      "en": "Locale",
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ko",
+          "label": "한국어",
+          "en": "한국어"
+        },
+        {
+          "value": "en",
+          "label": "ENGLISH",
+          "en": "ENGLISH"
+        }
+      ]
+    },
+    {
+      "name": "userNote",
+      "label": "설명",
+      "en": "Note",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    },
+    {
+      "name": "metaList",
+      "label": "메타 데이터",
+      "en": "Metadata",
+      "view": true,
+      "choices": [
+        {
+          "value": "metaType",
+          "label": "타입",
+          "en": "Meta type"
+        },
+        {
+          "value": "metaName",
+          "label": "이름",
+          "en": "Meta name"
+        },
+        {
+          "value": "metaValue",
+          "label": "내용",
+          "en": "Meta value"
+        }
+      ]
+    }
+  ],
+  "HrUserMeta": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "userOid",
+      "label": "사용자 아이디",
+      "en": "User record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "metaType",
+      "label": "타입",
+      "en": "Meta type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "metaName",
+      "label": "이름",
+      "en": "Meta name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "metaValue",
+      "label": "내용",
+      "en": "Meta value",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    }
+  ],
+  "HrGroupMeta": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "groupOid",
+      "label": "부서 아이디",
+      "en": "Group ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "metaType",
+      "label": "타입",
+      "en": "Meta type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "metaName",
+      "label": "이름",
+      "en": "Meta name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "metaValue",
+      "label": "내용",
+      "en": "Meta value",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "metaList",
+      "label": "메타 데이터",
+      "en": "Metadata",
+      "view": true,
+      "choices": [
+        {
+          "value": "metaType",
+          "label": "타입",
+          "en": "Meta type"
+        },
+        {
+          "value": "metaName",
+          "label": "이름",
+          "en": "Meta name"
+        },
+        {
+          "value": "metaValue",
+          "label": "내용",
+          "en": "Meta value"
+        }
+      ]
+    }
+  ],
+  "HrGroupUser": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "userOid",
+      "label": "사용자 아이디",
+      "en": "User record ID",
+      "required": true,
+      "type": "modal-select-tpl",
+      "readonly": true,
+      "default": "",
+      "max": 100
+    },
+    {
+      "name": "userName",
+      "label": "이름",
+      "en": "Name",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "groupOid",
+      "label": "그룹 아이디",
+      "en": "Group ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "jobOid",
+      "label": "직무 아이디",
+      "en": "Job ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "input-select-tpl"
+    },
+    {
+      "name": "orgYn",
+      "label": "원직여부",
+      "en": "Primary membership",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "otherNote",
+      "label": "설명",
+      "en": "Other note",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "startTime",
+      "label": "시작일",
+      "en": "Start time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "endTime",
+      "label": "종료일",
+      "en": "End time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "joinTime",
+      "label": "가입일",
+      "en": "Join time",
+      "header": true,
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "sortOrder",
+      "label": "순서",
+      "en": "Sort order",
+      "view": true,
+      "type": "InputText",
+      "default": "0",
+      "numeric": true
+    },
+    {
+      "name": "syncYn",
+      "label": "동기화 여부",
+      "en": "Synchronized",
+      "view": true,
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "syncSource",
+      "label": "동기화 원본",
+      "en": "Sync source",
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "view": true,
+      "type": "InputText"
+    }
+  ],
+  "AmRole": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Role ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "groupOid",
+      "label": "그룹아이디",
+      "en": "Group ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "roleId",
+      "label": "아이디",
+      "en": "Role ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "roleName",
+      "label": "이름",
+      "en": "Role name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "roleCate",
+      "label": "역할 분류",
+      "en": "Role category",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "APPLICATION",
+          "label": "어플리케이션",
+          "en": "APPLICATION"
+        },
+        {
+          "value": "BUSINESS",
+          "label": "비즈니스",
+          "en": "BUSINESS"
+        },
+        {
+          "value": "SYSTEM",
+          "label": "시스템",
+          "en": "SYSTEM"
+        }
+      ]
+    },
+    {
+      "name": "delegateYn",
+      "label": "위임가능여부",
+      "en": "Delegate",
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "roleNote",
+      "label": "설명",
+      "en": "Role note",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "securityLevel",
+      "label": "보안등급",
+      "en": "Security level",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "1",
+          "label": "1급",
+          "en": "Level 1"
+        },
+        {
+          "value": "2",
+          "label": "2급",
+          "en": "Level 2"
+        },
+        {
+          "value": "3",
+          "label": "3급",
+          "en": "Level 3"
+        },
+        {
+          "value": "4",
+          "label": "4급",
+          "en": "Level 4"
+        },
+        {
+          "value": "5",
+          "label": "5급",
+          "en": "Level 5"
+        }
+      ]
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "AmRoleSubject": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "roleOid",
+      "label": "롤 고유아이디",
+      "en": "Role ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "subjectType",
+      "label": "타입",
+      "en": "Subject type",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "USER",
+          "label": "사용자",
+          "en": "USER"
+        },
+        {
+          "value": "GROUP",
+          "label": "그룹",
+          "en": "GROUP"
+        }
+      ]
+    },
+    {
+      "name": "subjectOid",
+      "label": "주체",
+      "en": "Subject ID",
+      "required": true,
+      "type": "ModalSelect",
+      "readonly": true
+    },
+    {
+      "name": "subjectName",
+      "label": "이름",
+      "en": "Name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "startTime",
+      "label": "시작 시간",
+      "en": "Start time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "endTime",
+      "label": "종료시간",
+      "en": "End time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "AmRolePerm": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "roleOid",
+      "label": "롤 아이디",
+      "en": "Role ID",
+      "view": true,
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "permOid",
+      "label": "권한 아이디",
+      "en": "Permission ID",
+      "view": true,
+      "required": true,
+      "type": "modal-select-tpl",
+      "readonly": true,
+      "default": "",
+      "max": 100
+    },
+    {
+      "name": "permName",
+      "label": "권한 이름",
+      "en": "Permission name",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "permCode",
+      "label": "권한 코드",
+      "en": "Permission code",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "AmPerm": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "groupOid",
+      "label": "그룹아이디",
+      "en": "Group ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "clientOid",
+      "label": "클라이언트",
+      "en": "Client record ID",
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "resType",
+      "label": "리소스 타입",
+      "en": "Resource type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "COMMON",
+          "label": "일반",
+          "en": "COMMON"
+        },
+        {
+          "value": "MENU",
+          "label": "메뉴",
+          "en": "MENU"
+        },
+        {
+          "value": "USER",
+          "label": "사용자",
+          "en": "USER"
+        }
+      ]
+    },
+    {
+      "name": "permAction",
+      "label": "액션",
+      "en": "Permission action",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "READ",
+          "label": "읽기",
+          "en": "READ"
+        },
+        {
+          "value": "WRITE",
+          "label": "쓰기",
+          "en": "WRITE"
+        },
+        {
+          "value": "DELETE",
+          "label": "삭제",
+          "en": "DELETE"
+        },
+        {
+          "value": "EXECUTE",
+          "label": "실행",
+          "en": "EXECUTE"
+        },
+        {
+          "value": "UPLOAD",
+          "label": "업로드",
+          "en": "UPLOAD"
+        }
+      ]
+    },
+    {
+      "name": "permScope",
+      "label": "스코프",
+      "en": "Permission scope",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ANY",
+          "label": "모두",
+          "en": "ANY"
+        },
+        {
+          "value": "OWN",
+          "label": "생성자",
+          "en": "OWN"
+        }
+      ]
+    },
+    {
+      "name": "permName",
+      "label": "이름",
+      "en": "Permission name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "permCode",
+      "label": "코드",
+      "en": "Permission code",
+      "view": true
+    },
+    {
+      "name": "resDomain",
+      "label": "영역",
+      "en": "Resource domain",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "permNote",
+      "label": "설명",
+      "en": "Permission description",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "AmPermSubject": [
+    {
+      "name": "oid",
+      "label": "고유아아디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "permOid",
+      "label": "권한 아이디",
+      "en": "Permission ID",
+      "view": true,
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "subjectType",
+      "label": "타입",
+      "en": "Subject type",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "USER",
+          "label": "사용자",
+          "en": "USER"
+        },
+        {
+          "value": "GROUP",
+          "label": "그룹",
+          "en": "GROUP"
+        },
+        {
+          "value": "EXCLUSIVE_USER",
+          "label": "제외 사용자",
+          "en": "EXCLUSIVE_USER"
+        },
+        {
+          "value": "ATTR",
+          "label": "속성",
+          "en": "ATTR"
+        }
+      ]
+    },
+    {
+      "name": "effectType",
+      "label": "허용타입",
+      "en": "Effect type",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ALLOW",
+          "label": "허용",
+          "en": "ALLOW"
+        },
+        {
+          "value": "DENY",
+          "label": "거부",
+          "en": "DENY"
+        }
+      ]
+    },
+    {
+      "name": "subjectOid",
+      "label": "주체",
+      "en": "Subject ID",
+      "required": true,
+      "type": "ModalSelect",
+      "readonly": true
+    },
+    {
+      "name": "subjectName",
+      "label": "이름",
+      "en": "Name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "cascadeYn",
+      "label": "하위전파",
+      "en": "Cascade",
+      "header": true,
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "condCount",
+      "label": "조건개수",
+      "en": "Condition count",
+      "header": true,
+      "view": true,
+      "type": "Hidden",
+      "default": 0
+    },
+    {
+      "name": "startTime",
+      "label": "시작 시간",
+      "en": "Start time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "endTime",
+      "label": "종료시간",
+      "en": "End time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "AmPermSubjectCond": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "permSubjectOid",
+      "label": "권한 아이디",
+      "en": "Permission subject ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "condType",
+      "label": "타입",
+      "en": "Condition type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "POSITION",
+          "label": "직위",
+          "en": "POSITION"
+        },
+        {
+          "value": "GRADE",
+          "label": "직급",
+          "en": "GRADE"
+        },
+        {
+          "value": "DUTY",
+          "label": "직책",
+          "en": "DUTY"
+        },
+        {
+          "value": "JOB",
+          "label": "직무",
+          "en": "JOB"
+        }
+      ]
+    },
+    {
+      "name": "condOid",
+      "label": "타입 아이디",
+      "en": "Condition ID",
+      "required": true,
+      "type": "OptionSelect"
+    },
+    {
+      "name": "condName",
+      "label": "이름",
+      "en": "Condition name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    }
+  ],
+  "AmPermHashList": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "hashOid",
+      "label": "해시 아이디",
+      "en": "Hash ID",
+      "view": true,
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "permOid",
+      "label": "권한 아이디",
+      "en": "Permission ID",
+      "view": true,
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "permName",
+      "label": "권한 이름",
+      "en": "Permission name",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "permCode",
+      "label": "권한 코드",
+      "en": "Permission code",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    }
+  ],
+  "AmEntityHash": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "entityType",
+      "label": "엔티티 타입",
+      "en": "Entity type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "entityTitle",
+      "label": "엔티티 이름",
+      "en": "Entity title",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "permHashOid",
+      "label": "해시 아이디",
+      "en": "Permission hash ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "filter": true,
+      "view": true
+    }
+  ],
+  "LoginUserInfo": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "userId",
+      "label": "아이디",
+      "en": "User ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "ModalSelect",
+      "readonly": true
+    },
+    {
+      "name": "loginStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "INIT",
+          "label": "초기 등록",
+          "en": "Initial registration"
+        },
+        {
+          "value": "ACTIVE",
+          "label": "활성",
+          "en": "Active"
+        },
+        {
+          "value": "REJECT",
+          "label": "거부",
+          "en": "Rejected"
+        },
+        {
+          "value": "OUT",
+          "label": "탈퇴",
+          "en": "Withdrawn"
+        },
+        {
+          "value": "CHANGE_PW",
+          "label": "비밀번호 변경",
+          "en": "Password change required"
+        },
+        {
+          "value": "SLEEPER",
+          "label": "휴먼계정",
+          "en": "Dormant"
+        }
+      ]
+    },
+    {
+      "name": "lockedYn",
+      "label": "잠김 여부",
+      "en": "Locked",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "lockedTime",
+      "label": "잠긴 시간",
+      "en": "Locked at",
+      "view": true
+    },
+    {
+      "name": "passFailCount",
+      "label": "비번실패 회수",
+      "en": "Failed password attempts",
+      "view": true
+    },
+    {
+      "name": "passFailTime",
+      "label": "비번실패 시간",
+      "en": "Last failed password attempt",
+      "view": true
+    },
+    {
+      "name": "passChangedTime",
+      "label": "비번 변경 시간",
+      "en": "Password changed at",
+      "view": true
+    },
+    {
+      "name": "lastLoginTime",
+      "label": "마지막 로그인 시간",
+      "en": "Last login time",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "preLoginTime",
+      "label": "이전 로그인 시간",
+      "en": "Previous login",
+      "view": true
+    },
+    {
+      "name": "loggedCount",
+      "label": "중복 회수",
+      "en": "Login count",
+      "view": true
+    },
+    {
+      "name": "loginStartTime",
+      "label": "로그인 시작 시간",
+      "en": "Sign-in time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "loginEndTime",
+      "label": "로그인 끝 시간",
+      "en": "Sign-out time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "twoFactorYn",
+      "label": "2차인증 여부",
+      "en": "Two-factor authentication",
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "LoginAlk": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "alkType",
+      "label": "타입",
+      "en": "Alk type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "alkSite",
+      "label": "사이트",
+      "en": "Alk site",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "alkId",
+      "label": "대체 아이디",
+      "en": "Alk ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "userOid",
+      "label": "고유 아이디",
+      "en": "User record ID",
+      "header": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "userId",
+      "label": "아이디",
+      "en": "User ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "alkNote",
+      "label": "설명",
+      "en": "Alk note",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fourthStr",
+      "label": "커스텀 정보4",
+      "en": "Custom field 4",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fifthStr",
+      "label": "커스텀 정보5",
+      "en": "Custom field 5",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "customInfo",
+      "label": "커스텀 정보",
+      "en": "Custom info",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "LoginHistory": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "userOid",
+      "label": "사용자 고유아이디",
+      "en": "User record ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "userId",
+      "label": "사용자 아이디",
+      "en": "User ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "userName",
+      "label": "사용자 이름",
+      "en": "Name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "clientOid",
+      "label": "클라이언트 고유아이디",
+      "en": "Client record ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "clientId",
+      "label": "클라이언트 아이디",
+      "en": "Client ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "loginIp",
+      "label": "로그인 IP",
+      "en": "Login IP address",
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sessionId",
+      "label": "세션 아이디",
+      "en": "Session ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "successYn",
+      "label": "성공여부",
+      "en": "Successful",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "userType",
+      "label": "사용자 타입",
+      "en": "User type",
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "authType",
+      "label": "인증 타입",
+      "en": "Authentication type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "message",
+      "label": "메세지",
+      "en": "Message",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "customInfo",
+      "label": "커스텀 정보",
+      "en": "Custom info",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "LoginInUser": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "userOid",
+      "label": "사용자 고유아이디",
+      "en": "User record ID",
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "clientOid",
+      "label": "클라이언트 고유아이디",
+      "en": "Client record ID",
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "loginIp",
+      "label": "로그인 IP",
+      "en": "Login IP address",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "authMethod",
+      "label": "인증 방법",
+      "en": "Authentication method",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "loginDevice",
+      "label": "디바이스",
+      "en": "Login device",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "onceId",
+      "label": "onceId",
+      "en": "Once ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sessionId",
+      "label": "세션 아이디",
+      "en": "Session ID",
+      "header": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deviceId",
+      "label": "디바이스아이디",
+      "en": "Device ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "bwsEncValue",
+      "label": "암호화 값",
+      "en": "Encrypted value",
+      "view": true
+    },
+    {
+      "name": "loginParam",
+      "label": "로그인 파라미트",
+      "en": "Login parameters",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "expiredYn",
+      "label": "만료여부",
+      "en": "Expired",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "expiredTime",
+      "label": "만료시간",
+      "en": "Expiration time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "expiredCause",
+      "label": "만료이유",
+      "en": "Expiration reason",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "startTime",
+      "label": "시작시간",
+      "en": "Start time",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "nextAge",
+      "label": "만료 간격",
+      "en": "Renewal period",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "nextExpiredTime",
+      "label": "다음 만료 시간",
+      "en": "Next expired time",
+      "header": true,
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "maxExpiredTime",
+      "label": "최종만료시간",
+      "en": "Maximum expiration time",
+      "header": true,
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "lastConnTime",
+      "label": "마지막 접속시간",
+      "en": "Last connection",
+      "view": true,
+      "type": "DataPicker"
+    },
+    {
+      "name": "firstStr",
+      "label": "커스텀 정보1",
+      "en": "Custom field 1",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "secondStr",
+      "label": "커스텀 정보2",
+      "en": "Custom field 2",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "thirdStr",
+      "label": "커스텀 정보3",
+      "en": "Custom field 3",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fourthStr",
+      "label": "커스텀 정보4",
+      "en": "Custom field 4",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fifthStr",
+      "label": "커스텀 정보5",
+      "en": "Custom field 5",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "customInfo",
+      "label": "커스텀 정보",
+      "en": "Custom info",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "LoginConfig": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "configId",
+      "label": "아이디",
+      "en": "Id",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText",
+      "readonly": true
+    },
+    {
+      "name": "configGroup",
+      "label": "그룹",
+      "en": "Config group",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "configTitle",
+      "label": "제목",
+      "en": "Title",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "configValue",
+      "label": "설정값",
+      "en": "Value",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "required": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "FlmFileItem": [
+    {
+      "name": "oid",
+      "label": "oid",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "view": true,
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "fileOid",
+      "label": "고유아이디",
+      "en": "File ID",
+      "view": true,
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "itemName",
+      "label": "이름",
+      "en": "Item name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemExt",
+      "label": "확장자",
+      "en": "File extension",
+      "view": true
+    },
+    {
+      "name": "contentType",
+      "label": "컨텐트 타입",
+      "en": "Content type",
+      "view": true
+    },
+    {
+      "name": "fileSize",
+      "label": "크기",
+      "en": "File size",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "fileHash",
+      "label": "Sha256",
+      "en": "Sha256",
+      "view": true
+    },
+    {
+      "name": "thumbnailPath",
+      "label": "썸네일",
+      "en": "Thumbnail",
+      "view": true
+    },
+    {
+      "name": "storageType",
+      "label": "저장타입",
+      "en": "Storage type",
+      "view": true
+    },
+    {
+      "name": "storageBucket",
+      "label": "저장경로",
+      "en": "Storage bucket",
+      "view": true
+    },
+    {
+      "name": "storageKey",
+      "label": "저장키",
+      "en": "Storage key",
+      "view": true
+    },
+    {
+      "name": "textContent",
+      "label": "내용",
+      "en": "Text content",
+      "view": true
+    },
+    {
+      "name": "uploadStatus",
+      "label": "업로드상태",
+      "en": "Upload status",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "scanStatus",
+      "label": "스캔상태",
+      "en": "Scan status",
+      "view": true
+    },
+    {
+      "name": "parseStatus",
+      "label": "파싱상태",
+      "en": "Parse status",
+      "view": true
+    },
+    {
+      "name": "imageWidth",
+      "label": "넓이",
+      "en": "Image width",
+      "view": true
+    },
+    {
+      "name": "imageHeight",
+      "label": "높이",
+      "en": "Image height",
+      "view": true
+    },
+    {
+      "name": "videoDuration",
+      "label": "재생시간",
+      "en": "Video duration",
+      "view": true
+    },
+    {
+      "name": "pageCount",
+      "label": "패이지수",
+      "en": "Page count",
+      "view": true
+    },
+    {
+      "name": "versionNo",
+      "label": "버전",
+      "en": "Version",
+      "view": true
+    },
+    {
+      "name": "sourceType",
+      "label": "소스타입",
+      "en": "Source type",
+      "view": true
+    },
+    {
+      "name": "sourceId",
+      "label": "소스아이디",
+      "en": "Source ID",
+      "view": true
+    },
+    {
+      "name": "sourceVersion",
+      "label": "소스버전",
+      "en": "Source version",
+      "view": true
+    },
+    {
+      "name": "sourceUri",
+      "label": "소스Uri",
+      "en": "Source URI",
+      "view": true
+    },
+    {
+      "name": "sourceModifiedTime",
+      "label": "소스변경시간",
+      "en": "ModifiedTime",
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Item status",
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제시간",
+      "en": "Deleted at",
+      "view": true
+    }
+  ],
+  "FlmFileFolder": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "parentOid",
+      "label": "부모아이디",
+      "en": "Parent ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "folderName",
+      "label": "이름",
+      "en": "Folder name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "folderType",
+      "label": "타입",
+      "en": "Folder type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "choices": [
+        {
+          "value": "NORMAL",
+          "label": "일반",
+          "en": "NORMAL"
+        },
+        {
+          "value": "SHARED",
+          "label": "공유",
+          "en": "SHARED"
+        },
+        {
+          "value": "SYSTEM",
+          "label": "시스템",
+          "en": "SYSTEM"
+        },
+        {
+          "value": "PERSONAL",
+          "label": "개인",
+          "en": "PERSONAL"
+        },
+        {
+          "value": "ATTACH",
+          "label": "첨부",
+          "en": "ATTACH"
+        }
+      ]
+    },
+    {
+      "name": "ownerOid",
+      "label": "소유자",
+      "en": "Owner ID",
+      "view": true
+    },
+    {
+      "name": "sortOrder",
+      "label": "순서",
+      "en": "Sort order",
+      "view": true
+    },
+    {
+      "name": "folderNote",
+      "label": "설명",
+      "en": "Folder note",
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Item status",
+      "header": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "view": true
+    },
+    {
+      "name": "deletedUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "view": true
+    },
+    {
+      "name": "deletedTime",
+      "label": "삭제시간",
+      "en": "Deleted at",
+      "view": true
+    }
+  ],
+  "FlmFile": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "folderOid",
+      "label": "폴더아이디",
+      "en": "Folder ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "fileName",
+      "label": "이름",
+      "en": "File name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fileExt",
+      "label": "확장자",
+      "en": "File extension",
+      "view": true
+    },
+    {
+      "name": "contentType",
+      "label": "컨텐츠 타입",
+      "en": "Content type",
+      "view": true
+    },
+    {
+      "name": "currentItemOid",
+      "label": "파일아이템",
+      "en": "Current item ID",
+      "view": true
+    },
+    {
+      "name": "fileSize",
+      "label": "크기",
+      "en": "File size",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "fileType",
+      "label": "파일 타입",
+      "en": "File type",
+      "view": true
+    },
+    {
+      "name": "fileStatus",
+      "label": "파일 상태",
+      "en": "File status",
+      "view": true
+    },
+    {
+      "name": "lockYn",
+      "label": "잠금 여부",
+      "en": "Locked",
+      "sort": false,
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "lockUserOid",
+      "label": "잠금 사용자",
+      "en": "Locked by",
+      "view": true
+    },
+    {
+      "name": "lockTime",
+      "label": "잠금 시간",
+      "en": "Lock time"
+    },
+    {
+      "name": "thumbnailPath",
+      "label": "썸네일",
+      "en": "Thumbnail",
+      "view": true
+    },
+    {
+      "name": "fileDesc",
+      "label": "설명",
+      "en": "File description",
+      "view": true
+    },
+    {
+      "name": "tagText",
+      "label": "태그",
+      "en": "Tag text",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "downCount",
+      "label": "다운 회수",
+      "en": "Downloads",
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제시간",
+      "en": "Deleted at",
+      "view": true
+    }
+  ],
+  "CmsContent": [
+    {
+      "name": "oid",
+      "label": "고유아이디",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "cntTitle",
+      "label": "제목",
+      "en": "Content title",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntType",
+      "label": "콘텐츠 타입",
+      "en": "Content type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "POST",
+          "label": "포스팅",
+          "en": "Posting"
+        },
+        {
+          "value": "PAGE",
+          "label": "페이지",
+          "en": "Page"
+        },
+        {
+          "value": "DOC",
+          "label": "문서",
+          "en": "Document"
+        }
+      ]
+    },
+    {
+      "name": "ownerUserOid",
+      "label": "작성자 아이디",
+      "en": "Owner user ID",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "compOid",
+      "label": "회사아이디",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "draftRevOid",
+      "label": "작업 리비전 아이디",
+      "en": "Draft revision ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "liveRevOid",
+      "label": "서비스 리비전 아이디",
+      "en": "Live revision ID",
+      "view": true
+    },
+    {
+      "name": "cntStatus",
+      "label": "콘텐츠 상태",
+      "en": "Content status",
+      "filter": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "DRAFT",
+          "label": "기안",
+          "en": "Draft"
+        },
+        {
+          "value": "REVIEW",
+          "label": "리뷰",
+          "en": "Review"
+        },
+        {
+          "value": "PUBLISHED",
+          "label": "발행",
+          "en": "Published"
+        },
+        {
+          "value": "ARCHIVED",
+          "label": "보관",
+          "en": "Archived"
+        }
+      ]
+    },
+    {
+      "name": "cntSummary",
+      "label": "요약",
+      "en": "Summary",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "bodyFormat",
+      "label": "본문 포맷",
+      "en": "Body Format",
+      "view": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "TEXT",
+          "label": "TEXT",
+          "en": "TEXT"
+        },
+        {
+          "value": "MARKDOWN",
+          "label": "MARKDOWN",
+          "en": "MARKDOWN"
+        },
+        {
+          "value": "HTML",
+          "label": "HTML",
+          "en": "HTML"
+        },
+        {
+          "value": "JSON",
+          "label": "JSON",
+          "en": "JSON"
+        }
+      ]
+    },
+    {
+      "name": "cntBody",
+      "label": "본문",
+      "en": "Body",
+      "view": true,
+      "required": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "metaJson",
+      "label": "메타데이터",
+      "en": "Metadata",
+      "view": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "seoTitle",
+      "label": "SEO 제목",
+      "en": "SEO Title",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "seoDescription",
+      "label": "SEO 설명",
+      "en": "SEO Description",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "canonicalUrl",
+      "label": "정규 URL",
+      "en": "Canonical URL",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "robots",
+      "label": "로봇 지시",
+      "en": "Robots",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "ogImageMediaOid",
+      "label": "OG 이미지 아이디",
+      "en": "OG Image ID",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "changeNote",
+      "label": "변경 메모",
+      "en": "Change Note",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제시간",
+      "en": "Deleted at",
+      "view": true
+    },
+    {
+      "name": "insertUser",
+      "label": "입력자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "입력시간",
+      "en": "Created at",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정시간",
+      "en": "Updated at",
+      "header": true,
+      "view": true
+    }
+  ],
+  "CmsContentRevision": [
+    {
+      "name": "oid",
+      "label": "개정본 ID",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "versionNo",
+      "label": "버전 번호",
+      "en": "Version",
+      "header": true,
+      "order": "DESC",
+      "view": true
+    },
+    {
+      "name": "cntTitle",
+      "label": "콘텐츠 제목",
+      "en": "Content title",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "bodyFormat",
+      "label": "본문 형식",
+      "en": "Body format",
+      "header": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "TEXT",
+          "label": "TEXT",
+          "en": "TEXT"
+        },
+        {
+          "value": "MARKDOWN",
+          "label": "MARKDOWN",
+          "en": "MARKDOWN"
+        },
+        {
+          "value": "HTML",
+          "label": "HTML",
+          "en": "HTML"
+        },
+        {
+          "value": "JSON",
+          "label": "JSON",
+          "en": "JSON"
+        }
+      ]
+    },
+    {
+      "name": "changeNote",
+      "label": "변경 내용",
+      "en": "Change note",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "cntBody",
+      "label": "콘텐츠 본문",
+      "en": "Body",
+      "view": true
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "cntSummary",
+      "label": "콘텐츠 요약",
+      "en": "Summary",
+      "view": true
+    },
+    {
+      "name": "metaJson",
+      "label": "메타데이터 JSON",
+      "en": "Metadata JSON",
+      "view": true
+    },
+    {
+      "name": "seoTitle",
+      "label": "SEO 제목",
+      "en": "SEO title",
+      "view": true
+    },
+    {
+      "name": "seoDescription",
+      "label": "SEO 설명",
+      "en": "SEO description",
+      "view": true
+    },
+    {
+      "name": "canonicalUrl",
+      "label": "대표 URL",
+      "en": "Canonical URL",
+      "view": true
+    },
+    {
+      "name": "robots",
+      "label": "검색 엔진 로봇 설정",
+      "en": "Robots",
+      "view": true
+    },
+    {
+      "name": "ogImageMediaOid",
+      "label": "Open Graph 이미지 ID",
+      "en": "Open Graph image ID",
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "view": true
+    }
+  ],
+  "CmsContentReview": [
+    {
+      "name": "oid",
+      "label": "검토 ID",
+      "en": "Record ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "reviewType",
+      "label": "검토 유형",
+      "en": "Review type",
+      "header": true,
+      "order": "DESC",
+      "view": true,
+      "choices": [
+        {
+          "value": "SUBMIT",
+          "label": "리뷰 요청",
+          "en": "Request review"
+        },
+        {
+          "value": "APPROVE",
+          "label": "승인",
+          "en": "Approve"
+        },
+        {
+          "value": "REJECT",
+          "label": "반려",
+          "en": "Reject"
+        }
+      ]
+    },
+    {
+      "name": "reviewerOid",
+      "label": "검토자 ID",
+      "en": "Reviewer ID",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "feedback",
+      "label": "검토 의견",
+      "en": "Feedback",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "fromStatus",
+      "label": "변경 전 상태",
+      "en": "From status",
+      "header": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "DRAFT",
+          "label": "기안",
+          "en": "Draft"
+        },
+        {
+          "value": "REVIEW",
+          "label": "리뷰",
+          "en": "Review"
+        },
+        {
+          "value": "PUBLISHED",
+          "label": "발행",
+          "en": "Published"
+        },
+        {
+          "value": "ARCHIVED",
+          "label": "보관",
+          "en": "Archived"
+        }
+      ]
+    },
+    {
+      "name": "toStatus",
+      "label": "변경 후 상태",
+      "en": "To status",
+      "header": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "DRAFT",
+          "label": "기안",
+          "en": "Draft"
+        },
+        {
+          "value": "REVIEW",
+          "label": "리뷰",
+          "en": "Review"
+        },
+        {
+          "value": "PUBLISHED",
+          "label": "발행",
+          "en": "Published"
+        },
+        {
+          "value": "ARCHIVED",
+          "label": "보관",
+          "en": "Archived"
+        }
+      ]
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "view": true
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "view": true
+    }
+  ],
+  "CmsBoard": [
+    {
+      "name": "oid",
+      "label": "게시판 ID",
+      "en": "Board ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "boardType",
+      "label": "게시판 유형",
+      "en": "Board Type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "OptionSelect"
+    },
+    {
+      "name": "boardCode",
+      "label": "게시판 코드",
+      "en": "Board Code",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "boardName",
+      "label": "게시판명",
+      "en": "Board Name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "boardSlug",
+      "label": "게시판 슬러그",
+      "en": "Board Slug",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "boardDesc",
+      "label": "게시판 설명",
+      "en": "Board Description",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "parentOid",
+      "label": "상위 게시판 ID",
+      "en": "Parent Board ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "sortOrder",
+      "label": "정렬 순서",
+      "en": "Sort Order",
+      "view": true
+    },
+    {
+      "name": "nodeDepth",
+      "label": "계층 깊이",
+      "en": "Tree Depth",
+      "view": true
+    },
+    {
+      "name": "fullPath",
+      "label": "전체 경로",
+      "en": "Full Path",
+      "view": true
+    },
+    {
+      "name": "ownerUserOid",
+      "label": "소유자 사용자 ID",
+      "en": "Owner User ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "defaultYn",
+      "label": "기본 게시판 여부",
+      "en": "Default Board",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted By",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted At",
+      "view": true
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created By",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated By",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created At",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated At",
+      "view": true
+    }
+  ],
+  "CmsContentBoard": [
+    {
+      "name": "oid",
+      "label": "연결 ID",
+      "en": "Link ID",
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "cntTitle",
+      "label": "콘텐츠 제목",
+      "en": "Content Title",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntType",
+      "label": "콘텐츠 타입",
+      "en": "Content Type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "POST",
+          "label": "포스팅",
+          "en": "Posting"
+        },
+        {
+          "value": "PAGE",
+          "label": "페이지",
+          "en": "Page"
+        },
+        {
+          "value": "DOC",
+          "label": "문서",
+          "en": "Document"
+        }
+      ]
+    },
+    {
+      "name": "cntStatus",
+      "label": "콘텐츠 상태",
+      "en": "Content Status",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "DRAFT",
+          "label": "기안",
+          "en": "Draft"
+        },
+        {
+          "value": "REVIEW",
+          "label": "리뷰",
+          "en": "Review"
+        },
+        {
+          "value": "PUBLISHED",
+          "label": "발행",
+          "en": "Published"
+        },
+        {
+          "value": "ARCHIVED",
+          "label": "보관",
+          "en": "Archived"
+        }
+      ]
+    },
+    {
+      "name": "cntSummary",
+      "label": "콘텐츠 요약",
+      "en": "Content Summary",
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntBody",
+      "label": "콘텐츠 본문",
+      "en": "Content Body",
+      "view": true,
+      "required": true,
+      "type": "Textarea"
+    },
+    {
+      "name": "ownerUserOid",
+      "label": "작성자 ID",
+      "en": "Owner ID",
+      "header": true,
+      "view": true
+    },
+    {
+      "name": "boardOid",
+      "label": "게시판 ID",
+      "en": "Board ID",
+      "view": true,
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "sortOrder",
+      "label": "정렬 순서",
+      "en": "Sort Order",
+      "view": true
+    },
+    {
+      "name": "primaryYn",
+      "label": "대표 게시판 여부",
+      "en": "Primary Board",
+      "header": true,
+      "sort": false,
+      "view": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted By",
+      "view": true
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted At",
+      "view": true
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created By",
+      "view": true
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated By",
+      "view": true
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created At",
+      "view": true
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated At",
+      "view": true
+    }
+  ],
+  "CmsContentMediaRef": [
+    {
+      "name": "oid",
+      "label": "미디어 참조 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "revOid",
+      "label": "콘텐츠 개정본 ID",
+      "en": "Revision ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "fieldKey",
+      "label": "필드 키",
+      "en": "Field key",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "mediaOid",
+      "label": "미디어 ID",
+      "en": "Media ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sortOrder",
+      "label": "정렬 순서",
+      "en": "Sort order",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "numeric": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    }
+  ],
+  "CmsContentPubEvent": [
+    {
+      "name": "oid",
+      "label": "발행 이벤트 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "revOid",
+      "label": "콘텐츠 개정본 ID",
+      "en": "Revision ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "pubStatus",
+      "label": "발행 상태",
+      "en": "Pub status",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "scheduledTime",
+      "label": "예약 발행 일시",
+      "en": "Scheduled time",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "publishedTime",
+      "label": "발행 일시",
+      "en": "Published time",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "publishedUser",
+      "label": "발행자",
+      "en": "Published user",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "errorCode",
+      "label": "오류 코드",
+      "en": "Error code",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "errorMessage",
+      "label": "오류 메시지",
+      "en": "Error message",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "failedTime",
+      "label": "실패 일시",
+      "en": "Failed time",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "retryCount",
+      "label": "재시도 횟수",
+      "en": "Retry count",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "numeric": true
+    },
+    {
+      "name": "schedKey",
+      "label": "스케줄 키",
+      "en": "Schedule key",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    }
+  ],
+  "CmsPreviewToken": [
+    {
+      "name": "oid",
+      "label": "미리보기 토큰 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntLocale",
+      "label": "콘텐츠 언어",
+      "en": "Language",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntPath",
+      "label": "콘텐츠 경로",
+      "en": "Content path",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "tokenHash",
+      "label": "토큰 해시",
+      "en": "Token hash",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "expireTime",
+      "label": "만료 일시",
+      "en": "Expire time",
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    }
+  ],
+  "CmsTaxon": [
+    {
+      "name": "oid",
+      "label": "분류 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "taxonType",
+      "label": "분류 유형",
+      "en": "Taxon type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "taxonCode",
+      "label": "분류 코드",
+      "en": "Taxon code",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "taxonName",
+      "label": "분류명",
+      "en": "Taxon name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "taxonSlug",
+      "label": "분류 슬러그",
+      "en": "Taxon slug",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "parentOid",
+      "label": "상위 분류 ID",
+      "en": "Parent ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "sortOrder",
+      "label": "정렬 순서",
+      "en": "Sort order",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "nodeDepth",
+      "label": "분류 깊이",
+      "en": "Depth",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "fullPath",
+      "label": "전체 경로",
+      "en": "Full path",
+      "header": true,
+      "filter": true,
+      "view": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    }
+  ],
+  "CmsContentTaxon": [
+    {
+      "name": "oid",
+      "label": "분류 연결 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "revOid",
+      "label": "콘텐츠 개정본 ID",
+      "en": "Revision ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "taxonOid",
+      "label": "분류 ID",
+      "en": "Taxon ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntTitle",
+      "label": "현재 개정본 제목",
+      "en": "Current revision title",
+      "header": true,
+      "filter": true
+    },
+    {
+      "name": "sortOrder",
+      "label": "정렬 순서",
+      "en": "Sort order",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "numeric": true
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    }
+  ],
+  "CmsRoute": [
+    {
+      "name": "oid",
+      "label": "경로 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "cntLocale",
+      "label": "콘텐츠 언어",
+      "en": "Language",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntPath",
+      "label": "콘텐츠 경로",
+      "en": "Content path",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "cntOid",
+      "label": "콘텐츠 ID",
+      "en": "Content ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "primaryYn",
+      "label": "대표 경로 여부",
+      "en": "Primary",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Switch",
+      "choices": [
+        {
+          "value": "Y",
+          "label": "Y",
+          "en": "Y"
+        },
+        {
+          "value": "N",
+          "label": "N",
+          "en": "N"
+        }
+      ]
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    }
+  ],
+  "CmsWebhook": [
+    {
+      "name": "oid",
+      "label": "웹훅 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "webhookName",
+      "label": "웹훅명",
+      "en": "Webhook name",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "webhookUrl",
+      "label": "웹훅 URL",
+      "en": "Webhook URL",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "webhookSecret",
+      "label": "웹훅 비밀 키",
+      "en": "Webhook secret",
+      "type": "InputText"
+    },
+    {
+      "name": "eventTypes",
+      "label": "이벤트 유형 목록",
+      "en": "Event types",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "retryCount",
+      "label": "재시도 횟수",
+      "en": "Retry count",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "numeric": true
+    },
+    {
+      "name": "timeoutMs",
+      "label": "타임아웃(밀리초)",
+      "en": "Timeout (ms)",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "numeric": true
+    }
+  ],
+  "CmsWebhookEvent": [
+    {
+      "name": "oid",
+      "label": "웹훅 이벤트 ID",
+      "en": "Record ID",
+      "required": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "compOid",
+      "label": "회사 ID",
+      "en": "Company ID",
+      "view": true,
+      "type": "Hidden"
+    },
+    {
+      "name": "webhookOid",
+      "label": "웹훅 ID",
+      "en": "Webhook ID",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "eventType",
+      "label": "이벤트 유형",
+      "en": "Event type",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "payload",
+      "label": "전송 데이터",
+      "en": "Payload",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "status",
+      "label": "전송 상태",
+      "en": "Status",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "InputText"
+    },
+    {
+      "name": "retryCount",
+      "label": "재시도 횟수",
+      "en": "Retry count",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "numeric": true
+    },
+    {
+      "name": "responseStatusCode",
+      "label": "응답 상태 코드",
+      "en": "Response status code",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText",
+      "numeric": true
+    },
+    {
+      "name": "responseBody",
+      "label": "응답 본문",
+      "en": "Response body",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "errorMessage",
+      "label": "오류 메시지",
+      "en": "Error message",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "scheduledTime",
+      "label": "예약 전송 일시",
+      "en": "Scheduled time",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "deliveredTime",
+      "label": "전송 완료 일시",
+      "en": "Delivered time",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "itemStatus",
+      "label": "항목 상태",
+      "en": "Item status",
+      "header": true,
+      "sort": false,
+      "filter": true,
+      "view": true,
+      "required": true,
+      "type": "Select",
+      "choices": [
+        {
+          "value": "ENABLED",
+          "label": "활성",
+          "en": "Enabled"
+        },
+        {
+          "value": "DISABLED",
+          "label": "비활성",
+          "en": "Disabled"
+        },
+        {
+          "value": "TRASHED",
+          "label": "휴지통",
+          "en": "Trashed"
+        },
+        {
+          "value": "DELETED",
+          "label": "삭제됨",
+          "en": "Deleted"
+        }
+      ]
+    },
+    {
+      "name": "deleteUser",
+      "label": "삭제자",
+      "en": "Deleted by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "deleteTime",
+      "label": "삭제 일시",
+      "en": "Deleted at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "insertUser",
+      "label": "등록자",
+      "en": "Created by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "updateUser",
+      "label": "수정자",
+      "en": "Updated by",
+      "header": true,
+      "filter": true,
+      "view": true,
+      "type": "InputText"
+    },
+    {
+      "name": "insertTime",
+      "label": "등록 일시",
+      "en": "Created at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    },
+    {
+      "name": "updateTime",
+      "label": "수정 일시",
+      "en": "Updated at",
+      "filter": true,
+      "view": true,
+      "type": "DataPicker",
+      "default": 0
+    }
+  ]
+}

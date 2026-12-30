@@ -1,0 +1,9 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation platformModule(':now-cm-access')
+
+    testImplementation project(':test-support')
+}

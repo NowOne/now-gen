@@ -1,0 +1,86 @@
+# ==========================================
+# 도메인: HrGroupUser
+# 설명: HrGroupUser
+# ==========================================
+type HrGroupUser{
+    oid: ID!
+    compOid: String
+    userOid: String
+    userName: String
+    groupOid: String
+    jobOid: String
+    jobName: String
+    sortOrder: Long
+    orgYn: String
+    otherNote: String
+    joinTime: Long
+    startTime: Long
+    endTime: Long
+    syncYn: String
+    syncSource: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    user: HrUser
+    group: HrGroup
+}
+
+input HrGroupUserInput{
+    oid: String
+    compOid: String
+    userOid: String
+    groupOid: String
+    jobOid: String
+    sortOrder: Long
+    orgYn: String
+    otherNote: String
+    joinTime: Long
+    startTime: Long
+    endTime: Long
+    syncYn: String
+    syncSource: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type HrGroupUserResult {
+    list: [HrGroupUser]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+
+type HrGroupUserQuery {
+    get(oid: String!): HrGroupUser
+    list(searchParam: SearchParam): [HrGroupUser]
+    listWithPage(searchParam: SearchParam): HrGroupUserResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type HrGroupUserMutation {
+    add(input: HrGroupUserInput): HrGroupUser
+    edit(input: HrGroupUserInput): HrGroupUser
+    remove(oid: String!): HrGroupUser
+}
+
+extend type Query {
+    hrGroupUser: HrGroupUserQuery
+}
+
+extend type Mutation {
+    hrGroupUser: HrGroupUserMutation
+}

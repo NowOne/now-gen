@@ -1,0 +1,41 @@
+{
+  "properties": [
+    {
+      "name": "custapp.bdskflprp",
+      "type": "java.lang.String",
+      "description": "init key property file path."
+    },
+    {
+      "name": "custapp.yeksthash",
+      "type": "java.lang.String",
+      "description": "read nowone xml properties by static yeks."
+    },{
+      "name": "custapp.bdskisv",
+      "type": "java.lang.String",
+      "description": "read nowone xml properties by static bdskisv."
+    },
+    {
+      "name": "custapp.profiles.active",
+      "type": "java.lang.String",
+      "description": "read nowone xml properties by profile.",
+      "defaultValue": "local"
+    },
+    {
+      "name": "custapp.extprop.path",
+      "type": "java.lang.String",
+      "description": "external properties file path"
+    },
+    {
+      "name": "custapp.dbname",
+      "type": "java.lang.String",
+      "description": "database",
+      "defaultValue": "h2"
+    },
+    {
+      "name": "custapp.querydsl.dbname",
+      "type": "java.lang.String",
+      "description": "querydsl sql database",
+      "defaultValue": "h2"
+    }
+  ]
+}

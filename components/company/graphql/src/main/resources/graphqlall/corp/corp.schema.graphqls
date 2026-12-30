@@ -1,0 +1,60 @@
+# ==========================================
+# 도메인: CorpSchema
+# 설명: CorpSchema
+# ==========================================
+type CorpSchema{
+    oid: ID!
+    compOid: String
+    schemaId: String
+    schemaTitle: String
+    sortOrder: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input CorpSchemaInput{
+    oid: String!
+    compOid: String
+    schemaId: String
+    schemaTitle: String
+    sortOrder: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type CorpSchemaResult {
+    list: [CorpSchema]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+
+type CorpSchemaQuery {
+    get(oid: String!): CorpSchema
+    list(searchParam: SearchParam): [CorpSchema]
+    listWithPage(searchParam: SearchParam): CorpSchemaResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type CorpSchemaMutation {
+    add(input: CorpSchemaInput): CorpSchema
+    edit(input: CorpSchemaInput): CorpSchema
+    remove(oid: String!): CorpSchema
+}
+
+extend type Query {
+    corpSchema: CorpSchemaQuery
+}
+
+extend type Mutation {
+    corpSchema: CorpSchemaMutation
+}

@@ -1,0 +1,61 @@
+query getUser($oid: String!) {
+  item: user(oid: $oid) {
+    oid
+    userName
+    useYn
+    emailVerified
+    insertTime
+  }
+}
+
+mutation removeUser($oid: String!) {
+  removeUser(oid: $oid)
+}
+
+{
+  "oid":"BKO7M7XqOtqoszsfS19VDH"
+}
+
+
+mutation addUser($user: UserInput!) {
+  item: addUser(input: $user) {
+    oid
+	userId
+    userName
+    useYn
+    emailVerified
+    insertTime
+  }
+}
+
+{
+  "user":{
+      "userId": "test_input",
+      "email" : "test@test123.net",
+      "userName": "TEST_INPUt",
+      "password": "dfsdfds",
+      "status": "ACTIVE",
+      "tennantOid": "tennantOid"
+    }
+}
+
+
+
+query cmUser($oid: String!) {
+  item: cmUser(oid: $oid) {
+    oid
+    familyName
+    givenName
+    useYn
+    user {
+      oid
+      userId
+      userName
+    }
+  }
+}
+
+{
+  "oid":"BKO7M7XqOtqoszsfS19VDH"
+}
+

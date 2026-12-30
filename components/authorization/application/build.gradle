@@ -1,0 +1,11 @@
+dependencies {
+    api project(":now-cm-cache")
+    api project(":now-cm-event")
+    api project(":now-am-api")
+
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-tx:${springVersion}"
+    implementation project(":now-hr-api")
+    implementation project(":now-share-api")
+    implementation "com.google.code.gson:gson:${gsonVersion}"
+}

@@ -1,0 +1,34 @@
+{
+  "command": "run",
+  "startedUtc": "2026-11-17T03:42:30.724664+00:00",
+  "passed": false,
+  "baseUrl": "http://localhost:8000",
+  "version": "3.14.2",
+  "time": "2026-11-16T00:00:00",
+  "snapshot": "FIXTURE-S1",
+  "baselineEvidence": "environment-transfer-baseline-20261117T014652949Z.json",
+  "sourceHashes": {
+    "schema.tql": "6c2e6289a3d53cac18c02eecf52868237673427b2afa59829c26dd2bbe463d53",
+    "functions.tql": "3bd74572313c4b99c278171d41208cd6483d813dc4bc958dbd21e0fe498921ed",
+    "fixture-s1.tql": "314a7fbddca1ee2e392b3aaf240a891fbfef30dddfffbd1a7f3f24dbf3454f34",
+    "queries.json": "d8a74726bf60314daa9538e1eb8f37a00a3eb4518d6dd205d2e725f932dbbc7a",
+    "cases.json": "0e6a8864ce63506923ac427b93447c81ebb4bed0aff0794a9a9f942fc27ad58b",
+    "typedb_http.py": "427623afa04b2cd72a0655bce6b191073b41d8c3ad07dc5ada288f9cbfd71255",
+    "validate.py": "45c48a3b81a48b1abc64d9c99ab2efe20a490c9d043a5100d0ca1004aa657ed6",
+    "test_validation.py": "29e986fc422f2af257dcc4f78b6f412fab33c60a8b1f0d9e4697f9ad6b97142d"
+  },
+  "baselineEvidenceSha256": "d25a73442173a487315353a9ec123ec2162fac7afa1a37a2bce5d1a937b28481",
+  "preparationEvidenceSha256": "847003b2ed0adf0c8b289310526255433e28b63154aae6ea4f0a26ad87237c93",
+  "error": "HTTP_TRANSPORT_OR_FORMAT_FAILURE",
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "startedUtc": "2026-11-17T03:42:35.464931+00:00",
+      "status": null,
+      "elapsedMilliseconds": 17
+    }
+  ],
+  "transactions": [],
+  "finishedUtc": "2026-11-17T03:42:35.482353+00:00"
+}

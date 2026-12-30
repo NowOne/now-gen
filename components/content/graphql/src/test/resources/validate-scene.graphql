@@ -1,0 +1,3 @@
+query ValidateScene($sceneJson: String!, $runtime: Boolean!) {
+    cmsSceneValidation { validate(sceneJson: $sceneJson, runtime: $runtime) { path reason code } }
+}

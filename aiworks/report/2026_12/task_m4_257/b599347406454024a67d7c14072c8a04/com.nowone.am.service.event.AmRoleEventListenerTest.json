@@ -1,0 +1,27 @@
+{
+  "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+  "tree": "clean",
+  "run_id": "b599347406454024a67d7c14072c8a04",
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 3
+  },
+  "cases": [
+    {
+      "name": "onAdded_shouldInvalidateAllAuthorityCaches()",
+      "status": "passed"
+    },
+    {
+      "name": "onRemoved_shouldInvalidateAllAuthorityCaches()",
+      "status": "passed"
+    },
+    {
+      "name": "onEdited_shouldInvalidateAllAuthorityCaches()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "e9189374f451ca009ec4af8503a46ecab691acd150034dfecb50c8d02eddfe1d"
+}

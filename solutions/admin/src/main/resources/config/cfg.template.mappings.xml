@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="ext.js.version">
+     {
+        "jquery":"4.1.0"
+     }
+    </entry>
+    <entry key="main.file.version">202502200001</entry>
+    <entry key="main.js.version">2.0.0</entry>
+
+    <!-- 관리자 메뉴는 A2UI 뷰 ID만 등록한다. -->
+    <entry key="ttpl.admin.tree">admin/adminTreeTest</entry>
+    <entry key="ttpl.admin.select-company">admin/adminSelectCompany</entry>
+    <entry key="ttpl.admin.test1">admin/test1</entry>
+    <entry key="ttpl.admin.index">admin/adminIndex</entry>
+
+    <!-- Corp -->
+    <entry key="ttpl.admin.corp-company">admin/adminCorpCompany</entry>
+    <entry key="ttpl.admin.corp-company-view">admin/adminCorpCompanyView</entry>
+    <entry key="ttpl.admin.corp-group">admin/adminCorpGroup</entry>
+    <entry key="ttpl.admin.corp-schema">admin/adminCorpSchema</entry>
+
+    <!-- Share -->
+    <entry key="ttpl.admin.share-config">admin/adminShareConfig</entry>
+    <entry key="ttpl.admin.share-serverkey">admin/adminShareServerKey</entry>
+    <entry key="ttpl.admin.share-code">admin/adminShareCode</entry>
+    <entry key="ttpl.admin.share-ipfilter">admin/adminShareIpFilter</entry>
+    <entry key="ttpl.admin.share-authcode">admin/adminShareAuthCode</entry>
+    <entry key="ttpl.admin.share-group">admin/adminShareGroup</entry>
+    <entry key="ttpl.admin.share-history">admin/adminShareHistory</entry>
+    <entry key="ttpl.admin.share-solidcache">admin/adminShareSolidCache</entry>
+    <entry key="ttpl.admin.share-dbcache">admin/adminShareDbCache</entry>
+
+    <!-- Ct client -->
+    <entry key="ttpl.admin.ct-client">admin/adminCtClient</entry>
+
+    <!-- Hr -->
+    <entry key="ttpl.admin.hr-user">admin/adminHrUser</entry>
+    <entry key="ttpl.admin.hr-dept">admin/adminHrDept</entry>
+    <entry key="ttpl.admin.hr-dept-user">admin/adminHrDeptUser</entry>
+    <entry key="ttpl.admin.hr-vugroup">admin/adminHrVugroup</entry>
+    <entry key="ttpl.admin.hr-vugroup-user">admin/adminHrVugroupUser</entry>
+    <entry key="ttpl.admin.hr-group">admin/adminHrGroup</entry>
+    <entry key="ttpl.admin.hr-group-user">admin/adminHrGroupUser</entry>
+
+    <!-- Am  -->
+    <entry key="ttpl.admin.am-role">admin/adminAmRole</entry>
+    <entry key="ttpl.admin.am-role-subject">admin/adminAmRoleSubject</entry>
+    <entry key="ttpl.admin.am-role-perm">admin/adminAmRolePerm</entry>
+    <entry key="ttpl.admin.am-perm">admin/adminAmPerm</entry>
+    <entry key="ttpl.admin.am-perm-subject">admin/adminAmPermSubject</entry>
+    <entry key="ttpl.admin.am-resource">admin/adminAmResource</entry>
+    <entry key="ttpl.admin.am-menu">admin/adminAmMenu</entry>
+    <entry key="ttpl.admin.am-menu-perm">admin/adminAmMenuPerm</entry>
+    <entry key="ttpl.admin.am-resource-perm">admin/adminAmResourcePerm</entry>
+    <entry key="ttpl.admin.am-entity-hash">admin/adminAmEntityHash</entry>
+
+    <!-- Login -->
+    <entry key="ttpl.admin.login-user-info">admin/adminLoginUserInfo</entry>
+    <entry key="ttpl.admin.login-alk">admin/adminLoginAlk</entry>
+    <entry key="ttpl.admin.login-history">admin/adminLoginHistory</entry>
+    <entry key="ttpl.admin.login-inuser">admin/adminLoginInUser</entry>
+    <entry key="ttpl.admin.login-config">admin/adminLoginConfig</entry>
+
+<!-- a2ui page template -->
+    <entry key="ttpl.admin.a2ui-test">${ttpl.admin.hr-dept-user}</entry>
+    <entry key="ttpl.page.a2ui-test">a2ui/test</entry>
+    <entry key="ttpl.page.a2ui-test.js">/webjars/nowjs/${main.js.version}/base/a2ui/pagejs/test.js</entry>
+
+</properties>

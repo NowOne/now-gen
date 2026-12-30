@@ -1,0 +1,515 @@
+// 후속 문서 처리 프로젝트 설계 보존본 (2026-12-19)
+// 현재 관리자 런타임 및 소스 생성 대상에서 제외한다. 기존 파일 모델은 참조 맥락으로 함께 보존한다.
+
+// =============================================================================
+// now-flm 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - 파일 매니저(File Manager): 파일/폴더/버전/첨부/문서 파싱/청크/AI 임베딩 관리.
+//   - 외부 시스템(UPLOAD, STORAGE, EMAIL, SLACK, GOOGLE_DRIVE, WIKI 등)에서
+//     가져온 자산을 단일 진실 공급원(SSOT)으로 보관하고, 파싱·청킹·임베딩 파이프라인 결과 관리.
+//
+// 관련 문서:
+//
+// 8개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_flm_file_folder ← FlmFileFolderEntity (extends AbstractTreeEntity, 폴더 트리)
+//   2. now_flm_file        ← FlmFileEntity        (extends AbstractEntity,    논리 파일 마스터)
+//   3. now_flm_file_item   ← FlmFileItemEntity    (extends AbstractEntity,    파일 버전)
+//   4. now_flm_file_asset  ← FlmFileAssetEntity   (extends AbstractEntity,    파생 파일/AI 결과)
+//   5. now_flm_attach      ← FlmAttachEntity      (extends AbstractEntity,    업무 첨부 매핑)
+//   6. now_flm_document    ← FlmDocumentEntity    (implements Serializable,  Parser 결과 문서)
+//   7. now_flm_block       ← FlmBlockEntity       (implements Serializable,  Block 묶음)
+//   8. now_flm_chunk       ← FlmChunkEntity       (implements Serializable,  AI 검색용 Chunk)
+//
+// 현행화 미대상 Table (entity 미존재/별도 도메인):
+//   - now_ai_model               (now-ai 도메인 영역, 이슈 #68 범위 밖)
+//   - now_flm_chunk_embedding    (entity 미존재, 별도 task 예정)
+//   - now_flm_processing_job     (entity 미존재, 별도 task 예정)
+//   위 3개 Table은 DBML에 보존하되 현행화 미대상으로 표시한다.
+//
+// 컨벤션:
+//   - 모든 row는 item_status (ENABLED|DISABLED|TRASHED|DELETED, now-cm 표준)로 관리.
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - FlmFileFolderEntity는 AbstractTreeEntity 상속 (parent_oid/full_path/sort_order/node_depth 4종 자동 포함).
+//   - FlmDocumentEntity/FlmBlockEntity/FlmChunkEntity는 AbstractEntity 미상속 — 컬럼 직접 선언.
+//   - FlmAttachEntity는 AbstractEntity 상속이지만 delete_user/delete_time 컬럼을 직접 재선언.
+//   - FlmFileEntity.currentItemOid ↔ FlmFileItemEntity는 동일 컬럼명 매핑 (one-to-one).
+//
+// 외부 노출:
+//   - InterService: FlmFileInterService / FlmFileItemInterService / FlmFileFolderInterService
+//     / FlmFileAssetInterService / FlmAttachInterService / FlmDocumentInterService
+//     / FlmBlockInterService / FlmChunkInterService (총 8종).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_flm_file_folder - 폴더 트리
+// -----------------------------------------------------------------------------
+Table now_flm_file_folder {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+
+    // AbstractTreeEntity 상속 컬럼
+    parent_oid VARCHAR(50) [note: '상위 폴더 OID (self-ref, now_flm_file_folder 참조, 최상위는 NULL)']
+    full_path VARCHAR(500) [note: 'OID 기반 전체 경로 (예: /ROOT_OID/CHILD_OID)']
+    sort_order BIGINT [default: 0, note: '동일 부모 내 정렬 순서']
+    node_depth INTEGER [default: 0, note: '폴더 깊이 (0이면 root)']
+
+    // entity 자체 필드
+    folder_name VARCHAR(250) [not null, note: '폴더 이름']
+    folder_type VARCHAR(50) [not null, default: 'NORMAL', note: '폴더 타입 (NORMAL, SHARED, SYSTEM, PERSONAL, ATTACHMENT)']
+    owner_oid VARCHAR(20) [not null, note: '개인 폴더 소유 사용자 OID (cross-domain: now-hr, Ref 미생성)']
+    folder_note VARCHAR(500) [note: '폴더 설명']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (parent_oid, folder_name) [unique, name: 'uk_flm_folder_parent_name']
+        (parent_oid, sort_order) [name: 'idx_flm_folder_parent_sort']
+        (full_path) [name: 'idx_flm_folder_full_path']
+        (owner_oid) [name: 'idx_flm_folder_owner']
+        (item_status) [name: 'idx_flm_folder_status']
+    }
+
+    Note: '파일 폴더/디렉터리 트리 구조'
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_flm_file - 논리 파일 마스터
+// -----------------------------------------------------------------------------
+Table now_flm_file {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK, 논리 파일 OID)']
+
+    folder_oid VARCHAR(50) [not null, note: '소속 폴더 OID (now_flm_file_folder 참조, 업무 첨부 전용이면 oid 필요)']
+    file_name VARCHAR(250) [not null, note: '사용자 표시 논리 파일명']
+    file_ext VARCHAR(10) [note: '현재 대표 버전 확장자']
+    file_type VARCHAR(20) [not null, default: 'FILE', note: '파일 유형 (FILE, VIRTUAL, LINK, SHORTCUT)']
+    content_type VARCHAR(250) [note: '현재 대표 버전 MIME 타입']
+    current_item_oid VARCHAR(50) [not null, note: '현재 사용 중인 실제 파일 버전 OID (now_flm_file_item 참조, one-to-one)']
+    current_version_no INTEGER [default: 1, note: '현재 버전 번호']
+    file_size BIGINT [default: 0, note: '현재 대표 파일 크기 (Byte)']
+    thumbnail_path VARCHAR(1000) [note: '현재 대표 썸네일 참조 경로']
+    file_status VARCHAR(20) [not null, default: 'ACTIVE', note: '파일 상태 (UPLOADING, ACTIVE, PROCESSING, ERROR, BLOCKED)']
+    lock_yn VARCHAR(1) [not null, default: 'N', note: '파일 잠금 여부 (Y/N)']
+    lock_user_oid VARCHAR(50) [note: '잠금 설정자 OID']
+    lock_time BIGINT [default: 0, note: '잠금 시각 (Epoch Milliseconds)']
+    file_desc VARCHAR(2000) [note: '파일 설명']
+    tag_text VARCHAR(2000) [note: '간단한 검색용 태그 (복잡하면 별도 태그 테이블 사용)']
+    down_count BIGINT [default: 0, note: '다운로드 횟수']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (folder_oid, file_name) [name: 'idx_flm_file_folder_name']
+        (current_item_oid) [name: 'idx_flm_file_current_item']
+        (item_status) [name: 'idx_flm_file_status']
+    }
+
+    Note: '논리 파일 마스터 (버전/대표 파일 참조)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_flm_file_item - 파일 버전
+// -----------------------------------------------------------------------------
+Table now_flm_file_item {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK, 파일 버전 OID)']
+
+    file_oid VARCHAR(50) [not null, note: '논리 파일 OID (now_flm_file 참조)']
+    version_no INTEGER [not null, default: 1, note: '파일 버전 번호']
+    source_type VARCHAR(20) [not null, default: 'UPLOAD', note: '원본 타입 (UPLOAD, STORAGE, EMAIL, SLACK, GOOGLE_DRIVE, WIKI 등)']
+    source_id VARCHAR(500) [note: '원본 시스템 객체 ID']
+    source_version VARCHAR(500) [note: '원본 시스템 Revision/ETag/historyId 등']
+    source_uri VARCHAR(1000) [note: '해당 Snapshot의 원본 URI']
+    source_modified_time BIGINT [default: 0, note: '외부 원본 객체의 최종 수정 시간 (Epoch Milliseconds)']
+    item_name VARCHAR(500) [not null, note: '원본 파일명']
+    item_ext VARCHAR(50) [note: '확장자']
+    content_type VARCHAR(255) [note: 'MIME Type']
+    thumbnail_path VARCHAR(1000) [note: '썸네일 위치']
+    file_size BIGINT [default: 0, note: '파일 크기 (Byte)']
+    file_hash VARCHAR(64) [note: 'SHA-256 해시']
+    storage_type VARCHAR(20) [not null, default: 'LOCAL', note: '저장소 타입 (DB, LOCAL, S3, AZURE, GCS)']
+    storage_bucket VARCHAR(255) [note: '버킷/컨테이너']
+    storage_key VARCHAR(1000) [not null, note: '저장소 객체 Key']
+    text_content TEXT [note: 'DB에 직접 저장되는 원본 문자열 콘텐츠 (파싱/변환 결과 미저장)']
+    upload_status VARCHAR(20) [not null, default: 'PENDING', note: '업로드 상태 (PENDING/UPLOADING/COMPLETED/PARTIAL/FAILED)']
+    scan_status VARCHAR(20) [not null, default: 'NONE', note: '스캔 상태 (NONE/PENDING/CLEAN/INFECTED/FAILED/SKIPPED)']
+    parse_status VARCHAR(20) [not null, default: 'READY', note: '파싱 상태 (READY/PROCESSING/COMPLETED/FAILED/SKIPPED)']
+    image_width INTEGER [note: '이미지 가로']
+    image_height INTEGER [note: '이미지 세로']
+    video_duration BIGINT [default: 0, note: '영상 길이 밀리초']
+    page_count INTEGER [default: 0, note: 'PDF/문서 페이지 수']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (file_oid, version_no) [unique, name: 'uk_flm_file_item_version']
+        (source_type, source_id) [name: 'idx_flm_file_item_source']
+        (file_oid, insert_time) [name: 'idx_flm_file_item_file']
+        (upload_status, insert_time) [name: 'idx_flm_file_item_upload_status']
+        (scan_status, insert_time) [name: 'idx_flm_file_item_scan_status']
+        (file_hash) [name: 'idx_flm_file_item_hash']
+    }
+
+    Note: '논리 파일의 실제 버전/저장본'
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. now_flm_file_asset - 파생 파일/AI 결과
+// -----------------------------------------------------------------------------
+Table now_flm_file_asset {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK, 파생 파일 OID)']
+
+    file_oid VARCHAR(50) [not null, note: '논리 파일 OID (now_flm_file 참조)']
+    file_item_oid VARCHAR(50) [not null, note: '파일 버전 OID (now_flm_file_item 참조)']
+    asset_type VARCHAR(30) [not null, note: '자산 타입 (HTML, MARKDOWN, PDF, TEXT, OCR_TEXT, THUMBNAIL, AI_SUMMARY 등)']
+    asset_option VARCHAR(255) [not null, default: 'DEFAULT', note: '규격/옵션 (예: 200x200, 1080p, 128k, w600)']
+    asset_status VARCHAR(20) [not null, default: 'PENDING', note: '자산 상태 (PENDING, PROCESSING, COMPLETE, ERROR)']
+    page_no INTEGER [default: 0, note: '페이지별 미리보기인 경우 페이지 번호']
+    storage_type VARCHAR(20) [not null, default: 'LOCAL', note: '저장소 타입 (DB/LOCAL/S3/AZURE/GCS)']
+    storage_bucket VARCHAR(255) [note: '버킷/컨테이너']
+    storage_key VARCHAR(1000) [note: '저장소 객체 Key (텍스트 추출인 경우 NULL 가능)']
+    content_type VARCHAR(255) [note: 'MIME Type']
+    content_size BIGINT [default: 0, note: '콘텐츠 크기 (Byte)']
+    content_text TEXT [note: '추출 텍스트 또는 AI 처리 결과']
+    image_width INTEGER [note: '파생 이미지/썸네일 가로']
+    image_height INTEGER [note: '파생 이미지/썸네일 세로']
+    lang_code VARCHAR(20) [note: '언어 코드']
+    error_msg VARCHAR(2000) [note: '파이프라인 모듈 에러 로그']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (file_item_oid) [name: 'idx_flm_asset_item']
+        (file_oid) [name: 'idx_flm_asset_file']
+    }
+
+    Note: 'HTML/마크다운 변환, OCR, AI 요약 등 파생 자산'
+}
+
+
+// -----------------------------------------------------------------------------
+// 5. now_flm_attach - 업무 첨부 매핑
+// -----------------------------------------------------------------------------
+Table now_flm_attach {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+
+    biz_type VARCHAR(20) [not null, note: '업무 객체 타입 (USER.ATTACH, USER.PICTURE, BOARD.ATTACH, APPROVAL, NOTICE, QNA, PROFILE 등)']
+    biz_oid VARCHAR(50) [not null, note: '게시글·결재문서 등 업무 객체 OID']
+    biz_title VARCHAR(250) [not null, note: 'biz_oid 제목']
+    file_count INT [default: 0, note: '파일 개수']
+    file_size BIGINT [default: 0, note: '총 파일 크기 (Byte)']
+
+    // entity가 AbstractEntity 상속이지만 delete_user/delete_time을 직접 재선언
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+
+    // entity 직접 선언 + AbstractEditEntity 상속 컬럼
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Indexes {
+        (biz_type, biz_oid) [unique, name: 'uk_now_flm_attach']
+    }
+
+    Note: '게시판 등 업무에 사용되는 첨부 파일 매핑'
+}
+
+
+// -----------------------------------------------------------------------------
+// 6. now_flm_document - Parser 결과 문서
+// -----------------------------------------------------------------------------
+Table now_flm_document {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK, Parsed Document OID)']
+
+    file_oid VARCHAR(50) [not null, note: '원본 논리 파일 OID (now_flm_file 참조)']
+    file_item_oid VARCHAR(50) [not null, note: '실제 파싱 대상 파일 버전 OID (now_flm_file_item 참조)']
+    file_name VARCHAR(500) [not null, note: '파일명 또는 제목']
+    entry_path VARCHAR(1000) [not null, default: '', note: '컨테이너(ZIP, TAR 등) 내부 경로. 일반 파일은 빈 문자열']
+    parser_name VARCHAR(50) [not null, note: 'Document를 생성한 Parser 이름']
+    parser_version VARCHAR(50) [not null, default: '1.0.0', note: 'Parser 구현/알고리즘 버전 (운영 추적 및 문제 분석용)']
+    parser_level VARCHAR(20) [not null, default: 'FULL', note: '파싱 범위 (FULL, PARTIAL, METADATA_ONLY)']
+    block_status VARCHAR(20) [not null, default: 'READY', note: 'Block 처리 상태 (READY, PROCESSING, COMPLETED, FAILED)']
+    chunk_status VARCHAR(20) [not null, default: 'READY', note: 'Chunk 처리 상태 (READY, PROCESSING, COMPLETED, FAILED)']
+    title VARCHAR(1000) [note: '문서 제목']
+    subject VARCHAR(1000) [note: '문서 주제']
+    author VARCHAR(500) [note: '문서 작성자']
+    doc_desc VARCHAR(2000) [note: '문서 설명 또는 Description 메타데이터']
+    language VARCHAR(50) [note: '문서 언어 코드 (예: ko, en, ko-KR)']
+    document_content TEXT [note: 'Parser가 추출한 Document 정보 (Block 제외) 전체 구조 JSON']
+    source_created_time BIGINT [default: 0, note: '원본 문서 메타데이터 생성 시각 (Epoch Milliseconds, 미상이면 0)']
+    source_modified_time BIGINT [default: 0, note: '원본 문서 메타데이터 수정 시각 (Epoch Milliseconds, 미상이면 0)']
+    page_count INTEGER [default: 0, note: '페이지 수']
+    sheet_count INTEGER [default: 0, note: '시트 수']
+    paragraph_count INTEGER [default: 0, note: '추출된 문단 수']
+    table_count INTEGER [default: 0, note: '추출된 테이블 수']
+    image_count INTEGER [default: 0, note: '추출된 이미지 수']
+    word_count INTEGER [default: 0, note: '추출된 텍스트의 단어 수']
+    character_count BIGINT [default: 0, note: '추출된 텍스트의 문자 수']
+    error_code VARCHAR(100) [note: '파싱 실패 시 오류 코드']
+    error_msg VARCHAR(2000) [note: '파싱 실패 시 오류 메시지']
+    parsed_time BIGINT [default: 0, note: '파싱 완료 시각 (Epoch Milliseconds)']
+
+    // AbstractEntity 미상속 — 직접 선언
+    insert_time BIGINT [default: 0, note: '레코드 생성 시각 (Epoch Milliseconds)']
+    update_time BIGINT [default: 0, note: '레코드 수정 시각 (Epoch Milliseconds)']
+
+    Indexes {
+        (file_item_oid, entry_path) [unique, name: 'uk_flm_document_item_entry']
+        (file_oid) [name: 'ix_flm_document_file']
+        (file_item_oid) [name: 'ix_flm_document_status']
+    }
+
+    Note: '''
+    Parser가 생성한 구조화된 문서 표현을 저장한다.
+    Block은 별도 테이블로 분리하지 않고 document_content JSON 내부에 저장한다.
+    Document는 Parser 결과의 Source of Truth 역할을 한다.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 7. now_flm_block - Block 묶음
+// -----------------------------------------------------------------------------
+Table now_flm_block {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+
+    document_oid VARCHAR(50) [not null, note: 'Document OID (now_flm_document 참조)']
+    batch_order INTEGER [note: 'Batch 내 Block 순서 (entity 필드명, DBML의 block_order는 batch_order의 alias)']
+    start_block_order INTEGER [note: '시작 Block 순서']
+    end_block_order INTEGER [note: '종료 Block 순서']
+    block_count INTEGER [note: '묶인 Block 수']
+    content_size BIGINT [default: 0, note: 'Block Content 크기 (Byte)']
+    block_content TEXT [note: 'Block 묶음 JSON 콘텐츠']
+
+    // AbstractEntity 미상속 — 직접 선언
+    insert_time BIGINT [default: 0, note: '레코드 생성 시각 (Epoch Milliseconds)']
+
+    Indexes {
+        (document_oid, batch_order) [unique, name: 'uk_flm_block_document_batch']
+        (document_oid) [name: 'ix_flm_block_document']
+    }
+
+    Note: 'Block 정보를 특정 단위로 묶어 JSON으로 저장'
+}
+
+
+// -----------------------------------------------------------------------------
+// 8. now_flm_chunk - AI 검색용 Chunk
+// -----------------------------------------------------------------------------
+Table now_flm_chunk {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK, Document Chunk OID)']
+
+    document_oid VARCHAR(50) [not null, note: 'Chunk가 생성된 Parsed Document OID (now_flm_document 참조)']
+    parent_chunk_oid VARCHAR(50) [note: '상위 Chunk OID (계층형 Chunk, self-ref)']
+    chunk_type VARCHAR(20) [note: 'Chunk 타입 (FLAT, PARENT, CHILD)']
+    chunk_index INTEGER [note: 'Document 내부 Chunk 순서 (0부터 시작)']
+    text_content TEXT [note: 'Embedding 및 검색에 사용하는 최종 Chunk 문자열']
+    token_count INTEGER [default: 0, note: 'Chunk content의 계산된 Token 수']
+    start_block_order INTEGER [note: 'Chunk 원본 범위가 시작되는 Document Block 순서']
+    end_block_order INTEGER [note: 'Chunk 원본 범위가 끝나는 Document Block 순서']
+    start_offset INTEGER [note: '시작 Block text 내부의 시작 character offset']
+    end_offset INTEGER [note: '종료 Block text 내부의 종료 character offset']
+    chunk_hash VARCHAR(64) [note: 'Chunk content의 SHA-256']
+    chunker_name VARCHAR(50) [note: 'Chunk를 생성한 Chunker 이름']
+    chunker_version VARCHAR(50) [note: 'Chunk를 생성한 Chunker 구현/알고리즘 버전']
+
+    // AbstractEntity 미상속 — 직접 선언
+    insert_time BIGINT [default: 0, note: '레코드 생성 시각 (Epoch Milliseconds)']
+    update_time BIGINT [default: 0, note: '레코드 수정 시각 (Epoch Milliseconds)']
+
+    Indexes {
+        (document_oid, chunk_index) [unique, name: 'uk_flm_chunk_document_index']
+        (document_oid, chunk_hash) [name: 'ix_flm_chunk_hash']
+    }
+
+    Note: '''
+    AI 검색과 Embedding에 사용하는 파생 데이터다.
+    Chunk의 source는 Document 내부의 연속된 Block 범위를 기본 원칙으로 한다.
+    Heading/Section path 등 추가 문맥은 content에 포함할 수 있으며,
+    실제 원본 위치는 start/end block 및 offset으로 추적한다.
+    Chunk는 사람이 직접 수정하는 데이터가 아니라 Chunker가 재생성하는 데이터로 취급한다.
+    '''
+}
+
+
+// =============================================================================
+// 현행화 미대상 Table (보존)
+// =============================================================================
+//
+// 이슈 #68 범위 밖이거나 entity가 존재하지 않아 현행화 미대상으로 표시.
+// DBML 자체는 향후 별도 task에서 처리하기 위해 보존한다.
+//
+// -----------------------------------------------------------------------------
+// 9. now_ai_model - AI 모델 마스터 [현행화 미대상]
+// -----------------------------------------------------------------------------
+// 사유: now-ai 도메인 영역 (이슈 #68 범위 밖)
+Table now_ai_model {
+    oid varchar(50) [pk]
+    model_type varchar(30) [not null, note: 'EMBEDDING, CHAT, RERANK 등']
+    provider varchar(50) [not null]
+    model_id varchar(200) [not null]
+    model_name varchar(200)
+    dimensions integer [not null, default: 0]
+    model_version varchar(50)
+    enabled_yn varchar(1) [not null, default: 'Y']
+    config text [note: '비민감 모델 설정 JSON']
+    insert_time bigint [not null, default: 0]
+    update_time bigint [not null, default: 0]
+
+    Indexes {
+        (model_type, enabled_yn) [name: 'ix_ai_model_type']
+    }
+
+    Note: '[현행화 미대상] now-ai 도메인 (이슈 #68 범위 밖)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 10. now_flm_chunk_embedding - Chunk 임베딩 [현행화 미대상]
+// -----------------------------------------------------------------------------
+// 사유: entity 미존재 (별도 task 예정)
+Table now_flm_chunk_embedding {
+    oid varchar(50) [pk]
+    chunk_oid varchar(50) [not null, ref: > now_flm_chunk.oid]
+    model_oid varchar(50) [not null, ref: > now_ai_model.oid]
+    embedding_ref varchar(500) [note: 'Vector Store의 Vector/Point ID']
+    embedding_hash varchar(64) [note: 'Embedding 생성 당시 chunk_hash']
+    embedding_status varchar(20) [not null, default: 'READY', note: 'READY, PROCESSING, COMPLETED, FAILED']
+    retry_count integer [not null, default: 0]
+    error_code varchar(100)
+    error_msg varchar(2000)
+    embedded_time bigint [not null, default: 0]
+    insert_time bigint [not null, default: 0]
+    update_time bigint [not null, default: 0]
+
+    Indexes {
+        (chunk_oid, model_oid) [unique, name: 'uk_flm_chunk_embedding']
+        (embedding_status) [name: 'ix_flm_embedding_status']
+        (model_oid, embedding_status) [name: 'ix_flm_embedding_model_status']
+    }
+
+    Note: '[현행화 미대상] entity 미존재'
+}
+
+
+// -----------------------------------------------------------------------------
+// 11. now_flm_processing_job - 처리 작업 [현행화 미대상]
+// -----------------------------------------------------------------------------
+// 사유: entity 미존재 (별도 task 예정)
+Table now_flm_processing_job {
+    oid varchar(50) [pk]
+    file_oid varchar(50) [not null, ref: > now_flm_file.oid]
+    file_item_oid varchar(50) [not null, ref: > now_flm_file_item.oid]
+    job_type varchar(30) [not null, note: 'DOCUMENT_PROCESSING, EMBEDDING, REINDEX']
+    job_status varchar(20) [not null, default: 'READY', note: 'READY, RUNNING, COMPLETED, FAILED, CANCELLED']
+    job_stage varchar(30) [note: 'VALIDATING, RESOLVING_PARSER, PARSING, RENDERING, CHUNKING 등']
+    progress integer [not null, default: 0]
+    retry_count integer [not null, default: 0]
+    error_code varchar(100)
+    error_msg varchar(2000)
+    requested_time bigint [not null, default: 0]
+    started_time bigint [not null, default: 0]
+    completed_time bigint [not null, default: 0]
+    insert_time bigint [not null, default: 0]
+    update_time bigint [not null, default: 0]
+
+    Indexes {
+        (job_status, requested_time) [name: 'ix_flm_processing_job_status']
+        (file_item_oid, requested_time) [name: 'ix_flm_processing_job_item']
+        (job_type, job_status) [name: 'ix_flm_processing_job_type']
+    }
+
+    Note: '[현행화 미대상] entity 미존재'
+}
+
+
+// -----------------------------------------------------------------------------
+// 외래 키 / 논리 연관 관계 정의 (Relationships)
+// -----------------------------------------------------------------------------
+
+// 폴더 트리 셀프 참조
+Ref: now_flm_file_folder.parent_oid > now_flm_file_folder.oid [update: no action, delete: no action]
+
+// 파일 → 폴더
+Ref: now_flm_file.folder_oid > now_flm_file_folder.oid [update: no action, delete: no action]
+
+// 파일 버전 → 논리 파일
+Ref: now_flm_file_item.file_oid > now_flm_file.oid [update: no action, delete: no action]
+
+// 논리 파일.current_item_oid → 파일 버전 (one-to-one)
+Ref: now_flm_file.current_item_oid > now_flm_file_item.oid [update: no action, delete: no action]
+
+// 파생 파일 → 논리 파일
+Ref: now_flm_file_asset.file_oid > now_flm_file.oid [update: no action, delete: no action]
+
+// 파생 파일 → 파일 버전
+Ref: now_flm_file_asset.file_item_oid > now_flm_file_item.oid [update: no action, delete: no action]
+
+// Document → 논리 파일
+Ref: now_flm_document.file_oid > now_flm_file.oid [update: no action, delete: no action]
+
+// Document → 파일 버전
+Ref: now_flm_document.file_item_oid > now_flm_file_item.oid [update: no action, delete: no action]
+
+// Block → Document
+Ref: now_flm_block.document_oid > now_flm_document.oid [update: no action, delete: no action]
+
+// Chunk → Document
+Ref: now_flm_chunk.document_oid > now_flm_document.oid [update: no action, delete: no action]
+
+// Chunk → Chunk (계층)
+Ref: now_flm_chunk.parent_chunk_oid > now_flm_chunk.oid [update: no action, delete: set null]
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-10-14 | admin  | 최초 작성                                                          |
+// | 1.1  | 2026-10-20 | AI     | 헤더 표준 형식 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | 현행화 미대상 Table 3개 식별 및 보존 처리 (now_ai_model/now_flm_chunk_embedding/now_flm_processing_job) |
+// |      |            |        | AbstractEntity/AbstractEditEntity/AbstractTreeEntity 상속 컬럼 검증  |
+// |      |            |        | 컬럼 길이 정정 다수 (folder_type/owner_oid/folder_note/full_path/file_ext/content_type/source_type/source_uri/file_hash 등) |
+// |      |            |        | nullable 정정: entity nullable 컬럼에서 [not null] 제거 (sort_order/node_depth/file_size/file_count/current_version_no/lock_time/down_count 등) |
+// |      |            |        | now_flm_attach 컬럼 오타 정정: deleted_user/time → delete_user/time |
+// |      |            |        | now_flm_block 컬럼 정정: block_order → batch_order (entity 정합성)     |
+// |      |            |        | Ref 정합성 검증 및 보강 (current_item_oid one-to-one, document_oid 다중 매핑) |
+// |1.2   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    |
+// =============================================================================

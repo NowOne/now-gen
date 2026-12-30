@@ -1,0 +1,13 @@
+extend type Query {
+    get${entityName}(${keyMethodParmas}): ${entityName}
+    list${entityName}(searchParam: SearchParam): [${entityName}]
+    listWithPage${entityName}(searchParam: SearchParam): ${entityName}Result
+    count${entityName}(searchParam: SearchParam): Long
+    countAll${entityName}: Long
+}
+
+extend type Mutation {
+   add${entityName}(input: ${entityName}Input): ${entityName}
+   edit${entityName}(input: ${entityName}Input): ${entityName}
+   remove${entityName}(${keyMethodParmas}): ${entityName}
+}

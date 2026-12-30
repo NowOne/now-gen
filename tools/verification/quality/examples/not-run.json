@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "run_id": "example-not-run",
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tree": "clean",
+  "started_at": "2026-12-15T10:00:00+09:00",
+  "finished_at": "2026-12-15T10:01:00+09:00",
+  "environment": {
+    "os": "linux",
+    "jdk": "25",
+    "gradle": "9.1.0"
+  },
+  "kind": "example",
+  "required": {
+    "access": ":now-am-application",
+    "wiring": ":now-admin-mvc-server"
+  },
+  "checks": [
+    {
+      "id": "access",
+      "status": "EXECUTED",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "total": 2
+      },
+      "evidence": {
+        "run_id": "example-not-run",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "tree": "clean",
+        "path": "results/access.xml"
+      }
+    },
+    {
+      "id": "wiring",
+      "status": "NOT_RUN"
+    }
+  ]
+}

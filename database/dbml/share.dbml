@@ -1,0 +1,731 @@
+// =============================================================================
+// now-share 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - 여러 도메인(`now-corp`, `now-hr`, `now-login`, `now-am`, `now-cms`, `now-ct`,
+//     `now-ai` 등)이 공통으로 참조하는 공유 자원(회사별 설정/코드/그룹/서버키/
+//     인증 후속처리 코드/IP 필터/캐시/변경 이력)을 단일 진실 공급원(SSOT)으로 제공.
+//
+// 관련 문서:
+//
+// 10개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_share_config      ← ShareConfigEntity      (extends AbstractEntity,             회사별 설정, 복원 미지원)
+//   2. now_share_code        ← ShareCodeEntity        (extends AbstractEntity,             공통 코드, 복원 미지원)
+//   3. now_share_group       ← ShareGroupEntity       (extends AbstractTreeEntity,        트리 그룹, 롤백 불가)
+//   4. now_share_server_key  ← ShareServerKeyEntity   (extends AbstractEntity,             비대칭 키, 롤백 불가)
+//   5. now_share_auth_code   ← ShareAuthCodeEntity    (extends AbstractEntity,             인증 후속처리, 롤백 불가)
+//   6. now_share_ip_filter   ← ShareIpFilterEntity    (extends AbstractEntity,             IP 접근 제어, 롤백 불가)
+//   7. now_share_history     ← ShareHistoryEntity     (implements Serializable,            변경 이력, 롤백 불가, 감사 추적)
+//   8. now_share_db_cache    ← ShareDbCacheEntity     (extends AbstractSolidCacheEntity,   영속 캐시)
+//   9. now_share_solid_cache ← ShareSolidCacheEntity  (extends AbstractSolidCacheEntity,   L1/L2 캐시 원본)
+//
+//  10. now_share_message    ← ShareMessageEntity    (회사별 문구 변경분)
+//
+// 컨벤션:
+//   - 모든 row는 item_status (ENABLED|DISABLED|TRASHED|DELETED, now-cm 표준)로 관리.
+//   - 모든 시간 컬럼은 BIGINT epoch millis.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - 도메인 표준 컬럼(item_status/delete_user/delete_time)은 AbstractEntity,
+//     (insert_user/insert_time/update_user/update_time)은 AbstractEditEntity가 관리.
+//   - 계층 구조(트리) 엔티티는 AbstractTreeEntity 상속 (oid/parent_oid/full_path/sort_order/node_depth).
+//   - 캐시 엔티티는 AbstractSolidCacheEntity 상속 (cache_id/key_hash/cache_key/cache_group/cache_value/byte_size/insert_time/expires_at).
+//   - ShareHistoryEntity는 AbstractEntity 미상속 — 컬럼 직접 선언.
+//   - "최신 이력 롤백" 정책은 ShareHistory 기반.
+//
+// 외부 노출:
+//   - InterService: ShareModelInterService / ShareAuthCodeInterService / ShareServerKeyInterService
+//     / SharePersistCacheInterService / ShareSolidCacheInterService / ShareEventHistoryInterService (총 6종).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_share_config - 회사/전사 공통 설정
+// -----------------------------------------------------------------------------
+// 책임:
+//   - 회사별 환경 설정 키/값(configId/groupOid/configValue) 관리
+//   - 다른 도메인은 ShareModelInterService.getConfig(compOid)로 회사별 설정 조회
+//   - 변경 시 ShareHistory(actionType=ADD/EDIT)에 감사 이력 기록
+// 복원 설계 후보 (현재 미지원):
+//   - ShareConfig는 "최신 이력 롤백" 정책의 초기 대상
+// 캐시 정책:
+//   - 변경 시 SHARE_CONFIG_MAP:{compOid} 캐시 키 evict (ShareConst.CacheKey)
+// -----------------------------------------------------------------------------
+Table now_share_config {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (AbstractEditEntity/AbstractTreeEntity 미상속, 직접 매핑)']
+    config_id VARCHAR(50) [not null, note: '설정 키 (도메인에서 lookup 시 사용하는 논리적 식별자)']
+    group_oid VARCHAR(50) [not null, note: '설정 그룹 OID (now_share_group.oid 참조. 설정이 속한 그룹 트리 노드)']
+    config_title VARCHAR(250) [not null, note: '관리 화면에 표시되는 제목']
+    config_value VARCHAR(4000) [not null, note: '설정 값 (문자열로 직렬화. JSON/문자열 모두 허용)']
+    config_info VARCHAR(1000) [note: '설정 정보 (UI정보를 json 형식으로 저장)']
+
+    update_user VARCHAR(50) [note: '수정자(oid)']
+    insert_user VARCHAR(50) [note: '입력자(oid)']
+    insert_time BIGINT [default: 0, note: '입력시간 (epoch millis)']
+    update_time BIGINT [default: 0, note: '수정시간 (epoch millis)']
+    delete_user VARCHAR(50) [note: '삭제자(oid). 일반적으로 soft delete 처리.']
+    delete_time BIGINT [default: 0, note: '삭제시간 (epoch millis)']
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태. ENABLED | DISABLED | TRASHED | DELETED']
+
+    Indexes {
+        // 회사별 (그룹, 키) 유니크 - 동일 그룹 내 configId 중복 방지
+        (group_oid, config_id) [unique, name: 'uk_share_config_group_oid_id']
+        // 회사별 (그룹, 활성 상태) - 그룹 단위 조회/캐시 키 evict의 기준
+        (group_oid, item_status) [name: 'idx_share_config_group_oid']
+    }
+
+    Note: '''
+    회사/전사 공통 설정 (현재 복원 미지원).
+
+    - 키: (group_oid, config_id)
+    - group_oid: 설정이 속한 그룹 트리 노드의 now_share_group.oid (group_type='CONFIG' 노드)
+    - 다른 도메인은 ShareModelInterService.getConfig(compOid)로 회사별 Map 조회.
+    - 변경 시 ShareHistory(actionType=ADD/EDIT, targetType='ShareConfig') 기록.
+    - SHARE_CONFIG_MAP:{compOid} 캐시 키를 evict해야 다른 도메인의 캐시도 무효화됨.
+
+    [마이그레이션 1.3 / 2026-11-26] config_group → group_oid 컬럼명 변경.
+      - 데이터 변환 불필요 (저장 값은 이미 ShareGroup 의 OID).
+      - 운영 DDL (아래 SQL 은 **문서 전용**이며 에이전트가 실행하지 않는다):
+          ALTER TABLE now_share_config RENAME COLUMN config_group TO group_oid;
+          ALTER TABLE now_share_config RENAME INDEX uk_share_config_group_id TO uk_share_config_group_oid_id;
+          ALTER TABLE now_share_config RENAME INDEX idx_share_config_group TO idx_share_config_group_oid;
+      - 배포 순서: 구버전 코드가 config_group 을 참조하므로 **코드 동시 배포 후 DDL 적용** 권장.
+      - 롤백 DDL: ALTER TABLE now_share_config RENAME COLUMN group_oid TO config_group; (인덱스 이름 원복 병행)
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 2. now_share_code - 공통 코드
+// -----------------------------------------------------------------------------
+// 책임:
+//   - 코드 그룹(codeType)별 코드/코드명 매핑 관리
+//   - 다른 도메인은 ShareModelInterService.getCodeMap(compOid, codeType)로 일괄 조회
+//   - 콤보박스/라디오 등 UI 옵션 구성, 도메인 초기화 시 캐시 워밍
+// 복원 설계 후보 (현재 미지원):
+//   - ShareCode는 "최신 이력 롤백" 정책의 초기 대상
+// 캐시 정책:
+//   - 변경/삭제 시 SHARE_CODE:{compOid}:{codeType} 캐시 키 evict
+// 변경 이력 (현행화 2026-10-19, 커밋 5943bd4d6):
+// -----------------------------------------------------------------------------
+Table now_share_code {
+    oid VARCHAR(50) [pk, note: '고유 식별자']
+    code_type VARCHAR(20) [not null, note: '코드 그룹 (예: USER_STATUS, ROLE_TYPE, MENU_TYPE ...)']
+    code VARCHAR(200) [not null, note: '코드 값 (논리적 식별자, 코드 그룹 내 유니크)']
+    code_name VARCHAR(200) [not null, note: '코드 표시명 (UI/리포트용)']
+    code_note VARCHAR(2000) [note: '설명']
+    sort_order BIGINT [default: 0, note: '정렬 순서 (UI 콤보박스 정렬에 사용)']
+
+    update_user VARCHAR(50) [note: '수정자(oid)']
+    insert_user VARCHAR(50) [note: '입력자(oid)']
+    insert_time BIGINT [default: 0, note: '입력시간 (epoch millis)']
+    update_time BIGINT [default: 0, note: '수정시간 (epoch millis)']
+    delete_user VARCHAR(50) [note: '삭제자(oid)']
+    delete_time BIGINT [default: 0, note: '삭제시간 (epoch millis)']
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태. ENABLED | DISABLED | TRASHED | DELETED']
+
+    Indexes {
+        // 회사별 (코드 타입, 코드) 유니크 - 코드 그룹 내 코드 값 중복 방지
+        (code_type, code) [unique, name: 'uk_share_code_type_code']
+        // 회사별 (코드 타입, 활성, 정렬) - 콤보박스 표시 순서 조회
+        (code_type, item_status, sort_order) [name: 'idx_share_code_type_sort']
+        // 회사별 (활성, 코드 타입) - 활성 코드만 빠르게 조회
+        (item_status, code_type) [name: 'idx_share_code_use_type']
+    }
+
+    Note: '''
+    공통 코드 (현재 복원 미지원).
+
+    - 키: (code_type, code)
+    - 다른 도메인은 ShareModelInterService.getCodeMap(compOid, codeType)로 Map<code, codeName> 조회.
+    - 변경 시 ShareHistory(actionType=ADD/EDIT, targetType='ShareCode') 기록.
+    - SHARE_CODE:{compOid}:{codeType} 캐시 키를 evict.
+    - 컴보박스/라디오 등의 옵션 소스.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 3. now_share_group - 그룹 트리
+// -----------------------------------------------------------------------------
+// 책임:
+//   - 그룹 트리(groupType 단위) 관리, 부모/자식 관계
+//   - 그룹 변경 트랜잭션 커밋 후 ShareGroupEventListener가 이력 기록
+//   - 권한/조직 등 도메인에서 공통 그룹 참조
+// 롤백 불가 대상:
+//   - 트리 구조 변경의 부분 롤백은 후속 변경을 건너뛰므로 위험 (D-003 "최신 이력 롤백" 정책)
+// 베이스:
+//   - AbstractTreeEntity 상속: oid/parent_oid/full_path/sort_order/node_depth (AbstractEntity + AbstractEditEntity 포함)
+// -----------------------------------------------------------------------------
+Table now_share_group {
+    oid VARCHAR(50) [pk, note: '고유 식별자']
+    parent_oid VARCHAR(50) [note: '부모 그룹 OID (최상위는 NULL). 트리 셀프참조.']
+    full_path VARCHAR(500) [note: 'OID 기반 전체 경로. 예: /ROOT_OID/PARENT_OID/THIS_OID (AbstractTreeEntity length=500)']
+    sort_order BIGINT [default: 0, note: '동일 부모 내 정렬 순서 (AbstractTreeEntity)']
+    node_depth INTEGER [default: 0, note: '깊이. 0이면 root (AbstractTreeEntity Integer)']
+
+    group_type VARCHAR(50) [not null, note: '그룹 타입 (예: ROLE_GROUP, PERMISSION_GROUP, MENU_GROUP ...)']
+    group_id VARCHAR(50) [note: '그룹의 논리 식별자 (트리 노드 내 유니크)']
+    group_name VARCHAR(100) [not null, note: '그룹 표시명']
+    group_note VARCHAR(250) [note: '설명']
+    first_str VARCHAR(250) [note: '커스텀 스트링 1']
+    second_str VARCHAR(250) [note: '커스텀 스트링 2']
+    third_str VARCHAR(250) [note: '커스텀 스트링 3']
+
+    update_user VARCHAR(50) [note: '수정자(oid)']
+    insert_user VARCHAR(50) [note: '입력자(oid)']
+    insert_time BIGINT [default: 0, note: '입력시간 (epoch millis)']
+    update_time BIGINT [default: 0, note: '수정시간 (epoch millis)']
+    delete_user VARCHAR(50) [note: '삭제자(oid)']
+    delete_time BIGINT [default: 0, note: '삭제시간 (epoch millis)']
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태. ENABLED | DISABLED | TRASHED | DELETED']
+
+    Indexes {
+        // (부모, 정렬) 유니크 - 동일 부모 내 sort_order 중복 방지 (괄호 매칭 오류 수정: uk_now_hr_group_sort_order) → uk_share_group_sort_order
+        (parent_oid, sort_order) [unique, name: 'uk_share_group_sort_order']
+        // 회사별 (타입, 그룹 ID) 유니크 - 동일 그룹 타입 내 groupId 유니크
+        (group_type, group_id) [unique, name: 'uk_share_group_type_id']
+        // 회사별 (부모, 활성, 정렬) - 하위 그룹 트리 조회
+        (parent_oid, item_status, sort_order) [name: 'idx_share_group_parent']
+        // 회사별 (타입, 활성, 정렬) - 그룹 타입별 조회
+        (group_type, item_status, sort_order) [name: 'idx_share_group_type']
+        // 회사별 (타입, 경로) - 트리 경로 매칭 (full_path LIKE 'prefix/%' prefix 매칭)
+        (group_type, full_path) [name: 'idx_share_group_full_path']
+    }
+
+    Note: '''
+    그룹 트리 (not rollbackable).
+
+    - 책임: AbstractTreeEntity 상속. parent_oid 셀프참조.
+    - 변경 이벤트: ADD, EDIT, REMOVE, PATH_CHANGE, USE_YN_CHANGE.
+    - 트리 변경은 서비스 트랜잭션에서 처리하고, 커밋 후 ShareGroupEventListener가 별도 트랜잭션에서 비동기로 이력을 기록한다.
+    - 트리 구조의 부분 롤백은 후속 변경을 건너뛰므로 위험 → 롤백 정책에서 제외.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. now_share_server_key - 비대칭 서버 키 (서명/암호화)
+// -----------------------------------------------------------------------------
+// 책임:
+//   - keyType=SIGN|ENCRYPT 별로 비대칭 키(publicKey/privateKey) 저장
+//   - keyVersion 증가로 회전 추적
+//   - ShareServerKeyInterService.getSign()/getEncrypt()로 KeyPair 변환 제공
+// 롤백 불가 대상:
+//   - 보안 자원. 키 회전은 신규 row 추가 + 기존 expired 처리로 수행
+//   - 잘못 회전한 키는 별도 키 폐기 절차
+// 보안:
+//   - privateKey는 응답 시 마스킹 또는 권한 게이트 (PRD §8.4 NFR-010, AQ-003)
+// -----------------------------------------------------------------------------
+Table now_share_server_key {
+    oid VARCHAR(50) [pk, note: '고유 식별자']
+    key_type VARCHAR(20) [not null, note: '키 타입. SIGN(서명) | ENCRYPT(암호화). keyType별 활성 키 1개 이상 보장.']
+    public_key VARCHAR(2000) [not null, note: '공개키 (PEM 또는 Base64). 외부 시스템과 공유 가능.']
+    private_key VARCHAR(4000) [not null, note: '개인키. 응답 시 마스킹 권장. 암호화 저장 권장 (AQ-003).']
+    key_version INT [default: 0, note: '키 버전. 회전 시 증가. (key_type, key_version) 유니크.']
+    expired VARCHAR(1) [note: '만료 플래그. Y/N. expired_time 이전이라도 expired=Y면 활성 키에서 제외.']
+    expired_time BIGINT [default: 0, note: '만료 시각 (epoch millis). expired_time <= now 면 비활성.']
+
+    update_user VARCHAR(50) [note: '수정자(oid)']
+    insert_user VARCHAR(50) [note: '입력자(oid)']
+    insert_time BIGINT [default: 0, note: '입력시간 (epoch millis)']
+    update_time BIGINT [default: 0, note: '수정시간 (epoch millis)']
+    delete_user VARCHAR(50) [note: '삭제자(oid)']
+    delete_time BIGINT [default: 0, note: '삭제시간 (epoch millis)']
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태. ENABLED | DISABLED | TRASHED | DELETED']
+
+    Indexes {
+        // (키 타입, 버전) 유니크 - 회전 시 keyVersion 증가로 충돌 방지
+        (key_type, key_version) [unique, name: 'uk_share_server_key_version']
+        // (키 타입, 활성, 만료) - 활성 키 조회 최적화
+        (key_type, item_status, expired, expired_time) [name: 'idx_share_server_key_active']
+    }
+
+    Note: '''
+    비대칭 서버 키 (not rollbackable).
+
+    - 책임: 외부 시스템과 통신 시 사용할 서명/암호화 키.
+    - 키 회전: 신규 row 추가(keyVersion 증가) + 기존 row expired 처리.
+    - ShareServerKeyInterService.getSign()/getEncrypt()로 조회, toKeyPair(dto)로 KeyPair 변환.
+    - 활성 키가 없으면 운영 알림 (PRD NFR-020).
+    - privateKey 마스킹/권한 게이트 적용 (PRD §8.4 NFR-010, AQ-003).
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 5. now_share_auth_code - 인증 후속처리 코드
+// -----------------------------------------------------------------------------
+// 책임:
+//   - 인증 성공 후 외부 시스템이 추가 처리할 때 사용할 코드 저장/조회
+//   - userOid/clientOid/sid/queryString/customInfo 보관
+//   - expiredTime까지 유효, 만료 시 즉시 무효 (조회 결과에서 제외)
+// 롤백 불가 대상:
+//   - 보안 자원. 발급된 코드는 회수 불가 정책
+// -----------------------------------------------------------------------------
+Table now_share_auth_code {
+    oid VARCHAR(50) [pk, note: '고유 식별자']
+    user_oid VARCHAR(50) [note: '사용자 OID (now-hr 연관)']
+    user_id VARCHAR(100) [not null, note: '사용자 ID (로그인 ID)']
+    client_oid VARCHAR(50) [note: '클라이언트 OID (now-ct 연관)']
+    client_id VARCHAR(250) [note: '클라이언트 ID']
+    sid VARCHAR(100) [note: '세션 ID (인증 후속처리에 사용)']
+    query_string VARCHAR(2000) [note: '콜백 URL의 queryString (민감정보). 암호화 저장 권장.']
+    custom_info VARCHAR(4000) [note: '추가 커스텀 정보 (민감정보). 암호화 저장 권장.']
+    expired VARCHAR(1) [note: '만료 플래그. Y/N. 명시적 만료.']
+    max_expired_time BIGINT [default: 0, note: '최대 만료 가능 시각 (epoch millis). 발급 시점 + 정책 시간.']
+    expired_time BIGINT [default: 0, note: '실제 만료 시각 (epoch millis). 초과 시 조회 결과에서 제외.']
+
+
+    insert_user VARCHAR(50) [note: '발급자(oid)']
+    insert_time BIGINT [default: 0, note: '발급시간 (epoch millis)']
+    delete_user VARCHAR(50) [note: '삭제자(oid)']
+    delete_time BIGINT [default: 0, note: '삭제시간 (epoch millis)']
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태. ENABLED | DISABLED | TRASHED | DELETED']
+
+    Indexes {
+        // 사용자별 활성 코드 조회 (인증 후속처리 흐름)
+        (user_oid, item_status) [name: 'idx_share_auth_code_user']
+        // user_id 기준 조회 (now-login 연동)
+        (user_id, item_status) [name: 'idx_share_auth_code_user_id']
+        // 클라이언트별 활성 코드 조회
+        (client_oid, item_status) [name: 'idx_share_auth_code_client']
+        // 세션 ID 기준 조회
+        (sid) [name: 'idx_share_auth_code_sid']
+        // 만료 코드 정리 배치용
+        (expired, expired_time) [name: 'idx_share_auth_code_expired']
+        // 발급 시간 인덱스 (감사 추적)
+        (insert_time) [name: 'idx_share_auth_code_insert_time']
+    }
+
+    Note: '''
+    인증 후속처리 코드 (not rollbackable).
+
+    - 책임: now-login 인증 성공 후 외부 시스템이 사용할 코드 저장.
+    - 만료 정책: expired_time 초과 시 조회 결과에서 즉시 제외.
+    - 보안: queryString/customInfo는 민감정보. 암호화 저장 권장.
+    - ShareAuthCodeInterService.get/add/edit 인터페이스로 다른 도메인이 사용.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 6. now_share_ip_filter - IP 접근 제어
+// -----------------------------------------------------------------------------
+// 책임:
+//   - 공통 IP(entityType='COMMON') + 엔티티별 IP 등록/조회
+//   - accessType=ALLOW|DENY로 화이트리스트/블랙리스트 구분
+//   - ShareModelInterService.listCommonIpFilter/listIpFilter로 조회
+// 롤백 불가 대상:
+//   - 보안 자원. IP 정책은 별도 정책 레지스트리/감사로 관리
+// -----------------------------------------------------------------------------
+Table now_share_ip_filter {
+    oid VARCHAR(50) [pk, note: '고유 식별자']
+    entity_oid VARCHAR(50) [note: '엔티티 OID (특정 엔티티에만 적용 시). entityType=COMMON이면 NULL.']
+    entity_type VARCHAR(20) [not null, note: '엔티티 타입. COMMON(전사 공통) 또는 특정 도메인 타입.']
+    ip_title VARCHAR(250) [not null, note: 'IP 정책 제목 (관리자 식별용)']
+    ip_value VARCHAR(100) [not null, note: 'IP/CIDR 값. 예: 192.168.1.0/24 또는 10.0.0.1']
+    ip_type VARCHAR(20) [not null, note: 'IP 종류. SINGLE/CIDR/RANGE 등.']
+    access_type VARCHAR(20) [not null, note: '접근 제어. ALLOW(허용) | DENY(차단). deny-by-default 정책 검토(AQ-004).']
+
+    update_user VARCHAR(50) [note: '수정자(oid)']
+    insert_user VARCHAR(50) [note: '입력자(oid)']
+    insert_time BIGINT [default: 0, note: '입력시간 (epoch millis)']
+    update_time BIGINT [default: 0, note: '수정시간 (epoch millis)']
+    delete_user VARCHAR(50) [note: '삭제자(oid)']
+    delete_time BIGINT [default: 0, note: '삭제시간 (epoch millis)']
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태. ENABLED | DISABLED | TRASHED | DELETED']
+
+    Indexes {
+        // 엔티티별 IP 조회 (호출 측 권한 게이트)
+        (entity_type, entity_oid, item_status) [name: 'idx_share_ip_filter_entity']
+        // 동일 규칙 중복 방지
+        (entity_type, entity_oid, ip_value, access_type) [unique, name: 'uk_share_ip_filter_rule']
+    }
+
+    Note: '''
+    IP 접근 제어 (not rollbackable).
+
+    - 책임: API Gateway/서비스 진입점에서 IP 화이트리스트/블랙리스트.
+    - 두 종류: entityType='COMMON' (전사 공통) + (entityType, entity_oid) 특정 엔티티별.
+    - 캐시 정책: 변경/삭제 시 COMMON_IP:{compOid} 캐시 키 evict.
+    - deny-by-default 정책 적용 가능 (PRD §10.4, AQ-004).
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 7. now_share_history - 변경 이력 (감사 추적)
+// -----------------------------------------------------------------------------
+// 책임:
+//   - 모든 도메인 변경 이벤트(ADD/EDIT/REMOVE/ROLLBACK/PATH_CHANGE/USE_YN_CHANGE)의 감사 추적
+//   - histBefore/histAfter 정규화 JSON 보관 (같은 의미는 같은 문자열)
+//   - 롤백 전에 저장한 hist_checksum과 원본의 재계산 값을 대조한다.
+//   - 롤백 요청을 기록한다. 기본 구현은 HrUser에만 복원 이벤트를 발행한다.
+// 롤백 불가 대상:
+//   - 이력 자체의 복원은 설계 범위 밖이다. ROLLBACK 이력은 신규 row로 추가.
+// 주요 호출자:
+//   - ShareEventHistoryInterService.addEvent(dto) - 다른 도메인이 발행
+//   - DefaultShareHistoryService.rollback - 원본 이력을 참조하는 롤백 이력 저장
+// -----------------------------------------------------------------------------
+Table now_share_history {
+    oid VARCHAR(50) [pk, note: '고유 식별자']
+    session_id VARCHAR(100) [not null, note: '발급자 세션 ID (감사 추적)']
+    request_id VARCHAR(100) [not null, note: '발급자 요청 ID (감사 추적)']
+    request_seq INT [default: 0, note: '요청 내 시퀀스. 동일 request_id 내 순서.']
+    client_oid VARCHAR(50) [note: '클라이언트 OID (now-ct 연관)']
+    event_time BIGINT [default: 0, note: '이벤트 발생 시간 (epoch millis)']
+    actor_user_oid VARCHAR(50) [note: '발급자(사용자) OID (감사 추적, NFR-013)']
+    actor_client_ip VARCHAR(50) [note: '발급자 IP (감사 추적, NFR-013)']
+    actor_user_agent VARCHAR(250) [note: '발급자 User-Agent (감사 추적, NFR-013)']
+    action_type VARCHAR(50) [not null, note: '액션 타입. ADD | EDIT | REMOVE | ROLLBACK | PATH_CHANGE | USE_YN_CHANGE']
+    target_type VARCHAR(50) [not null, note: '대상 타입. 예: ShareConfig, ShareCode, ShareGroup, ...']
+    target_oid VARCHAR(50) [note: '대상 row의 OID. (targetType, targetOid, targetVersion) 유니크.']
+    target_key1 VARCHAR(250) [note: '대상 보조 키 1 (예: configId). 검색 보조용.']
+    target_key2 VARCHAR(250) [note: '대상 보조 키 2 (예: codeType). 검색 보조용.']
+    target_version INT [default: 0, note: '대상 버전. 대상 유형과 OID별로 증가. 롤백 시에도 새 버전 할당.']
+    hist_summary VARCHAR(500) [note: '변경 요약 (관리자 조회용)']
+    hist_reason VARCHAR(500) [note: '변경 사유 (관리자 GraphQL에서는 선택 입력)']
+    hist_before TEXT [note: '변경 전 상태 정규화 JSON. 같은 의미는 같은 문자열.']
+    hist_after TEXT [note: '변경 후 상태 정규화 JSON. 같은 의미는 같은 문자열.']
+    hist_system VARCHAR(20) [note: '시스템 코드 (어느 도메인/모듈에서 발생했는지 식별)']
+    hist_checksum VARCHAR(100) [not null, note: '액션, 대상 유형·OID, 변경 전후 값, 발생 시각의 SHA-256. 롤백 전 대조한다.']
+    rollback_oid VARCHAR(50) [note: '롤백 시 원본 이력의 OID. ROLLBACK 액션에서만 사용.']
+    first_str VARCHAR(250) [note: '커스텀 스트링 1']
+    second_str VARCHAR(250) [note: '커스텀 스트링 2']
+    third_str VARCHAR(250) [note: '커스텀 스트링 3']
+
+
+    insert_user VARCHAR(100) [note: '입력자(oid). AbstractEditEntity 대신 직접 매핑.']
+    insert_time BIGINT [default: 0, note: '입력시간 (epoch millis)']
+
+    Indexes {
+        // 회사별 (요청 ID, 시퀀스) 유니크 - 동일 요청 내 시퀀스 충돌 방지
+        (request_id, request_seq) [unique, name: 'uk_share_history_request_seq']
+        // 회사별 이벤트 시간 - 시간순 이력 조회
+        (event_time) [name: 'idx_share_history_event_time']
+        // 회사별 (대상 타입, 대상 OID, 시간) - 특정 row의 이력 추적
+        (target_type, target_oid, event_time) [name: 'idx_share_history_target']
+        // 회사별 (발급자, 시간) - 사용자별 활동 감사
+        (actor_user_oid, event_time) [name: 'idx_share_history_actor']
+
+        // [P0] 회사별 (대상 타입, 대상 OID, 버전) 유니크 - targetVersion 분배 + "최신 이력" 검증 + 유니크 정책
+        //   - getNextTargetVersion(targetType, targetOid) → MAX(targetVersion)+1 쿼리 최적화
+        //   - 대상별 버전 조회에 사용. 설정·코드 복원은 설계 단계다.
+        //   - 같은 (targetType, targetOid, targetVersion) 중복 INSERT 방지 (DB 유니크 제약)
+        (target_type, target_oid, target_version) [unique, name: 'uk_share_history_target_version']
+
+        // [P1] ROLLBACK 체인 추적 - 이미 ROLLBACK된 원본 검출 (설계 제약 "ROLLBACK 이력 자체는 다시 롤백할 수 없다")
+//   - WHERE rollback_oid = ? AND action_type = 'ROLLBACK' → 원본 행 잠금 후 이미 처리된 요청을 거부한다.
+        (rollback_oid) [name: 'idx_share_history_rollback_oid']
+
+        // [P1] 특정 row의 변경 이력 추적 (comp_oid 없이도 동작 - 운영자 감사 보고서)
+        (target_type, target_oid, event_time) [name: 'idx_share_history_target_time']
+
+        // [P1] 특정 사용자의 활동 감사 (comp_oid 없이도 동작 - 감사자 보고서)
+        (actor_user_oid, event_time) [name: 'idx_share_history_actor_time']
+
+        // [P1] 시간 범위 보고서 (전체 기간 변경 조회 - 컴플라이언스)
+        (event_time) [name: 'idx_share_history_event_time_only']
+
+        // [P2] 장기 보존 정책 - 보관 기간 초과 row 정리 배치 (WHERE insert_time < ?)
+        (insert_time) [name: 'idx_share_history_comp_insert_time']
+    }
+
+    Note: '''
+    변경 이력/감사 추적 (not rollbackable).
+
+    - 책임: 모든 도메인 변경의 감사 추적 + "최신 이력 롤백" 정책의 원본.
+    - 키: (target_type, target_oid, target_version).
+    - histBefore/histAfter는 정규화 JSON (같은 의미는 같은 문자열).
+    - 롤백 시 원본 체크섬과 대상별 최신 버전을 확인한다. 현재 업무 데이터 대조는 호출자 책임이다.
+    - ShareEventHistoryInterService.addEvent(dto)로 발행.
+    - 롤백 기록과 후속 처리는 구분한다.
+    - errorMap 응답 시 histBefore/histAfter payload는 노출하지 않는 것이 설계 목표다.
+
+    - [파티션 정책] PARTITION BY RANGE (event_time) - 월별 Range Partition (필수)
+      · 파티션 키: event_time (BIGINT epoch millis, 도메인 이벤트 발생 시각)
+      · 파티션 단위: 월별 (월초 ~ 월말, millis 범위)
+      · 이유 1: 모든 도메인의 모든 변경을 기록하므로 row 수가 폭발적으로 증가함.
+      · 이유 2: 장기 보존 정책에 따라 audit/감사용으로 영구 보관 → 데이터 증가 가속화.
+      · 이유 3: 시간 범위 쿼리(WHERE event_time BETWEEN ?)에 파티션 pruning 효과 극대화.
+      · 이유 4: 장기 보존 정리 배치는 파티션 단위 DROP이 row 단위 DELETE보다 수십~수백 배 빠름.
+      · 이유 5: 인덱스는 각 파티션마다 로컬 인덱스로 생성 → 메모리 효율성.
+
+      · pruning 효과 (월별):
+        - (event_time) 인덱스: 파티션 pruning으로 1개월치만 scan
+        - (event_time) 인덱스: 동일
+        - 시간 범위 보고서(WHERE event_time BETWEEN ?): 1~2개월 파티션만 scan
+
+      · pruning 비효과 (모든 파티션 scan):
+        - (target_type, target_oid, event_time) 인덱스: 파티션 키 미사용 → 모든 파티션 scan
+          (해당 row의 이력은 거의 모든 파티션에 흩어져 있으므로 정상)
+        - (actor_user_oid, event_time) 인덱스: 동일
+        - getNextTargetVersion(targetType, targetOid): 모든 파티션 scan (MAX 집계)
+          → row 수 자체를 줄이는 것이 핵심 (오래된 파티션 DROP)
+
+      · 운영 절차:
+        - 매월 1일: 다음 달 파티션 추가 (REORGANIZE PARTITION pmax SPLIT)
+        - 매월 초: 보관 기간 초과 파티션 DROP (PARTITION ... DROP PARTITION)
+        - 보관 기간 예: 5년 (감사 정책에 따름, AQ-* 미결)
+
+      · 주의 (InnoDB/MySQL):
+        - 모든 유니크 인덱스는 파티션 키를 포함해야 함 (uk_share_history_target_version은 target_type + target_oid + target_version로 파티션 키 미포함 → MySQL 제약 위반 가능)
+          → 운영 DB가 MySQL/MariaDB InnoDB인 경우 유니크 인덱스에 event_time 또는 다른 파티션 키 컬럼을 추가해야 함
+          → 또는 LOCAL 유니크 인덱스 + (event_time) 복합 유니크로 변경
+        - PostgreSQL은 파티션 키와 별개로 글로벌 유니크 인덱스 가능
+        - DBMS별 적용 DDL은 본 파일 하단 "파티션 DDL (DBMS별 예시)" 참조.
+    '''
+
+    // -------------------------------------------------------------------------
+    // 파티션 정의 (DBML의 비공식 표기 - 적용 시 DBMS별 DDL 변환)
+    // -------------------------------------------------------------------------
+    // [MySQL / MariaDB InnoDB]
+    // PARTITION BY RANGE (event_time) - 월별
+    //
+    // ALTER TABLE now_share_history
+    // PARTITION BY RANGE (event_time) (
+    //     PARTITION p202510 VALUES LESS THAN (1730419200000),  -- 2025-11-01 00:00:00 KST
+    //     PARTITION p202511 VALUES LESS THAN (1733011200000),  -- 2025-12-01 00:00:00 KST
+    //     PARTITION p202512 VALUES LESS THAN (1735603200000),  -- 2026-01-01 00:00:00 KST
+    //     PARTITION p202601 VALUES LESS THAN (1738281600000),  -- 2026-02-01 00:00:00 KST
+    //     ...
+    //     PARTITION p202610 VALUES LESS THAN (1798732800000),  -- 2026-11-01 00:00:00 KST
+    //     PARTITION pmax    VALUES LESS THAN MAXVALUE
+    // );
+    //
+    // [유니크 인덱스 MySQL 제약]
+    // uk_share_history_target_version은 (target_type, target_oid, target_version)만
+    // 포함하여 MySQL 파티션 키 누락으로 적용 불가.
+    // → 운영 DB가 MySQL/MariaDB인 경우 다음 중 하나 선택:
+    //   (a) 유니크 인덱스에 event_time 추가: (target_type, target_oid, target_version, event_time)
+    //       단, 도메인 정책상 같은 (target_type, target_oid, target_version)는 동시에 2개 이상
+    //       발생할 수 없으므로 (target_type, target_oid, target_version) 단독 유니크는 무의미.
+    //       → 정책상 ROLLBACK 이력도 새 target_version이 할당되므로 (target_type, target_oid, target_version) 유니크가 보장됨.
+    //       → MySQL 적용 시 (event_time, target_type, target_oid, target_version) 또는
+    //         (event_time, target_type, target_oid, target_version) 형태로 변경 필요.
+    //   (b) HASH/KEY 서브파티션: PRIMARY KEY에 파티션 키 포함하여 파티션 키를 PK 일부로.
+    //       단, 이 경우 targetVersion 분배 정책 변경 검토 필요.
+    //
+    // [PostgreSQL]
+    // PARTITION BY RANGE (event_time)
+    // CREATE TABLE now_share_history_202510 PARTITION OF now_share_history
+    //   FOR VALUES FROM (1730419200000) TO (1733011200000);  -- 2025-11
+    // ... (월별)
+    // PostgreSQL은 글로벌 유니크 인덱스 가능 → 별도 보강 불필요.
+    //
+    // [H2 (개발/테스트)]
+    // H2는 파티션 미지원. 운영 DB(MySQL/PostgreSQL)에서만 적용.
+    // 개발 환경은 단일 테이블로 운영 (파티션 없음).
+}
+
+
+// -----------------------------------------------------------------------------
+// 8. now_share_db_cache - 영속 캐시 (DB에 저장되는 캐시)
+// -----------------------------------------------------------------------------
+// 책임:
+//   - SharePersistCacheInterService.get/set/remove 인터페이스로 그룹/이름 기반 영속 캐시
+//   - 로그인 querystring/이벤트 후처리 등 "DB에 저장되는 캐시"를 그룹 단위로 관리
+//   - 그룹 단위 evict(remove(groupId)) 지원
+// 롤백 불가 대상:
+//   - 캐시성 데이터. 일관성/만료는 TTL(expires_at)로 관리.
+// 베이스:
+//   - AbstractSolidCacheEntity 상속 (cache_id/key_hash/cache_key/cache_group/cache_value/byte_size/insert_time/expires_at)
+// -----------------------------------------------------------------------------
+Table now_share_db_cache {
+
+    cache_id BINARY(16) [pk, note: 'UUIDv7 bytes(16). AbstractSolidCacheEntity.']
+    key_hash BIGINT [not null, default: 0, note: 'cacheKey의 xx3 64-bit 파생 해시. 단독 유일성 없음. 조회 보조 비유일 인덱스.']
+    cache_key VARBINARY(512) [not null, note: '캐시 키 (바이트). 논리 키이며 전역 유일. 직렬화된 키. AbstractSolidCacheEntity.']
+    cache_group VARCHAR(50) [not null, note: '마지막 기록자의 무효화 태그. 키 유일성 축이 아님.']
+    cache_value BLOB [not null, note: '캐시 값 (바이트). 직렬화된 객체. AbstractSolidCacheEntity.']
+    byte_size BIGINT [not null, default: 0, note: 'cache_value 바이트 크기. AbstractSolidCacheEntity.']
+    insert_time BIGINT [not null, default: 0, note: '저장 시간 (epoch millis). AbstractSolidCacheEntity.']
+    expires_at BIGINT [note: '만료 시각 (epoch millis). NULL이면 영구. 만료 시각부터 단건 조회 불가.']
+
+    Indexes {
+        // cache_key 전역 유일 - upsert 기준. ON DUPLICATE KEY UPDATE.
+        (cache_key) [unique, name: 'uk_share_db_cache_key']
+        // key_hash 비유일 조회 보조 인덱스
+        (key_hash) [name: 'idx_share_db_cache_key_hash']
+        // 만료 시각 인덱스 - 만료 캐시 정리 배치용
+        (expires_at) [name: 'idx_share_db_cache_expires']
+    }
+
+    Note: '''
+    영속 캐시 (DB 저장, not rollbackable).
+
+    - 책임: DB에 저장되는 캐시. SharePersistCacheInterService 경유.
+    - 키: cache_key 전역 유일. key_hash는 비유일 조회 보조. upsert.
+    - cache_group: 마지막 기록자의 무효화 태그.
+    - TTL: 현재 시각이 expires_at과 같으면 단건 조회에서 제외하고, 지난 뒤 일괄 정리한다.
+    - 그룹 단위 evict: remove(groupId).
+    - removeByGroup(group)은 현재 해당 그룹 태그가 붙은 행만 삭제하므로 그룹 간 공유 키의 evict는
+      근사적이며, 캐시 레벨 miss만 만들고 원본에는 영향을 주지 않는다.
+    '''
+}
+
+
+// -----------------------------------------------------------------------------
+// 9. now_share_solid_cache - L1/L2/DB 하이브리드 캐시 원본
+// -----------------------------------------------------------------------------
+// 책임:
+//   - ShareSolidCacheInterService.get/put 인터페이스의 영속 원본
+//   - L1(Caffeine) → L2(Solid Cache) → DB(ShareSolidCache) 순서 조회
+//   - L1 miss → L2 miss → DB 조회 후 L1/L2에 동시 적재
+// 롤백 불가 대상:
+//   - 캐시성 데이터. 만료는 TTL(expires_at)로 관리.
+// 베이스:
+//   - AbstractSolidCacheEntity 상속 (ShareDbCacheEntity와 동일한 구조)
+// -----------------------------------------------------------------------------
+Table now_share_solid_cache {
+    cache_id BINARY(16) [pk, note: 'UUIDv7 bytes(16). AbstractSolidCacheEntity.']
+    key_hash BIGINT [not null, default: 0, note: 'cacheKey의 xx3 64-bit 파생 해시. 단독 유일성 없음. 조회 보조 비유일 인덱스.']
+    cache_key VARBINARY(512) [not null, note: '캐시 키 (바이트). 논리 키이며 전역 유일. 직렬화된 키. AbstractSolidCacheEntity.']
+    cache_group VARCHAR(50) [not null, note: '마지막 기록자의 무효화 태그. 키 유일성 축이 아님.']
+    cache_value BLOB [not null, note: '캐시 값 (바이트). 직렬화된 객체. AbstractSolidCacheEntity.']
+    byte_size BIGINT [not null, default: 0, note: 'cache_value 바이트 크기. AbstractSolidCacheEntity.']
+    insert_time BIGINT [not null, default: 0, note: '저장 시간 (epoch millis). AbstractSolidCacheEntity.']
+    expires_at BIGINT [note: '만료 시각 (epoch millis). NULL이면 영구. 만료 시각부터 단건 조회 불가.']
+
+    Indexes {
+        // cache_key 전역 유일 - upsert 기준. ON DUPLICATE KEY UPDATE.
+        (cache_key) [unique, name: 'uk_share_solid_cache_key']
+        // key_hash 비유일 조회 보조 인덱스
+        (key_hash) [name: 'idx_share_solid_cache_key_hash']
+        // 만료 시각 인덱스 - 만료 캐시 정리 배치용
+        (expires_at) [name: 'idx_share_solid_cache_expires']
+    }
+
+    Note: '''
+    L1/L2/DB 하이브리드 캐시 원본 (not rollbackable).
+
+    - 책임: L1(Caffeine) → L2(Solid Cache) → DB(this) 순서 조회 패턴의 원본.
+    - 키: cache_key 전역 유일. key_hash는 비유일 조회 보조. upsert.
+    - cache_group: 마지막 기록자의 무효화 태그.
+    - TTL: 현재 시각이 expires_at과 같으면 단건 조회에서 제외하고, 지난 뒤 일괄 정리한다.
+    - ShareSolidCacheInterService.get/put/removeByGroup/evict 인터페이스 경유.
+    - removeByGroup(group)은 현재 해당 그룹 태그가 붙은 행만 삭제하므로 그룹 간 공유 키의 evict는
+      근사적이며, 캐시 레벨 miss만 만들고 원본에는 영향을 주지 않는다.
+    '''
+}
+
+
+// =============================================================================
+// 외래 키 / 논리 연관 관계 (Relationships)
+// =============================================================================
+//
+// 주의: 모든 외래 키는 now-share 도메인 내부 self-reference 또는
+//       다른 도메인(now-hr, now-ct 등)에 대한 논리 참조이며,
+//       DB 레벨 FK는 강제하지 않는다 (논리 참조).
+//
+// 표기:
+//   > : 1:N 강 참조 (논리 참조, FK 미강제)
+//   - : 약 참조 (존재하지 않을 수 있음, FK 미강제)
+// =============================================================================
+
+// 그룹 트리 구조 셀프 참조
+Ref: now_share_group.parent_oid > now_share_group.oid [update: no action, delete: no action]
+
+// (P0) ROLLBACK 체인 자기 참조 - ROLLBACK 이력의 rollback_oid가 원본 이력의 oid를 가리킴
+//   설계 제약: "ROLLBACK 이력 자체는 다시 롤백할 수 없다" 정책 검증용.
+//   DBML의 Ref: 문법상 ROLLBACK 이력은 target_type='ShareHistory', target_oid=원본 oid로도
+//   표현 가능하나, 명시적 rollback_oid 컬럼을 통한 추적이 필요하므로 Ref: 추가.
+Ref: now_share_history.rollback_oid - now_share_history.oid [update: no action, delete: no action]
+
+// (참고) now_share_history.target_oid는 target_type별로 다음 테이블을 참조 (FK 미강제, 다형성 참조)
+//   target_type='ShareConfig'    → now_share_config.oid
+//   target_type='ShareCode'      → now_share_code.oid
+//   target_type='ShareGroup'     → now_share_group.oid
+//   target_type='ShareAuthCode'  → now_share_auth_code.oid
+//   target_type='ShareServerKey' → now_share_server_key.oid
+//   target_type='ShareIpFilter'  → now_share_ip_filter.oid
+//   target_type='ShareSolidCache' → now_share_solid_cache.cache_id
+//   target_type='ShareDbCache'   → now_share_db_cache.cache_id
+//   ROLLBACK 시 target_type과 target_oid는 원본의 업무 대상을 유지한다. 원본 이력은 rollback_oid로 참조한다.
+//   DBML Ref: 문법상 다형성 참조는 표현 불가하므로 위 주석으로 명시.
+
+// (참고) now_share_ip_filter.entity_oid는 entity_type별로 다음을 참조 (FK 미강제, 다형성 참조)
+//   entity_type='COMMON'             → NULL (전사 공통)
+//   entity_type='ShareConfig' 등     → 해당 도메인 row의 OID
+//   DBML Ref: 문법상 다형성 참조는 표현 불가하므로 주석으로 명시.
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전   | 일자       | 작성자 | 내용                                                              |
+// |--------|------------|--------|-------------------------------------------------------------------|
+// | 1.0.0  | 2026-10-19 | admin  | 최초 작성                                                          |
+// |        |            |        | 9개 테이블 초기 정의 (now_share_config/code/group/server_key/      |
+// |        |            |        | auth_code/ip_filter/history/db_cache/solid_cache)                |
+// | 1.0.1  | 2026-10-19 | admin  | ShareCode에 comp_oid 컬럼 추가 반영 (커밋 5943bd4d6 "ShareCode에  |
+// |        |            |        | compOid 추가"). 모든 테이블에 Note: 추가, 컬럼 note 보강.         |
+// |        |            |        | now_share_group 인덱스 명 오류 수정 (uk_now_share_group_sort_order) |
+// |        |            |        | → uk_share_group_sort_order). 대소문자 컨벤션 정합.                |
+// |        |            |        | 롤백 정책/캐시 정책/AbstractEntity 베이스 매핑 명시.               |
+// |        |            |        | Ref: 관계 정의 추가 (그룹 셀프참조 + 논리 참조 명시).              |
+// |        |            |        | 도메인 표준 컬럼 위치/순서 통일. DBML 헤더에 도메인 책임/관련 문서/ |
+// |        |            |        | 컨벤션 추가.                                                       |
+// | 1.0.2  | 2026-10-19 | admin  | [P0] now_share_history: uk_share_history_target_version 추가       |
+// |        |            |        | (getNextTargetVersion + 최신 이력 검증 + 유니크 정책).             |
+// |        |            |        | [P1] now_share_history: idx_share_history_rollback_oid 추가       |
+// |        |            |        | (ROLLBACK 체인 추적, 재롤백 방지).                                  |
+// |        |            |        | [P1] idx_share_history_target_time/actor_time 추가                |
+// |        |            |        | (특정 row의 변경 이력 추적/특정 사용자 활동 감사).                   |
+// |        |            |        | [P1] idx_share_history_event_time_only 추가 (시간 범위 보고서).  |
+// |        |            |        | [P2] idx_share_history_comp_insert_time 추가 (장기 보존 정리).    |
+// |        |            |        | [P2] now_share_group: idx_share_group_full_path 추가              |
+// |        |            |        | (트리 경로 매칭 - full_path LIKE 'prefix/%' prefix 매칭).        |
+// |        |            |        | Ref: 8개 추가 (ROLLBACK 체인 자기참조 + 멀티테넌시 + 타 도메인).    |
+// | 1.0.3  | 2026-10-19 | admin  | now_share_history: 파티션 정책 추가                                |
+// |        |            |        | (PARTITION BY RANGE (event_time) - 월별).                          |
+// |        |            |        | · 파티션 키: event_time (BIGINT epoch millis).                      |
+// |        |            |        | · 파티션 단위: 월별 (월초 ~ 월말, millis 범위).                    |
+// |        |            |        | · 이유: 모든 도메인의 모든 변경을 기록 → row 폭발적 증가, 시간 범위  |
+// |        |            |        |   쿼리 pruning, 장기 보존 정리 배치 효율화.                          |
+// |        |            |        | · pruning 효과: (event_time), (event_time) 인덱스에 적용. |
+// |        |            |        | · pruning 비효과: (target_type, target_oid, event_time),           |
+// |        |            |        |   (actor_user_oid, event_time), getNextTargetVersion.              |
+// |        |            |        | · 운영 절차: 매월 1일 다음 달 파티션 추가, 매월 초 보관 기간 초과    |
+// |        |            |        |   파티션 DROP.                                                     |
+// |        |            |        | · MySQL/MariaDB InnoDB 제약: uk_share_history_target_version은     |
+// |        |            |        |   파티션 키 누락으로 적용 불가 → (event_time, ...) 형태로 변경 필요. |
+// |        |            |        | · DBML Note + DBMS별 DDL 예시(MySQL/MariaDB/PostgreSQL/H2) 명시.  |
+// | 1.1    | 2026-10-20 | AI     | 헤더 표준 형식 통일 (도메인 책임/관련 문서/엔티티 매핑/             |
+// |        |            |        | 컨벤션/외부 노출) - 다른 7개 DBML과 동일 형식 적용.                 |
+// |        |            |        | JPA Entity 코드 정합성 검증 (9 entity ↔ 9 Table 1:1).              |
+// |        |            |        | AbstractTreeEntity 상속 컬럼 정합: now_share_group.full_path       |
+// |        |            |        | (VARCHAR(2000)→VARCHAR(500)), node_depth (BIGINT→INTEGER).        |
+// |        |            |        | 엔티티 매핑 표기 통일 (ShareConfig → ShareConfigEntity 등).       |
+// |        |            |        | 외부 노출 패턴 통일 ('InterService: ... (총 6종).' 형식).         |
+// |        |            |        | 현행화 이력 → 문서 이력 (Document History) 테이블 형식 변환.       |
+// |        |            |        | 관련 문서 링크 정정 (now-share-overview.md 제거,                  |
+// |        |            |        | 공유 모듈 구조 추가).                     |
+// |1.2     | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    |
+// |1.3     | 2026-11-26 |        | now_share_config.config_group → group_oid 로 컬럼명 변경.
+// |        |            |        | 실제 저장 값이 ShareGroup 의 OID 였으므로 의미를 일치시키고,
+// |        |            |        | 유니크/인덱스 이름도 group_oid 기준으로 정정.
+// |        |            |        | 운영 DDL(실행 금지·문서만):
+// |        |            |        |   ALTER TABLE now_share_config RENAME COLUMN config_group TO group_oid;
+// |        |            |        |   ALTER TABLE now_share_config RENAME INDEX uk_share_config_group_id TO uk_share_config_group_oid_id;
+// |        |            |        |   ALTER TABLE now_share_config RENAME INDEX idx_share_config_group TO idx_share_config_group_oid;
+// |        |            |        | 배포 순서: 구버전 코드가 config_group 을 참조하므로 코드 동시 배포 후 DDL 적용 권장.
+// |        |            |        | 롤백 DDL:
+// |        |            |        |   ALTER TABLE now_share_config RENAME COLUMN group_oid TO config_group;
+// |        |            |        |   (인덱스 이름 원복 병행)
+// =============================================================================
+
+// 모듈 언어 JSON에서 운영자가 변경한 문구만 저장한다.
+Table now_share_message {
+    comp_oid VARCHAR(50) [not null]
+    language_code VARCHAR(8) [not null]
+    message_key VARCHAR(100) [not null]
+    message_text VARCHAR(500) [not null]
+    version_no BIGINT [not null]
+
+    indexes {
+        (comp_oid, language_code, message_key) [pk]
+    }
+}

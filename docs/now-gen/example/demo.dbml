@@ -1,0 +1,5 @@
+Table now_demo_book {
+  oid varchar(50) [pk]
+  title varchar(120) [not null]
+  page_count int
+}

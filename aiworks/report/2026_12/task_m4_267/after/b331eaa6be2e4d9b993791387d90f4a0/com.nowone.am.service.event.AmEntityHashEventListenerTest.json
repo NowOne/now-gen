@@ -1,0 +1,19 @@
+{
+  "commit": "517b352ba22cb24521ea6da00347954a130332a7",
+  "tree": "clean",
+  "run_id": "b331eaa6be2e4d9b993791387d90f4a0",
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 1
+  },
+  "cases": [
+    {
+      "name": "recordsHistoryWithoutLookingUpVersion()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "63b487789cb0f8ad47d18728bfe1c8e317d3de0e52b2bfa288f0c8a289ee7e4c"
+}

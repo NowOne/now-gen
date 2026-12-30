@@ -1,0 +1,53 @@
+# ==========================================
+# 도메인: AmPermHashList
+# 설명: AmPermHashList
+# ==========================================
+type AmPermHashList{
+    oid: ID!
+    compOid: String
+    hashOid: String
+    permOid: String
+    permName: String
+    permCode: String
+    insertUser: String
+    insertTime: Long
+}
+
+input AmPermHashListInput{
+    oid: String
+    compOid: String
+    hashOid: String
+    permOid: String
+    insertUser: String
+    insertTime: Long
+}
+
+type AmPermHashListResult {
+    list: [AmPermHashList]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type AmPermHashListQuery {
+    get(oid: String!): AmPermHashList
+    list(searchParam: SearchParam): [AmPermHashList]
+    listWithPage(searchParam: SearchParam): AmPermHashListResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type AmPermHashListMutation {
+    add(input: AmPermHashListInput): AmPermHashList
+    edit(input: AmPermHashListInput): AmPermHashList
+    remove(oid: String!): AmPermHashList
+}
+
+extend type Query {
+    amPermHashList: AmPermHashListQuery
+}
+
+extend type Mutation {
+    amPermHashList: AmPermHashListMutation
+}

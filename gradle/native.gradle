@@ -1,0 +1,61 @@
+// 선택한 실행 앱에만 AOT를 적용한다. 일반 JVM 빌드에는 GraalVM이 필요 없다.
+def selected = providers.gradleProperty('nativeApp').get()
+if (!(selected in ['now-minimal', 'now-content', 'now-admin-mvc-server'])) {
+    throw new GradleException("지원하지 않는 실행 모듈: " + selected)
+}
+def app = project(":" + selected)
+app.pluginManager.withPlugin('org.springframework.boot') {
+    app.pluginManager.apply('org.springframework.boot.aot')
+    def javaPath = {
+        (app.sourceSets.aot.runtimeClasspath + app.sourceSets.main.runtimeClasspath)
+            .files.findAll { it.exists() && !it.name.startsWith('spring-boot-devtools-') }.join(File.pathSeparator)
+    }
+    def mainClassName = { app.tasks.named('bootJar').get().mainClass.get() }
+    def metadata = app.layout.buildDirectory.dir('native/metadata')
+    def standalone = selected != 'now-admin-mvc-server'
+    if (standalone) {
+        app.tasks.register('nativeHints', Exec) {
+            dependsOn 'aotClasses'
+            doFirst {
+                commandLine 'python', '-B', rootProject.file('tools/verification/check-solution-runtime.py'),
+                        selected, '--aot',
+                        new File(System.getenv('GRAALVM_HOME'), 'bin/java'), javaPath(), mainClassName(),
+                        metadata.get().asFile
+                if (selected == 'now-content') args '--recover', '--trace'
+            }
+        }
+    }
+    app.tasks.register('nativeCompile', Exec) {
+        if (standalone) dependsOn 'nativeHints'
+        dependsOn 'aotClasses'
+        group = 'build'
+        description = '선택한 실행 앱을 GraalVM Native Image로 컴파일한다.'
+        def output = app.layout.buildDirectory.dir('native')
+        def extra = app.providers.gradleProperty('nativeMetadata')
+        doFirst {
+            def home = System.getenv('GRAALVM_HOME')
+            def compiler = home ? new File(home, 'bin/native-image') : null
+            if (!compiler?.canExecute()) {
+                throw new GradleException('GRAALVM_HOME에 native-image가 있는 GraalVM 경로를 지정하세요.')
+            }
+            def dir = output.get().asFile
+            dir.mkdirs()
+            executable compiler
+            workingDir dir
+            def heap = app.providers.gradleProperty('nativeHeap').getOrElse('6g')
+            if (!(heap ==~ /[1-9][0-9]*[gGmM]/)) throw new GradleException('nativeHeap 형식 예시 6g')
+            args '--no-fallback', '-Ob', '--parallelism=2', "-J-Xmx${heap}"
+            def folders = []
+            if (standalone) folders.add(metadata.get().asFile)
+            if (selected == 'now-admin-mvc-server') args '--initialize-at-build-time=groovyjarjarasm.asm.Type,groovyjarjarasm.asm.Handle'
+            if (extra.isPresent()) {
+                folders += extra.get().split(',').collect { rootProject.file(it) }
+                if (folders.any { !it.isDirectory() }) throw new GradleException('메타데이터 경로 확인 필요')
+            }
+            if (folders) {
+                args "-H:ConfigurationFileDirectories=" + folders.join(',')
+            }
+            args '-cp', javaPath(), '-o', selected, mainClassName()
+        }
+    }
+}

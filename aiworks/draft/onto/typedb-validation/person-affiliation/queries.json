@@ -1,0 +1,343 @@
+{
+  "fixtureName": "PERSON-AFFILIATION-DRAFT",
+  "evaluationTimeUtc": "2026-11-18T00:00:00",
+  "timeInput": "2026-11-18T09:00:00+09:00",
+  "status": "정적 기대값. 실제 3.15 컴파일·응답 검증은 부모 실행 전 미확인",
+  "templateContract": {
+    "strings": "person·resource·root·target은 JSON 문자열 리터럴로 치환한다",
+    "time": "time은 UTC 정규화 timezone 없는 datetime 리터럴로 치환한다",
+    "type": "type·logicalType·attribute은 타입/속성 이름으로 치환한다(따옴표 없이)",
+    "transaction": "무결성 → 후보 → 경로 witness를 동일 read 거래에서 실행한다. 무결성 결과가 있으면 후보를 인가 결과로 사용하지 않는다",
+    "comparison": "배열 결과는 집합 비교한다. 정렬 기준은 oid이며 계층 범위와 형제 순서는 이 스키마에서 미모델링이다",
+    "kind": "그룹 종류는 같은 kind의 계층만 탐색한다. DEPARTMENT와 VIRTUAL은 섞이지 않는다",
+    "deny": "금지 후보는 Person 직접/Group 직접/Group 하위 소속을 지원하나 기본 금지 사실은 0이다. 최종 ALLOW/DENY와 PA20 금지우선 통과를 선언하지 않는다",
+    "provenance": "source-system·source-oid·source-version·sync-time의 부재는 별도 누락 조회로 드러낸다. 출처가 있는 행만 match하여 누락을 숨기지 않는다"
+  },
+  "queries": {
+    "inventory": "match $x isa! {{type}}, has oid $id; fetch {\"oid\": $id};",
+    "oid-count": "match $x isa! $type, has oid $id; reduce $count = count; fetch {\"count\": $count};",
+    "logical-abstraction": "match $x isa! {{logicalType}}; reduce $count = count; fetch {\"count\": $count};",
+    "provenance-missing": "match $x isa! {{type}}, has oid $id; not { $x has {{attribute}} $any; }; fetch {\"oid\": $id};",
+    "ends": "match $x isa! $type, has oid $id, has end-time $end; fetch {\"oid\": $id, \"end\": $end};",
+    "live-principals": "match let $p in live-principals({{time}}); $p has oid $id; fetch {\"oid\": $id};",
+    "live-resources": "match let $r in live-resources({{time}}); $r has oid $id; fetch {\"oid\": $id};",
+    "workforce-users": "match let $person, $employment in workforce-users({{time}}); fetch {\"person\": $person, \"employment\": $employment};",
+    "active-affiliations": "match let $affiliation, $organization in active-affiliations({{person}}, {{time}}); fetch {\"affiliation\": $affiliation, \"organization\": $organization};",
+    "active-employments": "match let $employment, $organization in active-employments({{person}}, {{time}}); fetch {\"employment\": $employment, \"organization\": $organization};",
+    "active-advisories": "match let $advisory, $organization in active-advisories({{person}}, {{time}}); fetch {\"advisory\": $advisory, \"organization\": $organization};",
+    "active-memberships": "match let $membership, $group, $kind, $membership-kind in active-memberships({{person}}, {{time}}); fetch {\"membership\": $membership, \"group\": $group, \"kind\": $kind, \"membershipKind\": $membership-kind};",
+    "active-descendants": "match let $group in active-descendants({{root}}, {{time}}); fetch {\"group\": $group};",
+    "read-policies": "match let $application, $policy in read-policies({{resource}}, {{time}}); fetch {\"application\": $application, \"policy\": $policy};",
+    "read-policy-include-descendants": "match let $include in read-policy-include-descendants({{application}}, {{time}}); fetch {\"includeDescendants\": $include};",
+    "resource-responsibilities": "match let $responsibility, $responsible in resource-responsibilities({{resource}}, {{time}}); fetch {\"responsibility\": $responsibility, \"responsible\": $responsible};",
+    "read-candidates": "match let $membership, $member-group, $responsibility, $application, $policy, $responsible in read-candidates({{person}}, {{resource}}, {{time}}); fetch {\"membership\": $membership, \"memberGroup\": $member-group, \"responsibility\": $responsibility, \"application\": $application, \"policy\": $policy, \"responsible\": $responsible};",
+    "deny-candidates": "match let $assignment, $policy, $application in deny-candidates({{person}}, {{resource}}, {{time}}); fetch {\"assignment\": $assignment, \"policy\": $policy, \"application\": $application};",
+    "organization-edges": "match let $p, $c, $h in organization-edges({{time}}); $p has oid $pid, has group-kind $pk; $c has oid $cid, has group-kind $ck; $h has oid $id; fetch {\"edge\": $id, \"parent\": $pid, \"child\": $cid, \"parentKind\": $pk, \"childKind\": $ck};",
+    "resource-edges": "match let $p, $c, $h in resource-edges({{time}}); $p has oid $pid; $c has oid $cid; $h has oid $id; fetch {\"edge\": $id, \"parent\": $pid, \"child\": $cid};",
+    "organization-path-edges": "match let $parent, $child, $edge in active-group-edges({{time}}); $root isa group, has oid == {{root}}; $target isa group, has oid == {{target}}; $parent isa group, has oid $pid; $child isa group, has oid $cid; { $parent is $root; } or { let $down in active-group-descendants($root, {{time}}); $pid == $down; }; { $child is $target; } or { let $up in active-group-descendants($child, {{time}}); {{target}} == $up; }; $edge has oid $eid; fetch {\"edge\": $eid, \"parent\": $pid, \"child\": $cid};",
+    "resource-path-edges": "match let $parent, $child, $edge in resource-edges({{time}}); $root isa resource, has oid == {{root}}; $target isa resource, has oid == {{target}}; $parent isa resource, has oid $pid; $child isa resource, has oid $cid; { $parent is $root; } or { let $down in resource-descendants-of($root, {{time}}); $pid == $down; }; { $child is $target; } or { let $up in resource-descendants-of($child, {{time}}); {{target}} == $up; }; $edge has oid $eid; fetch {\"edge\": $eid, \"parent\": $pid, \"child\": $cid};",
+    "employment-links": "match $e isa employment, links (person: $p, employer: $c), has oid $eid; $p has oid $pid; $c has oid $cid; fetch {\"employment\": $eid, \"person\": $pid, \"company\": $cid};",
+    "membership-links": "match $m isa organization-membership, links (member: $p, organization: $g), has oid $mid, has membership-kind $kind; $p has oid $pid; $g has oid $gid; fetch {\"membership\": $mid, \"person\": $pid, \"group\": $gid, \"kind\": $kind};",
+    "membership-affiliation-links": "match $m isa organization-membership, links (affiliation: $a), has oid $mid; $a has oid $aid; fetch {\"membership\": $mid, \"affiliation\": $aid};",
+    "organization-integrity-self": "match $h isa organization-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; $p is $c; fetch {\"edge\": $id};",
+    "organization-integrity-cycle": "match $h isa organization-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; $p isa group, has oid $p_oid; let $back in organization-reachable($c, {{time}}); $back == $p_oid; fetch {\"edge\": $id};",
+    "organization-integrity-multiple-parents": "match $h1 isa organization-hierarchy, links (parent: $p1, child: $c1), has oid $id1, has active true, has start-time $s1; $s1 <= {{time}}; { not { $h1 has end-time $absent_ae1; }; } or { $h1 has end-time $ae1; {{time}} < $ae1; }; $h2 isa organization-hierarchy, links (child: $c1), has active true, has start-time $s2; $s2 <= {{time}}; { not { $h2 has end-time $absent_ae2; }; } or { $h2 has end-time $ae2; {{time}} < $ae2; }; not { $h2 links (parent: $p1); }; not { $h2 is $h1; }; fetch {\"edge\": $id1};",
+    "organization-integrity-duplicate": "match $h1 isa organization-hierarchy, links (parent: $p1, child: $c1), has oid $id1, has active true, has start-time $s1; $s1 <= {{time}}; { not { $h1 has end-time $absent_ae1; }; } or { $h1 has end-time $ae1; {{time}} < $ae1; }; $h2 isa organization-hierarchy, links (parent: $p1, child: $c1), has active true, has start-time $s2; $s2 <= {{time}}; { not { $h2 has end-time $absent_ae2; }; } or { $h2 has end-time $ae2; {{time}} < $ae2; }; not { $h2 is $h1; }; fetch {\"edge\": $id1};",
+    "organization-integrity-mixed-kind": "match $h isa organization-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; $p has group-kind $k1; $c has group-kind $k2; $k1 != $k2; fetch {\"edge\": $id};",
+    "membership-integrity": "match $m isa organization-membership, links (member: $p, affiliation: $a), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $m has end-time $absent_ae; }; } or { $m has end-time $ae; {{time}} < $ae; }; $a isa affiliation, links (person: $actual); not { $actual is $p; }; fetch {\"membership\": $id};",
+    "resource-integrity-self": "match $h isa resource-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; $p is $c; fetch {\"edge\": $id};",
+    "resource-integrity-cycle": "match $h isa resource-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; $p isa resource, has oid $p_oid; let $back in resource-reachable($c, {{time}}); $back == $p_oid; fetch {\"edge\": $id};",
+    "resource-integrity-multiple-parents": "match $h1 isa resource-hierarchy, links (parent: $p1, child: $c1), has oid $id1, has active true, has start-time $s1; $s1 <= {{time}}; { not { $h1 has end-time $absent_ae1; }; } or { $h1 has end-time $ae1; {{time}} < $ae1; }; $h2 isa resource-hierarchy, links (child: $c1), has active true, has start-time $s2; $s2 <= {{time}}; { not { $h2 has end-time $absent_ae2; }; } or { $h2 has end-time $ae2; {{time}} < $ae2; }; not { $h2 links (parent: $p1); }; not { $h2 is $h1; }; fetch {\"edge\": $id1};",
+    "resource-integrity-duplicate": "match $h1 isa resource-hierarchy, links (parent: $p1, child: $c1), has oid $id1, has active true, has start-time $s1; $s1 <= {{time}}; { not { $h1 has end-time $absent_ae1; }; } or { $h1 has end-time $ae1; {{time}} < $ae1; }; $h2 isa resource-hierarchy, links (parent: $p1, child: $c1), has active true, has start-time $s2; $s2 <= {{time}}; { not { $h2 has end-time $absent_ae2; }; } or { $h2 has end-time $ae2; {{time}} < $ae2; }; not { $h2 is $h1; }; fetch {\"edge\": $id1};",
+    "resource-integrity-test-type-combination": "match $h isa resource-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; not { { $p isa folder; $c isa document; } or { $p isa application-resource; $c isa application-resource; } or { $p isa application-resource; $c isa document; }; }; fetch {\"edge\": $id};",
+    "resource-integrity-inactive-parent": "match $h isa resource-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; $p has active false; fetch {\"edge\": $id};",
+    "resource-integrity-inactive-child": "match $h isa resource-hierarchy, links (parent: $p, child: $c), has oid $id, has active true, has start-time $s; $s <= {{time}}; { not { $h has end-time $absent_ae; }; } or { $h has end-time $ae; {{time}} < $ae; }; $c has active false; fetch {\"edge\": $id};"
+  },
+  "baselineExpected": {
+    "entityCount": 22,
+    "relationCount": 27,
+    "oidCount": 49,
+    "oidsByType": {
+      "person": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "company": [
+        "CO1"
+      ],
+      "group": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O7",
+        "O8"
+      ],
+      "document": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "folder": [
+        "F1"
+      ],
+      "application-resource": [
+        "AR1",
+        "AR2"
+      ],
+      "access-policy": [
+        "PV1",
+        "PV2"
+      ],
+      "employment": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "advisory-engagement": [
+        "AD1"
+      ],
+      "organization-membership": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "organization-hierarchy": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "resource-responsibility": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "policy-application": [
+        "AP1",
+        "AP2",
+        "AP3",
+        "AP4"
+      ],
+      "resource-hierarchy": [
+        "RH1",
+        "RH2"
+      ],
+      "policy-assignment": []
+    },
+    "workforce-users": [
+      {
+        "person": "P1",
+        "employment": "E1"
+      },
+      {
+        "person": "P2",
+        "employment": "E2"
+      },
+      {
+        "person": "P3",
+        "employment": "E4"
+      },
+      {
+        "person": "P4",
+        "employment": "E5"
+      }
+    ],
+    "active-affiliations:P1": [
+      {
+        "affiliation": "E1",
+        "organization": "CO1"
+      },
+      {
+        "affiliation": "AD1",
+        "organization": "CO1"
+      }
+    ],
+    "active-employments:P1": [
+      {
+        "employment": "E1",
+        "organization": "CO1"
+      }
+    ],
+    "active-advisories:P1": [
+      {
+        "advisory": "AD1",
+        "organization": "CO1"
+      }
+    ],
+    "active-descendants:O1": [
+      {
+        "group": "O2"
+      }
+    ],
+    "active-descendants:O7": [
+      {
+        "group": "O8"
+      }
+    ],
+    "active-memberships:P1": [
+      {
+        "membership": "M1",
+        "group": "O2",
+        "kind": "DEPT",
+        "membershipKind": "REP"
+      },
+      {
+        "membership": "M5",
+        "group": "O8",
+        "kind": "VR",
+        "membershipKind": "GEN"
+      }
+    ],
+    "active-memberships:P2": [
+      {
+        "membership": "M2",
+        "group": "O3",
+        "kind": "DEPT",
+        "membershipKind": "REP"
+      },
+      {
+        "membership": "M3",
+        "group": "O1",
+        "kind": "DEPT",
+        "membershipKind": "GEN"
+      }
+    ],
+    "active-memberships:P3": [
+      {
+        "membership": "M6",
+        "group": "O3",
+        "kind": "DEPT",
+        "membershipKind": "REP"
+      }
+    ],
+    "active-memberships:P4": [],
+    "logical-abstraction": {
+      "principal": 0,
+      "organization": 0,
+      "resource": 0,
+      "affiliation": 0
+    },
+    "provenance": {
+      "rowCount": 49,
+      "sourceSystem": [],
+      "sourceOid": [],
+      "sourceVersion": [],
+      "syncTime": [],
+      "complete": false
+    },
+    "deny-candidates": [],
+    "organization-integrity": [],
+    "resource-integrity": [],
+    "membership-integrity": [],
+    "ends": [
+      {
+        "oid": "E3",
+        "end": "2026-09-30T15:00:00"
+      }
+    ],
+    "read-candidates": [
+      {
+        "membership": "M1",
+        "memberGroup": "O2",
+        "responsibility": "R1",
+        "application": "AP1",
+        "policy": "PV1",
+        "responsible": "O2"
+      },
+      {
+        "membership": "M1",
+        "memberGroup": "O2",
+        "responsibility": "R2",
+        "application": "AP2",
+        "policy": "PV2",
+        "responsible": "O1"
+      },
+      {
+        "membership": "M1",
+        "memberGroup": "O2",
+        "responsibility": "R3",
+        "application": "AP3",
+        "policy": "PV1",
+        "responsible": "O2"
+      },
+      {
+        "membership": "M3",
+        "memberGroup": "O1",
+        "responsibility": "R2",
+        "application": "AP2",
+        "policy": "PV2",
+        "responsible": "O1"
+      },
+      {
+        "membership": "M2",
+        "memberGroup": "O3",
+        "responsibility": "R4",
+        "application": "AP3",
+        "policy": "PV1",
+        "responsible": "O3"
+      },
+      {
+        "membership": "M6",
+        "memberGroup": "O3",
+        "responsibility": "R4",
+        "application": "AP3",
+        "policy": "PV1",
+        "responsible": "O3"
+      }
+    ],
+    "read-candidate-annotations": [
+      {
+        "person": "P1",
+        "resource": "D1",
+        "matchKind": "direct",
+        "pathEdges": []
+      },
+      {
+        "person": "P1",
+        "resource": "D2",
+        "matchKind": "descendant",
+        "pathEdges": [
+          "H1"
+        ]
+      },
+      {
+        "person": "P1",
+        "resource": "D3",
+        "matchKind": "direct",
+        "pathEdges": []
+      },
+      {
+        "person": "P2",
+        "resource": "D2",
+        "matchKind": "direct",
+        "pathEdges": []
+      },
+      {
+        "person": "P2",
+        "resource": "D3",
+        "matchKind": "direct",
+        "pathEdges": []
+      },
+      {
+        "person": "P3",
+        "resource": "D3",
+        "matchKind": "direct",
+        "pathEdges": []
+      }
+    ],
+    "finalAuthorization": "NOT_IMPLEMENTED_SCOPE_UNRESOLVED"
+  }
+}

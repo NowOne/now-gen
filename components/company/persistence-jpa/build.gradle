@@ -1,0 +1,13 @@
+dependencies {
+    implementation "io.github.openfeign.querydsl:querydsl-sql-spring:${queryDslOpenfeignVersion}"
+    implementation "org.springframework.data:spring-data-jpa:${springDataJpaVersion}"
+    implementation "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+    implementation "org.modelmapper:modelmapper:${modelmapperVersion}"
+    implementation "jakarta.validation:jakarta.validation-api:${jakartaValidationApiVersion}"
+
+    api project(":now-cm-data-jpa")
+
+    api project(":now-corp-api")
+
+    implementation project(":now-corp-persistence-jpa-entity")
+}

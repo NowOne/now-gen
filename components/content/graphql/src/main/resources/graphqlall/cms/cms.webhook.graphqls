@@ -1,0 +1,73 @@
+# ==========================================
+# 도메인: CmsWebhook
+# 설명: CmsWebhook
+# ==========================================
+
+type CmsWebhook{
+	oid: ID!
+    compOid: String
+    webhookName: String
+    webhookUrl: String
+    eventTypes: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+    retryCount: Int
+    timeoutMs: Int
+}
+
+input CmsWebhookInput{
+	oid: String
+    compOid: String
+    webhookName: String
+    webhookUrl: String
+    webhookSecret: String
+    eventTypes: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+    retryCount: Int
+    timeoutMs: Int
+}
+
+type CmsWebhookResult {
+    list: [CmsWebhook]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsWebhookQuery {
+    get(oid: String!): CmsWebhook
+    list(searchParam: SearchParam): [CmsWebhook]
+    listWithPage(searchParam: SearchParam): CmsWebhookResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CmsWebhookMutation {
+    disable(oid: String!): CmsWebhook
+    enable(oid: String!): CmsWebhook
+    add(input: CmsWebhookInput): CmsWebhook
+    edit(input: CmsWebhookInput): CmsWebhook
+    remove(oid: String!): CmsWebhook
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsWebhook: CmsWebhookQuery
+}
+
+extend type Mutation {
+    cmsWebhook: CmsWebhookMutation
+}

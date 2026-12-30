@@ -1,0 +1,46 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+
+package ${packageName}.persistence.jpa.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+${importJakartaIdClass}
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import org.hibernate.annotations.DynamicUpdate;
+${importClob}
+
+import ${basePackage}.cm.data.jpa.entity.AbstractTreeEntity;
+${importIdClass}
+
+${compositeIdClass}
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name="${tableName}")
+@DynamicUpdate
+public class ${entityName}Entity extends AbstractTreeEntity {
+    private static final long serialVersionUID = 1L;
+
+    ${attrList}
+    
+}

@@ -1,0 +1,65 @@
+# ==========================================
+# 도메인: ShareIpFilter
+# 설명: ShareIpFilter
+# ==========================================
+
+type ShareIpFilter{
+    oid: ID!
+    compOid:String
+    entityOid: String
+    entityType: String
+    ipTitle: String
+    ipValue: String
+    ipType: String
+    accessType: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input ShareIpFilterInput{
+    oid: String
+    compOid:String
+    entityOid: String
+    entityType: String
+    ipTitle: String
+    ipValue: String
+    ipType: String
+    accessType: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type ShareIpFilterResult {
+    list: [ShareIpFilter]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type ShareIpFilterQuery {
+    get(oid: String!): ShareIpFilter
+    list(searchParam: SearchParam): [ShareIpFilter]
+    listWithPage(searchParam: SearchParam): ShareIpFilterResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type ShareIpFilterMutation {
+    add(input: ShareIpFilterInput): ShareIpFilter
+    edit(input: ShareIpFilterInput): ShareIpFilter
+    remove(oid: String!): ShareIpFilter
+}
+
+extend type Query {
+    shareIpFilter: ShareIpFilterQuery
+}
+
+extend type Mutation {
+    shareIpFilter: ShareIpFilterMutation
+}

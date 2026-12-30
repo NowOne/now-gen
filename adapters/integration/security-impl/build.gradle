@@ -1,0 +1,12 @@
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    api project(":now-cm-passwd")
+    api project(":now-cm-crypto")
+    api project(":now-cm-service")
+    api project(':now-cm-webmvc')
+
+    api project(':common')
+    api project(':web-common')
+}

@@ -1,0 +1,149 @@
+// =============================================================================
+// now-ct 도메인 DBML 정의서 (현행화: 2026-10-20)
+//
+// 도메인 책임:
+//   - 회사별 클라이언트(Service Provider) 마스터 및 화이트리스트 URI/사용자 매핑 관리.
+//   - OAuth2 클라이언트 등록, redirect URI 화이트리스트, 접근 허용 사용자 매핑.
+//   - 클라이언트 보안 정책(check_uri/check_ip/check_user/2FA/eam)을 컴퍼니 단위로 관리.
+//
+// 관련 문서:
+//
+// 3개 엔티티 (코드/Entity/DTO 매핑):
+//   1. now_ct_client       ← CtClientEntity       (extends AbstractEntity, 클라이언트 마스터)
+//   2. now_ct_client_uri   ← CtClientUriEntity    (extends AbstractEntity, 허용 URI 화이트리스트)
+//   3. now_ct_client_user  ← CtClientUserEntity   (extends AbstractEntity, 접근 허용 사용자 매핑)
+//
+// 컨벤션:
+//   - 모든 row는 item_status (ENABLED|DISABLED|TRASHED|DELETED, now-cm 표준)로 관리.
+//   - 모든 시간 컬럼은 BIGINT epoch millis (`AbstractEditEntity` 상속).
+//   - 도메인 표준 컬럼(item_status/delete_user/delete_time)은 AbstractEntity,
+//     (insert_user/insert_time/update_user/update_time)은 AbstractEditEntity가 관리.
+//   - PK: oid VARCHAR(50) (OID 정책).
+//   - 부가 정책 컬럼(check_*/two_factor/eam_yn 등)은 VARCHAR(1) [default 'Y'] (Y/N).
+//
+// 외부 노출:
+//   - InterService: CtClientInterService (다른 도메인은 InterService를 통해서만 접근).
+//   - JPA Entity/Repository 직접 참조 금지.
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// 1. now_ct_client - 클라이언트 마스터
+// -----------------------------------------------------------------------------
+Table now_ct_client {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (cross-domain: now-corp)']
+    group_oid VARCHAR(50) [not null, note: '그룹 OID (cross-domain: now-hr)']
+    client_id VARCHAR(250) [not null, note: 'OAuth2 client_id']
+    client_secret VARCHAR(250) [not null, note: 'OAuth2 client_secret']
+    client_name VARCHAR(250) [not null, note: '클라이언트 표시 명']
+    client_app VARCHAR(250) [note: '연동 앱 식별자']
+    client_type VARCHAR(250) [note: '클라이언트 유형 (WEB/MOBILE/...)']
+    grant_types VARCHAR(250) [note: 'OAuth2 grant_types (공백 구분)']
+    check_uri_yn VARCHAR(1) [default: 'Y', not null, note: 'URI 화이트리스트 검증 여부 (Y/N)']
+    check_ip_yn VARCHAR(1) [default: 'Y', not null, note: 'IP 검증 여부 (Y/N)']
+    check_user_yn VARCHAR(1) [default: 'Y', not null, note: '사용자 매핑 검증 여부 (Y/N)']
+    two_factor_yn VARCHAR(1) [default: 'Y', not null, note: '2차 인증 강제 여부 (Y/N)']
+    client_valid_time BIGINT [default: 0, note: 'access token 유효시간 (초)']
+    max_login_count INT [default: 0, note: '최대 동시 로그인 수']
+    next_age INT [default: 0, note: '토큰 갱신 주기(초)']
+    max_age INT [default: 0, note: '세션 최대 유지 시간(초)']
+    start_time BIGINT [default: 0, note: '사용 시작 일시 (Epoch Milliseconds)']
+    end_time BIGINT [default: 0, note: '사용 종료 일시 (Epoch Milliseconds)']
+    sort_order BIGINT [default: 0, note: '정렬 순서']
+    eam_yn VARCHAR(1) [default: 'Y', note: 'EAM 연동 여부 (Y/N)']
+    http_link VARCHAR(250) [note: '클라이언트 홈페이지 URL']
+    custom_type VARCHAR(100) [note: '커스텀 분류']
+    first_str VARCHAR(250) [note: '확장 문자열 1']
+    second_str VARCHAR(250) [note: '확장 문자열 2']
+    third_str VARCHAR(100) [note: '확장 문자열 3']
+    fourth_str VARCHAR(100) [note: '확장 문자열 4']
+    fifth_str VARCHAR(50) [note: '확장 문자열 5']
+    sixth_str VARCHAR(50) [note: '확장 문자열 6']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+    
+    Indexes {
+		(client_id) [unique, name: 'uk_now_ct_client_client_id']	
+	}
+	
+    Note: 'Service Provider 클라이언트 마스터 정보'
+    
+    
+}
+
+// -----------------------------------------------------------------------------
+// 2. now_ct_client_uri - 클라이언트 허용 URI
+// -----------------------------------------------------------------------------
+Table now_ct_client_uri {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (cross-domain: now-corp)']
+    client_oid VARCHAR(50) [not null, note: '클라이언트 OID (now_ct_client 참조)']
+    uri_type VARCHAR(50) [not null, note: 'URI 유형 (REDIRECT, LOGOUT, WEBHOOK 등)']
+    client_uri VARCHAR(4000) [not null, note: '허용 URI (정확 일치)']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Note: '클라이언트 허용/화이트리스트 URI 설정 정보'
+}
+
+// -----------------------------------------------------------------------------
+// 3. now_ct_client_user - 클라이언트 허용 사용자
+// -----------------------------------------------------------------------------
+Table now_ct_client_user {
+    oid VARCHAR(50) [pk, note: '고유 식별자 (PK)']
+    comp_oid VARCHAR(50) [not null, note: '회사 OID (cross-domain: now-corp)']
+    client_oid VARCHAR(50) [not null, note: '클라이언트 OID (now_ct_client 참조)']
+    user_oid VARCHAR(50) [not null, note: '사용자 OID (cross-domain: now-hr)']
+
+    // AbstractEntity / AbstractEditEntity 상속 컬럼
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '폴더 상태: ENABLED, DISABLED, TRASHED, DELETED']
+    insert_user VARCHAR(50) [note: '입력자']
+    update_user VARCHAR(50) [note: '수정자']
+    delete_user VARCHAR(50) [note: '삭제자']
+    insert_time BIGINT [default: 0, note: '입력시간']
+    update_time BIGINT [default: 0, note: '수정시간']
+    delete_time BIGINT [default: 0, note: '삭제시간']
+
+    Note: '클라이언트별 접근 허용 사용자 매핑 (다대다 해소 테이블)'
+}
+
+
+// -----------------------------------------------------------------------------
+// 4. 외래 키 / 논리 연관 관계 정의 (Relationships)
+// -----------------------------------------------------------------------------
+
+// 클라이언트 → 허용 URI 매핑
+Ref: now_ct_client_uri.client_oid > now_ct_client.oid [update: no action, delete: no action]
+
+// 클라이언트 → 허용 사용자 매핑
+Ref: now_ct_client_user.client_oid > now_ct_client.oid [update: no action, delete: no action]
+
+
+// =============================================================================
+// 문서 이력 (Document History)
+// =============================================================================
+//
+// | 버전 | 일자       | 작성자 | 내용                                                              |
+// |------|------------|--------|-------------------------------------------------------------------|
+// | 1.0  | 2026-06-01 | admin  | 최초 작성                                                          |
+// | 1.1  | 2026-10-20 | AI     | 헤더 표준 형식 적용 (도메인 책임/관련 문서/엔티티 매핑/컨벤션/외부 노출) |
+// |      |            |        | AbstractEntity/AbstractEditEntity 상속 컬럼 명시 (item_status 등 6종) |
+// |      |            |        | 컬럼 note 보강 (PK/외부 참조 등)                                    |
+// | 1.2  | 2026-11-12 | AI     | #112 예외 도메인: comp_oid 컬럼 유지(회사 OID). 테넌트는 스키마로 구분    |
+//
+// =============================================================================

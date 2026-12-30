@@ -1,0 +1,4 @@
+gradle.projectsEvaluated {
+    def admin = rootProject.project(':now-mvc-server:now-admin-mvc-server')
+    admin.sourceSets.test.java.srcDir(rootProject.file('aiworks/working/2026_12/task_m6_329'))
+}

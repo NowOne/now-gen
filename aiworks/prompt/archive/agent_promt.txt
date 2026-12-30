@@ -1,0 +1,33 @@
+[패턴 A: 모듈 경계 점검(분석만)]
+module_rules.md 기준으로
+1) 모듈 책임 요약
+2) 의존성 위반 후보(특히 common이 service 참조) 찾기
+3) 순환 의존 후보 찾기
+를 리스트로 만들어줘. 변경은 하지 마.
+
+[모듈 1개만 리팩토링(가장 성공률 높음)]
+auth-service 모듈만 대상으로 리팩토링하자.
+목표: internal 패키지에서 외부로 노출되는 클래스(DTO/Interface)만 api 패키지로 이동.
+다른 모듈 수정은 금지(필요하면 이유를 설명하고 멈춰).
+변경 후 :auth-service:test 와 전체 build를 통과시켜.
+
+
+[의존성 위반 끊기(경계 강화)]
+:common 이 :auth-service 를 참조하는 부분이 있다면 제거해.
+대안은
+1) 공통 API 인터페이스를 별도 모듈(:contracts)로 분리하거나
+2) 이벤트/콜백 인터페이스로 의존성 역전
+중 하나로 제안하고, PR 1개 범위로 최소 변경만 해.
+테스트는 :common:test, :auth-service:test, build_all.
+
+[“정말 모듈 인식”을 강화하는 보너스 (강추)]
+(선택) contracts 모듈 만들기 — 경계/의존성 지옥 줄이는 왕도
+platform/
+  contracts/          # 모듈 간 공유되는 인터페이스/DTO만
+  common/             # 순수 유틸/공통
+  auth-service/
+  user-service/
+
+규칙:
+서비스끼리 직접 참조 금지
+공유는 contracts를 통해서만

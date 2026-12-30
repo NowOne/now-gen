@@ -1,0 +1,7 @@
+dependencies {
+    implementation "org.springframework.data:spring-data-jpa:${springDataJpaVersion}"
+    implementation "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+    implementation "jakarta.validation:jakarta.validation-api:${jakartaValidationApiVersion}"
+
+    implementation project(":now-cm-data-jpa")
+}

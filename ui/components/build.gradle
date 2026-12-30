@@ -1,0 +1,50 @@
+apply plugin: 'eclipse'
+
+def webjarVersion = "2.0.0"
+def webjarPath = "META-INF/resources/webjars/nowjs/${webjarVersion}"
+def jsBaseDir = "src/main/resources/${webjarPath}"
+def generatedResources = layout.buildDirectory.dir('generated/resources/nowjs')
+def legacyDist = file("${jsBaseDir}/dist").toPath()
+def retiredUi25dResources = [
+    'templates/ui25d/**',
+    'templates/fragments/ui25dlayout.html',
+    "${webjarPath}/base/ui25d/**".toString()
+]
+
+sourceSets.main.resources {
+    srcDir generatedResources
+    exclude retiredUi25dResources
+    exclude "${webjarPath}/dist/js/**"
+    // 이전 빌드가 소스 트리에 남긴 번들은 복사 대상에서 제외한다.
+    exclude { element -> element.file.toPath().startsWith(legacyDist) }
+}
+
+eclipse {
+    synchronizationTasks 'minifyJS'
+    classpath.file.whenMerged { classpath ->
+        classpath.entries.findAll { it.kind == 'src' && it.path == 'src/main/resources' }.each {
+            it.excludes += ["${webjarPath}/dist/**"]
+        }
+    }
+}
+
+tasks.register('minifyJS') {
+    group = 'build'
+    description = 'now-js WebJar 번들 생성'
+}
+
+processResources.dependsOn minifyJS
+
+// 증분 빌드 출력에 제거된 리소스가 남아 있어도 배포하지 않는다.
+tasks.named('jar') {
+    exclude retiredUi25dResources
+}
+
+// sourcesJar 가 resources 디렉터리(압축 결과물 포함)를 입력으로 사용하므로
+// minify 작업이 먼저 수행되도록 명시적 의존성을 선언한다. (Gradle 9 검증 오류 방지)
+tasks.named('sourcesJar') {
+    dependsOn minifyJS
+    exclude retiredUi25dResources
+}
+
+apply from: 'nowjs-vite.gradle'

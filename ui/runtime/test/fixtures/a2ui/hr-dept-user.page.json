@@ -1,0 +1,57 @@
+{
+  "title": "부서별 소속 현황",
+  "layout": {
+    "layout": "A2TreeGridLayout",
+    "primary": "SimpleTree_HrGroup",
+    "grid": "Grid_HrGroupUser",
+    "dialogs": [
+      "SelectGrid_HrUser",
+      "ViewModal_HrUser"
+    ]
+  },
+  "widgets": [
+    {
+      "id": "SimpleTree_HrGroup",
+      "component": "A2TreeUI",
+      "kind": "SimpleTree",
+      "entity": "HrGroup"
+    },
+    {
+      "binding": {
+        "filter": {
+          "oid": "groupOid"
+        },
+        "edit": {
+          "oid": "groupOid"
+        },
+        "subTitle": "groupName",
+        "source": "SimpleTree_HrGroup",
+        "event": "select"
+      },
+      "id": "Grid_HrGroupUser",
+      "component": "A2GridUI",
+      "kind": "Grid",
+      "entity": "HrGroupUser",
+      "pageSize": 20
+    },
+    {
+      "id": "SelectGrid_HrUser",
+      "component": "A2ModalUI",
+      "kind": "SelectGrid",
+      "entity": "HrUser"
+    },
+    {
+      "id": "ViewModal_HrUser",
+      "component": "A2ModalUI",
+      "kind": "ViewModal",
+      "entity": "HrUser"
+    }
+  ],
+  "body": {
+    "component": "Column",
+    "children": [
+      "Grid_HrGroupUser",
+      "SimpleTree_HrGroup"
+    ]
+  }
+}

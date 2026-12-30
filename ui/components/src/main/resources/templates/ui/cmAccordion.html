@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Grid layout</title>
+   
+</head>
+<body>
+<div th:fragment="ui-content (entity, titleI18n)"> 
+<!-- start accordion-content -->   
+<div th:id="'accordion-'+${entity} +'-cont-wrap'" >
+    <div class="card shadow-none">
+        <div class="card-header p-3 d-flex align-items-center">
+            <!-- 왼쪽: 제목 -->
+            <h5 class="card-title" >
+                <i class="fa-solid fa-folder text-primary"></i>
+                <span th:attr="data-i18n=${titleI18n}" >제목</span>
+            </h5>
+
+            <!-- 오른쪽: 버튼들 -->
+            <div class="ms-auto">
+                <button class="btn btn-sm btn-primary me-1 open-all-btn">
+                    <i class="fa-solid fa-angles-down"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary close-all-btn">
+                    <i class="fa-solid fa-angles-up"></i>
+                </button>
+            </div>
+            
+        </div>
+        <div>
+            <form class="row g-3 item-filter-form">
+                                   
+            </form>
+        </div>
+        <div class="accordion  cmaccd-item-cont p-1" th:id="'accordion-'+${entity} +'-id'" >
+           
+        </div><!-- filter form end -->
+    </div>
+    <!-- View -->
+    <div class="modal fade item-view-cont-wrap"  tabindex="-1" role="dialog" data-bs-focus="false" >
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title ">
+                <i class="fa-solid fa-file-lines text-primary"></i>
+                <span class="item-view-title" data-i18n="common.formTitle.detail">상세 보기</span>
+            </h5>
+            <button type="button" class="btn-close item-view-btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+              <div class="row g-3 item-view-form">
+                   <!-- form input -->
+              </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary item-view-btn-close" data-bs-dismiss="modal" >
+                <i class="fa-solid fa-xmark"></i> <span  data-i18n="common.button.close">닫기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>   
+    <!-- form -->
+    <div class="modal fade item-input-cont-wrap" data-bs-backdrop="static" tabindex="-1" role="dialog"  data-bs-focus="false" >
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title ">
+                <i class="fa-solid fa-pen-to-square text-success"></i>
+                <span class="item-input-title-add" data-i18n="common.formTitle.add">등록</span>
+                <span class="item-input-title-edit" data-i18n="common.formTitle.edit">수정</span>
+            </h5>
+            <button type="button" class="btn-close item-input-btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <input type="hidden" value="" class="item-input-type" />
+          <div class="modal-body">
+              <form class="row g-3 item-input-form">
+                   <!-- form input -->
+              </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary item-input-btn-close" data-bs-dismiss="modal" >
+                <i class="fa-solid fa-xmark"></i> <span  data-i18n="common.button.close">닫기</span>
+            </button>
+            <button type="button" class="btn btn-primary item-input-btn-ok prevent-repeated-clicks" >
+                <i class="fa-solid fa-check"></i> <span  data-i18n="common.button.ok">확인</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--  template -->
+    <textarea class="cmaccd-item-tpl d-none" >
+        <div class="accordion-item" >
+            <h2 class="accordion-header">
+                <button class="accordion-button {{collapsed}}" type="button" data-bs-toggle="collapse"
+                               data-bs-target="#{{id}}" aria-expanded="true" aria-controls="{{id}}">
+                     {{headTitle}}
+                </button>
+            </h2>
+            <div id="{{id}}" class="accordion-collapse collapse {{show}}" {{{dataBsParent}}}>
+                <div class="accordion-body">
+                    {{{itemList}}}
+                </div>
+            </div>
+        </div>
+    </textarea>
+    <!-- /.card --> 
+</div>
+<!-- end list-content -->     
+</div>    
+</body>
+
+</html>
+
+

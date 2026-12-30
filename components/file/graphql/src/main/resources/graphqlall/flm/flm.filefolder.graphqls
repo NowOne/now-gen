@@ -1,0 +1,78 @@
+# ==========================================
+# 도메인: FlmFileFolder
+# 설명: FlmFileFolder
+# ==========================================
+
+type FlmFileFolder{
+	oid: ID!
+    compOid: String
+    parentOid: String
+    folderName: String
+    folderType: String
+    ownerOid: String
+    fullPath: String
+    sortOrder: Long
+    nodeDepth: String
+    folderNote: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deletedUser: String
+    deletedTime: Long
+}
+
+input FlmFileFolderInput{
+	oid: String
+    compOid: String
+    parentOid: String
+    folderName: String
+    folderType: String
+    ownerOid: String
+    fullPath: String
+    sortOrder: Long
+    nodeDepth: String
+    folderNote: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deletedUser: String
+    deletedTime: Long
+}
+
+type FlmFileFolderResult {
+    list: [FlmFileFolder]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type FlmFileFolderQuery {
+    get(oid: String!): FlmFileFolder
+    list(searchParam: SearchParam): [FlmFileFolder]
+    listWithPage(searchParam: SearchParam): FlmFileFolderResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type FlmFileFolderMutation {
+    add(input: FlmFileFolderInput): FlmFileFolder
+    edit(input: FlmFileFolderInput): FlmFileFolder
+    remove(oid: String!): FlmFileFolder
+    changeParentOrder(oid: String!, parentOid:String!, preOid:String): FlmFileFolder
+    changeUseYn(oid: String!, useYn:String!): FlmFileFolder
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    flmFileFolder: FlmFileFolderQuery
+}
+
+extend type Mutation {
+    flmFileFolder: FlmFileFolderMutation
+}

@@ -1,0 +1,14 @@
+dependencies {
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-webmvc:${springVersion}"
+
+    compileOnly "jakarta.servlet:jakarta.servlet-api:${jakartaServletVersion}"
+    testImplementation "jakarta.servlet:jakarta.servlet-api:${jakartaServletVersion}"
+    testImplementation "org.springframework:spring-test:${springVersion}"
+    testImplementation project(':now-cm-crypto-bc')
+    testRuntimeOnly 'ch.qos.logback:logback-classic'
+
+    api project(':now-cm-service')
+    api project(':now-cm-web')
+    api project(':now-cm-http-service')
+}

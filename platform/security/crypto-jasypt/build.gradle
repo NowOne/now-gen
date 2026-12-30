@@ -1,0 +1,10 @@
+dependencies {
+    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+    api "org.jasypt:jasypt:${jasyptVersion}"
+
+    api project(':now-cm-cmm')
+    api project(':now-cm-crypto')
+
+    testImplementation project(':now-cm-crypto-bc')
+    testImplementation "org.bouncycastle:bcprov-jdk18on:${bouncycastleVersion}"
+}

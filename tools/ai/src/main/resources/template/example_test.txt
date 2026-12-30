@@ -1,0 +1,18 @@
+package ${packageName};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import ${packageName}.cmm.dto.${entityName};
+import org.junit.jupiter.api.Test;
+
+public class ${entityName}ExampleTest {
+    /** 신규 DTO를 추가하는 이벤트가 원본과 대상 유형을 유지하는지 확인한다. */
+    @Test
+    public void createsAddEvent() {
+        ${entityName}.DTO record = ${entityName}.DTO.builder().build();
+        ${entityName}.Event event = new ${entityName}.Event(${entityName}.Event.ADD, record);
+        assertSame(record, event.getDto());
+        assertEquals("${entityName}", event.getTargetType());
+    }
+}

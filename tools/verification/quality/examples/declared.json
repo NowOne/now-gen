@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "run_id": "example-declared",
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tree": "clean",
+  "started_at": "2026-12-15T10:00:00+09:00",
+  "finished_at": "2026-12-15T10:01:00+09:00",
+  "environment": {
+    "os": "linux",
+    "jdk": "25",
+    "gradle": "9.1.0"
+  },
+  "kind": "example",
+  "declared": 57,
+  "required": {
+    "access": ":now-am-application",
+    "wiring": ":now-admin-mvc-server"
+  },
+  "checks": []
+}

@@ -1,0 +1,28 @@
+pluginManagement {
+	repositories {
+		maven { url 'https://repo.spring.io/milestone' }
+		maven { url 'https://repo.spring.io/snapshot' }
+		gradlePluginPortal()
+	}
+}
+
+
+rootProject.name = 'now-gen'
+
+include ':now-platform'
+project(':now-platform').projectDir = file('gradle/platform')
+
+// Gradle·Maven 식별자는 소스의 배치와 분리한다. 중간 디렉터리는 빌드 모듈이 아니다.
+def paths = new groovy.json.JsonSlurper().parse(file('gradle/modules.json'))
+if (paths.values().toSet().size() != paths.size()) throw new GradleException('중복된 모듈 경로')
+paths.each { id, directory ->
+    if (!(id ==~ /[a-z][a-z0-9-]*/) || !(directory ==~ /[a-z0-9-]+(\/[a-z0-9-]+)+/) ||
+            !file("${directory}/build.gradle").isFile()) {
+        throw new GradleException("잘못된 모듈 등록: ${id} → ${directory}")
+    }
+    include(":${id}")
+    project(":${id}").projectDir = file(directory)
+}
+gradle.beforeProject { target ->
+    if (target == target.rootProject) target.ext.modulePaths = paths.asImmutable()
+}

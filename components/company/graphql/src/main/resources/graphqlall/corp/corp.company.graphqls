@@ -1,0 +1,73 @@
+# ==========================================
+# 도메인: CorpCompany
+# 설명: CorpCompany
+# ==========================================
+type CorpCompany{
+    oid: ID!
+    compName: String
+    compId: String
+    groupOid: String
+    userCount: Long
+    compNote: String
+    subscribeTime: Long
+    unsubscribeTime: Long
+    subscribeYn: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input CorpCompanyInput{
+    oid: String
+    compName: String
+    compId: String
+    groupOid: String
+    userCount: Long
+    compNote: String
+    subscribeTime: Long
+    unsubscribeTime: Long
+    subscribeYn: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type CorpCompanyResult {
+    list: [CorpCompany]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type CorpCompanyQuery {
+    get(oid: String!): CorpCompany
+    list(searchParam: SearchParam): [CorpCompany]
+    listWithPage(searchParam: SearchParam): CorpCompanyResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type CorpCompanyMutation {
+    add(input: CorpCompanyInput): CorpCompany
+    edit(input: CorpCompanyInput): CorpCompany
+    remove(oid: String!): CorpCompany
+}
+
+extend type Query {
+    corpCompany: CorpCompanyQuery
+}
+
+extend type Mutation {
+    corpCompany: CorpCompanyMutation
+}

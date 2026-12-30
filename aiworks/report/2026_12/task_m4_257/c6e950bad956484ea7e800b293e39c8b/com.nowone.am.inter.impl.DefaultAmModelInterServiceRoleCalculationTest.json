@@ -1,0 +1,55 @@
+{
+  "commit": "2a296382dc8439a343103883ec3c71e0d98c4196",
+  "tree": "clean",
+  "run_id": "c6e950bad956484ea7e800b293e39c8b",
+  "counts": {
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 10
+  },
+  "cases": [
+    {
+      "name": "캐시 히트 시 서비스를 호출하지 않고 캐시된 결과를 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "서비스가 null을 반환하면 null을 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "만료된 역할은 SQL 조건에 의해 제외되며 서비스는 null/빈 목록을 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "그룹 소속 사용자가 그룹 역할을 상속받는다",
+      "status": "passed"
+    },
+    {
+      "name": "비활성 역할은 산정에서 제외된다",
+      "status": "passed"
+    },
+    {
+      "name": "캐시 미스 시 서비스를 호출하고 결과를 캐시에 저장한다",
+      "status": "passed"
+    },
+    {
+      "name": "시작 전 역할은 SQL 조건에 의해 제외되며 서비스는 null/빈 목록을 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "사용자 직접 역할이 산정된다",
+      "status": "passed"
+    },
+    {
+      "name": "무기한 역할은 SQL 조건에 의해 포함되며 서비스는 해당 역할을 반환한다",
+      "status": "passed"
+    },
+    {
+      "name": "역할이 없는 사용자는 빈 목록을 반환한다",
+      "status": "passed"
+    }
+  ],
+  "sha256": "67176e9e6a956ea153d37b7a8f8462e02a9750af80febb58badba1b74dd6fc83"
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <!-- 
+ 	<entry key="bean.hr.userpost.gql.service">userPostRsocketGqlService</entry>
+ 	 -->
+ 	 
+ 	 <entry key="bean.menu.node.service">resourceMenuNodeService</entry>
+</properties>

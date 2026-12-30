@@ -1,0 +1,19 @@
+{
+  "command": [
+    "./gradlew",
+    "--offline",
+    "--console=plain",
+    "--continue",
+    ":now-am:now-am-service-default:test",
+    "--rerun",
+    "--tests",
+    "com.nowone.am.service.event.*Test",
+    "--tests",
+    "com.nowone.am.service.impl.*Test",
+    "-x",
+    ":now-cm:now-cm-webui:minifyJS"
+  ],
+  "exit_code": 1,
+  "previous_count": 0,
+  "elapsed_ns": 9461389100
+}

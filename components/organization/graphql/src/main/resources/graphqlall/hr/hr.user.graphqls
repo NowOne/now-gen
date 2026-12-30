@@ -1,0 +1,140 @@
+# ==========================================
+# 도메인: HrUser
+# 설명: HrUser
+# ==========================================
+enum UserStatusType {
+    INIT
+    CHANGE_PW
+    ACTIVE
+    LEAVE
+    SLEEPER
+    REJECT
+    OUT
+}
+
+interface AbstractUser {
+    oid: ID!
+    userId: String!
+    userStatus: UserStatusType!
+    deptOid: String
+    division: String
+    userName: String!
+    familyName: String
+    middleName: String
+    givenName: String
+    userGender: String
+    birthDay: String
+    userEmail: String
+    handPhone: String
+    userPicture: String
+    itemStatus: String
+    insertTime: Long
+    updateTime: Long
+    userLocale: String
+    delUserId: String
+}
+
+type HrUser implements AbstractUser{
+    oid: ID!
+    compOid: String
+    userId: String!
+    userStatus: UserStatusType!
+    deptOid: String
+    division: String
+    userName: String!
+    familyName: String
+    middleName: String
+    givenName: String
+    userAlias: String
+    userGender: String
+    birthDay: String
+    userEmail: String
+    emailVfYn: String
+    handPhone: String
+    phoneVfYn: String
+    userPicture: String
+    personalEmail: String
+    homePhone: String
+    positionOid: String
+    positionName: String
+    gradeOid: String
+    gradeName: String
+    dutyOid: String
+    dutyName: String
+    userNote: String
+    itemStatus: String
+    insertTime: Long
+    insertUser: String
+    updateTime: Long
+    updateUser: String
+    userLocale: String
+    delUserId: String
+    syncYn: String
+    syncSource: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    metaList(itemStatus: String): [HrUserMeta]
+    deptList(itemStatus: String): [HrGroupUser]
+}
+
+input HrUserInput {
+    oid: String
+    compOid: String
+    userId: String!
+    userStatus: UserStatusType!
+    userName: String!
+    familyName: String
+    givenName: String
+    middleName: String
+    userAlias: String
+    userGender: String
+    birthDay: String
+    userEmail: String
+    handPhone: String
+    personalEmail: String
+    homePhone: String
+    positionOid: String
+    gradeOid: String
+    dutyOid: String
+    userNote: String
+    userPicture: String
+    twoFactor: String
+    itemStatus: String
+    division: String
+    userLocale: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+}
+
+type HrUserResult {
+    list: [HrUser]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type HrUserQuery {
+    get(oid: String!): HrUser,
+    getWithOrigin(oid: String!, isOrigin: Boolean!): HrUser
+    list(searchParam: SearchParam): [HrUser]
+    listWithPage(searchParam: SearchParam): HrUserResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+    getByUserId(userId: String!, isOrigin: Boolean): HrUser
+}
+
+type HrUserMutation {
+    add(input: HrUserInput): HrUser
+    edit(input: HrUserInput): HrUser
+    remove(oid: String!): HrUser
+}
+
+extend type Query {
+    hrUser: HrUserQuery
+}
+
+extend type Mutation {
+    hrUser: HrUserMutation
+}

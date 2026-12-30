@@ -1,0 +1,100 @@
+# ==========================================
+# 도메인: LoginInUser
+# 설명: LoginInUser
+# ==========================================
+type LoginInUser{
+    oid: ID!
+    compOid: String
+    userOid: String
+    clientOid: String
+    loginIp: String
+    authMethod: String
+    loginDevice: String
+    onceId: String
+    sessionId: String
+    deviceId: String
+    bwsEncValue: String
+    loginParam: String
+    expiredYn: String
+    expiredTime: Long
+    expiredCause: String
+    startTime: Long
+    nextAge: Int
+    nextExpiredTime: Long
+    maxExpiredTime: Long
+    lastConnTime: Long
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    fourthStr: String
+    fifthStr: String
+    customInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input LoginInUserInput{
+    oid: String
+    compOid: String
+    userOid: String
+    clientOid: String
+    loginIp: String
+    authMethod: String
+    loginDevice: String
+    onceId: String
+    sessionId: String
+    deviceId: String
+    loginParam: String
+    expiredYn: String
+    expiredTime: Long
+    expiredCause: String
+    startTime: Long
+    nextAge: Int
+    nextExpiredTime: Long
+    maxExpiredTime: Long
+    lastConnTime: Long
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    fourthStr: String
+    fifthStr: String
+    customInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type LoginInUserResult {
+    list: [LoginInUser]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type LoginInUserQuery {
+    get(oid: String!): LoginInUser
+    list(searchParam: SearchParam): [LoginInUser]
+    listWithPage(searchParam: SearchParam): LoginInUserResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type LoginInUserMutation {
+    add(input: LoginInUserInput): LoginInUser
+    edit(input: LoginInUserInput): LoginInUser
+    remove(oid: String!): LoginInUser
+}
+
+extend type Query {
+    loginInUser: LoginInUserQuery
+}
+
+extend type Mutation {
+    loginInUser: LoginInUserMutation
+}

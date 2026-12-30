@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <!-- mariadb application.yml 의 bandisnc.dbname 설정 -->
+	<!-- 
+	<entry key="sso.login.statistics.query">
+        <![CDATA[
+        
+        ]]>
+    </entry>
+    -->
+<entry key="query.solid.cache.upsert"><![CDATA[
+INSERT INTO [solid_cache_name] (
+    cache_id, key_hash, cache_key, cache_group, cache_value, byte_size, insert_time, expires_at
+) VALUES (
+    :cacheId, :keyHash, :cacheKey, :cacheGroup, :cacheValue, :byteSize, :insertTime, :expiresAt
+)
+ON DUPLICATE KEY UPDATE
+    cache_value = VALUES(cache_value),
+    byte_size   = VALUES(byte_size),
+    expires_at  = VALUES(expires_at),
+    cache_group = VALUES(cache_group)
+]]></entry>
+
+</properties>    

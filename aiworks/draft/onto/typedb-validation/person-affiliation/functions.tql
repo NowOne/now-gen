@@ -1,0 +1,420 @@
+# 실행 스키마 SSOT에 맞춘 논리 함수. TypeDB CE 3.15.0에서 컴파일·실행 검증한다.
+# 규칙 1: 반환할 값은 has로 얻은 속성값을 let으로 값으로 변환한다.
+# 규칙 2: isa로 묶이는 변수 이름은 함수마다 다르게 쓴다.
+# 규칙 3: 그룹 계층의 parent/child 역할은 두 관계에 중복되므로 links 대신 객체 비교를 쓴다.
+# UTC datetime의 [start-time,end-time) 구간을 사용하고 provenance는 별도 조회로 확인한다.
+# 최종 ALLOW/management/audit 함수는 두지 않고 후보만 계산한다.
+define
+
+fun live-principals($t: datetime) -> { principal }:
+match
+    $lp_x isa principal, has active true, has start-time $lp_start;
+    $lp_start <= $t;
+    { not { $lp_x has end-time $lp_absent_end; }; }
+    or { $lp_x has end-time $lp_end; $t < $lp_end; };
+return { $lp_x };
+
+fun live-relations($t: datetime) -> { base-relation }:
+match
+    $lr_x isa base-relation, has active true, has start-time $lr_start;
+    $lr_start <= $t;
+    { not { $lr_x has end-time $lr_absent_end; }; }
+    or { $lr_x has end-time $lr_end; $t < $lr_end; };
+return { $lr_x };
+
+fun live-resources($t: datetime) -> { resource }:
+match
+    $lres_x isa resource, has active true, has start-time $lres_start;
+    $lres_start <= $t;
+    { not { $lres_x has end-time $lres_absent_end; }; }
+    or { $lres_x has end-time $lres_end; $t < $lres_end; };
+return { $lres_x };
+
+# employment는 employer 역할을 특수화했으므로 조직 쪽 역할은 organization과 employer를 모두 확인한다.
+fun active-affiliations($person: string, $t: datetime) -> { string, string }:
+match
+    $aa_p isa person, has oid == $person,
+        has active true, has start-time $aa_p_start;
+    $aa_p_start <= $t;
+    { not { $aa_p has end-time $aa_p_absent_end; }; }
+    or { $aa_p has end-time $aa_p_end; $t < $aa_p_end; };
+    $aa_a isa affiliation, links (person: $aa_p),
+        has oid $aa_aid_attribute, has active true, has start-time $aa_a_start;
+    $aa_a_start <= $t;
+    { not { $aa_a has end-time $aa_a_absent_end; }; }
+    or { $aa_a has end-time $aa_a_end; $t < $aa_a_end; };
+    let $aa_aid = $aa_aid_attribute;
+    { $aa_a links (organization: $aa_o); } or { $aa_a links (employer: $aa_o); };
+    $aa_o has oid $aa_org_attribute;
+    let $aa_org = $aa_org_attribute;
+return { $aa_aid, $aa_org };
+
+fun active-employments($person: string, $t: datetime) -> { string, string }:
+match
+    $ae_p isa person, has oid == $person,
+        has active true, has start-time $ae_p_start;
+    $ae_p_start <= $t;
+    { not { $ae_p has end-time $ae_p_absent_end; }; }
+    or { $ae_p has end-time $ae_p_end; $t < $ae_p_end; };
+    $ae_a isa employment, links (person: $ae_p),
+        has oid $ae_aid_attribute, has active true, has start-time $ae_a_start;
+    $ae_a_start <= $t;
+    { not { $ae_a has end-time $ae_a_absent_end; }; }
+    or { $ae_a has end-time $ae_a_end; $t < $ae_a_end; };
+    let $ae_aid = $ae_aid_attribute;
+    $ae_a links (employer: $ae_o);
+    $ae_o has oid $ae_org_attribute;
+    let $ae_org = $ae_org_attribute;
+return { $ae_aid, $ae_org };
+
+fun active-advisories($person: string, $t: datetime) -> { string, string }:
+match
+    $av_p isa person, has oid == $person,
+        has active true, has start-time $av_p_start;
+    $av_p_start <= $t;
+    { not { $av_p has end-time $av_p_absent_end; }; }
+    or { $av_p has end-time $av_p_end; $t < $av_p_end; };
+    $av_a isa advisory-engagement, links (person: $av_p),
+        has oid $av_aid_attribute, has active true, has start-time $av_a_start;
+    $av_a_start <= $t;
+    { not { $av_a has end-time $av_a_absent_end; }; }
+    or { $av_a has end-time $av_a_end; $t < $av_a_end; };
+    let $av_aid = $av_aid_attribute;
+    $av_a links (organization: $av_o);
+    $av_o has oid $av_org_attribute;
+    let $av_org = $av_org_attribute;
+return { $av_aid, $av_org };
+
+fun workforce-users($t: datetime) -> { string, string }:
+match
+    $wu_p isa person, has oid $wu_pid_attribute,
+        has active true, has start-time $wu_p_start;
+    $wu_p_start <= $t;
+    { not { $wu_p has end-time $wu_p_absent_end; }; }
+    or { $wu_p has end-time $wu_p_end; $t < $wu_p_end; };
+    let $wu_pid = $wu_pid_attribute;
+    $wu_a isa employment, links (person: $wu_p),
+        has oid $wu_aid_attribute, has active true, has start-time $wu_a_start;
+    $wu_a_start <= $t;
+    { not { $wu_a has end-time $wu_a_absent_end; }; }
+    or { $wu_a has end-time $wu_a_end; $t < $wu_a_end; };
+    let $wu_aid = $wu_aid_attribute;
+return { $wu_pid, $wu_aid };
+
+# affiliation 근거가 없거나 유효하지 않은 소속은 READ 근거로 쓰지 않는다.
+fun active-memberships($person: string, $t: datetime) -> { string, string, string, string }:
+match
+    $am_p isa person, has oid == $person,
+        has active true, has start-time $am_p_start;
+    $am_p_start <= $t;
+    { not { $am_p has end-time $am_p_absent_end; }; }
+    or { $am_p has end-time $am_p_end; $t < $am_p_end; };
+    $am_g isa group, has oid $am_gid_attribute, has group-kind $am_group_kind_attribute,
+        has active true, has start-time $am_g_start;
+    $am_g_start <= $t;
+    { not { $am_g has end-time $am_g_absent_end; }; }
+    or { $am_g has end-time $am_g_end; $t < $am_g_end; };
+    $am_m isa organization-membership, links (member: $am_p, organization: $am_g),
+        has oid $am_mid_attribute, has membership-kind $am_member_kind_attribute,
+        has active true, has start-time $am_start;
+    $am_start <= $t;
+    { not { $am_m has end-time $am_absent_end; }; }
+    or { $am_m has end-time $am_end; $t < $am_end; };
+    let $am_mid = $am_mid_attribute;
+    let $am_gid = $am_gid_attribute;
+    let $am_group_kind = $am_group_kind_attribute;
+    let $am_member_kind = $am_member_kind_attribute;
+    $am_m links (affiliation: $am_a);
+    $am_a isa affiliation, links (person: $am_p),
+        has active true, has start-time $am_a_start;
+    $am_a_start <= $t;
+    { not { $am_a has end-time $am_a_absent_end; }; }
+    or { $am_a has end-time $am_a_end; $t < $am_a_end; };
+return { $am_mid, $am_gid, $am_group_kind, $am_member_kind };
+
+# 직원 READ 근거는 고용 관계에 근거한 소속만 인정한다.
+fun active-employment-memberships($person: string, $t: datetime) -> { string, string, string, string }:
+match
+    $aem_p isa person, has oid == $person,
+        has active true, has start-time $aem_p_start;
+    $aem_p_start <= $t;
+    { not { $aem_p has end-time $aem_p_absent_end; }; }
+    or { $aem_p has end-time $aem_p_end; $t < $aem_p_end; };
+    $aem_g isa group, has oid $aem_gid_attribute, has group-kind $aem_group_kind_attribute,
+        has active true, has start-time $aem_g_start;
+    $aem_g_start <= $t;
+    { not { $aem_g has end-time $aem_g_absent_end; }; }
+    or { $aem_g has end-time $aem_g_end; $t < $aem_g_end; };
+    $aem_m isa organization-membership, links (member: $aem_p, organization: $aem_g),
+        has oid $aem_mid_attribute, has membership-kind $aem_member_kind_attribute,
+        has active true, has start-time $aem_start;
+    $aem_start <= $t;
+    { not { $aem_m has end-time $aem_absent_end; }; }
+    or { $aem_m has end-time $aem_end; $t < $aem_end; };
+    let $aem_mid = $aem_mid_attribute;
+    let $aem_gid = $aem_gid_attribute;
+    let $aem_group_kind = $aem_group_kind_attribute;
+    let $aem_member_kind = $aem_member_kind_attribute;
+    $aem_m links (affiliation: $aem_a);
+    $aem_a isa employment, links (person: $aem_p),
+        has active true, has start-time $aem_a_start;
+    $aem_a_start <= $t;
+    { not { $aem_a has end-time $aem_a_absent_end; }; }
+    or { $aem_a has end-time $aem_a_end; $t < $aem_a_end; };
+return { $aem_mid, $aem_gid, $aem_group_kind, $aem_member_kind };
+
+fun raw-organization-edges($t: datetime) -> { group, group, organization-hierarchy }:
+match
+    $roe_h isa organization-hierarchy, links (parent: $roe_p, child: $roe_c),
+        has active true, has start-time $roe_start;
+    $roe_p isa group;
+    $roe_c isa group;
+    $roe_start <= $t;
+    { not { $roe_h has end-time $roe_absent_end; }; }
+    or { $roe_h has end-time $roe_end; $t < $roe_end; };
+return { $roe_p, $roe_c, $roe_h };
+
+fun organization-edges($t: datetime) -> { group, group, organization-hierarchy }:
+match
+    let $oe_p, $oe_c, $oe_h in raw-organization-edges($t);
+    $oe_p has group-kind $oe_kind;
+    $oe_c has group-kind $oe_kind;
+return { $oe_p, $oe_c, $oe_h };
+
+# 혼합 종류 edge도 검사해야 하므로 무결성 도달성은 raw edge를 사용한다.
+# 순환이 있는 변형에서도 탐색이 끝나도록 깊이를 제한한다.
+fun organization-children($parent: group, $t: datetime) -> { group }:
+match
+    let $oc_p, $oc_c, $oc_h in raw-organization-edges($t);
+    $oc_p is $parent;
+return { $oc_c };
+
+fun organization-reachable($root: group, $t: datetime) -> { string }:
+match
+    {
+        let $or_l1 in organization-children($root, $t);
+        $or_l1 isa group, has oid $or_id_attribute;
+    }
+    or {
+        let $or_b2_l1 in organization-children($root, $t);
+        let $or_b2_l2 in organization-children($or_b2_l1, $t);
+        $or_b2_l2 isa group, has oid $or_id_attribute;
+    }
+    or {
+        let $or_b3_l1 in organization-children($root, $t);
+        let $or_b3_l2 in organization-children($or_b3_l1, $t);
+        let $or_b3_l3 in organization-children($or_b3_l2, $t);
+        $or_b3_l3 isa group, has oid $or_id_attribute;
+    };
+    let $or_id = $or_id_attribute;
+return { $or_id };
+
+fun active-group-edges($t: datetime) -> { group, group, organization-hierarchy }:
+match
+    let $age_p, $age_c, $age_h in organization-edges($t);
+    $age_p has active true, has start-time $age_p_start;
+    $age_c has active true, has start-time $age_c_start;
+    $age_p_start <= $t;
+    $age_c_start <= $t;
+    { not { $age_p has end-time $age_p_absent_end; }; }
+    or { $age_p has end-time $age_p_end; $t < $age_p_end; };
+    { not { $age_c has end-time $age_c_absent_end; }; }
+    or { $age_c has end-time $age_c_end; $t < $age_c_end; };
+return { $age_p, $age_c, $age_h };
+
+fun group-children($parent: group, $t: datetime) -> { group }:
+match
+    let $gc_p, $gc_c, $gc_h in active-group-edges($t);
+    $gc_p is $parent;
+return { $gc_c };
+
+
+
+fun active-descendants($root-id: string, $t: datetime) -> { string }:
+match
+    $ad_root isa group, has oid == $root-id;
+    let $ad_descendant in active-group-descendants($ad_root, $t);
+return { $ad_descendant };
+
+fun active-group-descendants($root: group, $t: datetime) -> { string }:
+match
+    {
+        let $agd_l1 in group-children($root, $t);
+        $agd_l1 isa group, has oid $agd_id_attribute;
+    }
+    or {
+        let $agd_b2_l1 in group-children($root, $t);
+        let $agd_b2_l2 in group-children($agd_b2_l1, $t);
+        $agd_b2_l2 isa group, has oid $agd_id_attribute;
+    }
+    or {
+        let $agd_b3_l1 in group-children($root, $t);
+        let $agd_b3_l2 in group-children($agd_b3_l1, $t);
+        let $agd_b3_l3 in group-children($agd_b3_l2, $t);
+        $agd_b3_l3 isa group, has oid $agd_id_attribute;
+    };
+    let $agd_id = $agd_id_attribute;
+return { $agd_id };
+
+fun read-policies($resource: string, $t: datetime) -> { string, string }:
+match
+    $rp_d isa document, has oid == $resource,
+        has active true, has start-time $rp_d_start;
+    $rp_d_start <= $t;
+    { not { $rp_d has end-time $rp_d_absent_end; }; }
+    or { $rp_d has end-time $rp_d_end; $t < $rp_d_end; };
+    $rp_pv isa access-policy, has action "READ", has oid $rp_pvid_attribute,
+        has active true, has start-time $rp_pv_start;
+    not { $rp_pv has access-effect $any; };
+    $rp_pv_start <= $t;
+    { not { $rp_pv has end-time $rp_pv_absent_end; }; }
+    or { $rp_pv has end-time $rp_pv_end; $t < $rp_pv_end; };
+    let $rp_pvid = $rp_pvid_attribute;
+    $rp_ap isa policy-application, links (policy: $rp_pv, resource: $rp_d),
+        has oid $rp_apid_attribute, has active true, has start-time $rp_ap_start;
+    $rp_ap_start <= $t;
+    { not { $rp_ap has end-time $rp_ap_absent_end; }; }
+    or { $rp_ap has end-time $rp_ap_end; $t < $rp_ap_end; };
+    let $rp_apid = $rp_apid_attribute;
+return { $rp_apid, $rp_pvid };
+
+# include-descendants는 선택 속성이므로 선언된 경우에만 별도 함수로 확인한다.
+fun read-policy-include-descendants($application: string, $t: datetime) -> { boolean }:
+match
+    $rpid_ap isa policy-application, has oid == $application,
+        has include-descendants $rpid_include_attribute,
+        has active true, has start-time $rpid_start;
+    $rpid_start <= $t;
+    { not { $rpid_ap has end-time $rpid_absent_end; }; }
+    or { $rpid_ap has end-time $rpid_end; $t < $rpid_end; };
+    let $rpid_include = $rpid_include_attribute;
+return { $rpid_include };
+
+fun resource-responsibilities($resource: string, $t: datetime) -> { string, string }:
+match
+    $rr_d isa document, has oid == $resource,
+        has active true, has start-time $rr_d_start;
+    $rr_d_start <= $t;
+    { not { $rr_d has end-time $rr_d_absent_end; }; }
+    or { $rr_d has end-time $rr_d_end; $t < $rr_d_end; };
+    $rr_r isa resource-responsibility, links (resource: $rr_d),
+        has oid $rr_rid_attribute, has active true, has start-time $rr_start;
+    $rr_start <= $t;
+    { not { $rr_r has end-time $rr_absent_end; }; }
+    or { $rr_r has end-time $rr_end; $t < $rr_end; };
+    let $rr_rid = $rr_rid_attribute;
+    $rr_r links (responsible: $rr_g);
+    $rr_g has oid $rr_gid_attribute;
+    let $rr_gid = $rr_gid_attribute;
+return { $rr_rid, $rr_gid };
+
+# 후보 경로만 계산한다. include-descendants가 선언된 적용 관계만 하위 그룹을 허용한다.
+fun read-candidates($person: string, $resource: string, $t: datetime) -> { string, string, string, string, string, string }:
+match
+    let $rc_mid, $rc_member_group, $rc_kind, $rc_member_kind
+        in active-employment-memberships($person, $t);
+    $rc_kind == "DEPT";
+    let $rc_apid, $rc_pvid in read-policies($resource, $t);
+    let $rc_rid, $rc_responsible in resource-responsibilities($resource, $t);
+    $rc_responsible_group isa group, has oid == $rc_responsible, has group-kind "DEPT";
+    { $rc_responsible == $rc_member_group; }
+    or {
+        $rc_application isa policy-application, has oid == $rc_apid,
+            has include-descendants true;
+        let $rc_reached in active-descendants($rc_responsible, $t);
+        $rc_reached == $rc_member_group;
+    };
+return { $rc_mid, $rc_member_group, $rc_rid, $rc_apid, $rc_pvid, $rc_responsible };
+
+# 금지 후보만 계산한다. 최종 범위 승인과 금지 우선 결합은 검증기 책임이다.
+# affiliation은 subject 역할을 하지 못하므로 업무관계 단정 금지는 표현하지 않는다.
+fun deny-candidates($person: string, $resource: string, $t: datetime) -> { string, string, string }:
+match
+    $dc_p isa person, has oid == $person,
+        has active true, has start-time $dc_p_start;
+    $dc_p_start <= $t;
+    { not { $dc_p has end-time $dc_p_absent_end; }; }
+    or { $dc_p has end-time $dc_p_end; $t < $dc_p_end; };
+    $dc_d isa document, has oid == $resource,
+        has active true, has start-time $dc_d_start;
+    $dc_d_start <= $t;
+    { not { $dc_d has end-time $dc_d_absent_end; }; }
+    or { $dc_d has end-time $dc_d_end; $t < $dc_d_end; };
+    $dc_pv isa access-policy, has action "READ", has access-effect "DENY",
+        has oid $dc_pvid_attribute, has active true, has start-time $dc_pv_start;
+    $dc_pv_start <= $t;
+    { not { $dc_pv has end-time $dc_pv_absent_end; }; }
+    or { $dc_pv has end-time $dc_pv_end; $t < $dc_pv_end; };
+    let $dc_pvid = $dc_pvid_attribute;
+    $dc_ap isa policy-application, links (policy: $dc_pv, resource: $dc_d),
+        has oid $dc_apid_attribute, has active true, has start-time $dc_ap_start;
+    $dc_ap_start <= $t;
+    { not { $dc_ap has end-time $dc_ap_absent_end; }; }
+    or { $dc_ap has end-time $dc_ap_end; $t < $dc_ap_end; };
+    let $dc_apid = $dc_apid_attribute;
+    $dc_assignment isa policy-assignment, links (policy: $dc_pv),
+        has oid $dc_assignment_id_attribute, has active true, has start-time $dc_as_start;
+    $dc_as_start <= $t;
+    { not { $dc_assignment has end-time $dc_as_absent_end; }; }
+    or { $dc_assignment has end-time $dc_as_end; $t < $dc_as_end; };
+    let $dc_assignment_id = $dc_assignment_id_attribute;
+    $dc_assignment links (subject: $dc_subject);
+    { $dc_subject isa person, has oid == $person; }
+    or {
+        $dc_subject isa group, has active true;
+        let $dc_mid, $dc_member_group, $dc_kind, $dc_member_kind
+            in active-memberships($person, $t);
+        { $dc_subject isa group, has oid == $dc_member_group; }
+        or {
+            $dc_assignment has include-descendants true;
+            let $dc_reached in active-group-descendants($dc_subject, $t);
+            $dc_reached == $dc_member_group;
+        };
+    };
+return { $dc_assignment_id, $dc_pvid, $dc_apid };
+
+fun resource-edges($t: datetime) -> { resource, resource, resource-hierarchy }:
+match
+    $re_h isa resource-hierarchy, links (parent: $re_p, child: $re_c),
+        has active true, has start-time $re_start;
+    $re_start <= $t;
+    { not { $re_h has end-time $re_absent_end; }; }
+    or { $re_h has end-time $re_end; $t < $re_end; };
+return { $re_p, $re_c, $re_h };
+
+fun resource-children($parent: resource, $t: datetime) -> { resource }:
+match
+    let $rch_p, $rch_c, $rch_h in resource-edges($t);
+    $rch_p is $parent;
+return { $rch_c };
+
+fun resource-descendants-of($root: resource, $t: datetime) -> { string }:
+match
+    let $rdo in resource-reachable($root, $t);
+return { $rdo };
+
+fun resource-descendants($root-id: string, $t: datetime) -> { string }:
+match
+    $rd_root isa resource, has oid == $root-id;
+    let $rd_descendant in resource-descendants-of($rd_root, $t);
+return { $rd_descendant };
+
+fun resource-reachable($root: resource, $t: datetime) -> { string }:
+match
+    {
+        let $rrc_l1 in resource-children($root, $t);
+        $rrc_l1 isa resource, has oid $rrc_id_attribute;
+    }
+    or {
+        let $rrc_b2_l1 in resource-children($root, $t);
+        let $rrc_b2_l2 in resource-children($rrc_b2_l1, $t);
+        $rrc_b2_l2 isa resource, has oid $rrc_id_attribute;
+    }
+    or {
+        let $rrc_b3_l1 in resource-children($root, $t);
+        let $rrc_b3_l2 in resource-children($rrc_b3_l1, $t);
+        let $rrc_b3_l3 in resource-children($rrc_b3_l2, $t);
+        $rrc_b3_l3 isa resource, has oid $rrc_id_attribute;
+    };
+    let $rrc_id = $rrc_id_attribute;
+return { $rrc_id };

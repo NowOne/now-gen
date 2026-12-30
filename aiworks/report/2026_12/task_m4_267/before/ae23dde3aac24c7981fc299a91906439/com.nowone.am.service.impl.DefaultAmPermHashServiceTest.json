@@ -1,0 +1,23 @@
+{
+  "commit": "363012860ede6279bae5b7a5ca9d884518375849",
+  "tree": "clean",
+  "run_id": "ae23dde3aac24c7981fc299a91906439",
+  "counts": {
+    "passed": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 2
+  },
+  "cases": [
+    {
+      "name": "save_shouldInvalidateMenuListCache_whenNewHashCreated()",
+      "status": "passed"
+    },
+    {
+      "name": "add_shouldPublishEvent()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "cc425a2b003b0e75c0b716766bb65b7a2c1a1767c2fc1bc870d2201781ef58ea"
+}

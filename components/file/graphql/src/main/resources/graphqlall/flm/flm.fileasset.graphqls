@@ -1,0 +1,92 @@
+# ==========================================
+# 도메인: FlmFileAsset
+# 설명: FlmFileAsset
+# ==========================================
+
+type FlmFileAsset{
+	oid: ID!
+    compOid: String
+    fileOid: String
+    fileItemOid: String
+    assetType: String
+    assetOption: String
+    assetStatus: String
+    pageNo: Int
+    storageType: String
+    storageBucket: String
+    storageKey: String
+    contentType: String
+    contentSize: Long
+    contentText: String
+    imageWidth: Int
+    imageHeight: Int
+    langCode: String
+    errorMsg: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deleteUser: String
+    deleteTime: Long
+}
+
+input FlmFileAssetInput{
+	oid: String
+    compOid: String
+    fileOid: String
+    fileItemOid: String
+    assetType: String
+    assetOption: String
+    assetStatus: String
+    pageNo: Int
+    storageType: String
+    storageBucket: String
+    storageKey: String
+    contentType: String
+    contentSize: Long
+    contentText: String
+    imageWidth: Int
+    imageHeight: Int
+    langCode: String
+    errorMsg: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deleteUser: String
+    deleteTime: Long
+}
+
+type FlmFileAssetResult {
+    list: [FlmFileAsset]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type FlmFileAssetQuery {
+    get(oid: String!): FlmFileAsset
+    list(searchParam: SearchParam): [FlmFileAsset]
+    listWithPage(searchParam: SearchParam): FlmFileAssetResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type FlmFileAssetMutation {
+    add(input: FlmFileAssetInput): FlmFileAsset
+    edit(input: FlmFileAssetInput): FlmFileAsset
+    remove(oid: String!): FlmFileAsset
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    flmFileAsset: FlmFileAssetQuery
+}
+
+extend type Mutation {
+    flmFileAsset: FlmFileAssetMutation
+}

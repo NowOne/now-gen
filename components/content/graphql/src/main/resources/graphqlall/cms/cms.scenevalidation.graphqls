@@ -1,0 +1,15 @@
+"""작성용 Scene JSON의 검증 오류. path는 GraphQL 실행 경로가 아닌 본문 경로다."""
+type CmsSceneValidationError {
+    path: String!
+    reason: String!
+    code: String!
+}
+
+"""관리자 편집기의 Scene 본문 사전 검증."""
+type CmsSceneValidationQuery {
+    validate(sceneJson: String!, runtime: Boolean!): [CmsSceneValidationError!]!
+}
+
+extend type Query {
+    cmsSceneValidation: CmsSceneValidationQuery
+}

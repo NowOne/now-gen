@@ -1,0 +1,127 @@
+# #117/m100 정식 Stage 1: 독립 가상 모델, TypeDB CE 3.13.6 대상.
+# 시각은 UTC로 정규화한 datetime만 사용한다(시간대 접미사 없음).
+# valid-until 미소유는 열린 종료이며 기간은 [valid-from, valid-until)다.
+# 키의 유일성은 소유하는 타입별이다. 원천·버전과 함께 S1 근거로 해석한다.
+# 함수·운영 인가·자연인 연결은 이 스키마에 포함하지 않는다.
+define
+attribute object-id, value string;
+attribute fact-id, value string;
+attribute source-system, value string;
+attribute source-version, value string;
+attribute active, value boolean;
+attribute valid-from, value datetime;
+attribute valid-until, value datetime;
+attribute membership-kind, value string;
+attribute action, value string;
+attribute include-descendants, value boolean;
+
+# 각 객체는 복수 관계에 참여할 수 있다. 계정의 유효 연결 모호성은 별도 평가한다.
+entity account,
+    owns object-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    plays account-link:account @card(0..);
+entity workforce-user,
+    owns object-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    plays account-link:user @card(0..),
+    plays organization-membership:user @card(0..),
+    plays read-denial:subject @card(0..),
+    plays document-management:manager @card(0..);
+entity organization,
+    owns object-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1),
+    plays organization-membership:organization @card(0..),
+    plays organization-hierarchy:parent @card(0..),
+    plays organization-hierarchy:child @card(0..),
+    plays document-responsibility:organization @card(0..);
+entity document,
+    owns object-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    plays document-responsibility:document @card(0..),
+    plays policy-application:document @card(0..),
+    plays read-denial:document @card(0..),
+    plays document-management:document @card(0..);
+entity policy-version,
+    owns object-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns action @card(1),
+    owns include-descendants @card(1),
+    plays policy-application:policy @card(0..);
+
+# 관계 하나는 각 끝점 정확히 하나를 갖는 사실이다. 복수 소속·책임은 별도 사실이다.
+relation account-link,
+    relates account @card(1),
+    relates user @card(1),
+    owns fact-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1);
+relation organization-membership,
+    relates user @card(1),
+    relates organization @card(1),
+    owns fact-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1),
+    owns membership-kind @card(1);
+relation organization-hierarchy,
+    relates parent @card(1),
+    relates child @card(1),
+    owns fact-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1);
+relation document-responsibility,
+    relates organization @card(1),
+    relates document @card(1),
+    owns fact-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1);
+relation policy-application,
+    relates policy @card(1),
+    relates document @card(1),
+    owns fact-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1);
+relation read-denial,
+    relates subject @card(1),
+    relates document @card(1),
+    owns fact-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1),
+    owns action @card(1);
+# 해당 문서의 사용자 READ 금지 등록·해제 범위만 표현한다.
+# READ/WRITE/DELETE, 관리자 지정·해제, 감사 열람 권한으로 확대하지 않는다.
+relation document-management,
+    relates manager @card(1),
+    relates document @card(1),
+    owns fact-id @key,
+    owns source-system @card(1),
+    owns source-version @card(1),
+    owns active @card(1),
+    owns valid-from @card(1),
+    owns valid-until @card(0..1);

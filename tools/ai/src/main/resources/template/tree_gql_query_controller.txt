@@ -1,0 +1,52 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+ 
+package ${packageName}.graphql.controller;
+
+import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.graphql.data.method.annotation.SchemaMapping;
+import org.springframework.stereotype.Controller;
+
+import ${basePackage}.cm.graphql.controller.AbstractBaseQueryGqlController;
+import ${basePackage}.cm.service.LoggedInfoService;
+import ${packageName}.cmm.dto.${entityName};
+import ${packageName}.graphql.service.${entityName}GqlService;
+
+@Controller("${varEntityName}QueryGqlController")
+@SchemaMapping(typeName = "${entityName}Query")
+public class ${entityName}QueryGqlController 
+        extends AbstractBaseQueryGqlController<${entityName}.DTO, ${idType}> {
+	
+	protected final ${entityName}GqlService ${varEntityName}GqlService;
+	
+	public ${entityName}QueryGqlController(
+	    ${entityName}GqlService ${varEntityName}GqlService,
+	    LoggedInfoService loggedInfoService
+	) {
+		super(${varEntityName}GqlService, loggedInfoService);
+		
+		this.${varEntityName}GqlService = ${varEntityName}GqlService;
+    }
+
+    @QueryMapping(name = "${varEntityName}")
+    public ${entityName}QueryGate gateQuery() {
+        return ${entityName}QueryGate.INSTANCE;
+    }
+    
+    public static final class ${entityName}QueryGate {
+
+        private static final ${entityName}QueryGate INSTANCE = new ${entityName}QueryGate();
+
+        private ${entityName}QueryGate() {}
+    }
+	
+	// 소스 생성후 추가된 메소드  =========================================================
+
+}

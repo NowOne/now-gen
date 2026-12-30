@@ -1,0 +1,5 @@
+dependencies {
+    runtimeOnly project(":now-cms-application")
+    runtimeOnly project(":now-cms-persistence-jpa")
+    runtimeOnly project(":now-cms-graphql")
+}

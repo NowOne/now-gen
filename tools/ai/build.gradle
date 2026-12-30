@@ -1,0 +1,49 @@
+dependencies {
+    api project(':now-cm-cmm')
+    api project(':now-cm-data')
+
+    // 임시 업무 코드의 컴파일에도 운영 업무 모듈을 넣지 않아 누락된 코드를 숨기지 않는다.
+    testImplementation "org.springframework.graphql:spring-graphql:${springGraphqlVersion}"
+    testImplementation "org.springframework:spring-context:${springVersion}"
+    testImplementation project(':now-cm-graphql-controller')
+    testRuntimeOnly project(':now-cm-event')
+    testRuntimeOnly project(':now-cm-data-jpa')
+    testRuntimeOnly "org.springframework.data:spring-data-jpa:${springDataJpaVersion}"
+    testRuntimeOnly "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+    testRuntimeOnly "org.projectlombok:lombok:${lombokVersion}"
+}
+
+// 표준 업무 코드와 디렉터리 이름의 대응을 생성기에서 중복 관리하지 않는다.
+tasks.named('processResources') {
+    from(rootProject.file('gradle/modules.json')) { into 'gradle' }
+}
+
+tasks.named('test') {
+    inputs.dir(rootProject.file('database/dbml'))
+    inputs.dir('project_template/component')
+    inputs.file(rootProject.file('ui/runtime/src/data/screens.json'))
+    doFirst { systemProperty 'fixture.classpath', classpath.asPath }
+}
+
+// 생성기 런타임과 테스트 런타임을 분리한다. build, check, test는 생성 태스크에 의존하지 않는다.
+def generationOptions = ['domain', 'table', 'dbmlFile', 'outputDir', 'artifacts', 'scope', 'withSources', 'generatorTest']
+def commands = [
+    previewProject: 'DBML 도메인의 프로젝트 파일과 충돌을 미리 확인한다.',
+    generateProject: 'DBML로 프로젝트를 만든다. -PwithSources=true로 소스를 포함한다.',
+    previewSources: 'DBML의 소스 출력 경로와 충돌을 미리 확인한다.',
+    generateSources: 'DBML에서 선택한 테이블 또는 도메인의 소스를 만든다.'
+]
+commands.each { command, help ->
+    tasks.register(command, JavaExec) {
+        group = 'code generation'
+        description = help
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'com.nowone.cm.gen.source.SourceGenMain'
+        workingDir = rootProject.projectDir
+        args command
+        generationOptions.each { key ->
+            def value = providers.gradleProperty(key)
+            if (value.present) args(key + '=' + value.get())
+        }
+    }
+}

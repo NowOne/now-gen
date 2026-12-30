@@ -1,0 +1,2311 @@
+[
+  {
+    "route": "tree",
+    "view": "admin/adminTreeTest",
+    "title": "트리",
+    "flow": "explore",
+    "operation": "listWithPageHrGroup",
+    "toggle": null,
+    "primary": "ExampleTree_HrGroup",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "ExampleTree_HrGroup",
+        "component": "A2TreeUI",
+        "kind": "ExampleTree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup",
+          "create": "addHrGroup",
+          "update": "editHrGroup",
+          "delete": "removeHrGroup"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "select-company",
+    "view": "admin/adminSelectCompany",
+    "title": "회사 선택",
+    "flow": "select-company",
+    "operation": "listWithPageCorpCompany",
+    "toggle": null,
+    "primary": "List_CorpCompany",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "List_CorpCompany",
+        "component": "A2ListUI",
+        "kind": "List",
+        "entity": "CorpCompany",
+        "operations": {
+          "get": "getCorpCompany",
+          "list": "listCorpCompany",
+          "listWithPage": "listWithPageCorpCompany"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "test1",
+    "view": "admin/test1",
+    "title": "관리자 메뉴",
+    "flow": "explore",
+    "operation": "listWithPageAmResource",
+    "toggle": null,
+    "primary": "Navigation_AmResource",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Navigation_AmResource",
+        "component": "A2ListUI",
+        "kind": "Navigation",
+        "entity": "AmResource",
+        "operations": {
+          "get": "getAmResource",
+          "list": "listAmResource",
+          "listWithPage": "listWithPageAmResource"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "index",
+    "view": "admin/adminIndex",
+    "title": "파일 업로드",
+    "flow": "explore",
+    "operation": "listWithPageFlmAttach",
+    "toggle": null,
+    "primary": "Dashboard_FlmAttach",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Dashboard_FlmAttach",
+        "component": "A2UploadUI",
+        "kind": "Dashboard",
+        "entity": "FlmAttach",
+        "operations": {
+          "get": "getFlmAttach",
+          "list": "listFlmAttach",
+          "listWithPage": "listWithPageFlmAttach"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "corp-company",
+    "view": "admin/adminCorpCompany",
+    "title": "회사",
+    "flow": "corp-company",
+    "operation": "listWithPageCorpGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_CorpGroup",
+    "dialogs": [
+      "SelectGrid_CorpCompany",
+      "SelectTree_CorpGroup"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_CorpGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "CorpGroup",
+        "operations": {
+          "get": "getCorpGroup",
+          "list": "listCorpGroup",
+          "listWithPage": "listWithPageCorpGroup",
+          "create": "addCorpGroup",
+          "update": "editCorpGroup",
+          "delete": "removeCorpGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "edit": {
+            "oid": "groupOid",
+            "groupName": "groupOid-title"
+          },
+          "source": "SimpleTree_CorpGroup",
+          "event": "select"
+        },
+        "id": "Grid_CorpCompany",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CorpCompany",
+        "operations": {
+          "get": "getCorpCompany",
+          "list": "listCorpCompany",
+          "listWithPage": "listWithPageCorpCompany",
+          "create": "addCorpCompany",
+          "update": "editCorpCompany",
+          "delete": "removeCorpCompany"
+        }
+      },
+      {
+        "id": "SelectGrid_CorpCompany",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "CorpCompany",
+        "operations": {
+          "get": "getCorpCompany",
+          "list": "listCorpCompany",
+          "listWithPage": "listWithPageCorpCompany"
+        }
+      },
+      {
+        "id": "SelectTree_CorpGroup",
+        "component": "A2ModalUI",
+        "kind": "SelectTree",
+        "entity": "CorpGroup",
+        "operations": {
+          "get": "getCorpGroup",
+          "list": "listCorpGroup",
+          "listWithPage": "listWithPageCorpGroup"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "corp-company-view",
+    "view": "admin/adminCorpCompanyView",
+    "title": "회사 정보",
+    "flow": "corp-company-view",
+    "operation": "getCorpCompany",
+    "toggle": null,
+    "primary": "View_CorpCompany",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "View_CorpCompany",
+        "component": "A2ViewUI",
+        "kind": "View",
+        "entity": "CorpCompany",
+        "operations": {
+          "get": "getCorpCompany",
+          "list": "listCorpCompany",
+          "listWithPage": "listWithPageCorpCompany",
+          "update": "editCorpCompany"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "corp-group",
+    "view": "admin/adminCorpGroup",
+    "title": "회사 그룹",
+    "flow": "group-tree",
+    "operation": "listWithPageCorpGroup",
+    "toggle": "branches",
+    "primary": "Tree_CorpGroup",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Tree_CorpGroup",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "CorpGroup",
+        "operations": {
+          "get": "getCorpGroup",
+          "list": "listCorpGroup",
+          "listWithPage": "listWithPageCorpGroup",
+          "create": "addCorpGroup",
+          "update": "editCorpGroup",
+          "delete": "removeCorpGroup"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "corp-schema",
+    "view": "admin/adminCorpSchema",
+    "title": "회사 스키마",
+    "flow": "corp-schema",
+    "operation": "listWithPageCorpSchema",
+    "toggle": "filters",
+    "primary": "Grid_CorpSchema",
+    "dialogs": [
+      "SelectGrid_CorpCompany"
+    ],
+    "widgets": [
+      {
+        "id": "Grid_CorpSchema",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CorpSchema",
+        "operations": {
+          "get": "getCorpSchema",
+          "list": "listCorpSchema",
+          "listWithPage": "listWithPageCorpSchema",
+          "create": "addCorpSchema",
+          "update": "editCorpSchema",
+          "delete": "removeCorpSchema"
+        }
+      },
+      {
+        "id": "SelectGrid_CorpCompany",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "CorpCompany",
+        "operations": {
+          "get": "getCorpCompany",
+          "list": "listCorpCompany",
+          "listWithPage": "listWithPageCorpCompany"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-config",
+    "view": "admin/adminShareConfig",
+    "title": "환경 설정",
+    "flow": "share-config",
+    "operation": "listWithPageShareGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_ShareGroup",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "SimpleTree_ShareGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "ShareGroup",
+        "operations": {
+          "get": "getShareGroup",
+          "list": "listShareGroup",
+          "listWithPage": "listWithPageShareGroup",
+          "create": "addShareGroup",
+          "update": "editShareGroup",
+          "delete": "removeShareGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "edit": {
+            "oid": "groupOid"
+          },
+          "source": "SimpleTree_ShareGroup",
+          "event": "select"
+        },
+        "id": "Grid_ShareConfig",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareConfig",
+        "operations": {
+          "get": "getShareConfig",
+          "list": "listShareConfig",
+          "listWithPage": "listWithPageShareConfig",
+          "create": "addShareConfig",
+          "update": "editShareConfig",
+          "delete": "removeShareConfig"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-serverkey",
+    "view": "admin/adminShareServerKey",
+    "title": "서버 키",
+    "flow": "share-serverkey",
+    "operation": "listWithPageShareServerKey",
+    "toggle": "filters",
+    "primary": "Grid_ShareServerKey",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ShareServerKey",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareServerKey",
+        "operations": {
+          "get": "getShareServerKey",
+          "list": "listShareServerKey",
+          "listWithPage": "listWithPageShareServerKey",
+          "create": "addShareServerKey"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-code",
+    "view": "admin/adminShareCode",
+    "title": "공통 코드",
+    "flow": "share-code",
+    "operation": "listWithPageShareCode",
+    "toggle": "filters",
+    "primary": "Grid_ShareCode",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ShareCode",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareCode",
+        "operations": {
+          "get": "getShareCode",
+          "list": "listShareCode",
+          "listWithPage": "listWithPageShareCode",
+          "create": "addShareCode",
+          "update": "editShareCode",
+          "delete": "removeShareCode"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-ipfilter",
+    "view": "admin/adminShareIpFilter",
+    "title": "IP 필터",
+    "flow": "standard",
+    "operation": "listWithPageShareIpFilter",
+    "toggle": "filters",
+    "primary": "Grid_ShareIpFilter",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ShareIpFilter",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareIpFilter",
+        "operations": {
+          "get": "getShareIpFilter",
+          "list": "listShareIpFilter",
+          "listWithPage": "listWithPageShareIpFilter",
+          "create": "addShareIpFilter",
+          "update": "editShareIpFilter",
+          "delete": "removeShareIpFilter"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-authcode",
+    "view": "admin/adminShareAuthCode",
+    "title": "인증 코드",
+    "flow": "standard",
+    "operation": "listWithPageShareAuthCode",
+    "toggle": "filters",
+    "primary": "Grid_ShareAuthCode",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ShareAuthCode",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareAuthCode",
+        "operations": {
+          "get": "getShareAuthCode",
+          "list": "listShareAuthCode",
+          "listWithPage": "listWithPageShareAuthCode",
+          "create": "addShareAuthCode",
+          "update": "editShareAuthCode",
+          "delete": "removeShareAuthCode"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-group",
+    "view": "admin/adminShareGroup",
+    "title": "공통 그룹",
+    "flow": "group-tree",
+    "operation": "listWithPageShareGroup",
+    "toggle": "branches",
+    "primary": "Tree_ShareGroup",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Tree_ShareGroup",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "ShareGroup",
+        "operations": {
+          "get": "getShareGroup",
+          "list": "listShareGroup",
+          "listWithPage": "listWithPageShareGroup",
+          "create": "addShareGroup",
+          "update": "editShareGroup",
+          "delete": "removeShareGroup"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-history",
+    "view": "admin/adminShareHistory",
+    "title": "변경 이력",
+    "flow": "share-history",
+    "operation": "listWithPageShareHistory",
+    "toggle": "filters",
+    "primary": "Grid_ShareHistory",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ShareHistory",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareHistory",
+        "operations": {
+          "get": "getShareHistory",
+          "list": "listShareHistory",
+          "listWithPage": "listWithPageShareHistory",
+          "create": "addShareHistory",
+          "update": "editShareHistory",
+          "delete": "removeShareHistory"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-solidcache",
+    "view": "admin/adminShareSolidCache",
+    "title": "고정 캐시",
+    "flow": "standard",
+    "operation": "listWithPageShareSolidCache",
+    "toggle": "filters",
+    "primary": "Grid_ShareSolidCache",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ShareSolidCache",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareSolidCache",
+        "operations": {
+          "get": "getShareSolidCache",
+          "list": "listShareSolidCache",
+          "listWithPage": "listWithPageShareSolidCache",
+          "create": "addShareSolidCache",
+          "update": "editShareSolidCache",
+          "delete": "removeShareSolidCache"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "share-dbcache",
+    "view": "admin/adminShareDbCache",
+    "title": "DB 캐시",
+    "flow": "standard",
+    "operation": "listWithPageShareDbCache",
+    "toggle": "filters",
+    "primary": "Grid_ShareDbCache",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ShareDbCache",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ShareDbCache",
+        "operations": {
+          "get": "getShareDbCache",
+          "list": "listShareDbCache",
+          "listWithPage": "listWithPageShareDbCache",
+          "create": "addShareDbCache",
+          "update": "editShareDbCache",
+          "delete": "removeShareDbCache"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "ct-client",
+    "view": "admin/adminCtClient",
+    "title": "클라이언트",
+    "flow": "standard",
+    "operation": "listWithPageCtClient",
+    "toggle": "filters",
+    "primary": "Grid_CtClient",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CtClient",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CtClient",
+        "operations": {
+          "get": "getCtClient",
+          "list": "listCtClient",
+          "listWithPage": "listWithPageCtClient",
+          "create": "addCtClient",
+          "update": "editCtClient",
+          "delete": "removeCtClient"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "hr-user",
+    "view": "admin/adminHrUser",
+    "title": "사용자",
+    "flow": "hr-user",
+    "operation": "listWithPageHrUser",
+    "toggle": "filters",
+    "primary": "Grid_HrUser",
+    "dialogs": [
+      "InputGrid_ShareIpFilter",
+      "SelectGrid_ShareCode",
+      "InputGrid_HrUserMeta"
+    ],
+    "widgets": [
+      {
+        "id": "Grid_HrUser",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser",
+          "create": "addHrUser",
+          "update": "editHrUser",
+          "delete": "removeHrUser"
+        }
+      },
+      {
+        "id": "InputGrid_ShareIpFilter",
+        "component": "A2ModalUI",
+        "kind": "InputGrid",
+        "entity": "ShareIpFilter",
+        "operations": {
+          "get": "getShareIpFilter",
+          "list": "listShareIpFilter",
+          "listWithPage": "listWithPageShareIpFilter"
+        }
+      },
+      {
+        "id": "SelectGrid_ShareCode",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "ShareCode",
+        "operations": {
+          "get": "getShareCode",
+          "list": "listShareCode",
+          "listWithPage": "listWithPageShareCode"
+        }
+      },
+      {
+        "id": "InputGrid_HrUserMeta",
+        "component": "A2ModalUI",
+        "kind": "InputGrid",
+        "entity": "HrUserMeta",
+        "operations": {
+          "get": "getHrUserMeta",
+          "list": "listHrUserMeta",
+          "listWithPage": "listWithPageHrUserMeta"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "hr-dept",
+    "view": "admin/adminHrDept",
+    "title": "부서",
+    "flow": "hr-dept",
+    "operation": "listWithPageHrGroup",
+    "toggle": "branches",
+    "primary": "Tree_HrGroup",
+    "dialogs": [
+      "InputGrid_HrGroupMeta"
+    ],
+    "widgets": [
+      {
+        "id": "Tree_HrGroup",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup",
+          "create": "addHrGroup",
+          "update": "editHrGroup",
+          "delete": "removeHrGroup"
+        }
+      },
+      {
+        "id": "InputGrid_HrGroupMeta",
+        "component": "A2ModalUI",
+        "kind": "InputGrid",
+        "entity": "HrGroupMeta",
+        "operations": {
+          "get": "getHrGroupMeta",
+          "list": "listHrGroupMeta",
+          "listWithPage": "listWithPageHrGroupMeta"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "hr-dept-user",
+    "view": "admin/adminHrDeptUser",
+    "title": "부서 사용자",
+    "flow": "membership",
+    "operation": "listWithPageHrGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_HrGroup",
+    "dialogs": [
+      "SelectGrid_HrUser",
+      "ViewModal_HrUser"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_HrGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup",
+          "create": "addHrGroup",
+          "update": "editHrGroup",
+          "delete": "removeHrGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "edit": {
+            "oid": "groupOid"
+          },
+          "subTitle": "groupName",
+          "source": "SimpleTree_HrGroup",
+          "event": "select"
+        },
+        "id": "Grid_HrGroupUser",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "HrGroupUser",
+        "operations": {
+          "get": "getHrGroupUser",
+          "list": "listHrGroupUser",
+          "listWithPage": "listWithPageHrGroupUser",
+          "create": "addHrGroupUser",
+          "update": "editHrGroupUser",
+          "delete": "removeHrGroupUser"
+        }
+      },
+      {
+        "id": "SelectGrid_HrUser",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      },
+      {
+        "id": "ViewModal_HrUser",
+        "component": "A2ModalUI",
+        "kind": "ViewModal",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "hr-vugroup",
+    "view": "admin/adminHrVugroup",
+    "title": "가상 그룹",
+    "flow": "group-tree",
+    "operation": "listWithPageHrGroup",
+    "toggle": "branches",
+    "primary": "Tree_HrGroup",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Tree_HrGroup",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup",
+          "create": "addHrGroup",
+          "update": "editHrGroup",
+          "delete": "removeHrGroup"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "hr-vugroup-user",
+    "view": "admin/adminHrVugroupUser",
+    "title": "가상 그룹 사용자",
+    "flow": "membership",
+    "operation": "listWithPageHrGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_HrGroup",
+    "dialogs": [
+      "SelectGrid_HrUser",
+      "ViewModal_HrUser"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_HrGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup",
+          "create": "addHrGroup",
+          "update": "editHrGroup",
+          "delete": "removeHrGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "edit": {
+            "oid": "groupOid"
+          },
+          "subTitle": "groupName",
+          "source": "SimpleTree_HrGroup",
+          "event": "select"
+        },
+        "id": "Grid_HrGroupUser",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "HrGroupUser",
+        "operations": {
+          "get": "getHrGroupUser",
+          "list": "listHrGroupUser",
+          "listWithPage": "listWithPageHrGroupUser",
+          "create": "addHrGroupUser",
+          "update": "editHrGroupUser",
+          "delete": "removeHrGroupUser"
+        }
+      },
+      {
+        "id": "SelectGrid_HrUser",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      },
+      {
+        "id": "ViewModal_HrUser",
+        "component": "A2ModalUI",
+        "kind": "ViewModal",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "hr-group",
+    "view": "admin/adminHrGroup",
+    "title": "그룹",
+    "flow": "group-tree",
+    "operation": "listWithPageHrGroup",
+    "toggle": "branches",
+    "primary": "Tree_HrGroup",
+    "dialogs": [
+      "InputGrid_HrGroupMeta"
+    ],
+    "widgets": [
+      {
+        "id": "Tree_HrGroup",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup",
+          "create": "addHrGroup",
+          "update": "editHrGroup",
+          "delete": "removeHrGroup"
+        }
+      },
+      {
+        "id": "InputGrid_HrGroupMeta",
+        "component": "A2ModalUI",
+        "kind": "InputGrid",
+        "entity": "HrGroupMeta",
+        "operations": {
+          "get": "getHrGroupMeta",
+          "list": "listHrGroupMeta",
+          "listWithPage": "listWithPageHrGroupMeta"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "hr-group-user",
+    "view": "admin/adminHrGroupUser",
+    "title": "그룹 사용자",
+    "flow": "membership",
+    "operation": "listWithPageHrGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_HrGroup",
+    "dialogs": [
+      "SelectGrid_HrUser",
+      "SelectGrid_ShareCode",
+      "ViewModal_HrUser"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_HrGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup",
+          "create": "addHrGroup",
+          "update": "editHrGroup",
+          "delete": "removeHrGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "edit": {
+            "oid": "groupOid"
+          },
+          "subTitle": "groupName",
+          "source": "SimpleTree_HrGroup",
+          "event": "select"
+        },
+        "id": "Grid_HrGroupUser",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "HrGroupUser",
+        "operations": {
+          "get": "getHrGroupUser",
+          "list": "listHrGroupUser",
+          "listWithPage": "listWithPageHrGroupUser",
+          "create": "addHrGroupUser",
+          "update": "editHrGroupUser",
+          "delete": "removeHrGroupUser"
+        }
+      },
+      {
+        "id": "SelectGrid_HrUser",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      },
+      {
+        "id": "SelectGrid_ShareCode",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "ShareCode",
+        "operations": {
+          "get": "getShareCode",
+          "list": "listShareCode",
+          "listWithPage": "listWithPageShareCode"
+        }
+      },
+      {
+        "id": "ViewModal_HrUser",
+        "component": "A2ModalUI",
+        "kind": "ViewModal",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-role",
+    "view": "admin/adminAmRole",
+    "title": "역할",
+    "flow": "am-role",
+    "operation": "listWithPageShareGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_ShareGroup",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "SimpleTree_ShareGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "ShareGroup",
+        "operations": {
+          "get": "getShareGroup",
+          "list": "listShareGroup",
+          "listWithPage": "listWithPageShareGroup",
+          "create": "addShareGroup",
+          "update": "editShareGroup",
+          "delete": "removeShareGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "edit": {
+            "oid": "groupOid"
+          },
+          "source": "SimpleTree_ShareGroup",
+          "event": "select"
+        },
+        "id": "Grid_AmRole",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmRole",
+        "operations": {
+          "get": "getAmRole",
+          "list": "listAmRole",
+          "listWithPage": "listWithPageAmRole",
+          "create": "addAmRole",
+          "update": "editAmRole",
+          "delete": "removeAmRole"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-role-subject",
+    "view": "admin/adminAmRoleSubject",
+    "title": "역할 대상",
+    "flow": "am-role-subject",
+    "operation": "listWithPageShareGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_ShareGroup",
+    "dialogs": [
+      "SelectGrid_HrUser",
+      "SelectTree_HrGroup"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_ShareGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "ShareGroup",
+        "operations": {
+          "get": "getShareGroup",
+          "list": "listShareGroup",
+          "listWithPage": "listWithPageShareGroup",
+          "create": "addShareGroup",
+          "update": "editShareGroup",
+          "delete": "removeShareGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "source": "SimpleTree_ShareGroup",
+          "event": "select"
+        },
+        "id": "List_AmRole",
+        "component": "A2ListUI",
+        "kind": "List",
+        "entity": "AmRole",
+        "operations": {
+          "get": "getAmRole",
+          "list": "listAmRole",
+          "listWithPage": "listWithPageAmRole"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "roleOid"
+          },
+          "edit": {
+            "oid": "roleOid"
+          },
+          "source": "List_AmRole",
+          "event": "select"
+        },
+        "id": "Grid_AmRoleSubject",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmRoleSubject",
+        "operations": {
+          "get": "getAmRoleSubject",
+          "list": "listAmRoleSubject",
+          "listWithPage": "listWithPageAmRoleSubject",
+          "create": "addAmRoleSubject",
+          "update": "editAmRoleSubject",
+          "delete": "removeAmRoleSubject"
+        }
+      },
+      {
+        "id": "SelectGrid_HrUser",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      },
+      {
+        "id": "SelectTree_HrGroup",
+        "component": "A2ModalUI",
+        "kind": "SelectTree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-role-perm",
+    "view": "admin/adminAmRolePerm",
+    "title": "역할 권한",
+    "flow": "am-role-perm",
+    "operation": "listWithPageShareGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_ShareGroup",
+    "dialogs": [
+      "SelectGrid_AmPerm"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_ShareGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "ShareGroup",
+        "operations": {
+          "get": "getShareGroup",
+          "list": "listShareGroup",
+          "listWithPage": "listWithPageShareGroup",
+          "create": "addShareGroup",
+          "update": "editShareGroup",
+          "delete": "removeShareGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "source": "SimpleTree_ShareGroup",
+          "event": "select"
+        },
+        "id": "List_AmRole",
+        "component": "A2ListUI",
+        "kind": "List",
+        "entity": "AmRole",
+        "operations": {
+          "get": "getAmRole",
+          "list": "listAmRole",
+          "listWithPage": "listWithPageAmRole"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "roleOid"
+          },
+          "edit": {
+            "oid": "roleOid"
+          },
+          "source": "List_AmRole",
+          "event": "select"
+        },
+        "id": "Grid_AmRolePerm",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmRolePerm",
+        "operations": {
+          "get": "getAmRolePerm",
+          "list": "listAmRolePerm",
+          "listWithPage": "listWithPageAmRolePerm",
+          "create": "addAmRolePerm",
+          "update": "editAmRolePerm",
+          "delete": "removeAmRolePerm"
+        }
+      },
+      {
+        "id": "SelectGrid_AmPerm",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "AmPerm",
+        "operations": {
+          "get": "getAmPerm",
+          "list": "listAmPerm",
+          "listWithPage": "listWithPageAmPerm"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-perm",
+    "view": "admin/adminAmPerm",
+    "title": "권한",
+    "flow": "standard",
+    "operation": "listWithPageAmPerm",
+    "toggle": "filters",
+    "primary": "Grid_AmPerm",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_AmPerm",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmPerm",
+        "operations": {
+          "get": "getAmPerm",
+          "list": "listAmPerm",
+          "listWithPage": "listWithPageAmPerm",
+          "create": "addAmPerm",
+          "update": "editAmPerm",
+          "delete": "removeAmPerm"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-perm-subject",
+    "view": "admin/adminAmPermSubject",
+    "title": "권한 대상",
+    "flow": "am-perm-subject",
+    "operation": "listWithPageShareGroup",
+    "toggle": "branches",
+    "primary": "SimpleTree_ShareGroup",
+    "dialogs": [
+      "SelectGrid_HrUser",
+      "SelectTree_HrGroup",
+      "InputGrid_AmPermSubjectCond"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_ShareGroup",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "ShareGroup",
+        "operations": {
+          "get": "getShareGroup",
+          "list": "listShareGroup",
+          "listWithPage": "listWithPageShareGroup",
+          "create": "addShareGroup",
+          "update": "editShareGroup",
+          "delete": "removeShareGroup"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "groupOid"
+          },
+          "source": "SimpleTree_ShareGroup",
+          "event": "select"
+        },
+        "id": "List_AmPerm",
+        "component": "A2ListUI",
+        "kind": "List",
+        "entity": "AmPerm",
+        "operations": {
+          "get": "getAmPerm",
+          "list": "listAmPerm",
+          "listWithPage": "listWithPageAmPerm"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "permOid"
+          },
+          "edit": {
+            "oid": "permOid"
+          },
+          "source": "List_AmPerm",
+          "event": "select"
+        },
+        "id": "Grid_AmPermSubject",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmPermSubject",
+        "operations": {
+          "get": "getAmPermSubject",
+          "list": "listAmPermSubject",
+          "listWithPage": "listWithPageAmPermSubject",
+          "create": "addAmPermSubject",
+          "update": "editAmPermSubject",
+          "delete": "removeAmPermSubject"
+        }
+      },
+      {
+        "id": "SelectGrid_HrUser",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      },
+      {
+        "id": "SelectTree_HrGroup",
+        "component": "A2ModalUI",
+        "kind": "SelectTree",
+        "entity": "HrGroup",
+        "operations": {
+          "get": "getHrGroup",
+          "list": "listHrGroup",
+          "listWithPage": "listWithPageHrGroup"
+        }
+      },
+      {
+        "id": "InputGrid_AmPermSubjectCond",
+        "component": "A2ModalUI",
+        "kind": "InputGrid",
+        "entity": "AmPermSubjectCond",
+        "operations": {
+          "get": "getAmPermSubjectCond",
+          "list": "listAmPermSubjectCond",
+          "listWithPage": "listWithPageAmPermSubjectCond"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-resource",
+    "view": "admin/adminAmResource",
+    "title": "리소스",
+    "flow": "am-resource",
+    "operation": "listWithPageAmResource",
+    "toggle": "filters",
+    "primary": "Grid_AmResource",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_AmResource",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmResource",
+        "operations": {
+          "get": "getAmResource",
+          "list": "listAmResource",
+          "listWithPage": "listWithPageAmResource",
+          "create": "addAmResource",
+          "update": "editAmResource",
+          "delete": "removeAmResource"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-menu",
+    "view": "admin/adminAmMenu",
+    "title": "메뉴",
+    "flow": "am-menu",
+    "operation": "listWithPageAmResource",
+    "toggle": "branches",
+    "primary": "Tree_AmResource",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Tree_AmResource",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "AmResource",
+        "operations": {
+          "get": "getAmResource",
+          "list": "listAmResource",
+          "listWithPage": "listWithPageAmResource",
+          "create": "addAmResource",
+          "update": "editAmResource",
+          "delete": "removeAmResource"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-menu-perm",
+    "view": "admin/adminAmMenuPerm",
+    "title": "메뉴 권한",
+    "flow": "am-menu-perm",
+    "operation": "listWithPageAmResource",
+    "toggle": "branches",
+    "primary": "SimpleTree_AmResource",
+    "dialogs": [
+      "SelectGrid_AmPerm"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_AmResource",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "AmResource",
+        "operations": {
+          "get": "getAmResource",
+          "list": "listAmResource",
+          "listWithPage": "listWithPageAmResource",
+          "create": "addAmResource",
+          "update": "editAmResource",
+          "delete": "removeAmResource"
+        }
+      },
+      {
+        "binding": {
+          "edit": {
+            "oid": "resOid"
+          },
+          "source": "SimpleTree_AmResource",
+          "event": "select"
+        },
+        "id": "Grid_AmPermHashList",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmPermHashList",
+        "operations": {
+          "get": "getAmPermHashList",
+          "list": "listPermsAmResource",
+          "listWithPage": "listPermsAmResource",
+          "create": "addPermListAmResource",
+          "delete": "removePermAmResource"
+        }
+      },
+      {
+        "id": "SelectGrid_AmPerm",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "AmPerm",
+        "operations": {
+          "get": "getAmPerm",
+          "list": "listAmPerm",
+          "listWithPage": "listWithPageAmPerm"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-resource-perm",
+    "view": "admin/adminAmResourcePerm",
+    "title": "리소스 권한",
+    "flow": "am-resource-perm",
+    "operation": "listWithPageAmResource",
+    "toggle": null,
+    "primary": "List_AmResource",
+    "dialogs": [
+      "SelectGrid_AmPerm"
+    ],
+    "widgets": [
+      {
+        "id": "List_AmResource",
+        "component": "A2ListUI",
+        "kind": "List",
+        "entity": "AmResource",
+        "operations": {
+          "get": "getAmResource",
+          "list": "listAmResource",
+          "listWithPage": "listWithPageAmResource"
+        }
+      },
+      {
+        "binding": {
+          "edit": {
+            "oid": "resOid"
+          },
+          "source": "List_AmResource",
+          "event": "select"
+        },
+        "id": "Grid_AmPermHashList",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmPermHashList",
+        "operations": {
+          "get": "getAmPermHashList",
+          "list": "listPermsAmResource",
+          "listWithPage": "listPermsAmResource",
+          "create": "addPermListAmResource",
+          "delete": "removePermAmResource"
+        }
+      },
+      {
+        "id": "SelectGrid_AmPerm",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "AmPerm",
+        "operations": {
+          "get": "getAmPerm",
+          "list": "listAmPerm",
+          "listWithPage": "listWithPageAmPerm"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "am-entity-hash",
+    "view": "admin/adminAmEntityHash",
+    "title": "엔티티 해시",
+    "flow": "standard",
+    "operation": "listWithPageAmEntityHash",
+    "toggle": "filters",
+    "primary": "Grid_AmEntityHash",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_AmEntityHash",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "AmEntityHash",
+        "operations": {
+          "get": "getAmEntityHash",
+          "list": "listAmEntityHash",
+          "listWithPage": "listWithPageAmEntityHash",
+          "create": "addAmEntityHash",
+          "update": "editAmEntityHash",
+          "delete": "removeAmEntityHash"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "login-user-info",
+    "view": "admin/adminLoginUserInfo",
+    "title": "로그인 사용자",
+    "flow": "login-user-info",
+    "operation": "listWithPageLoginUserInfo",
+    "toggle": "filters",
+    "primary": "Grid_LoginUserInfo",
+    "dialogs": [
+      "InputGrid_ShareIpFilter",
+      "SelectGrid_HrUser"
+    ],
+    "widgets": [
+      {
+        "id": "Grid_LoginUserInfo",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "LoginUserInfo",
+        "operations": {
+          "get": "getLoginUserInfo",
+          "list": "listLoginUserInfo",
+          "listWithPage": "listWithPageLoginUserInfo",
+          "create": "addLoginUserInfo",
+          "update": "editLoginUserInfo",
+          "delete": "removeLoginUserInfo"
+        }
+      },
+      {
+        "id": "InputGrid_ShareIpFilter",
+        "component": "A2ModalUI",
+        "kind": "InputGrid",
+        "entity": "ShareIpFilter",
+        "operations": {
+          "get": "getShareIpFilter",
+          "list": "listShareIpFilter",
+          "listWithPage": "listWithPageShareIpFilter"
+        }
+      },
+      {
+        "id": "SelectGrid_HrUser",
+        "component": "A2ModalUI",
+        "kind": "SelectGrid",
+        "entity": "HrUser",
+        "operations": {
+          "get": "getHrUser",
+          "list": "listHrUser",
+          "listWithPage": "listWithPageHrUser"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "login-alk",
+    "view": "admin/adminLoginAlk",
+    "title": "자동 로그인 키",
+    "flow": "standard",
+    "operation": "listWithPageLoginAlk",
+    "toggle": "filters",
+    "primary": "Grid_LoginAlk",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_LoginAlk",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "LoginAlk",
+        "operations": {
+          "get": "getLoginAlk",
+          "list": "listLoginAlk",
+          "listWithPage": "listWithPageLoginAlk",
+          "create": "addLoginAlk",
+          "update": "editLoginAlk",
+          "delete": "removeLoginAlk"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "login-history",
+    "view": "admin/adminLoginHistory",
+    "title": "로그인 이력",
+    "flow": "standard",
+    "operation": "listWithPageLoginHistory",
+    "toggle": "filters",
+    "primary": "Grid_LoginHistory",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_LoginHistory",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "LoginHistory",
+        "operations": {
+          "get": "getLoginHistory",
+          "list": "listLoginHistory",
+          "listWithPage": "listWithPageLoginHistory",
+          "create": "addLoginHistory",
+          "update": "editLoginHistory",
+          "delete": "removeLoginHistory"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "login-inuser",
+    "view": "admin/adminLoginInUser",
+    "title": "접속 사용자",
+    "flow": "standard",
+    "operation": "listWithPageLoginInUser",
+    "toggle": "filters",
+    "primary": "Grid_LoginInUser",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_LoginInUser",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "LoginInUser",
+        "operations": {
+          "get": "getLoginInUser",
+          "list": "listLoginInUser",
+          "listWithPage": "listWithPageLoginInUser",
+          "create": "addLoginInUser",
+          "update": "editLoginInUser",
+          "delete": "removeLoginInUser"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "login-config",
+    "view": "admin/adminLoginConfig",
+    "title": "로그인 설정",
+    "flow": "standard",
+    "operation": "listWithPageLoginConfig",
+    "toggle": "filters",
+    "primary": "Grid_LoginConfig",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_LoginConfig",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "LoginConfig",
+        "operations": {
+          "get": "getLoginConfig",
+          "list": "listLoginConfig",
+          "listWithPage": "listWithPageLoginConfig",
+          "create": "addLoginConfig",
+          "update": "editLoginConfig",
+          "delete": "removeLoginConfig"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "flm-attach",
+    "view": "admin/adminFlmAttach",
+    "title": "첨부 파일",
+    "flow": "flm-attach",
+    "operation": "listWithPageFlmAttach",
+    "toggle": "filters",
+    "primary": "Grid_FlmAttach",
+    "dialogs": [
+      "GridModal_FlmFileItem",
+      "Upload_FlmAttach"
+    ],
+    "widgets": [
+      {
+        "id": "Grid_FlmAttach",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "FlmAttach",
+        "operations": {
+          "get": "getFlmAttach",
+          "list": "listFlmAttach",
+          "listWithPage": "listWithPageFlmAttach",
+          "create": "addFlmAttach",
+          "update": "editFlmAttach",
+          "delete": "removeFlmAttach"
+        }
+      },
+      {
+        "id": "GridModal_FlmFileItem",
+        "component": "A2ModalUI",
+        "kind": "GridModal",
+        "entity": "FlmFileItem",
+        "operations": {
+          "get": "getFlmFileItem",
+          "list": "listFlmFileItem",
+          "listWithPage": "listWithPageFlmFileItem"
+        }
+      },
+      {
+        "id": "Upload_FlmAttach",
+        "component": "A2UploadUI",
+        "kind": "Upload",
+        "entity": "FlmAttach",
+        "operations": {
+          "get": "getFlmAttach",
+          "list": "listFlmAttach",
+          "listWithPage": "listWithPageFlmAttach"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "flm-file-folder",
+    "view": "admin/adminFlmFileFolder",
+    "title": "파일 폴더",
+    "flow": "flm-file-folder",
+    "operation": "listWithPageFlmFileFolder",
+    "toggle": "branches",
+    "primary": "Tree_FlmFileFolder",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Tree_FlmFileFolder",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "FlmFileFolder",
+        "operations": {
+          "get": "getFlmFileFolder",
+          "list": "listFlmFileFolder",
+          "listWithPage": "listWithPageFlmFileFolder",
+          "create": "addFlmFileFolder",
+          "update": "editFlmFileFolder",
+          "delete": "removeFlmFileFolder"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "flm-file-manager",
+    "view": "admin/adminFlmFileManager",
+    "title": "파일 관리",
+    "flow": "flm-file-manager",
+    "operation": "listWithPageFlmFileFolder",
+    "toggle": "branches",
+    "primary": "Folder_FlmFileFolder",
+    "dialogs": [
+      "SelectTree_FlmFileFolder",
+      "Upload_FlmFile"
+    ],
+    "widgets": [
+      {
+        "id": "Folder_FlmFileFolder",
+        "component": "A2TreeUI",
+        "kind": "Folder",
+        "entity": "FlmFileFolder",
+        "operations": {
+          "get": "getFlmFileFolder",
+          "list": "listFlmFileFolder",
+          "listWithPage": "listWithPageFlmFileFolder",
+          "create": "addFlmFileFolder",
+          "update": "editFlmFileFolder",
+          "delete": "removeFlmFileFolder"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "folderOid"
+          },
+          "edit": {
+            "oid": "folderOid"
+          },
+          "subTitle": "folderName",
+          "source": "Folder_FlmFileFolder",
+          "event": "select"
+        },
+        "id": "Grid_FlmFile",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "FlmFile",
+        "operations": {
+          "get": "getFlmFile",
+          "list": "listFlmFile",
+          "listWithPage": "listWithPageFlmFile",
+          "create": "addFlmFile",
+          "update": "editFlmFile",
+          "delete": "removeFlmFile"
+        }
+      },
+      {
+        "id": "SelectTree_FlmFileFolder",
+        "component": "A2ModalUI",
+        "kind": "SelectTree",
+        "entity": "FlmFileFolder",
+        "operations": {
+          "get": "getFlmFileFolder",
+          "list": "listFlmFileFolder",
+          "listWithPage": "listWithPageFlmFileFolder"
+        }
+      },
+      {
+        "id": "Upload_FlmFile",
+        "component": "A2UploadUI",
+        "kind": "Upload",
+        "entity": "FlmFile",
+        "operations": {
+          "get": "getFlmFile",
+          "list": "listFlmFile",
+          "listWithPage": "listWithPageFlmFile"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-content",
+    "view": "admin/adminCmsContent",
+    "title": "콘텐츠",
+    "flow": "cms-content",
+    "operation": "listWithPageCmsContent",
+    "toggle": "filters",
+    "primary": "Grid_CmsContent",
+    "dialogs": [
+      "GridModal_CmsContentRevision",
+      "GridModal_CmsContentReview"
+    ],
+    "widgets": [
+      {
+        "id": "Grid_CmsContent",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsContent",
+        "operations": {
+          "get": "getCmsContent",
+          "list": "listCmsContent",
+          "listWithPage": "listWithPageCmsContent",
+          "create": "addCmsContent",
+          "update": "editCmsContent",
+          "delete": "removeCmsContent"
+        }
+      },
+      {
+        "id": "GridModal_CmsContentRevision",
+        "component": "A2ModalUI",
+        "kind": "GridModal",
+        "entity": "CmsContentRevision",
+        "operations": {
+          "get": "getCmsContentRevision",
+          "list": "listCmsContentRevision",
+          "listWithPage": "listWithPageCmsContentRevision"
+        }
+      },
+      {
+        "id": "GridModal_CmsContentReview",
+        "component": "A2ModalUI",
+        "kind": "GridModal",
+        "entity": "CmsContentReview",
+        "operations": {
+          "get": "getCmsContentReview",
+          "list": "listCmsContentReview",
+          "listWithPage": "listWithPageCmsContentReview"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-board",
+    "view": "admin/adminCmsBoard",
+    "title": "게시판",
+    "flow": "cms-board",
+    "operation": "listWithPageCmsBoard",
+    "toggle": "branches",
+    "primary": "Tree_CmsBoard",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Tree_CmsBoard",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "CmsBoard",
+        "operations": {
+          "get": "getCmsBoard",
+          "list": "listCmsBoard",
+          "listWithPage": "listWithPageCmsBoard",
+          "create": "addCmsBoard",
+          "update": "editCmsBoard",
+          "delete": "removeCmsBoard"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-content-board",
+    "view": "admin/adminCmsContentBoard",
+    "title": "게시판 글",
+    "flow": "cms-content-board",
+    "operation": "listWithPageCmsBoard",
+    "toggle": "branches",
+    "primary": "SimpleTree_CmsBoard",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "SimpleTree_CmsBoard",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "CmsBoard",
+        "operations": {
+          "get": "getCmsBoard",
+          "list": "listCmsBoard",
+          "listWithPage": "listWithPageCmsBoard",
+          "create": "addCmsBoard",
+          "update": "editCmsBoard",
+          "delete": "removeCmsBoard"
+        }
+      },
+      {
+        "binding": {
+          "filter": {
+            "oid": "boardOid"
+          },
+          "edit": {
+            "oid": "boardOid"
+          },
+          "source": "SimpleTree_CmsBoard",
+          "event": "select"
+        },
+        "id": "Grid_CmsContentBoard",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsContentBoard",
+        "operations": {
+          "get": "getCmsContentBoard",
+          "list": "listCmsContentBoard",
+          "listWithPage": "listWithPageCmsContentBoard",
+          "create": "createPostCmsContentBoard",
+          "update": "updatePostCmsContentBoard",
+          "delete": "deletePostCmsContentBoard"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-content-media-ref",
+    "view": "admin/adminCmsContentMediaRef",
+    "title": "콘텐츠 미디어",
+    "flow": "standard",
+    "operation": "listWithPageCmsContentMediaRef",
+    "toggle": "filters",
+    "primary": "Grid_CmsContentMediaRef",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsContentMediaRef",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsContentMediaRef",
+        "operations": {
+          "get": "getCmsContentMediaRef",
+          "list": "listCmsContentMediaRef",
+          "listWithPage": "listWithPageCmsContentMediaRef",
+          "create": "addCmsContentMediaRef",
+          "update": "editCmsContentMediaRef",
+          "delete": "removeCmsContentMediaRef"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-content-pub-event",
+    "view": "admin/adminCmsContentPubEvent",
+    "title": "발행 이벤트",
+    "flow": "standard",
+    "operation": "listWithPageCmsContentPubEvent",
+    "toggle": "filters",
+    "primary": "Grid_CmsContentPubEvent",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsContentPubEvent",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsContentPubEvent",
+        "operations": {
+          "get": "getCmsContentPubEvent",
+          "list": "listCmsContentPubEvent",
+          "listWithPage": "listWithPageCmsContentPubEvent",
+          "create": "addCmsContentPubEvent",
+          "update": "editCmsContentPubEvent",
+          "delete": "removeCmsContentPubEvent"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-content-review",
+    "view": "admin/adminCmsContentReview",
+    "title": "콘텐츠 검토",
+    "flow": "standard",
+    "operation": "listWithPageCmsContentReview",
+    "toggle": "filters",
+    "primary": "Grid_CmsContentReview",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsContentReview",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsContentReview",
+        "operations": {
+          "get": "getCmsContentReview",
+          "list": "listCmsContentReview",
+          "listWithPage": "listWithPageCmsContentReview"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-content-revision",
+    "view": "admin/adminCmsContentRevision",
+    "title": "콘텐츠 버전",
+    "flow": "standard",
+    "operation": "listWithPageCmsContentRevision",
+    "toggle": "filters",
+    "primary": "Grid_CmsContentRevision",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsContentRevision",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsContentRevision",
+        "operations": {
+          "get": "getCmsContentRevision",
+          "list": "listCmsContentRevision",
+          "listWithPage": "listWithPageCmsContentRevision"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-preview-token",
+    "view": "admin/adminCmsPreviewToken",
+    "title": "미리보기 토큰",
+    "flow": "standard",
+    "operation": "listWithPageCmsPreviewToken",
+    "toggle": "filters",
+    "primary": "Grid_CmsPreviewToken",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsPreviewToken",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsPreviewToken",
+        "operations": {
+          "get": "getCmsPreviewToken",
+          "list": "listCmsPreviewToken",
+          "listWithPage": "listWithPageCmsPreviewToken",
+          "create": "addCmsPreviewToken",
+          "update": "editCmsPreviewToken",
+          "delete": "removeCmsPreviewToken"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-content-taxon",
+    "view": "admin/adminCmsContentTaxon",
+    "title": "콘텐츠 분류",
+    "flow": "cms-content-taxon",
+    "operation": "listWithPageCmsTaxon",
+    "toggle": "branches",
+    "primary": "SimpleTree_CmsTaxon",
+    "dialogs": [
+      "GridModal_CmsContentRevision",
+      "GridModal_CmsContentReview",
+      "GridModal_CmsContentTaxon",
+      "Connect_CmsContentTaxon"
+    ],
+    "widgets": [
+      {
+        "id": "SimpleTree_CmsTaxon",
+        "component": "A2TreeUI",
+        "kind": "SimpleTree",
+        "entity": "CmsTaxon",
+        "operations": {
+          "get": "getCmsTaxon",
+          "list": "listCmsTaxon",
+          "listWithPage": "listWithPageCmsTaxon",
+          "create": "addCmsTaxon",
+          "update": "editCmsTaxon",
+          "delete": "removeCmsTaxon"
+        }
+      },
+      {
+        "binding": {
+          "source": "SimpleTree_CmsTaxon",
+          "event": "select"
+        },
+        "id": "Grid_CmsContent",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsContent",
+        "operations": {
+          "get": "getCmsContent",
+          "list": "listCmsContent",
+          "listWithPage": "listWithPageByTaxonCmsContent",
+          "create": "addCmsContentTaxon",
+          "update": "editCmsContent",
+          "delete": "removeCmsContent"
+        }
+      },
+      {
+        "id": "GridModal_CmsContentRevision",
+        "component": "A2ModalUI",
+        "kind": "GridModal",
+        "entity": "CmsContentRevision",
+        "operations": {
+          "get": "getCmsContentRevision",
+          "list": "listCmsContentRevision",
+          "listWithPage": "listWithPageCmsContentRevision"
+        }
+      },
+      {
+        "id": "GridModal_CmsContentReview",
+        "component": "A2ModalUI",
+        "kind": "GridModal",
+        "entity": "CmsContentReview",
+        "operations": {
+          "get": "getCmsContentReview",
+          "list": "listCmsContentReview",
+          "listWithPage": "listWithPageCmsContentReview"
+        }
+      },
+      {
+        "id": "GridModal_CmsContentTaxon",
+        "component": "A2ModalUI",
+        "kind": "GridModal",
+        "entity": "CmsContentTaxon",
+        "operations": {
+          "get": "getCmsContentTaxon",
+          "list": "listCmsContentTaxon",
+          "listWithPage": "listWithPageCmsContentTaxon"
+        }
+      },
+      {
+        "id": "Connect_CmsContentTaxon",
+        "component": "A2ModalUI",
+        "kind": "Connect",
+        "entity": "CmsContentTaxon",
+        "operations": {
+          "get": "getCmsContentTaxon",
+          "list": "listCmsContentTaxon",
+          "listWithPage": "listWithPageCmsContentTaxon"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-route",
+    "view": "admin/adminCmsRoute",
+    "title": "콘텐츠 경로",
+    "flow": "standard",
+    "operation": "listWithPageCmsRoute",
+    "toggle": "filters",
+    "primary": "Grid_CmsRoute",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsRoute",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsRoute",
+        "operations": {
+          "get": "getCmsRoute",
+          "list": "listCmsRoute",
+          "listWithPage": "listWithPageCmsRoute",
+          "create": "addCmsRoute",
+          "update": "editCmsRoute",
+          "delete": "removeCmsRoute"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-taxon",
+    "view": "admin/adminCmsTaxon",
+    "title": "분류",
+    "flow": "standard",
+    "operation": "listWithPageCmsTaxon",
+    "toggle": "branches",
+    "primary": "Tree_CmsTaxon",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Tree_CmsTaxon",
+        "component": "A2TreeUI",
+        "kind": "Tree",
+        "entity": "CmsTaxon",
+        "operations": {
+          "get": "getCmsTaxon",
+          "list": "listCmsTaxon",
+          "listWithPage": "listWithPageCmsTaxon",
+          "create": "addCmsTaxon",
+          "update": "editCmsTaxon",
+          "delete": "removeCmsTaxon"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-webhook",
+    "view": "admin/adminCmsWebhook",
+    "title": "웹훅",
+    "flow": "standard",
+    "operation": "listWithPageCmsWebhook",
+    "toggle": "filters",
+    "primary": "Grid_CmsWebhook",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsWebhook",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsWebhook",
+        "operations": {
+          "get": "getCmsWebhook",
+          "list": "listCmsWebhook",
+          "listWithPage": "listWithPageCmsWebhook",
+          "create": "addCmsWebhook",
+          "update": "editCmsWebhook",
+          "delete": "removeCmsWebhook"
+        }
+      }
+    ],
+    "pageSize": 10
+  },
+  {
+    "route": "cms-webhook-event",
+    "view": "admin/adminCmsWebhookEvent",
+    "title": "웹훅 이벤트",
+    "flow": "standard",
+    "operation": "listWithPageCmsWebhookEvent",
+    "toggle": "filters",
+    "primary": "Grid_CmsWebhookEvent",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_CmsWebhookEvent",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "CmsWebhookEvent",
+        "operations": {
+          "get": "getCmsWebhookEvent",
+          "list": "listCmsWebhookEvent",
+          "listWithPage": "listWithPageCmsWebhookEvent",
+          "create": "addCmsWebhookEvent",
+          "update": "editCmsWebhookEvent",
+          "delete": "removeCmsWebhookEvent"
+        }
+      }
+    ],
+    "pageSize": 10
+  }
+]

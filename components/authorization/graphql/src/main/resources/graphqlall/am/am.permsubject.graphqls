@@ -1,0 +1,68 @@
+# ==========================================
+# 도메인: AmPermSubject
+# 설명: AmPermSubject
+# ==========================================
+type AmPermSubject{
+    oid: ID!
+    compOid: String
+    permOid: String
+    subjectType: String
+    effectType: String
+    subjectOid: String
+    subjectName: String
+    cascadeYn: String
+    condCount: Int
+    startTime: Long
+    endTime: Long
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input AmPermSubjectInput{
+    oid: String
+    compOid: String
+    permOid: String
+    subjectType: String
+    effectType: String
+    subjectOid: String
+    subjectName: String
+    cascadeYn: String
+    condCount: Int
+    startTime: Long
+    endTime: Long
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type AmPermSubjectResult {
+    list: [AmPermSubject]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type AmPermSubjectQuery {
+    get(oid: String!): AmPermSubject
+    list(searchParam: SearchParam): [AmPermSubject]
+    listWithPage(searchParam: SearchParam): AmPermSubjectResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type AmPermSubjectMutation {
+    add(input: AmPermSubjectInput): AmPermSubject
+    edit(input: AmPermSubjectInput): AmPermSubject
+    remove(oid: String!): AmPermSubject
+}
+
+extend type Query {
+    amPermSubject: AmPermSubjectQuery
+}
+
+extend type Mutation {
+    amPermSubject: AmPermSubjectMutation
+}

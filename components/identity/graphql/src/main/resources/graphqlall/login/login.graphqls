@@ -1,0 +1,17 @@
+input LoginRequest {
+	loginType: String
+    userId: String
+    password: String
+    alkType: String
+    alkSite: String
+    alkId: String
+    params: String
+}
+
+type LoginResponse {
+    valid: Boolean!
+    oid: String
+    userId: String
+    errorId: String
+    errorMsg: String
+}

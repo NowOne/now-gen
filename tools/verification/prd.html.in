@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>now-msa 1.0 · 개발자용 제품 요구사항</title>
+<style>
+:root{--navy:#102e43;--teal:#00695f;--line:#d5e2e7;--gray:#496273}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f8;color:var(--navy);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header>div{max-width:1100px;padding:0 24px;margin:auto}
+header{background:var(--navy);color:white;padding:24px 0 28px}
+header a{color:#a3e5da}
+nav,.bar,form,.links{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+nav,.bar{justify-content:space-between}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:clamp(1.75rem,4vw,2.5rem);margin:20px 0 6px}
+h2{margin:36px 0 10px}
+h3{font-size:1.3rem}
+h4{font-size:1.06rem;margin-right:auto}
+a{color:#17549b;text-underline-offset:4px}
+a:hover,summary:hover{color:var(--teal)}
+header a:hover{color:white}
+section,#cases article,table{background:white;border:1px solid var(--line);border-radius:12px;margin:16px 0}
+section,#cases article{padding:24px}
+table{border-spacing:0;width:100%;overflow:hidden}
+th,td{padding:11px 15px;text-align:left;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}
+th{background:#20445a;color:white}
+tr:hover{background:#f3faf9}
+td:first-child{font-weight:650}
+td:nth-child(3),.bar,.refs{font-size:.9rem;color:var(--gray)}
+span{display:inline-block;padding:2px 8px;border-radius:5px;font-size:.85rem;font-weight:650;white-space:nowrap}
+.충족{color:#075b50;background:#daf3eb}
+.부분{color:#834600;background:#fff0d8}
+.미구현,.미검증,.후속{color:#274f89;background:#e6efff}
+.제외{color:#515e6e;background:#e8edf0}
+[hidden]{display:none!important}
+form{margin:18px 0}
+input,select,button{font:inherit;border:1px solid #a6bcc9;border-radius:6px;padding:7px 10px;background:white;color:inherit;max-width:100%}
+input{width:21rem}
+button,summary{cursor:pointer}
+output{font-weight:bold;color:var(--teal)}
+.question{margin:5px 0 18px;color:var(--gray)}
+.flow{display:flex;padding:0;gap:32px;list-style:none;margin:0 0 18px}
+.flow li{position:relative;flex:1;display:grid;place-items:center;text-align:center;font-weight:600;border:1px solid #aac3d4;background:#f0f6fb;border-radius:7px;padding:13px 8px}
+.flow li:first-child,.flow li:last-child{border-radius:36px}
+.flow li:last-child{background:#e4f6f1;color:#005e54;border-color:#87c6b7}
+.flow li:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 1px);width:32px;color:var(--teal);font-size:21px}
+.branches{display:grid;gap:6px;margin:16px 0}
+.branches div{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;text-align:center}
+.branches div::before{content:"→";grid-area:1/2;color:var(--teal)}
+dt,dd{margin:0;border-radius:6px;padding:9px;background:#f0f6fb}
+dd{background:#e4f6f1;color:#005e54}
+.branches div:last-child dd{background:#fff0d8;color:#834600}
+.gap{padding:10px 14px;background:#fff7e9;border-radius:8px;margin:10px 0}
+.gap b{color:#834600}
+.example{border-left:4px solid #29877f;padding:12px 16px;background:#f1f9f7}
+.example b,li b{color:var(--teal);margin-right:8px}
+article{padding:20px 0;border-bottom:1px solid var(--line)}
+article p{margin:7px 0}
+:target{scroll-margin-top:12px;outline:2px solid #218c83;outline-offset:4px}
+summary{color:#17549b;width:fit-content}
+ul{margin:8px 0;padding-left:22px}
+ul li+li{margin-top:9px}
+code{background:#ecf1f5;padding:2px 4px}
+.refs{margin-top:16px}
+footer{margin:32px 0 72px}
+.links{margin:12px 0}
+#dashboard{margin:24px 0;color:var(--gray);font-size:.94rem}
+#dashboard h2{color:var(--navy);margin:0}
+.overview,#states{display:grid;gap:12px;margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.meter,#states button{background:white;border:1px solid var(--line);border-radius:12px;text-align:left;padding:16px 20px}
+.meter>div,#states button{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.meter b{font-size:1rem;color:var(--navy)}
+.meter strong{font-size:2rem;color:var(--teal);line-height:1.3}
+progress,.meter .stack{display:flex;height:12px;width:100%;margin:13px 0;border:0;border-radius:7px;gap:0;overflow:hidden;background:#e3ecf0;accent-color:var(--teal)}
+progress::-webkit-progress-bar{background:#e3ecf0}
+progress::-webkit-progress-value,.stack .충족{background:#00796c}
+.stack .부분{background:#dc8b20}
+.stack .미구현,.stack .미검증,.stack .후속{background:#4e7dbc}
+.stack .제외{background:#8796a3}
+#states{grid-template-columns:repeat(4,minmax(0,1fr))}
+#states button{color:var(--navy);padding:14px}
+#states button:hover,#states [aria-pressed=true]{outline:2px solid var(--teal)}
+#states strong{font-size:1.3rem}
+#states small{width:100%;color:var(--gray);font-size:.9rem}
+@media(max-width:850px){
+.overview{grid-template-columns:1fr}
+#states{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+main,header>div{padding:0 14px}
+section,#cases article{padding:16px}
+.flow{flex-direction:column;gap:26px}
+.flow li:not(:last-child)::after{content:"↓";left:calc(50% - 16px);top:100%;line-height:26px}
+table,tbody,tr,td{display:block}
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+tr{display:grid;grid-template-columns:1fr auto;padding:12px;gap:5px;border-bottom:1px solid var(--line)}
+td{border:0;padding:0}
+td:nth-child(2),td:nth-child(4),td:last-child{grid-column:1/-1}
+td:nth-child(3){grid-area:1/2}
+}
+@media print{
+body{background:white;color:black;font-size:10pt}
+nav,form,.refs,.bar>a,button{display:none}
+section{border:0;padding:0}
+tr,article,.flow,.example,h3{break-inside:avoid}
+h2,h3,.question{break-after:avoid}
+details>*{display:block}
+}
+</style>
+</head>
+<body>
+<header><div>
+<nav><a href="now-gen.html">← now-msa 개발자 가이드</a><a href="#dashboard">진행 현황</a><a href="#index">요약표</a><a href="#detail">업무 흐름</a><a href="#cases">출시 수락 시험</a><a href="#sources">관련 명세</a></nav>
+<h1>제품 1.0 요구사항 <small>PRD</small></h1>
+<p>고정 버전의 공통 플랫폼에 필요한 모듈을 조립해 업무 솔루션을 만든다. 최소 서버에서 로그인과 HR을 검증하고, 첫 솔루션인 CMS로 편집부터 발행·복구까지 확인한다.</p>
+</div></header>
+<main>
+<div id="dashboard">
+<div class="bar"><h2>개발 진행 현황</h2><a href="../now-gen/requirements/coverage.md">제품 요구 검증표 ↗</a></div>
+<div class="overview">
+<div class="meter">
+<div><b>출시 범위 완료율</b><strong id="rate">{{rate}}</strong></div>
+<progress max="{{max}}" value="{{done}}" aria-label="출시 범위 완료율"></progress>
+<p id="scope">{{scope}}</p>
+</div>
+<div class="meter">
+<div><b>전체 요구 대비 완료율</b><strong id="overall">{{overall}}</strong></div>
+<div class="stack" aria-hidden="true"></div>
+<p id="total">{{total}}</p>
+</div>
+</div>
+<div id="states" aria-label="전체 요구 상태별 조회"></div>
+<p>제품 검증표의 ‘충족’은 완료, ‘부분’은 진행으로 표시한다. 요구마다 같은 비중을 적용하고 완료 건수만 분자에 넣는다. 상태를 누르면 해당 요구만 조회할 수 있다.</p>
+<p>후속은 다음 단계의 목표이고 제외는 보류하거나 철회한 범위다. 같은 버전에서 출시 수락 시험과 배포·복구 기준을 모두 충족해야 한다.</p>
+<p>요구와 판정이 바뀌면 열어 둔 화면에도 자동 반영된다. <a href="../now-gen/requirements/README.md">갱신 기준과 오류 확인</a></p>
+</div>
+<h2 id="index">업무별 요약</h2>
+<p>업무명을 선택하면 흐름도와 개별 요구로 이동한다. 업무별 완료율은 출시 대상 중 완료 비율이다. 검색과 상태 필터는 표의 건수와 아래 상세 목록에 적용된다.</p>
+<form role="search" hidden>
+<input type="search" aria-label="요구 번호 또는 업무 검색" placeholder="요구 번호 또는 검색어 입력">
+<select aria-label="검증표 판정"><option value="">전체 판정</option><option value="충족">완료</option><option value="부분">진행</option><option>미구현</option><option>미검증</option><option>후속</option><option>제외</option></select>
+<button type="reset">초기화</button><output aria-live="polite"></output>
+</form>
+<table aria-label="제품 요구사항 요약">
+<thead><tr><th scope="col">업무</th><th scope="col">개발 시 확인할 사항</th><th scope="col">요구 번호</th><th scope="col">상태별 건수</th><th scope="col">출시 범위 완료율</th></tr></thead>
+<tbody>
+{{rows}}
+</tbody>
+</table>
+<h2 id="detail">업무 흐름과 상세 요구</h2>
+<p>{{counts}} 화살표는 대표 처리 순서를 나타낸다. 각 항목에 제품 목표 단계와 중요도(상·중·하), 검증표 판정을 함께 표시했다. 판정을 누르면 해당 요구의 구현과 시험 근거를 볼 수 있다.</p>
+{{sections}}
+<div id="cases">
+{{cases}}
+</div>
+<footer id="sources">
+<h2>관련 명세와 검증 근거</h2>
+<p>제품 범위는 출시 기준을 우선한다. 도메인별 상세 명세에는 작성 당시의 제안과 보류 항목이 포함돼 있다.</p>
+<div class="links"><a href="../now-gen/requirements/README.md">요구 색인</a><a href="../now-gen/requirements/release.md">출시 범위와 품질 지표</a><a href="../now-gen/requirements/coverage.md">제품 요구 검증표</a><a href="../now-gen/requirements/decisions.md">설계 결정</a><a href="../now-gen/requirements/platform.md">개발 플랫폼 목표</a><a href="../now-gen/requirements/future.md">후속 제품</a></div>
+<div class="links"><a href="../now-gen/requirements/login.md">로그인</a><a href="../now-gen/requirements/am.md">권한</a><a href="../now-gen/requirements/corp.md">회사</a><a href="../now-gen/requirements/hr.md">인사</a><a href="../now-gen/requirements/cms.md">콘텐츠</a><a href="../now-gen/requirements/share.md">공통 업무</a><a href="../now-gen/requirements/inter.md">연동</a></div>
+<a href="#index">요약표로 돌아가기 ↑</a>
+</footer>
+</main>
+<script>
+function mountDashboard(previous) {
+const form = document.querySelector('form');
+const query = form.querySelector('input');
+const state = form.querySelector('select');
+const rows = document.querySelectorAll('tbody tr');
+const groups = Array.from(document.querySelectorAll('section'), (section, index) => ({
+  section, row: rows[index], articles: Array.from(section.querySelectorAll('article'))
+}));
+const labels = {충족:'완료', 부분:'진행', 미구현:'미구현', 미검증:'미검증', 후속:'후속', 제외:'제외'};
+const inScope = a => !['후속','제외'].includes(a.dataset.state);
+const all = groups.flatMap(group => group.articles);
+const countByState = (articles, key) => articles.filter(a => a.dataset.state === key).length;
+const percent = (n, total) => total ? (100 * n / total).toFixed(1) + '%' : '—';
+for (const [key, label] of Object.entries(labels)) {
+  const count = countByState(all, key);
+  if (!count && ['미구현','미검증'].includes(key)) continue;
+  const segment = document.createElement('div');
+  segment.className = key;
+  segment.style.flex = count;
+  document.querySelector('.stack').append(segment);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.value = key;
+  button.innerHTML = `<span class="${key}">${label}</span><strong>${count}건</strong><small>전체의 ${percent(count, all.length)}</small>`;
+  button.addEventListener('click', () => {
+    query.value = '';
+    state.value = state.value === key ? '' : key;
+    filter();
+    document.getElementById('index').scrollIntoView();
+  });
+  document.getElementById('states').append(button);
+}
+for (const {row, articles} of groups) {
+  const scoped = articles.filter(inScope);
+  const cell = row.insertCell();
+  cell.textContent = scoped.length ? '완료율 ' + percent(countByState(scoped,'충족'), scoped.length) : '대상 없음';
+}
+function filter() {
+  for (const button of document.querySelectorAll('#states button')) {
+    button.setAttribute('aria-pressed', String(state.value === button.value));
+  }
+  const term = query.value.trim().toLowerCase();
+  let total = 0;
+  for (const {section, row, articles} of groups) {
+    const wholeGroup = section.querySelector('h3').textContent.toLowerCase().includes(term)
+      || section.querySelector('.question').textContent.toLowerCase().includes(term)
+      || section.querySelector('.example').textContent.toLowerCase().includes(term)
+      || section.querySelector('.flow').textContent.toLowerCase().includes(term)
+      || section.querySelector('.branches')?.textContent.toLowerCase().includes(term);
+    let count = 0;
+    for (const article of articles) {
+      const text = article.textContent.toLowerCase();
+      const match = wholeGroup || text.includes(term);
+      const details = article.querySelector('details');
+      if (details) details.open = Boolean(term) && Array.from(details.querySelectorAll('li')).some(li => li.textContent.toLowerCase().includes(term));
+      article.hidden = !match || (state.value && state.value !== article.dataset.state);
+      if (!article.hidden) count++;
+    }
+    row.hidden = section.hidden = count === 0;
+    for (const badge of row.cells[3].children) {
+      const number = articles.filter(a => !a.hidden && a.dataset.state === badge.className).length;
+      badge.hidden = !number;
+      badge.textContent = labels[badge.className] + ' ' + number;
+    }
+    total += count;
+  }
+  form.querySelector('output').textContent = '일치하는 요구 ' + total + '건';
+}
+function reveal() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  if (target.closest('[hidden]')) form.reset();
+  const details = target.closest('details');
+  if (details) details.open = true;
+  target.scrollIntoView();
+}
+form.hidden = false;
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', filter);
+form.addEventListener('reset', () => {
+  query.value = state.value = '';
+  filter();
+});
+if (previous) {
+  query.value = previous.term;
+  state.value = previous.state;
+}
+filter();
+if (previous) {
+  for (const id of previous.expanded) {
+    const details = document.getElementById(id)?.querySelector('details');
+    if (details) details.open = true;
+  }
+  if (previous.focus === 'INPUT') {
+    query.focus({preventScroll:true});
+    query.setSelectionRange(...previous.selection);
+  } else if (previous.focus === 'SELECT') {
+    state.focus({preventScroll:true});
+  }
+} else {
+  reveal();
+}
+return reveal;
+}
+let currentReveal = mountDashboard();
+window.addEventListener('hashchange', () => currentReveal());
+function updateDashboard(html) {
+  const form = document.querySelector('form');
+  const input = form.querySelector('input');
+  const previous = {
+    term: input.value,
+    state: form.querySelector('select').value,
+    expanded: Array.from(document.querySelectorAll('article details[open]'), d => d.closest('article').id),
+    focus: document.activeElement.tagName,
+    selection: [input.selectionStart, input.selectionEnd]
+  };
+  document.querySelector('main').innerHTML = html;
+  currentReveal = mountDashboard(previous);
+}
+</script>
+</body>
+</html>

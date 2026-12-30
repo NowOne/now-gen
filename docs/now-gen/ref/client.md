@@ -1,0 +1,49 @@
+# 프런트엔드 구현과 테스트
+
+[색인](index.md) · [시작](../README.md) · atlas.py가 생성함
+
+ui/runtime과 ui/catalog 아래 경로로 찾는다. 등록 화면과 실제 URL은 [화면표](ui.md)를 사용한다.
+
+## ui/catalog
+
+[a2ui-admin.catalog.json](../../../ui/catalog/a2ui-admin.catalog.json) · [a2ui-admin.express.catalog.json](../../../ui/catalog/a2ui-admin.express.catalog.json)
+
+## ui/runtime
+
+[package.json](../../../ui/runtime/package.json) · [tsconfig.json](../../../ui/runtime/tsconfig.json) · [vite.config.ts](../../../ui/runtime/vite.config.ts)
+
+## ui/runtime/src
+
+[EditableGrid.tsx](../../../ui/runtime/src/EditableGrid.tsx) · [Grid.tsx](../../../ui/runtime/src/Grid.tsx) · [Panel.tsx](../../../ui/runtime/src/Panel.tsx) · [auth.ts](../../../ui/runtime/src/auth.ts) · [checklist.json](../../../ui/runtime/src/checklist.json) · [contracts.ts](../../../ui/runtime/src/contracts.ts) · [main.tsx](../../../ui/runtime/src/main.tsx) · [pages.ts](../../../ui/runtime/src/pages.ts) · [schema.ts](../../../ui/runtime/src/schema.ts) · [ui.tsx](../../../ui/runtime/src/ui.tsx)
+
+## ui/runtime/src/data
+
+[fields.json](../../../ui/runtime/src/data/fields.json) · [operations.json](../../../ui/runtime/src/data/operations.json) · [screens.json](../../../ui/runtime/src/data/screens.json) · [sources.json](../../../ui/runtime/src/data/sources.json) · [surfaces.json](../../../ui/runtime/src/data/surfaces.json) · [templates.json](../../../ui/runtime/src/data/templates.json)
+
+## ui/runtime/src/domain
+
+[Actions.tsx](../../../ui/runtime/src/domain/Actions.tsx) · [Attachment.tsx](../../../ui/runtime/src/domain/Attachment.tsx) · [DraftBar.tsx](../../../ui/runtime/src/domain/DraftBar.tsx) · [Editor.tsx](../../../ui/runtime/src/domain/Editor.tsx) · [MessageForm.tsx](../../../ui/runtime/src/domain/MessageForm.tsx) · [NoticeInbox.tsx](../../../ui/runtime/src/domain/NoticeInbox.tsx) · [NoticePreferences.tsx](../../../ui/runtime/src/domain/NoticePreferences.tsx) · [PreferenceDialog.tsx](../../../ui/runtime/src/domain/PreferenceDialog.tsx) · [ProfileForm.tsx](../../../ui/runtime/src/domain/ProfileForm.tsx) · [Saved.tsx](../../../ui/runtime/src/domain/Saved.tsx) · [ValidationPreview.tsx](../../../ui/runtime/src/domain/ValidationPreview.tsx) · [ViewSettings.tsx](../../../ui/runtime/src/domain/ViewSettings.tsx) · [cache.ts](../../../ui/runtime/src/domain/cache.ts) · [catalog.ts](../../../ui/runtime/src/domain/catalog.ts) · [composite.ts](../../../ui/runtime/src/domain/composite.ts) · [grid.ts](../../../ui/runtime/src/domain/grid.ts) · [input.ts](../../../ui/runtime/src/domain/input.ts) · [lifecycle.ts](../../../ui/runtime/src/domain/lifecycle.ts) · [policy.ts](../../../ui/runtime/src/domain/policy.ts) · [preferences.ts](../../../ui/runtime/src/domain/preferences.ts) · [recovery.ts](../../../ui/runtime/src/domain/recovery.ts) · [relations.ts](../../../ui/runtime/src/domain/relations.ts) · [settings.ts](../../../ui/runtime/src/domain/settings.ts) · [studio.ts](../../../ui/runtime/src/domain/studio.ts) · [studioCompiler.ts](../../../ui/runtime/src/domain/studioCompiler.ts) · [views.ts](../../../ui/runtime/src/domain/views.ts)
+
+## ui/runtime/src/network
+
+[api.ts](../../../ui/runtime/src/network/api.ts) · [attachments.ts](../../../ui/runtime/src/network/attachments.ts) · [envelope.ts](../../../ui/runtime/src/network/envelope.ts) · [messages.ts](../../../ui/runtime/src/network/messages.ts) · [profile.ts](../../../ui/runtime/src/network/profile.ts) · [providers.ts](../../../ui/runtime/src/network/providers.ts) · [publicError.ts](../../../ui/runtime/src/network/publicError.ts) · [relogin.ts](../../../ui/runtime/src/network/relogin.ts) · [searchState.ts](../../../ui/runtime/src/network/searchState.ts) · [session.ts](../../../ui/runtime/src/network/session.ts)
+
+## ui/runtime/src/styles
+
+[auth.css](../../../ui/runtime/src/styles/auth.css) · [nowjs.css](../../../ui/runtime/src/styles/nowjs.css) · [pages.css](../../../ui/runtime/src/styles/pages.css) · [records.css](../../../ui/runtime/src/styles/records.css)
+
+## ui/runtime/test
+
+[assets.test.ts](../../../ui/runtime/test/assets.test.ts) · [browser.mjs](../../../ui/runtime/test/browser.mjs) · [compare.mjs](../../../ui/runtime/test/compare.mjs) · [compare.test.mjs](../../../ui/runtime/test/compare.test.mjs) · [composite.test.ts](../../../ui/runtime/test/composite.test.ts) · [contracts.test.ts](../../../ui/runtime/test/contracts.test.ts) · [coverage-report.mjs](../../../ui/runtime/test/coverage-report.mjs) · [direct-screen.mjs](../../../ui/runtime/test/direct-screen.mjs) · [draft.mjs](../../../ui/runtime/test/draft.mjs) · [grid.test.ts](../../../ui/runtime/test/grid.test.ts) · [inputs.test.ts](../../../ui/runtime/test/inputs.test.ts) · [intent.test.mjs](../../../ui/runtime/test/intent.test.mjs) · [lifecycle.mjs](../../../ui/runtime/test/lifecycle.mjs) · [navigation.mjs](../../../ui/runtime/test/navigation.mjs) · [policy.test.ts](../../../ui/runtime/test/policy.test.ts) · [preferences.test.ts](../../../ui/runtime/test/preferences.test.ts) · [providers.test.ts](../../../ui/runtime/test/providers.test.ts) · [publicErrors.test.ts](../../../ui/runtime/test/publicErrors.test.ts) · [reader.mjs](../../../ui/runtime/test/reader.mjs) · [real-ai.mjs](../../../ui/runtime/test/real-ai.mjs) · [recovery.mjs](../../../ui/runtime/test/recovery.mjs) · [responsive.mjs](../../../ui/runtime/test/responsive.mjs) · [resume.test.ts](../../../ui/runtime/test/resume.test.ts) · [routes.json](../../../ui/runtime/test/routes.json) · [settings.test.ts](../../../ui/runtime/test/settings.test.ts) · [studio.mjs](../../../ui/runtime/test/studio.mjs) · [studio.test.ts](../../../ui/runtime/test/studio.test.ts) · [templates.test.ts](../../../ui/runtime/test/templates.test.ts) · [views.test.ts](../../../ui/runtime/test/views.test.ts)
+
+## ui/runtime/test/fixtures/a2ui
+
+[hr-dept-user.page.json](../../../ui/runtime/test/fixtures/a2ui/hr-dept-user.page.json) · [independent.page.json](../../../ui/runtime/test/fixtures/a2ui/independent.page.json) · [workspace.page.json](../../../ui/runtime/test/fixtures/a2ui/workspace.page.json)
+
+## ui/runtime/test/js
+
+[a2ui-e2e.cjs](../../../ui/runtime/test/js/a2ui-e2e.cjs) · [a2ui-fixture.mjs](../../../ui/runtime/test/js/a2ui-fixture.mjs) · [a2ui-workflows.cjs](../../../ui/runtime/test/js/a2ui-workflows.cjs) · [crud-admin.cjs](../../../ui/runtime/test/js/crud-admin.cjs) · [crud-cms.cjs](../../../ui/runtime/test/js/crud-cms.cjs) · [crud-h2.cjs](../../../ui/runtime/test/js/crud-h2.cjs) · [model-server.cjs](../../../ui/runtime/test/js/model-server.cjs)
+
+## ui/runtime/tools
+
+[ai.mjs](../../../ui/runtime/tools/ai.mjs) · [compile.mjs](../../../ui/runtime/tools/compile.mjs) · [mappings.mjs](../../../ui/runtime/tools/mappings.mjs) · [screen.mjs](../../../ui/runtime/tools/screen.mjs) · [settings.ts](../../../ui/runtime/tools/settings.ts) · [verify.mjs](../../../ui/runtime/tools/verify.mjs)

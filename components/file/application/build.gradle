@@ -1,0 +1,10 @@
+dependencies {
+    api project(":now-cm-event")
+    api project(":now-share-api")
+    api project(":now-flm-api")
+
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-tx:${springVersion}"
+    implementation "tools.jackson.core:jackson-databind:${jacksonVersion}"
+    implementation "com.google.code.gson:gson:${gsonVersion}"
+}

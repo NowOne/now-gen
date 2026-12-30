@@ -1,0 +1,55 @@
+{
+  "commit": "363012860ede6279bae5b7a5ca9d884518375849",
+  "tree": "clean",
+  "run_id": "3aa3eca8a37f4b58ae9c414e0b7f590c",
+  "counts": {
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "total": 10
+  },
+  "cases": [
+    {
+      "name": "invalidateRoleListCacheByUserOids_emptyList_shouldDoNothing()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidateRoleListCache_shouldClearAll()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidateRoleListCacheByUserOids_shouldRemoveSpecificKeys()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidatePermListCache_shouldClearAll()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidatePermListCacheByUserOids_shouldRemoveSpecificKeys()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidateRoleListCacheByUserOids_nullList_shouldDoNothing()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidateMenuListCache_shouldClearAll()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidateAllAuthorityCachesByUserOids_shouldRemoveAllCacheTypes()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidateAllAuthorityCaches_shouldClearAllCaches()",
+      "status": "passed"
+    },
+    {
+      "name": "invalidateMenuListCacheByUserOids_shouldRemoveSpecificKeys()",
+      "status": "passed"
+    }
+  ],
+  "sha256": "181f35d2ca6383011c2ae86f0edb47c6f7afdaf0380fe71ea5feb01df42c4f34"
+}

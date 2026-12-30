@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    
+    
+    <entry key="ssx.server.name">사용자 정보 서버</entry>
+    
+    <!--  메일 발송 다국어 설정 -->
+    <!-- 관리자 화면의 선택 설정 예시. 로케일 코드만 지정하고 미설정 항목은 건너뛴다.
+         ssx.client.locale.client0001 = en_US
+         ssx.company.locale.company0001 = ko_KR -->
+    <entry key="ssx.default.locale">ko_KR</entry>
+    <entry key="ssx.default.client.oid">client0001</entry>
+      
+    <!--  sso cookie  -->
+     <entry key="ssx.cookie.default.domain"></entry>
+    <entry key="ssx.cookie.sid.name">nowonelgnso</entry>
+    <entry key="ssx.cookie.default.maxAge">-1</entry>
+    <entry key="ssx.cookie.default.path">/</entry>
+   
+    <entry key="ssx.cookie.default.sameSite">Lax</entry> <!-- Strict, Lax, None  -->
+    <entry key="ssx.cookie.default.httpOnly">true</entry>
+    <entry key="ssx.cookie.default.secure">true</entry>
+    
+    <entry key="ssx.graphql.enc">false</entry>
+    
+     
+</properties>

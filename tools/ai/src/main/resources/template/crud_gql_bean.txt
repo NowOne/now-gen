@@ -1,0 +1,5 @@
+    @Bean
+    @Fallback
+    GqlService<${entityName}.DTO, ${idType}> default${entityName}GqlService(${entityName}Service ${varEntityName}Service) {
+        return new CrudGqlService<>(${varEntityName}Service);
+    }

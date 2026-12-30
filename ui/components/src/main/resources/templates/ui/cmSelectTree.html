@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Grid layout</title>
+   
+</head>
+<body>
+<div th:fragment="ui-content-modal(entity, titleI18n)">  
+<!-- start 선택 tree --> 
+<div class="modal fade" th:id="'tree-select-'+${entity} +'-modal'" data-bs-backdrop="static"  tabindex="-1" role="dialog"  data-bs-focus="false" >
+    <div class="modal-dialog modal-lg" role="document">
+       <div class="modal-content">
+           <div class="modal-header">
+               <h5 class="modal-title" th:attr="data-i18n=${titleI18n}">
+                   제목
+               </h5>
+               <button type="button" class="btn-close item-input-btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-6"><!-- search-->
+                        <div class="input-group">
+                             <input type="text" name="treeSearchInput" class="form-control tree-search-input" size="20">
+                             <button type="button" class="btn btn-outline-secondary tree-search-btn" ><i class="fa-solid fa-magnifying-glass"></i></button>
+                             <button class="btn btn-outline-secondary tree-expand-btn" data-state="closed"><i class="fa-solid fa-sort"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col tree-cont"  >
+                        <div class="cmtree border border-light-subtle overflow-x-auto" >
+                            <!-- tree view -->
+                        </div>
+                    </div>
+                </div>
+            </div> 
+          
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary select-btn-close" data-bs-dismiss="modal" >
+                    <i class="fa-solid fa-xmark"></i> <span  data-i18n="common.button.close">닫기</span>
+                </button>
+                <button type="button" class="btn btn-primary select-btn-ok" >
+                    <i class="fa-solid fa-check"></i> <span  data-i18n="common.button.ok">확인</span>
+                 </button>
+            </div>
+       </div>
+    </div>
+</div>
+<!-- end 선택 tree -->    
+</div>    
+</body>
+
+</html>
+
+

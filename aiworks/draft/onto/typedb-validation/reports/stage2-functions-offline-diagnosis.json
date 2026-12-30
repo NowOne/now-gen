@@ -1,0 +1,67 @@
+{
+  "stage": 2,
+  "status": "OFFLINE_PREPARED_WAITING_RECOVERY_GO",
+  "issue": 117,
+  "branch": "local/task117",
+  "liveRequestsDuringPreparation": 0,
+  "sourceChangesDuringPreparation": ["queries.json의 diagnosticSequence 추가"],
+  "evidence": {
+    "report": "stage2-functions-live-20261116T1520592810237Z.json",
+    "transaction": "d230bdf3-58cd-44d6-a34c-ed9c3d3e36a6",
+    "failedQueryLabel": "query-level/V01-raw-evidence",
+    "failedQuerySha256": "197555E0389B2769AE9F82525EB2BAF87C2C4E48EE578DE299D405D4EB58F209",
+    "observedFailure": "클라이언트 로컬 HTTP 전송 실패. 이후 close 요청도 전송 실패하여 종료 확인 불가.",
+    "passedImmediatelyBefore": ["normalized-or", "raw-recursive-string", "query-level/production-path", "query-level/production-reach"],
+    "serverObservationFromParent": "PID 16500은 부모 관측 00:22:49에 존재했고 00:24:44에 종료 및 포트 부재 확인. 로그는 기동 정보뿐. 원인은 미확정.",
+    "notEstablished": ["쿼리가 서버 종료를 일으켰다는 인과관계", "HTTP 제한 시간이 실제 실패 원인이라는 주장", "단순 재귀 또는 문자열 연결 자체의 실패"],
+    "committed": false
+  },
+  "offlineDependencyComparison": {
+    "originalPreambleFunctionCount": 10,
+    "candidateEvidenceReachableFunctionCount": 7,
+    "reachable": ["candidate-evidence", "resolve-account", "read-candidates", "read-policies", "active-memberships", "valid-organizations", "descendant-paths"],
+    "unusedInFailedEvidenceQuery": ["active-descendants", "active-read-denials", "management-candidates"],
+    "importantDifference": "이전 production-path/reach는 같은 전체 전제의 컴파일과 조직 경로 실행만 검증했다. candidate-evidence는 계정 함수 결과를 read-candidates에 전달하고 정책·소속·조직·책임·선택적 재귀 분기를 함께 결합한다. 전체 전제가 컴파일되었다고 이 복합 실행 경로까지 통과한 것은 아니다."
+  },
+  "rankedHypotheses": [
+    {
+      "rank": 1,
+      "hypothesis": "read-candidates의 여러 stream 함수 결합·기간 OR·정책 옵션 분기·재귀 반환을 함께 처리하는 실행/계획 경로의 문제",
+      "confidence": "가설: 원인 미입증",
+      "prediction": "D01~D04는 통과하지만 D05에서 최초 지연/실패가 나타날 수 있다. D1은 include-descendants=false여도 실행 계획이 재귀 분기를 취급하는 방식은 별도 검증 대상이다.",
+      "discriminator": "최소 의존 전제의 D05를 통해 계정 래퍼 없이 read-candidates 자체를 분리한다."
+    },
+    {
+      "rank": 2,
+      "hypothesis": "계정 해석 반환 사용자를 다시 중첩 후보 함수 입력으로 전달하는 함수 호출 결합의 문제",
+      "confidence": "가설: 원인 미입증",
+      "prediction": "D01~D05는 통과하고 D06에서만 지연/실패할 수 있다.",
+      "discriminator": "D05와 D06을 같은 거래에서 순차 비교한다. 함수 결과를 PowerShell에서 재연결하지 않는다."
+    },
+    {
+      "rank": 3,
+      "hypothesis": "개별 비재귀 helper의 원시 값·속성 변환 또는 기간/부정 분기 실행 문제",
+      "confidence": "가설: 원인 미입증",
+      "prediction": "D01, D02, D03 중 하나 또는 직접 책임 D04에서 최초 실패가 드러난다.",
+      "discriminator": "쿼리별 최소 의존 함수만 사용하며 실패한 첫 helper를 식별한다."
+    },
+    {
+      "rank": 4,
+      "hypothesis": "원본 전체 전제의 사용하지 않는 함수와 관련된 계획 비용 또는 독립적인 프로세스·자원·전송 문제",
+      "confidence": "가설: 원인 미입증",
+      "prediction": "최소 전제 D01~D06 모두 통과할 수도 있다. 이 경우 원본 전체 쿼리를 자동 재실행하지 않고 부모에게 차이를 보고한다.",
+      "discriminator": "거래/HTTP 감사와 부모의 프로세스·자원 근거를 함께 대조한다. 이번 담당자는 재시작하지 않는다."
+    }
+  ],
+  "focusedPlan": {
+    "source": "../queries.json diagnosticSequence",
+    "order": ["D01-account-resolution", "D02-policy-selection", "D03-active-membership", "D04-effective-direct-responsibility", "D05-read-candidates", "D06-combined-candidate-evidence"],
+    "sameReadTransaction": true,
+    "queryLevelPreamble": "각 step의 neededFunctions만 functions.tql에서 추출해 with fun으로 제공. 본문은 수정하지 않는다.",
+    "preserve": ["조직·사용자 활성", "시작 포함·종료 제외·종료 부재", "정책의 READ 및 include-descendants", "실제 AP/R/M/L 연결", "DB가 반환한 연속 H 경로", "금지 후보 함수 및 최종 완전성 경계"],
+    "stop": "최초 서버 불응·전송 실패에서 후속 쿼리 중단. close 결과를 정확히 기록. 자동 재시도·원본 fullquery 재실행·서버 재시작·schema commit 금지.",
+    "timeouts": "기존 HttpClient 제한 30초. transactionTimeoutMillis는 버전·필드 위치를 실제 지원 계약으로 확인하기 전 전송하지 않는다. 거래 수명 제한을 쿼리 실행 중단 보장으로 설명하지 않는다.",
+    "possibleNextDecisionNotImplemented": "D06만 문제라면 동일 read 거래에서 계정 해석과 candidate 조회를 DB 쿼리 단계로 분해하는 안을 부모에게 제안할 수 있다. 정책별 근거·사용자 연결·경로는 DB에서 결합하며 PowerShell 그래프 순회나 기대 결과 하드코딩으로 대체하지 않는다.",
+    "approvalGate": "복구 담당자의 복구 검증 보고서 이후 부모 GO 필요"
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "operation": "prepare",
+  "url": "http://localhost:8000",
+  "database": "test_db",
+  "status": "passed",
+  "writesPerformed": true,
+  "loads": [
+    {
+      "sequence": 1,
+      "source": "schema.tql",
+      "sourceSha256": "b634064cb87cd7935f28ef08965427bbcbb6843a90630c20a1f634b82157feb6",
+      "transactionType": "schema",
+      "transactionId": "ad7e096b-8d5f-423c-9ea2-7bbc87db7152",
+      "queryResponse": {
+        "queryType": "schema",
+        "answerType": "ok",
+        "answerCount": null,
+        "query": null,
+        "warning": null
+      },
+      "commitResponse": {
+        "status": 200,
+        "emptyBody": true
+      },
+      "committed": true,
+      "closed": true
+    },
+    {
+      "sequence": 2,
+      "source": "functions.tql",
+      "sourceSha256": "034fc2737b89805d36cb8c5731ede2c80bb28e180300cd48be1b814efb6df8d9",
+      "transactionType": "schema",
+      "transactionId": "1efbb639-fc5b-407d-a1e9-1a3b83fca643",
+      "queryResponse": {
+        "queryType": "schema",
+        "answerType": "ok",
+        "answerCount": null,
+        "query": null,
+        "warning": null
+      },
+      "commitResponse": {
+        "status": 200,
+        "emptyBody": true
+      },
+      "committed": true,
+      "closed": true
+    },
+    {
+      "sequence": 3,
+      "source": "fixture.tql",
+      "sourceSha256": "3f5e6064f7b974335f5aa273900f7b4177505e009769e300add2b33acd67abed",
+      "transactionType": "write",
+      "transactionId": "63447339-3c46-4270-bcf9-c23ee8a6fef7",
+      "queryResponse": {
+        "queryType": "write",
+        "answerType": "conceptRows",
+        "answerCount": 1,
+        "query": null,
+        "warning": null
+      },
+      "commitResponse": {
+        "status": 200,
+        "emptyBody": true
+      },
+      "committed": true,
+      "closed": true
+    }
+  ],
+  "persistedOids": {
+    "person": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "company": [
+      "CO1"
+    ],
+    "group": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O7",
+      "O8"
+    ],
+    "document": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "folder": [
+      "F1"
+    ],
+    "application-resource": [
+      "AR1",
+      "AR2"
+    ],
+    "access-policy": [
+      "PV1",
+      "PV2"
+    ],
+    "employment": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "advisory-engagement": [
+      "AD1"
+    ],
+    "organization-membership": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6"
+    ],
+    "organization-hierarchy": [
+      "H1",
+      "H2",
+      "H3",
+      "H4"
+    ],
+    "resource-responsibility": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "policy-application": [
+      "AP1",
+      "AP2",
+      "AP3",
+      "AP4"
+    ],
+    "resource-hierarchy": [
+      "RH1",
+      "RH2"
+    ],
+    "policy-assignment": []
+  },
+  "persistedVerification": true,
+  "sourceOrder": [
+    "schema.tql",
+    "functions.tql",
+    "fixture.tql"
+  ],
+  "version": {
+    "distribution": "TypeDB CE",
+    "version": "3.15.0"
+  },
+  "sourceSha256": {
+    "typedb_http.py": "8c57ea37176697b3a0d6131ad62824235ea8cd42b09d634da8476c762da64fee",
+    "validate.py": "5b453bafef0e73e57c9e6ed1a34de26373d97c7067fad3224735e647e0690c42",
+    "test_validation.py": "e73a3111102b212c11ea9f721ccd9132f15d6491a8ae0a5d0f868fe6e7ed1443",
+    "README.md": "054a6cb032a1235648d3ac9f4b853f741fd18ffb6e7f7b987dc97d7fe109f99a",
+    ".gitignore": "c85e8d8700e3c0c746369b52b54f65ff7a706a8d27a515e693be1e2d93670d1c",
+    "schema.tql": "b634064cb87cd7935f28ef08965427bbcbb6843a90630c20a1f634b82157feb6",
+    "functions.tql": "034fc2737b89805d36cb8c5731ede2c80bb28e180300cd48be1b814efb6df8d9",
+    "fixture.tql": "3f5e6064f7b974335f5aa273900f7b4177505e009769e300add2b33acd67abed",
+    "queries.json": "1c06422aa79b3bda75f6a23ea6c778fcf74a68d8b1d6ae5c1af1f71719b10fbf"
+  },
+  "sourceBundleSha256": "bd878d8646dcc8c22a033e357f1f740d53c3ad6dcdd730e1e5eda5b6571841a9",
+  "baseline": {
+    "operation": "inspect",
+    "url": "http://localhost:8000",
+    "database": "test_db",
+    "status": "passed",
+    "sourceSha256": {
+      "typedb_http.py": "8c57ea37176697b3a0d6131ad62824235ea8cd42b09d634da8476c762da64fee",
+      "validate.py": "5b453bafef0e73e57c9e6ed1a34de26373d97c7067fad3224735e647e0690c42",
+      "test_validation.py": "e73a3111102b212c11ea9f721ccd9132f15d6491a8ae0a5d0f868fe6e7ed1443",
+      "README.md": "054a6cb032a1235648d3ac9f4b853f741fd18ffb6e7f7b987dc97d7fe109f99a",
+      ".gitignore": "c85e8d8700e3c0c746369b52b54f65ff7a706a8d27a515e693be1e2d93670d1c",
+      "schema.tql": "b634064cb87cd7935f28ef08965427bbcbb6843a90630c20a1f634b82157feb6",
+      "functions.tql": "034fc2737b89805d36cb8c5731ede2c80bb28e180300cd48be1b814efb6df8d9",
+      "fixture.tql": "3f5e6064f7b974335f5aa273900f7b4177505e009769e300add2b33acd67abed",
+      "queries.json": "1c06422aa79b3bda75f6a23ea6c778fcf74a68d8b1d6ae5c1af1f71719b10fbf"
+    },
+    "version": {
+      "distribution": "TypeDB CE",
+      "version": "3.15.0"
+    },
+    "writesPerformed": false,
+    "typeCounts": {
+      "entity": 0,
+      "relation": 0,
+      "attribute": 0
+    },
+    "instanceCounts": null,
+    "instanceAbsenceBasis": "inferred-from-empty-schema-and-zero-defined-types",
+    "schemaSha256": "ecd38f260821a09a8fd43f46ccc7f4b81d7553772e70aa4acf723ceb982a78af",
+    "schemaEmpty": true,
+    "transactions": [
+      {
+        "transactionId": "d0f9a27a-6c51-4b6c-b91b-f16c48f6d290",
+        "type": "read",
+        "closed": true,
+        "committed": false
+      }
+    ],
+    "http": [
+      {
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "status": 200
+      }
+    ]
+  },
+  "transactions": [
+    {
+      "transactionId": "d0f9a27a-6c51-4b6c-b91b-f16c48f6d290",
+      "type": "read",
+      "closed": true,
+      "committed": false
+    },
+    {
+      "transactionId": "ad7e096b-8d5f-423c-9ea2-7bbc87db7152",
+      "type": "schema",
+      "closed": true,
+      "committed": true
+    },
+    {
+      "transactionId": "1efbb639-fc5b-407d-a1e9-1a3b83fca643",
+      "type": "schema",
+      "closed": true,
+      "committed": true
+    },
+    {
+      "transactionId": "63447339-3c46-4270-bcf9-c23ee8a6fef7",
+      "type": "write",
+      "closed": true,
+      "committed": true
+    },
+    {
+      "transactionId": "f2738058-6a75-4f2e-9ef2-d084c31006fb",
+      "type": "read",
+      "closed": true,
+      "committed": false
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@nowone/now-js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "screen": "node tools/screen.mjs",
+    "test": "vitest run --dir test",
+    "test:templates": "node --test ../../tools/verification/test/nowjs-templates.test.mjs",
+    "test:browser": "node test/browser.mjs",
+    "catalog:check": "node tools/verify.mjs",
+    "catalog:generate": "node tools/verify.mjs --write",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm run catalog:check && tsc --noEmit && vite build",
+    "build:nowjs": "pnpm run build --mode nowjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@a2ui/web_core": "0.19.1",
+    "@a2ui/agent": "0.4.1",
+    "@tanstack/react-query": "^5",
+    "@tanstack/react-table": "^8",
+    "datatables.net": "3.1.8",
+    "tabulator-tables": "6.7.1",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-hook-form": "^7",
+    "zod": "^4",
+    "lucide-react": "latest",
+    "@radix-ui/react-dialog": "^1",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "tailwind-merge": "^3"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/tabulator-tables": "6.3.7",
+    "@types/react-dom": "^19",
+    "@types/node": "^24",
+    "typescript": "^5.9",
+    "vite": "^8",
+    "@vitejs/plugin-react": "^6",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4",
+    "vitest": "^4",
+    "playwright-core": "^1.56"
+  }
+}

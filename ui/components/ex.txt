@@ -1,0 +1,53 @@
+controlButtions(item) {
+
+        const id = this.getItemAltId(item);
+    
+	    const deTailTitle = innerJS.msg('common.button.detail');
+	    const childAddTitle = innerJS.msg('common.button.childAdd');
+	    const editTitle = innerJS.msg('common.button.edit');
+	    const useYnTitle = innerJS.msg('common.button.useYn');
+	    const metaTitle = innerJS.msg('domain.title.hrDeptMeta');
+	    
+	    return `
+	        <span class="node-actions ms-5">
+	            <a role="button" class="link-info text-decoration-none link-underline-opacity-100-hover tree-child-add-btn" data-altid="${id}" >
+	                <i class="fa-solid fa-square-plus"></i> <span class="text-dark" data-i18n="common.button.childAdd">${childAddTitle}</span>
+	            </a> <span class="text-body-secondary">|</span>
+				
+	            <a role="button" class="link-primary text-decoration-none btn-sm tree-node-view-btn" data-altid="${id}" >
+	                <i class="fa-solid fa-file"></i> <span class="text-dark" data-i18n="common.button.detail">${deTailTitle}</span>
+	            </a> <span class="text-body-secondary">|</span>
+				
+	            <a role="button" class="link-success text-decoration-none btn-sm tree-node-edit-btn" data-altid="${id}" >
+	                <i class="fa-solid fa-pen-to-square"></i> <span class="text-dark" data-i18n="common.button.edit">${editTitle}</span>
+	            </a> <span class="text-body-secondary">|</span>
+	            
+	            <a role="button" class="link-danger text-decoration-none btn-sm tree-node-useyn-btn" data-altid="${id}" >
+	                <i class="fa-solid fa-trash-can"></i> <span class="text-dark" data-i18n="common.button.useYn">${useYnTitle}</span>
+	            </a> <span class="text-body-secondary">|</span>
+	            
+	            <a role="button" class="link-secondary text-decoration-none btn-sm tree-node-meta-btn" data-altid="${id}" >
+	                <i class="fa-solid fa-list"></i> <span class="text-dark" data-i18n="domain.title.hrDeptMeta">${metaTitle}</span>
+	            </a>
+	        </span>
+	    `;
+    }
+    
+    
+    titleElem.insertAdjacentHTML(
+            'beforeend',
+            html
+        );
+    
+    
+    const tree = new Wunderbaum({
+  element: document.querySelector("#demo-tree"),
+  source: [...], // 트리 데이터
+
+  // 트리가 초기화될 때 실행되는 설정 콜백
+  init: (e) => {
+    // 설정을 통해 트리의 글자 크기와 행 높이를 한 번에 조정합니다.
+    e.tree.element.style.setProperty("--wb-font-size", "14px");
+    e.tree.element.style.setProperty("--wb-row-height", "28px");
+  }
+});

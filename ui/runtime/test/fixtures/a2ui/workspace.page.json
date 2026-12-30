@@ -1,0 +1,84 @@
+{
+  "format": "nowone.page/2",
+  "title": "부서 사용자 상세",
+  "layout": "Column",
+  "widgets": [
+    {
+      "id": "search",
+      "component": "A2FormUI",
+      "dataSource": "departments",
+      "columns": [
+        "groupName"
+      ]
+    },
+    {
+      "id": "dept",
+      "component": "A2TreeUI",
+      "dataSource": "departments",
+      "columns": [
+        "groupName"
+      ],
+      "binding": {
+        "source": "search",
+        "event": "selectionChanged",
+        "filter": {
+          "groupName": "groupName"
+        },
+        "clearOnEmpty": true
+      }
+    },
+    {
+      "id": "staff",
+      "component": "A2GridUI",
+      "dataSource": "members",
+      "columns": [
+        "userName",
+        "jobName"
+      ],
+      "binding": {
+        "source": "dept",
+        "event": "selectionChanged",
+        "filter": {
+          "groupOid": "oid"
+        },
+        "clearOnEmpty": true
+      }
+    },
+    {
+      "id": "view",
+      "component": "A2ViewUI",
+      "dataSource": "members",
+      "columns": [
+        "userName",
+        "jobName",
+        "orgYn"
+      ],
+      "binding": {
+        "source": "staff",
+        "event": "selectionChanged",
+        "filter": {
+          "oid": "oid"
+        },
+        "clearOnEmpty": true
+      }
+    },
+    {
+      "id": "modal",
+      "component": "A2ModalUI",
+      "dataSource": "members",
+      "columns": [
+        "userName",
+        "jobName",
+        "orgYn"
+      ],
+      "binding": {
+        "source": "staff",
+        "event": "selectionChanged",
+        "filter": {
+          "oid": "oid"
+        },
+        "clearOnEmpty": true
+      }
+    }
+  ]
+}

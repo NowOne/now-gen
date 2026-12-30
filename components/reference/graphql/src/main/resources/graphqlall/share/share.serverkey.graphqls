@@ -1,0 +1,51 @@
+# ==========================================
+# 도메인: ShareServerKey
+# 설명: ShareServerKey
+# ==========================================
+type ShareServerKey{
+    oid: ID!
+    keyType: String
+    publicKey: String
+    privateKey: String
+    keyVersion: Int
+    expired: String
+    expiredTime: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input ShareServerKeyInput{
+    keyType: String
+}
+
+type ShareServerKeyResult {
+    list: [ShareServerKey]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+type ShareServerKeyQuery {
+    get(oid: String!): ShareServerKey
+    list(searchParam: SearchParam): [ShareServerKey]
+    listWithPage(searchParam: SearchParam): ShareServerKeyResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type ShareServerKeyMutation {
+    add(input: ShareServerKeyInput): ShareServerKey
+    enable(oid: String!): ShareServerKey
+    expire(oid: String!): ShareServerKey
+}
+
+extend type Query {
+    shareServerKey: ShareServerKeyQuery
+}
+
+extend type Mutation {
+    shareServerKey: ShareServerKeyMutation
+}

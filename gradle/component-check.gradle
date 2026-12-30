@@ -1,0 +1,202 @@
+// 경로는 책임을, 프로젝트 이름은 외부 소비자가 쓰는 식별자를 나타낸다.
+def modules = modulePaths.keySet().collect { project(":${it}") }
+def parts = modulePaths.collectEntries { id, path -> [(id): path.tokenize('/')] }
+def layer = { module -> parts[module.name][0] }
+def area = { module -> parts[module.name][1] }
+def role = { module -> parts[module.name].drop(2).join('/') }
+def componentsByArea = modules.findAll { layer(it) == 'components' }.groupBy { area(it) }
+def dependenciesOf = { source, scopes ->
+    scopes.collectMany { scope ->
+        source.configurations[scope].allDependencies.withType(ProjectDependency)*.path
+    }.unique()
+}
+
+def allowedWithin = [
+    'api': [],
+    'application': ['api'],
+    'graphql': ['api'],
+    'persistence-jpa': ['api', 'persistence-jpa/entity', 'persistence-jpa/entity-schema'],
+    'persistence-jpa/entity': [],
+    'persistence-jpa/entity-schema': [],
+    'starter': ['api', 'application', 'persistence-jpa', 'graphql']
+]
+
+tasks.register('checkArchitectureLayout') {
+    group = 'verification'
+    description = '설계한 경로, 실제 소스 위치, Gradle 등록과 업무별 기본 조립을 대조한다.'
+    doLast {
+        def required = [
+            platform: ['core', 'data', 'transaction', 'security', 'event', 'cache', 'web', 'graphql'],
+            components: ['identity', 'authorization', 'organization', 'company', 'client', 'file', 'content', 'reference'],
+            adapters: ['persistence', 'messaging', 'storage', 'integration'],
+            ui: ['runtime', 'catalog', 'components'],
+            solutions: ['minimal', 'admin', 'sample'],
+            tools: ['ai', 'architecture', 'verification']
+        ]
+        // IDE가 옛 프로젝트의 .project 파일만 다시 만들 수 있다. 소스와 빌드 입력은 허용하지 않는다.
+        def obsolete = fileTree(rootDir) {
+            include 'now-*/**', 'scripts/**'
+            exclude '**/.project', '**/.classpath', '**/.settings/**', '**/.DS_Store', '**/build/**', '**/bin/**'
+        }.files
+        if (obsolete) throw new GradleException("이전 소스 루트가 남음: ${obsolete.take(3)}")
+        def markers = ['ui/runtime/src/main.tsx', 'ui/catalog/a2ui-admin.catalog.json',
+                       'tools/verification/check-docs.py', 'docs/now-gen/architecture.md']
+        def missing = markers.findAll { !file(it).isFile() }
+        if (missing) throw new GradleException("설계 필수 파일 누락: ${missing}")
+        required.each { root, areas ->
+            areas.each { areaName ->
+                String path = "${root}/${areaName}"
+                if (!file(path).isDirectory() ||
+                        (!(path in ['ui/runtime', 'ui/catalog']) &&
+                         !modulePaths.values().any { it == path || it.startsWith(path + '/') })) {
+                    throw new GradleException("설계 경로 누락: ${path}")
+                }
+            }
+        }
+        def registered = modules*.projectDir.toSet()
+        def actual = fileTree(rootDir) {
+            required.keySet().each { name -> include "${name}/**/build.gradle" }
+            exclude '**/build/**', '**/node_modules/**', '**/.gradle/**', 'solutions/build.gradle',
+                    'tools/ai/project_template/**', 'tools/verification/consumer-compile-check/**',
+                    'tools/verification/minimal-server-consumer/**'
+        }.files*.parentFile.toSet()
+        if (actual != registered) {
+            throw new GradleException("미등록 모듈 ${actual - registered}, 위치 불일치 ${registered - actual}")
+        }
+        modules.each { module ->
+            if (module.projectDir != file(modulePaths[module.name]) || !required.containsKey(layer(module))) {
+                throw new GradleException("소스 위치 불일치: ${module.path}")
+            }
+            module.sourceSets.each { sources ->
+                if (sources.allSource.srcDirs.any { !it.canonicalFile.toPath().startsWith(module.projectDir.canonicalFile.toPath()) }) {
+                    throw new GradleException("모듈 외부 소스 참조: ${module.path} ${sources.name}")
+                }
+            }
+        }
+        componentsByArea.each { name, projects ->
+            def byRole = projects.collectEntries { [(role(it)): it] }
+            def expected = name in required.components ? ['api', 'application', 'persistence-jpa', 'graphql', 'starter'] : ['api']
+            if (expected - byRole.keySet() || byRole.keySet() - allowedWithin.keySet()) {
+                throw new GradleException("업무 역할 불일치: ${name} ${byRole.keySet()}")
+            }
+            if (byRole.starter) {
+                def runtime = dependenciesOf(byRole.starter, ['runtimeClasspath'])
+                def absent = ['application', 'persistence-jpa', 'graphql'].findResults { byRole[it]?.path } - runtime
+                if (absent) throw new GradleException("기본 구현 누락: ${absent}")
+                if (dependenciesOf(byRole.starter, ['api'])) throw new GradleException("스타터의 공개 의존성: ${name}")
+            }
+        }
+        logger.lifecycle("설계 일치: 업무 ${componentsByArea.size()}개, Java 모듈 ${modules.size()}개, UI와 문서 확인")
+    }
+}
+
+tasks.register('checkComponents') {
+    group = 'verification'
+    dependsOn 'checkArchitectureLayout'
+    description = '플랫폼·업무·어댑터·솔루션의 의존 방향, 순환 참조와 BOM을 검사한다.'
+    doLast {
+        def libraries = modules.findAll { layer(it) in ['platform', 'components', 'adapters', 'ui'] }
+        def bom = project(':now-platform').configurations.api.dependencyConstraints*.name.sort()
+        if (bom != libraries*.name.sort() || bom.unique(false).size() != bom.size()) {
+            throw new GradleException("BOM 불일치: 누락 ${libraries*.name - bom}, 추가 ${bom - libraries*.name}")
+        }
+        def graph = modules.collectEntries { source ->
+            [(source.path): dependenciesOf(source, ['compileClasspath', 'runtimeClasspath'])]
+        }
+        def checkEdge = { source, other ->
+            def from = layer(source)
+            def to = layer(other)
+            def edge = "${source.path} -> ${other.path}"
+            if (!(other in libraries)) throw new GradleException("운영 코드에서 앱·도구·시험 모듈 참조: ${edge}")
+            if (to == 'components' && role(other) == 'starter' && other.path in dependenciesOf(source, ['compileClasspath'])) {
+                throw new GradleException("스타터는 런타임에만 사용: ${edge}")
+            }
+            if (to == 'platform') return
+            if (from == 'platform') throw new GradleException("플랫폼 외부 구현 의존: ${edge}")
+            if (from == 'solutions' || from == 'tools') {
+                if (area(source) == 'admin' && to == 'components' && !(role(other) in ['api', 'starter'])) {
+                    throw new GradleException("관리자 앱의 업무 구현 직접 의존: ${edge}")
+                }
+                return
+            }
+            if (from == 'components' && to == 'components' && area(source) == area(other)) {
+                if (!(role(other) in allowedWithin[role(source)])) throw new GradleException("업무 계층 위반: ${edge}")
+                return
+            }
+            if (from == 'components' && role(source).startsWith('persistence-jpa') &&
+                    to == 'adapters' && area(other) == 'persistence') return
+            if (from == 'adapters' && to == 'adapters') return
+            if (to == 'components' && role(other) == 'api' &&
+                    (from == 'components' || (from == 'adapters' && area(source) == 'integration'))) return
+            throw new GradleException("업무 간 호출은 공개 계약만 사용: ${edge}")
+        }
+        def done = [] as Set
+        def visiting = [] as LinkedHashSet
+        def visit
+        visit = { path ->
+            if (done.contains(path)) return
+            if (!visiting.add(path)) throw new GradleException("순환 참조: ${visiting.join(' -> ')} -> ${path}")
+            def source = project(path)
+            graph[path].each { target ->
+                def other = project(target)
+                if (!graph.containsKey(target)) throw new GradleException("Java 모듈이 아닌 참조: ${path} -> ${target}")
+                checkEdge(source, other)
+                visit(target)
+            }
+            visiting.remove(path)
+            done.add(path)
+        }
+        graph.keySet().each { visit(it) }
+
+        // 일반 및 고정 스키마 엔티티는 동일한 패키지와 클래스명을 쓴다.
+        def variants = componentsByArea.findAll { name, projects ->
+            projects.any { role(it) == 'persistence-jpa/entity-schema' }
+        }
+        def runtime = [:]
+        def reachable
+        reachable = { path ->
+            if (!runtime.containsKey(path)) {
+                def direct = dependenciesOf(project(path), ['runtimeClasspath'])
+                runtime[path] = (direct + direct.collectMany { reachable(it) }).toSet()
+            }
+            runtime[path]
+        }
+        modules.each { module ->
+            def paths = reachable(module.path)
+            variants.each { name, projects ->
+                def entities = projects.findAll { role(it).startsWith('persistence-jpa/entity') }
+                if (entities.count { paths.contains(it.path) } > 1) {
+                    throw new GradleException("동일 엔티티 구현 중복: ${module.path} -> ${name}")
+                }
+            }
+        }
+        logger.lifecycle("모듈 ${graph.size()}개, BOM ${bom.size()}개, 참조 ${graph.values()*.size().sum()}개 확인")
+    }
+}
+
+tasks.named('check') { dependsOn 'checkComponents' }
+
+tasks.register('checkAffected') {
+    group = 'verification'
+    description = '-PchangedModules=모듈명[,모듈명]과 이를 직간접 사용하는 모듈을 검사한다.'
+    dependsOn 'checkComponents'
+    dependsOn {
+        def names = providers.gradleProperty('changedModules').getOrElse('').split(',', -1)*.trim()
+        def unknown = names - modules*.name
+        if (unknown) throw new GradleException("유효한 -PchangedModules가 필요합니다: ${unknown}")
+
+        def consumers = [:].withDefault { [] }
+        modules.each { source ->
+            dependenciesOf(source, ['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath'])
+                    .each { target -> consumers[target] << source.path }
+        }
+        def pending = modules.findAll { it.name in names }*.path
+        def affected = [] as Set
+        while (pending) {
+            def path = pending.pop()
+            if (affected.add(path)) pending.addAll(consumers[path])
+        }
+        logger.lifecycle("영향 모듈 ${affected.size()}개: ${affected.sort().join(', ')}")
+        affected.collect { it + ':check' }
+    }
+}

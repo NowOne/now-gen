@@ -1,0 +1,81 @@
+# ==========================================
+# 도메인: LoginHistory
+# 설명: LoginHistory
+# ==========================================
+type LoginHistory{
+    oid: ID!
+    compOid: String
+    userOid: String
+    userId: String
+    userName: String
+    clientOid: String
+    clientId: String
+    loginIp: String
+    sessionId: String
+    successYn: String
+    userType: String
+    authType: String
+    message: String
+    firstStr: String
+    secondStr: String
+    customInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input LoginHistoryInput{
+    oid: String
+    compOid: String
+    userOid: String
+    userId: String
+    userName: String
+    clientOid: String
+    clientId: String
+    loginIp: String
+    sessionId: String
+    successYn: String
+    userType: String
+    authType: String
+    message: String
+    firstStr: String
+    secondStr: String
+    customInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type LoginHistoryResult {
+    list: [LoginHistory]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type LoginHistoryQuery {
+    get(oid: String!): LoginHistory
+    list(searchParam: SearchParam): [LoginHistory]
+    listWithPage(searchParam: SearchParam): LoginHistoryResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type LoginHistoryMutation {
+    add(input: LoginHistoryInput): LoginHistory
+    edit(input: LoginHistoryInput): LoginHistory
+    remove(oid: String!): LoginHistory
+}
+
+extend type Query {
+    loginHistory: LoginHistoryQuery
+}
+
+extend type Mutation {
+    loginHistory: LoginHistoryMutation
+}

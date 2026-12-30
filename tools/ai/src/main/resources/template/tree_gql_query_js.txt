@@ -1,0 +1,62 @@
+export default function register(innerJS) {
+    const ${varEntityName}Props = `
+        ${attrList}
+    `;
+
+    // 팩토리 생성
+    const ${varEntityName}Gql = innerJS.gql.gqlFactory('${varEntityName}', ${varEntityName}Props);
+
+    // Query 등록
+    innerJS.gql.setQuery('get${entityName}', {
+        operationName: 'get${entityName}',
+        query: ${varEntityName}Gql.get('${varIdList}', '${varIdList2}')
+    });
+    innerJS.gql.setQuery('list${entityName}', {
+        operationName: 'list${entityName}',
+        query: ${varEntityName}Gql.list()
+    });
+    innerJS.gql.setQuery('listWithPage${entityName}', {
+        operationName: 'listWithPage${entityName}',
+        query: ${varEntityName}Gql.listWithPage()
+    });
+
+    // Mutation 등록
+    innerJS.gql.setQuery('add${entityName}', {
+        operationName: 'add${entityName}',
+        query: ${varEntityName}Gql.mutation('add')
+    });
+    innerJS.gql.setQuery('edit${entityName}', {
+        operationName: 'edit${entityName}',
+        query: ${varEntityName}Gql.mutation('edit')
+    });
+    innerJS.gql.setQuery('remove${entityName}', {
+        operationName: 'remove${entityName}',
+        query: ${varEntityName}Gql.removeMutation('${varIdList}', '${varIdList2}')
+    });
+
+    const changeParentOrder${entityName} = `mutation changeParentOrder${entityName}($oid: String!, $parentOid:String!, $preOid:String) {
+        ${varEntityName} {
+            item: changeParentOrder(oid: $oid, parentOid: $parentOid, preOid: $preOid){
+                ${varPropsName}
+            }
+        }
+    }`;
+
+    innerJS.gql.setQuery('changeParentOrder${entityName}', {
+        operationName: 'changeParentOrder${entityName}',
+        query: changeParentOrder${entityName}
+    });
+
+    const changeUseYn${entityName} = `mutation changeUseYn${entityName}($oid: String!, $useYn:String!) {
+        ${varEntityName} {
+            item: changeUseYn(oid: $oid, useYn: $useYn){
+                ${varPropsName}
+            }
+        }
+    }`;
+
+    innerJS.gql.setQuery('changeUseYn${entityName}', {
+        operationName: 'changeUseYn${entityName}',
+        query: changeUseYn${entityName}
+    });
+}

@@ -1,0 +1,69 @@
+# #117/m100 정식 Stage 1: 순수 가상 FIXTURE-S1, 단일 insert 쿼리.
+# T=2026-11-16T00:00:00 UTC(원문 09:00:00+09:00).
+# 기본 시작=2025-12-31T15:00:00 UTC(원문 2026-01-01 자정+09:00).
+# 종료 없음은 valid-until 부재다. 최대 날짜나 빈 문자열로 대체하지 않는다.
+# 계정6/사용자6/조직6/문서6/정책2, L6/H3/M8/R6/AP5/B1/G1.
+insert
+$a1 isa account, has object-id "A1", has source-system "fixture-identity", has source-version "S1";
+$a2 isa account, has object-id "A2", has source-system "fixture-identity", has source-version "S1";
+$a3 isa account, has object-id "A3", has source-system "fixture-identity", has source-version "S1";
+$a4 isa account, has object-id "A4", has source-system "fixture-identity", has source-version "S1";
+$a5 isa account, has object-id "A5", has source-system "fixture-identity", has source-version "S1";
+$a6 isa account, has object-id "A6", has source-system "fixture-identity", has source-version "S1";
+$u1 isa workforce-user, has object-id "U1", has source-system "fixture-hr", has source-version "S1", has active true;
+$u2 isa workforce-user, has object-id "U2", has source-system "fixture-hr", has source-version "S1", has active true;
+$u3 isa workforce-user, has object-id "U3", has source-system "fixture-hr", has source-version "S1", has active true;
+# U4는 소속 사실이 남아 있어도 비활성이다.
+$u4 isa workforce-user, has object-id "U4", has source-system "fixture-hr", has source-version "S1", has active false;
+$u5 isa workforce-user, has object-id "U5", has source-system "fixture-hr", has source-version "S1", has active true;
+$u6 isa workforce-user, has object-id "U6", has source-system "fixture-hr", has source-version "S1", has active true;
+$o1 isa organization, has object-id "O1", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+$o2 isa organization, has object-id "O2", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+$o3 isa organization, has object-id "O3", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+$o4 isa organization, has object-id "O4", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+# O5는 활성 H2/H3 경로 중간의 비활성 조직이다.
+$o5 isa organization, has object-id "O5", has source-system "fixture-hr", has source-version "S1", has active false, has valid-from 2025-12-31T15:00:00;
+$o6 isa organization, has object-id "O6", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+$d1 isa document, has object-id "D1", has source-system "fixture-document", has source-version "S1";
+$d2 isa document, has object-id "D2", has source-system "fixture-document", has source-version "S1";
+$d3 isa document, has object-id "D3", has source-system "fixture-document", has source-version "S1";
+$d4 isa document, has object-id "D4", has source-system "fixture-document", has source-version "S1";
+$d5 isa document, has object-id "D5", has source-system "fixture-document", has source-version "S1";
+$d6 isa document, has object-id "D6", has source-system "fixture-document", has source-version "S1";
+$pdirect isa policy-version, has object-id "P-DIRECT-v1", has source-system "fixture-policy", has source-version "S1", has action "READ", has include-descendants false;
+$pdesc isa policy-version, has object-id "P-DESC-v1", has source-system "fixture-policy", has source-version "S1", has action "READ", has include-descendants true;
+
+(account: $a1, user: $u1) isa account-link, has fact-id "L1", has source-system "fixture-identity", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(account: $a2, user: $u2) isa account-link, has fact-id "L2", has source-system "fixture-identity", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(account: $a3, user: $u3) isa account-link, has fact-id "L3", has source-system "fixture-identity", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(account: $a4, user: $u4) isa account-link, has fact-id "L4", has source-system "fixture-identity", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(account: $a5, user: $u5) isa account-link, has fact-id "L5", has source-system "fixture-identity", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(account: $a6, user: $u6) isa account-link, has fact-id "L6", has source-system "fixture-identity", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(parent: $o1, child: $o2) isa organization-hierarchy, has fact-id "H1", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(parent: $o1, child: $o5) isa organization-hierarchy, has fact-id "H2", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(parent: $o5, child: $o6) isa organization-hierarchy, has fact-id "H3", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(user: $u1, organization: $o2) isa organization-membership, has fact-id "M1", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind "representative";
+(user: $u2, organization: $o3) isa organization-membership, has fact-id "M2", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind "representative";
+(user: $u2, organization: $o1) isa organization-membership, has fact-id "M3", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind "general";
+(user: $u3, organization: $o4) isa organization-membership, has fact-id "M4", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind "representative";
+(user: $u4, organization: $o2) isa organization-membership, has fact-id "M5", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind "representative";
+# M6은 정확히 T에 종료되어 T에서 유효하지 않다. M8은 별개의 현재 대표 소속이다.
+(user: $u5, organization: $o2) isa organization-membership, has fact-id "M6", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has valid-until 2026-11-16T00:00:00, has membership-kind "general";
+(user: $u6, organization: $o6) isa organization-membership, has fact-id "M7", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind "representative";
+(user: $u5, organization: $o4) isa organization-membership, has fact-id "M8", has source-system "fixture-hr", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has membership-kind "representative";
+
+(organization: $o2, document: $d1) isa document-responsibility, has fact-id "R1", has source-system "fixture-document", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(organization: $o1, document: $d2) isa document-responsibility, has fact-id "R2", has source-system "fixture-document", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(organization: $o2, document: $d3) isa document-responsibility, has fact-id "R3", has source-system "fixture-document", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(organization: $o3, document: $d3) isa document-responsibility, has fact-id "R4", has source-system "fixture-document", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+# D4는 책임 조직 없음, D5는 적용 정책 없음. AP6은 원문 ID를 유지한다.
+(organization: $o2, document: $d5) isa document-responsibility, has fact-id "R5", has source-system "fixture-document", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(organization: $o1, document: $d6) isa document-responsibility, has fact-id "R6", has source-system "fixture-document", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(policy: $pdirect, document: $d1) isa policy-application, has fact-id "AP1", has source-system "fixture-policy", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(policy: $pdesc, document: $d2) isa policy-application, has fact-id "AP2", has source-system "fixture-policy", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(policy: $pdirect, document: $d3) isa policy-application, has fact-id "AP3", has source-system "fixture-policy", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(policy: $pdirect, document: $d4) isa policy-application, has fact-id "AP4", has source-system "fixture-policy", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(policy: $pdirect, document: $d6) isa policy-application, has fact-id "AP6", has source-system "fixture-policy", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;
+(subject: $u2, document: $d2) isa read-denial, has fact-id "B1", has source-system "fixture-security", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00, has action "READ";
+# G1은 D2의 사용자 READ 금지 등록·해제만 의미하며 READ 허용·관리자 지정이 아니다.
+(manager: $u3, document: $d2) isa document-management, has fact-id "G1", has source-system "fixture-security", has source-version "S1", has active true, has valid-from 2025-12-31T15:00:00;

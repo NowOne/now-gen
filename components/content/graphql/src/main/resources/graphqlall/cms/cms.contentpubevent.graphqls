@@ -1,0 +1,87 @@
+# ==========================================
+# 도메인: CmsContentPubEvent
+# 설명: CmsContentPubEvent
+# ==========================================
+
+type CmsContentPubEvent{
+	oid: ID!
+    compOid: String
+    cntOid: String
+    revOid: String
+    pubStatus: String
+    scheduledTime: Long
+    publishedTime: Long
+    publishedUser: String
+    errorCode: String
+    errorMessage: String
+    failedTime: Long
+    retryCount: Int
+    schedKey: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input CmsContentPubEventInput{
+	oid: String
+    compOid: String
+    cntOid: String
+    revOid: String
+    pubStatus: String
+    scheduledTime: Long
+    publishedTime: Long
+    publishedUser: String
+    errorCode: String
+    errorMessage: String
+    failedTime: Long
+    retryCount: Int
+    schedKey: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+type CmsContentPubEventResult {
+    list: [CmsContentPubEvent]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsContentPubEventQuery {
+    get(oid: String!): CmsContentPubEvent
+    list(searchParam: SearchParam): [CmsContentPubEvent]
+    listWithPage(searchParam: SearchParam): CmsContentPubEventResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CmsContentPubEventMutation {
+    schedule(cntOid: String!, scheduledTime: Long): CmsContentPubEvent
+    publishNow(oid: String!): CmsContentPubEvent
+    cancel(oid: String!): CmsContentPubEvent
+    unpublish(oid: String!): CmsContentPubEvent
+    requeue(oid: String!): CmsContentPubEvent
+    add(input: CmsContentPubEventInput): CmsContentPubEvent
+    edit(input: CmsContentPubEventInput): CmsContentPubEvent
+    remove(oid: String!): CmsContentPubEvent
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsContentPubEvent: CmsContentPubEventQuery
+}
+
+extend type Mutation {
+    cmsContentPubEvent: CmsContentPubEventMutation
+}

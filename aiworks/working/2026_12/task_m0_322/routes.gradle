@@ -1,0 +1,26 @@
+// 서버와 동일한 두 매핑을 읽기 전용 검사 입력으로 조립한다. 원본 매핑과 검사는 그대로 사용한다.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def admin = root.project(':now-mvc-server:now-admin-mvc-server')
+    def sandbox = root.file('build/322/all')
+    def dir = new File(sandbox, 'now-mvc-server/now-admin-mvc-server')
+    def config = 'src/main/resources/config'
+    def mappings = ['cfg.template.mappings.xml','optional/cfg.template.mappings.xml'].collect {
+        admin.file(config + '/' + it).getText('UTF-8').replaceAll(/(?s)<!--.*?-->/, '')
+    }
+    def routes = mappings.collectMany { text ->
+        (text =~ /<entry key="ttpl\.admin\.[\w-]+">admin\/[\w-]+<\/entry>/).findAll()
+    }
+    assert routes.size() == 61 && routes.toSet().size() == 61
+    def xml = new File(dir, config + '/cfg.template.mappings.xml')
+    xml.parentFile.mkdirs()
+    xml.setText('<properties>\n' + routes.join('\n') + '\n</properties>\n', 'UTF-8')
+    def script = 'now-cm/now-cm-webui/src/test/js/a2ui-e2e.cjs'
+    def entry = new File(sandbox, script)
+    entry.parentFile.mkdirs()
+    entry.setText('require(' + groovy.json.JsonOutput.toJson(root.file(script).absolutePath) + ')\n', 'UTF-8')
+    new File(dir, 'build').mkdirs()
+    admin.tasks.named('test') {
+        workingDir dir
+    }
+}

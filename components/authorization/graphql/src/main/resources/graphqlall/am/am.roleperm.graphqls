@@ -1,0 +1,57 @@
+# ==========================================
+# 도메인: AmRolePerm
+# 설명: AmRolePerm
+# ==========================================
+type AmRolePerm{
+    oid: ID!
+    compOid: String
+    roleOid: String
+    permOid: String
+    permName: String
+    permCode: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input AmRolePermInput{
+    oid: String
+    compOid: String
+    roleOid: String
+    permOid: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type AmRolePermResult {
+    list: [AmRolePerm]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type AmRolePermQuery {
+    get(oid: String!): AmRolePerm
+    list(searchParam: SearchParam): [AmRolePerm]
+    listWithPage(searchParam: SearchParam): AmRolePermResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type AmRolePermMutation {
+    add(input: AmRolePermInput): AmRolePerm
+    edit(input: AmRolePermInput): AmRolePerm
+    remove(oid: String!): AmRolePerm
+}
+
+extend type Query {
+    amRolePerm: AmRolePermQuery
+}
+
+extend type Mutation {
+    amRolePerm: AmRolePermMutation
+}

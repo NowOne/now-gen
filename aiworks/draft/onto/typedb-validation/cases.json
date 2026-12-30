@@ -1,0 +1,32 @@
+{
+  "snapshot": "FIXTURE-S1",
+  "time": "2026-11-16T00:00:00",
+  "policies": ["P-DIRECT-v1", "P-DESC-v1"],
+  "completenessDeclaration": "고정 가상 S1의 필수 원천은 완전하다고 선언. 운영 최신성 보장 아님.",
+  "cases": [
+    {"id":"V01","accountId":"A1","documentId":"D1","action":"READ","expected":"ALLOW","required":["L1","M1","R1","AP1","P-DIRECT-v1"]},
+    {"id":"V02","accountId":"A1","documentId":"D2","action":"READ","expected":"ALLOW","required":["L1","M1","H1","R2","AP2","P-DESC-v1"]},
+    {"id":"V03","accountId":"A1","documentId":"D6","action":"READ","expected":"DENY","required":["L1","AP6"],"absent":["candidates","denials"]},
+    {"id":"V04","accountId":"A2","documentId":"D6","action":"READ","expected":"ALLOW","required":["L2","M3","R6","AP6"]},
+    {"id":"V05","accountId":"A2","documentId":"D3","action":"READ","expected":"ALLOW","required":["L2","M2","R4","AP3"]},
+    {"id":"V06","accountId":"A2","documentId":"D2","action":"READ","expected":"DENY","reason":"EXPLICIT_READ_DENIAL","required":["L2","M3","R2","AP2","B1"]},
+    {"id":"V07","accountId":"A3","documentId":"D1","action":"READ","expected":"DENY","required":["L3"],"absent":["candidates","denials"]},
+    {"id":"V08","accountId":"A4","documentId":"D1","action":"READ","expected":"DENY","reason":"USER_INACTIVE","required":["L4"],"absent":["candidates"]},
+    {"id":"V09","accountId":"A5","documentId":"D1","action":"READ","expected":"DENY","required":["L5","M8"],"absent":["candidates","denials"]},
+    {"id":"V10","accountId":"A6","documentId":"D2","action":"READ","expected":"DENY","required":["L6","M7"],"absent":["candidates","denials"]},
+    {"id":"V11","accountId":"A1","documentId":"D4","action":"READ","expected":"DENY","reason":"NO_RESPONSIBLE_ORGANIZATION","required":["L1","AP4"],"absent":["responsibilities","candidates","denials"]},
+    {"id":"V12","accountId":"A1","documentId":"D5","action":"READ","expected":"DENY","reason":"NO_APPLICABLE_POLICY","required":["L1","R5"],"absent":["policies","candidates","denials"]},
+    {"id":"V13","accountId":"A1","documentId":"D1","action":"WRITE","expected":"DENY","reason":"ACTION_NOT_COVERED","required":["L1"],"absent":["candidates"]},
+    {"id":"V14","accountId":"A3","documentId":"D2","action":"READ","expected":"DENY","required":["L3","G1"],"absent":["candidates","denials"]},
+    {"id":"V15","accountId":"A1","documentId":"D1","action":"READ","injection":"membership-unverified","expected":"INDETERMINATE","required":["L1"]},
+    {"id":"V16","accountId":"A1","documentId":"D1","action":"READ","injection":"identity-ambiguous","expected":"INDETERMINATE","required":["L1"]},
+    {"id":"V17","accountId":"A2","documentId":"D2","action":"READ","variant":"V17","expected":"ALLOW","required":["L2","M3","R2","AP2"],"absent":["denials"]},
+    {"id":"V18","accountId":"A3","documentId":"D2","action":"READ","variant":"V18","expected":"DENY","required":["L3","G1"],"absent":["candidates","denials"],"limitation":"등록·해제 후 결과 상태만 S1과 동일. 실제 등록·해제 실행 증거 아님."},
+    {"id":"V19","accountId":"A1","documentId":"D1","action":"READ","variant":"V19","expected":"DENY","required":["L1"],"absent":["candidates","memberships"]},
+    {"id":"V20","accountId":"A1","documentId":"D1","action":"READ","variant":"V20","expected":"ALLOW","required":["L1","M1","R1","AP1"]},
+    {"id":"V21","accountId":"A1","documentId":"D2","action":"READ","injection":"path-unverified","expected":"INDETERMINATE","required":["L1"]},
+    {"id":"MGT01","accountId":"A3","documentId":"D2","action":"MANAGE_READ_DENIAL","expected":"ALLOW","required":["L3","G1"]},
+    {"id":"MGT02","accountId":"A3","documentId":"D1","action":"MANAGE_READ_DENIAL","expected":"DENY","required":["L3"],"absent":["management"]},
+    {"id":"MGT03","accountId":"A1","documentId":"D1","action":"MANAGE_READ_DENIAL","expected":"DENY","required":["L1"],"absent":["management"]}
+  ]
+}

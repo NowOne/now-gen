@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Don't forget to set system property
+-Dlog4j2.contextSelector=org.apache.logging.log4j.core.async.AsyncLoggerContextSelector
+or
+-Dlog4j2.contextSelector=org.apache.logging.log4j.core.async.BasicAsyncLoggerContextSelector
+     to make all loggers asynchronous. -->
+
+<Configuration xmlns="https://logging.apache.org/xml/ns"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-config-2.xsd">
+	
+	<Properties>
+		<!-- 변수 지정 -->
+	    <!--  property name="LOG_PATH" value="/logs" -->
+	    <Property name="base_log_path" value="${sys:LOG_PATH}" />
+		<Property name="charset" value="UTF-8"/>
+	  	<Property name="pattern" value="%n[NOW_CON] %d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} -[MSG]%msg%n"/>
+	  	<Property name="nowone_pattern" value="%n[NOW_LOG] [%X{REQUEST_ID}] [%X{SESSION_ID}, %X{START_TIME}, %X{REMOTE_IP},  %X{USER_ID}, %X{CLIENT_ID}, %X{SERVICE_NAME}] %d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} -[MSG]%msg%n %throwable{full}"/>
+	
+	    <!--  file  -->
+	    <Property name="max_file_size" value="${sys:LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE:-${spring:logging.logback.rollingpolicy.max-file-size:-10 MB}}"/>
+	    <Property name="max_history" value="${sys:LOGBACK_ROLLINGPOLICY_MAX_HISTORY}"/> <!-- 일자별 로그파일 최대 보관주기(일단위) 만약 해당 설정일 이상된 파일은 자동으로 제거-->
+	    <Property name="total_size_cap" value="${sys:LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP}"/> <!--  초과시 예전 파일부터 삭제 -->
+	    <Property name="file_zip_pattern" value="%d{yyyy-MM-dd}.%i.log.gz"/> <!-- 압축 파일 패턴 %d{yyyy-MM-dd_HH-mm}.%i.log.gz -->
+    </Properties>
+	<Appenders>
+		<Console name="Console" target="SYSTEM_OUT">
+			<PatternLayout pattern="${pattern}" />
+		</Console>
+		<RollingFile name="RollingFile" 
+			fileName="${base_log_path}/common.log" 
+			filePattern="${base_log_path}/common.${file_zip_pattern}">
+			
+			<PatternLayout pattern="${pattern}" />
+			<Policies>
+				<!-- 
+				  https://logging.apache.org/log4j/2.x/manual/appenders.html#DeleteIfAccumulatedFileSize
+				<OnStartupTriggeringPolicy />
+				<TimeBasedTriggeringPolicy />
+				 -->
+				<!-- rollover on startup, daily and when the file reaches 10 MegaBytes -->
+				<SizeBasedTriggeringPolicy size="${max_file_size}" />
+			</Policies>
+			
+			<!-- DefaultRolloverStrategy max="10"/ 삭제됨 추후 설정 필요 -->
+		</RollingFile>
+		
+		<Console name="NowOne_Console" target="SYSTEM_OUT">
+			<PatternLayout pattern="${nowone_pattern}" />
+		</Console>
+		<RollingFile name="NowOne_RollingFile" 
+			fileName="${base_log_path}/nowone.log" 
+			filePattern="${base_log_path}/nowone.${file_zip_pattern}">
+			
+			<PatternLayout pattern="${nowone_pattern}" />
+			<Policies>
+				<!-- 
+				  https://logging.apache.org/log4j/2.x/manual/appenders.html#DeleteIfAccumulatedFileSize
+				<OnStartupTriggeringPolicy />
+				<TimeBasedTriggeringPolicy />
+				 -->
+				<!-- rollover on startup, daily and when the file reaches 10 MegaBytes -->
+				<SizeBasedTriggeringPolicy size="${max_file_size}" />
+				
+			</Policies>
+			<!-- DefaultRolloverStrategy max="10"/ 삭제됨 추후 설정 필요 -->
+		</RollingFile>
+	</Appenders>
+	<Loggers>
+		<!-- LOG everything at INFO level -->
+		<Root level="DEBUG">
+			<AppenderRef ref="Console" />
+			<AppenderRef ref="RollingFile" />
+		</Root>
+		<!-- LOG "com.baeldung*" at TRACE level -->
+		<Logger name="com.nowone" level="TRACE">
+			<AppenderRef ref="NowOne_Console" />
+			<AppenderRef ref="NowOne_RollingFile" />
+		</Logger>
+	</Loggers>
+</Configuration>

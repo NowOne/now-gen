@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "publish-checklist",
+    "catalogId": "urn:nowone:a2ui:admin:1.0",
+    "components": [
+      {
+        "id": "root",
+        "component": "Column",
+        "children": [
+          "title",
+          "body",
+          "preview"
+        ]
+      },
+      {
+        "id": "title",
+        "component": "CheckBox",
+        "label": "제목과 게시 일시 확인",
+        "value": {
+          "@path": "/title"
+        }
+      },
+      {
+        "id": "body",
+        "component": "CheckBox",
+        "label": "본문과 링크 확인",
+        "value": {
+          "@path": "/body"
+        }
+      },
+      {
+        "id": "preview",
+        "component": "CheckBox",
+        "label": "모바일 미리보기 확인",
+        "value": {
+          "@path": "/preview"
+        }
+      }
+    ]
+  }
+}

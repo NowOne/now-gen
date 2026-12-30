@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org"
+      th:data-language-owner="${userInfo?.oid}"
+      th:data-user-locale="${userInfo?.userLocale}"
+      th:data-client-locale="${clientLocale}"
+      th:data-company-locale="${companyLocale}"
+      th:data-system-locale="${systemLocale}"
+       class="h-100" >
+<head>
+    <base th:href="${contextPath}">
+    <meta name=_context_path th:content="${contextPath}">
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name=_csrf th:content=${_csrf?.token}>
+    <meta name=_csrf_header th:content=${_csrf?.headerName}>
+    <link rel="icon" type="image/x-icon"  th:href="@{/icon/favicon.ico}">
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">NowOne Home</title>
+
+    <link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/dist/vite/pages.min.css(version=${mainJsVersion ?: '2.0.0'}, _fv=${mainFileVersion})}"/>
+    <script type="module" th:src="@{/webjars/nowjs/{version}/dist/vite/pages.min.js(version=${mainJsVersion ?: '2.0.0'}, _fv=${mainFileVersion})}"></script>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary"> <!--begin::App Wrapper-->
+    <div class="app-wrapper"> <!--begin::Header-->
+        <th:block th:replace="~{fragments/adminheader :: header}"/>
+        <aside id="sidebar">
+            <div class="sidebar-brand">
+                <a th:href="@{/adm}" class="brand-link">
+                    <span class="brand-text fw-light" data-i18n="ui.companyName">NowOne</span>
+                </a>
+            </div>
+            <div class="sidebar-wrapper">
+                <nav class="mt-2"> <!--begin::Sidebar Menu-->
+                    <ul class="nav sidebar-menu flex-column" aria-label="주 메뉴" th:utext="${navMenu}">
+                        <!-- left menu    -->
+                    </ul> <!--end::Sidebar Menu-->
+                </nav>
+            </div> <!--end::Sidebar Wrapper-->
+        </aside> <!--end::Sidebar--> <!--begin::App Main-->
+        <main class="app-main container-fluid" id="app-main"> <!--begin::App Content Header-->
+            <div class="app-content" id="app-content" th:with="httpMethod='POST'">
+                <th:block layout:fragment="content"/>
+            </div>
+            <th:block layout:fragment="a2ui-template"/>
+        </main>
+
+        <th:block th:replace="~{fragments/adminfooter :: footer}"/>
+    </div>
+<div id="server-val-id" class="d-none"
+     th:data-tab-id="${tabId}"
+     th:data-base-url="${baseUrl}"
+     th:data-base-path="${basePath}"
+	 th:data-spubk="${spubk}"
+	 th:data-check-gql-enc="${checkGQLEnc}"
+	 th:data-logout-url="${logoutUrl}"
+	 th:data-server-json="${serverJson}"
+	 ></div>
+</body>
+</html>

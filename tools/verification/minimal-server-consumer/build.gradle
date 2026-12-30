@@ -1,0 +1,73 @@
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.2'
+}
+
+def platformVersion = providers.gradleProperty('platformVersion').get()
+def sourceBuild = providers.gradleProperty('platformCheckout').isPresent()
+def minimumModule = 'com.nowone:now-admin-mvc-server-minimal'
+def withCms = providers.gradleProperty('withCms').map { it.toBoolean() }.getOrElse(false)
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+dependencies {
+    runtimeOnly enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    if (withCms) {
+        runtimeOnly("com.nowone:now-cms-starter:${platformVersion}")
+    }
+    runtimeOnly(minimumModule) {
+        version { strictly(platformVersion) }
+        capabilities { requireCapability(minimumModule) }
+    }
+}
+
+def report = layout.buildDirectory.file('reports/platform-runtime.txt')
+tasks.register('verifyPlatformRuntime') {
+    outputs.file(report)
+    outputs.upToDateWhen { false }
+    doLast {
+        def runtime = configurations.runtimeClasspath
+        if (runtime.files.isEmpty()) {
+            throw new GradleException('실행 의존성이 누락되었습니다.')
+        }
+        def resolution = runtime.incoming.resolutionResult
+        def platform = resolution.allComponents.findAll {
+            it.id != resolution.root.id && it.moduleVersion?.group == 'com.nowone'
+        }
+        if (platform.isEmpty() || !platform.any { it.moduleVersion.name == 'now-hr-application' }) {
+            throw new GradleException('필수 HR 런타임이 누락되었습니다.')
+        }
+        def cms = platform.findAll { it.moduleVersion.name.startsWith('now-cms-') }*.moduleVersion*.name
+        if (withCms ? !cms.containsAll(['now-cms-starter', 'now-cms-graphql',
+                                         'now-cms-application', 'now-cms-persistence-jpa']) : !cms.isEmpty()) {
+            throw new GradleException("CMS 선택과 런타임이 다릅니다: ${cms}")
+        }
+        platform.each { component ->
+            if (component.moduleVersion.version != platformVersion ||
+                    (component.id instanceof ProjectComponentIdentifier) != sourceBuild) {
+                throw new GradleException("지정 플랫폼 버전 또는 공급 방식 불일치: ${component.id}")
+            }
+        }
+        def entries = platform.collect { component ->
+            def name = component.moduleVersion.name
+            if (sourceBuild && name == 'now-admin-mvc-server') {
+                name = 'now-admin-mvc-server-minimal'
+            }
+            "com.nowone:${name}:${component.moduleVersion.version}"
+        }.sort()
+        def destination = report.get().asFile
+        destination.parentFile.mkdirs()
+        destination.text = entries.join('\n') + '\n'
+    }
+}
+
+tasks.named('bootJar') {
+    dependsOn tasks.named('verifyPlatformRuntime')
+    mainClass = 'com.nowone.NowAdminMvcServerApplication'
+}

@@ -1,0 +1,77 @@
+# ==========================================
+# 도메인: LoginAlk
+# 설명: LoginAlk
+# ==========================================
+type LoginAlk{
+    oid: ID!
+    compOid: String
+    alkType: String
+    alkSite: String
+    alkId: String
+    userOid: String
+    userId: String
+    alkNote: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    fourthStr: String
+    fifthStr: String
+    customInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input LoginAlkInput{
+    oid: String
+    compOid: String
+    alkType: String
+    alkSite: String
+    alkId: String
+    userOid: String
+    userId: String
+    alkNote: String
+    firstStr: String
+    secondStr: String
+    thirdStr: String
+    fourthStr: String
+    fifthStr: String
+    customInfo: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type LoginAlkResult {
+    list: [LoginAlk]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type LoginAlkQuery {
+    get(oid: String!): LoginAlk
+    list(searchParam: SearchParam): [LoginAlk]
+    listWithPage(searchParam: SearchParam): LoginAlkResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type LoginAlkMutation {
+    add(input: LoginAlkInput): LoginAlk
+    edit(input: LoginAlkInput): LoginAlk
+    remove(oid: String!): LoginAlk
+}
+
+extend type Query {
+    loginAlk: LoginAlkQuery
+}
+
+extend type Mutation {
+    loginAlk: LoginAlkMutation
+}

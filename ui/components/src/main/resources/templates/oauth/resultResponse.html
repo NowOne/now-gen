@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Result</title>
+</head>
+<body>
+<form th:action="@{${redirect_uri}}" method="POST" id="result-form" name='result-form'>
+    <input th:if="${state}" type="hidden" name="state" id="input-state" th:value="${state}"  />
+    <input th:if="${code}" type="hidden" name="code" id="input-code" th:value="${code}" />
+    <input th:if="${id_token}" type="hidden" name="id_token" id="input-code" th:value="${id_token}" />
+    <input th:if="${access_token}" type="hidden" name="access_token" id="input-access_token" th:value="${access_token}" />
+    <input th:if="${token_type}" type="hidden" name="token_type" id="input-token_type" th:value="${token_type}" />
+    <input th:if="${expires_in}" type="hidden" name="expires_in" id="input-expires_in" th:value="${expires_in}" />
+    <input th:if="${scope}" type="hidden" name="scope" id="input-scope" th:value="${scope}" />
+    <input th:if="${rd_c_p}" type="hidden" name="rd_c_p" id="input-rd_c_p" th:value="${rd_c_p}" />
+    <input th:if="${p_c_r}" type="hidden" name="p_c_r" id="input-p_c_r" th:value="${p_c_r}" />
+    <input th:if="${onceid}" type="hidden" name="onceid" id="input-onceid" th:value="${onceid}" />
+    <input th:if="${error}" type="hidden" name="error" id="input-error" th:value="${error}" />
+    <input th:if="${error_description}" type="hidden" name="error_description" id="input-error_description" th:value="${error_description}" />
+    
+</form>
+<script type="text/javascript"> 
+    document.getElementById("result-form").submit(); 
+</script> 
+</body>
+</html>

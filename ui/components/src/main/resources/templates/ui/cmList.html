@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Grid layout</title>
+   
+</head>
+<body>
+<!-- start modal --> 
+<div th:fragment="ui-content-modal(entity, titleI18n)">    
+    <div class="modal fade" th:id="'list-'+${entity} +'-modal'" data-bs-backdrop="static"  tabindex="-1" role="dialog"  data-bs-focus="false" >
+        <div class="modal-dialog modal-lg" role="document">
+           <div class="modal-content">
+             <div class="modal-header">
+               <h5 class="modal-title" >
+                    <span class="title" th:attr="data-i18n=${titleI18n}"> 제목 </span>
+                    <span class="sub-title"></span>
+               </h5>
+               <button type="button" class="btn-close item-input-btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+             </div>
+             <div class="modal-body p-0">   
+                <div th:replace="~{:: grid-content-body}"></div>
+             </div>
+             <div class="modal-footer">
+               <button type="button" class="btn btn-secondary select-btn-close" data-bs-dismiss="modal" >
+                   <i class="fa-solid fa-xmark"></i> <span  data-i18n="common.button.close">닫기</span>
+               </button>
+               <button type="button" class="btn btn-primary select-btn-ok" >
+                   <i class="fa-solid fa-check"></i> <span  data-i18n="common.button.ok">확인</span>
+               </button>
+             </div>
+           </div>
+        </div>
+    </div>   
+</div>   
+<!-- end modal -->  
+
+<!-- start flat --> 
+<div th:fragment="ui-content(entity, titleI18n)">
+    <div th:replace="~{:: grid-content-body}"></div>
+</div>   
+<!-- end flat --> 
+ 
+<!-- start grid-content -->  
+<th:block th:fragment="grid-content-body"> 
+    <div th:id="'list-'+${entity} +'-cont-wrap'" >
+        <div class="card shadow-none">
+            <div class="card-header">
+                <h3 class="card-title" >
+                    <i class="fa-solid fa-folder text-primary"></i>
+                    <span th:attr="data-i18n=${titleI18n}" >제목</span>
+                </h3>
+            </div>
+            <div class="card-body p-1 item-filter"> <!-- filter form start -->
+                <div class="card shadow-none rounded-0 ">
+                  <div class="card-body">
+                      <form class="row g-3 item-filter-form">         
+                      </form>
+                  </div>
+                  <div class="card-footer text-end">
+                      <button type="button" class="btn btn-primary btn-sm item-filter-btn-ok prevent-repeated-clicks">
+                          <i class="fa-solid fa-magnifying-glass"></i> <span  data-i18n="common.button.search">검색</span>
+                      </button>
+                  </div> 
+                </div>
+                <!--
+                <form class="row g-3 item-filter-form" onsubmit="event.preventDefault();">
+                           
+                </form>
+                -->
+            </div>
+            <div class="card-body p-1 item-search-cont " >
+               <div class="col"><!-- search-->
+                   <div class="input-group">
+                        <select name="listSearchSelect" class="form-select flex-grow-0 list-search-select w-25  d-none">
+                         
+                        </select>
+                        <input type="text" name="listSearchInput" class="form-control list-search-input" maxlength="200" >
+                        <button type="button" class="btn btn-outline-secondary list-search-btn" >
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                   </div>
+               </div>
+            </div>
+            <div class="card-body p-1 "> <!-- list start -->
+    	        <div class="list-group list-group-flush cmlist-item-cont" >
+    	           
+    	        </div><!-- list end -->
+                
+                <!-- ===== Empty State START ===== -->
+                <div class="empty-state text-center py-5 empty-view-cont">
+                    <div class="mb-3">
+                        <i class="fa-regular fa-circle-xmark fa-2x text-muted"></i>
+                    </div>
+                    <h6 class="text-muted mb-2" data-i18n="common.title.empty">
+                        데이터가 없습니다
+                    </h6>
+                   
+                </div>
+                <!-- ===== Empty State END ===== -->
+            </div>
+            
+            <div class="card-footer p-1 pagination-cont-wrap d-none"> <!-- filter form start -->
+                <div class="pagination-cont d-flex justify-content-center"></div>
+            </div>
+        </div>
+    
+        <!-- /.card --> 
+    </div>
+</th:block>
+<!-- end list-content -->      
+</body>
+
+</html>
+
+

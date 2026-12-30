@@ -1,0 +1,80 @@
+# ==========================================
+# 도메인: CmsTaxon
+# 설명: CmsTaxon
+# ==========================================
+
+type CmsTaxon{
+	oid: ID!
+    compOid: String
+    taxonType: String
+    taxonCode: String
+    taxonName: String
+    taxonSlug: String
+    parentOid: String
+    sortOrder: Long
+    nodeDepth: Int
+    fullPath: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+input CmsTaxonInput{
+	oid: String
+    compOid: String
+    taxonType: String
+    taxonCode: String
+    taxonName: String
+    taxonSlug: String
+    parentOid: String
+    sortOrder: Long
+    nodeDepth: Int
+    fullPath: String
+    itemStatus: String
+    deleteUser: String
+    deleteTime: Long
+    insertUser: String
+    updateUser: String
+    insertTime: Long
+    updateTime: Long
+}
+
+type CmsTaxonResult {
+    list: [CmsTaxon]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type CmsTaxonQuery {
+    get(oid: String!): CmsTaxon
+    list(searchParam: SearchParam): [CmsTaxon]
+    listWithPage(searchParam: SearchParam): CmsTaxonResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+    listByParent(parentOid: String): [CmsTaxon]
+    listTree(rootOid: String): [CmsTaxon]
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type CmsTaxonMutation {
+    add(input: CmsTaxonInput): CmsTaxon
+    edit(input: CmsTaxonInput): CmsTaxon
+    remove(oid: String!): CmsTaxon
+    changeParentOrder(oid: String!, parentOid:String!, preOid:String): CmsTaxon
+    changeUseYn(oid: String!, useYn:String!): CmsTaxon
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    cmsTaxon: CmsTaxonQuery
+}
+
+extend type Mutation {
+    cmsTaxon: CmsTaxonMutation
+}

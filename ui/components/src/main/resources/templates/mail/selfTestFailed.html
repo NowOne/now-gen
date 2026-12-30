@@ -1,0 +1,16 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Self Test Failed</title>
+</head>
+<body>
+<h5>serverName: <span th:text="${serverName}"></span></h5>
+<h5>serverIp: <span th:text="${serverIp}"></span></h5>
+<h5 th:text="${msg}"></h5>
+
+<h5 th:if="${integrityList}" >Integrity List</h5>
+<ul th:each="resourceId : ${integrityList}">
+    <li th:text="${resourceId}">resourceId</li>
+</ul>
+</body>
+</html>

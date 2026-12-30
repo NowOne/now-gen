@@ -1,0 +1,29 @@
+export default function register(innerJS) {
+    const innerInfo = innerJS.info;
+
+    ${itemStatusValues}innerInfo.setInfo('${entityName}Validate', {
+        rules: {
+            ${itemRules}
+        },
+        messages: {
+            ${itemRulesMsg}
+        }
+    });
+
+    innerInfo.setInfo('${entityName}Grid', {
+        queryUrl: '/graphql',
+        entityName: '${entityName}',
+        cache: true,
+        viewform: true,
+        inputform: true,
+        remove: true,
+        inputDataRemote: true, /* 서버에서 다시 가져온다. */
+        checkbox: false,
+        filter: true,
+        ${treeSettings}inputRowCount: 2,
+        viewRowCount: 1,
+        itemsInfo: [
+            ${itemsInfoList}
+        ]
+    });
+}

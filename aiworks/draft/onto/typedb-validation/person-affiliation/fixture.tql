@@ -1,0 +1,55 @@
+# PERSON-AFFILIATION-DRAFT 전용 가상 사실 49개(엔티티22/관계27).
+# 모든 datetime은 UTC 정규화 값. 종료 부재는 이 가상 입력에서 확인된 열린 구간.
+# 기본 시작 2026-01-01T00:00:00+09:00 -> 2025-12-31T15:00:00.
+# source-system/source-oid/source-version/sync-time은 미기재 상태가 기본이다.
+# 정책 금지 사실(policy-assignment), scope/order, snapshot은 적재하지 않는다.
+insert
+$p1 isa person, has oid "P1", has active true, has start-time 2025-12-31T15:00:00;
+$p2 isa person, has oid "P2", has active true, has start-time 2025-12-31T15:00:00;
+$p3 isa person, has oid "P3", has active true, has start-time 2025-12-31T15:00:00;
+$p4 isa person, has oid "P4", has active true, has start-time 2025-12-31T15:00:00;
+$co1 isa company, has oid "CO1", has active true, has start-time 2025-12-31T15:00:00;
+$o1 isa group, has oid "O1", has group-kind "DEPT", has active true, has start-time 2025-12-31T15:00:00;
+$o2 isa group, has oid "O2", has group-kind "DEPT", has active true, has start-time 2025-12-31T15:00:00;
+$o3 isa group, has oid "O3", has group-kind "DEPT", has active true, has start-time 2025-12-31T15:00:00;
+$o4 isa group, has oid "O4", has group-kind "DEPT", has active false, has start-time 2025-12-31T15:00:00;
+$o5 isa group, has oid "O5", has group-kind "DEPT", has active true, has start-time 2025-12-31T15:00:00;
+$o7 isa group, has oid "O7", has group-kind "VR", has active true, has start-time 2025-12-31T15:00:00;
+$o8 isa group, has oid "O8", has group-kind "VR", has active true, has start-time 2025-12-31T15:00:00;
+$d1 isa document, has oid "D1", has active true, has start-time 2025-12-31T15:00:00;
+$d2 isa document, has oid "D2", has active true, has start-time 2025-12-31T15:00:00;
+$d3 isa document, has oid "D3", has active true, has start-time 2025-12-31T15:00:00;
+$d4 isa document, has oid "D4", has active true, has start-time 2025-12-31T15:00:00;
+$d5 isa document, has oid "D5", has active true, has start-time 2025-12-31T15:00:00;
+$f1 isa folder, has oid "F1", has active true, has start-time 2025-12-31T15:00:00;
+$ar1 isa application-resource, has oid "AR1", has active true, has start-time 2025-12-31T15:00:00;
+$ar2 isa application-resource, has oid "AR2", has active true, has start-time 2025-12-31T15:00:00;
+$pv1 isa access-policy, has oid "PV1", has action "READ", has active true, has start-time 2025-12-31T15:00:00;
+$pv2 isa access-policy, has oid "PV2", has action "READ", has active true, has start-time 2025-12-31T15:00:00;
+$e1 isa employment, links (person: $p1, employer: $co1), has oid "E1", has active true, has start-time 2025-12-31T15:00:00;
+$e2 isa employment, links (person: $p2, employer: $co1), has oid "E2", has active true, has start-time 2025-12-31T15:00:00;
+$e3 isa employment, links (person: $p3, employer: $co1), has oid "E3", has active true, has start-time 2025-12-31T15:00:00, has end-time 2026-09-30T15:00:00;
+$e4 isa employment, links (person: $p3, employer: $co1), has oid "E4", has active true, has start-time 2026-10-31T15:00:00;
+$e5 isa employment, links (person: $p4, employer: $co1), has oid "E5", has active true, has start-time 2025-12-31T15:00:00;
+$ad1 isa advisory-engagement, links (person: $p1, organization: $co1), has oid "AD1", has active true, has start-time 2025-12-31T15:00:00;
+$m1 isa organization-membership, links (member: $p1, affiliation: $e1, organization: $o2), has oid "M1", has membership-kind "REP", has active true, has start-time 2025-12-31T15:00:00;
+$m2 isa organization-membership, links (member: $p2, affiliation: $e2, organization: $o3), has oid "M2", has membership-kind "REP", has active true, has start-time 2025-12-31T15:00:00;
+$m3 isa organization-membership, links (member: $p2, affiliation: $e2, organization: $o1), has oid "M3", has membership-kind "GEN", has active true, has start-time 2025-12-31T15:00:00;
+$m4 isa organization-membership, links (member: $p3, affiliation: $e3, organization: $o2), has oid "M4", has membership-kind "GEN", has active true, has start-time 2025-12-31T15:00:00;
+$m5 isa organization-membership, links (member: $p1, affiliation: $e1, organization: $o8), has oid "M5", has membership-kind "GEN", has active true, has start-time 2025-12-31T15:00:00;
+$m6 isa organization-membership, links (member: $p3, affiliation: $e4, organization: $o3), has oid "M6", has membership-kind "REP", has active true, has start-time 2025-12-31T15:00:00;
+$h1 isa organization-hierarchy, links (parent: $o1, child: $o2), has oid "H1", has active true, has start-time 2025-12-31T15:00:00;
+$h2 isa organization-hierarchy, links (parent: $o1, child: $o4), has oid "H2", has active true, has start-time 2025-12-31T15:00:00;
+$h3 isa organization-hierarchy, links (parent: $o4, child: $o5), has oid "H3", has active true, has start-time 2025-12-31T15:00:00;
+$h4 isa organization-hierarchy, links (parent: $o7, child: $o8), has oid "H4", has active true, has start-time 2025-12-31T15:00:00;
+$r1 isa resource-responsibility, links (responsible: $o2, resource: $d1), has oid "R1", has active true, has start-time 2025-12-31T15:00:00;
+$r2 isa resource-responsibility, links (responsible: $o1, resource: $d2), has oid "R2", has active true, has start-time 2025-12-31T15:00:00;
+$r3 isa resource-responsibility, links (responsible: $o2, resource: $d3), has oid "R3", has active true, has start-time 2025-12-31T15:00:00;
+$r4 isa resource-responsibility, links (responsible: $o3, resource: $d3), has oid "R4", has active true, has start-time 2025-12-31T15:00:00;
+$r5 isa resource-responsibility, links (responsible: $o2, resource: $d5), has oid "R5", has active true, has start-time 2025-12-31T15:00:00;
+$ap1 isa policy-application, links (policy: $pv1, resource: $d1), has oid "AP1", has include-descendants false, has active true, has start-time 2025-12-31T15:00:00;
+$ap2 isa policy-application, links (policy: $pv2, resource: $d2), has oid "AP2", has include-descendants true, has active true, has start-time 2025-12-31T15:00:00;
+$ap3 isa policy-application, links (policy: $pv1, resource: $d3), has oid "AP3", has include-descendants false, has active true, has start-time 2025-12-31T15:00:00;
+$ap4 isa policy-application, links (policy: $pv1, resource: $d4), has oid "AP4", has include-descendants false, has active true, has start-time 2025-12-31T15:00:00;
+$rh1 isa resource-hierarchy, links (parent: $f1, child: $d1), has oid "RH1", has active true, has start-time 2025-12-31T15:00:00;
+$rh2 isa resource-hierarchy, links (parent: $ar1, child: $ar2), has oid "RH2", has active true, has start-time 2025-12-31T15:00:00;

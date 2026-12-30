@@ -1,0 +1,95 @@
+{
+  "stage": 2,
+  "issue": 117,
+  "mode": "minimal-sequential-diagnostic",
+  "database": "kf_s1_20261116_r01",
+  "passed": false,
+  "exitCode": 1,
+  "checks": [
+    {
+      "id": "D01-account-resolution",
+      "neededFunctions": [
+        "resolve-account"
+      ],
+      "transaction": "2eb62efa-f005-47a4-979e-6d8875d61702",
+      "query": "with fun resolve-account($id: string, $t: datetime) -> { workforce-user, account-link }:\nmatch\n    $a isa account, has object-id == $id;\n    $l isa account-link, links (account: $a, user: $u), has active true, has valid-from $s;\n    $s <= $t;\n    { not { $l has valid-until $absent-end; }; } or { $l has valid-until $e; $t < $e; };\nreturn { $u, $l };\nmatch let $id = \"A1\"; let $t = 11/16/2026 00:00:00; let $u, $l in resolve-account($id, $t); $u has object-id $uid; $l has fact-id $lid; fetch { \"user\": $uid, \"link\": $lid };",
+      "querySha256": "8EC5DE42ED707838990F79533F4329D647C91929053647E1A62A604F61880393",
+      "expected": [
+        {
+          "user": "U1",
+          "link": "L1"
+        }
+      ],
+      "actual": [],
+      "passed": false,
+      "elapsedMilliseconds": 30,
+      "httpStatus": null,
+      "failure": "HTTP 400 요청 실패(원문 비공개)."
+    }
+  ],
+  "transaction": "2eb62efa-f005-47a4-979e-6d8875d61702",
+  "closed": true,
+  "http": [
+    {
+      "method": "GET",
+      "path": "/v1/version",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/signin",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/databases",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/open",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/2eb62efa-f005-47a4-979e-6d8875d61702/query",
+      "status": 400,
+      "error": "SERVER_ERROR",
+      "message": "[원문 비공개]"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transactions/2eb62efa-f005-47a4-979e-6d8875d61702/close",
+      "status": 200,
+      "error": "",
+      "message": "[원문 비공개]"
+    }
+  ],
+  "hashes": {
+    "functions.tql": "3F2CDC0AC07DC65A76B6A446911E502DA0EC97F2DED5362F7383539533B7D234",
+    "TypeDbClient.ps1": "34F8AFEFA3043991898232235A199700DB6DB776C929E4E62E435926E93B2CD8",
+    "queries.json": "7772B404B872D12DDDD556DCBDA8D3409A0137BF36E5BEB44B8B6416C164E124"
+  },
+  "commandTemplate": "Validate latest process.json PID/start/binary/listeners; Connect-TypeDb; open one read transaction; extract only neededFunctions for each diagnosticSequence step; render fixed input literals; Invoke-TypeDbQuery sequentially D01..D06; stop first mismatch/transport failure; finally attempt close once; persist sanitized evidence; Close-TypeDbClient.",
+  "ownership": {
+    "verified": true,
+    "startedUtc": "2026-11-16T21:08:59.6497165Z",
+    "pid": 21248,
+    "loopbackPorts": [
+      11729,
+      18000
+    ]
+  },
+  "failure": "HTTP 400 요청 실패(원문 비공개).",
+  "closeAttempted": true,
+  "closeElapsedMilliseconds": 2,
+  "finishedUtc": "2026-11-16T21:10:37.3412721Z"
+}

@@ -1,0 +1,47 @@
+rootProject.name = 'now-msa-minimal-consumer'
+
+def version = providers.gradleProperty('platformVersion').orNull
+if (version == null || !(version ==~ /[0-9][0-9A-Za-z.-]*/)) {
+    throw new GradleException('정확한 플랫폼 버전을 -PplatformVersion으로 지정하세요.')
+}
+
+def checkout = providers.gradleProperty('platformCheckout').orNull
+def repositoryUrl = providers.gradleProperty('platformRepository').orNull
+if ((checkout == null) == (repositoryUrl == null)) {
+    throw new GradleException('로컬 소스 또는 사설 Maven 중 하나를 지정하세요.')
+}
+
+if (checkout != null) {
+    includeBuild(checkout) {
+        dependencySubstitution {
+            substitute module('com.nowone:now-admin-mvc-server-minimal') using project(':now-admin-mvc-server')
+        }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        if (repositoryUrl != null) {
+            exclusiveContent {
+                forRepository {
+                    maven {
+                        name = 'platformRepository'
+                        url = uri(repositoryUrl)
+                        allowInsecureProtocol = providers.gradleProperty('allowInsecurePlatformRepository').orNull == 'true'
+                        if (providers.gradleProperty('platformRepositoryUsername').isPresent()) {
+                            credentials(PasswordCredentials)
+                        }
+                    }
+                }
+                filter { includeGroup('com.nowone') }
+            }
+        }
+        if (gradle.startParameter.offline) {
+            mavenLocal { content { excludeGroup('com.nowone') } }
+        }
+        mavenCentral {
+            content { excludeGroup('com.nowone') }
+        }
+    }
+}

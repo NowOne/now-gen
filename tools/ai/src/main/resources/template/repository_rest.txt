@@ -1,0 +1,76 @@
+/*
+ * Copyright ${genYear} NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: ${genDate}
+ */
+ 
+package ${packageName}.persistence.rest;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+import ${basePackage}.cm.data.search.PageResult;
+import ${basePackage}.cm.dto.CmmDTO;
+import ${basePackage}.cm.restclient.AbstractRestRepository;
+import ${packageName}.cmm.dto.${entityName};
+import ${packageName}.persistence.${entityName}Repository;
+
+@Service("${varEntityName}RestRepository")
+public class ${entityName}RestRepository 
+        extends AbstractRestRepository<${entityName}.DTO, ${entityName}.Input, ${idType}> implements ${entityName}Repository {
+	
+    protected final RestClient restClient;
+	
+	public ${entityName}RestRepository(@Qualifier("${restClient}")RestClient restClient) {
+        this.restClient = restClient;
+    }
+	
+	@Override
+    protected String getServiceName(String value) {
+        return "/rs_repository/" +value + "${entityName}";
+    }
+
+    @Override
+    protected ${entityName}.DTO inputToDTO(${entityName}.Input input) {
+        return input.toDTO();
+    }
+
+    @Override
+    protected ${entityName}.DTO idToDTO(${idType} id) {
+        ${entityName}.DTO dto = ${entityName}.DTO.builder()
+            ${buildIdSetter}
+    
+        return dto;
+    }
+    
+    @Override
+    protected ParameterizedTypeReference<CmmDTO.Response<${entityName}.Input>> getResponseInputPTR() {
+        return new ParameterizedTypeReference<>(){};    
+    }
+    
+    @Override
+    protected ParameterizedTypeReference<CmmDTO.Response<List<${entityName}.Input>>> getResponseInputListPTR(){
+        return new ParameterizedTypeReference<>(){};    
+    }
+    
+    @Override
+    protected ParameterizedTypeReference<CmmDTO.Response<PageResult<${entityName}.Input>>> getResponseInputPageResultPTR() {
+        return new ParameterizedTypeReference<>(){};    
+    }
+    
+    @Override
+    protected RestClient getRestClient() {
+        return restClient;
+    }
+
+    // 소스 생성후 추가된 메소드  =========================================================
+    
+}

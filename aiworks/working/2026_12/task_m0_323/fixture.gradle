@@ -1,0 +1,5 @@
+// 이 명령에서만 격리 복원 시험을 컴파일한다.
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':now-mvc-server:now-admin-mvc-server')
+    app.sourceSets.test.java.srcDir(gradle.rootProject.file('aiworks/working/2026_12/task_m0_323'))
+}

@@ -1,0 +1,71 @@
+# ==========================================
+# 도메인: AmPerm
+# 설명: AmPerm
+# ==========================================
+type AmPerm{
+    oid: ID!
+    compOid: String
+    groupOid: String
+    clientOid: String
+    resType: String
+    permAction: String
+    permScope: String
+    permName: String
+    permCode: String
+    resDomain: String
+    permNote: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+input AmPermInput{
+    oid: String
+    compOid: String
+    groupOid: String
+    clientOid: String
+    resType: String
+    permAction: String
+    permScope: String
+    permName: String
+    permCode: String
+    resDomain: String
+    permNote: String
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+}
+
+type AmPermResult {
+    list: [AmPerm]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+
+type AmPermQuery {
+    get(oid: String!): AmPerm
+    list(searchParam: SearchParam): [AmPerm]
+    listWithPage(searchParam: SearchParam): AmPermResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+type AmPermMutation {
+    add(input: AmPermInput): AmPerm
+    edit(input: AmPermInput): AmPerm
+    remove(oid: String!): AmPerm
+}
+
+extend type Query {
+    amPerm: AmPermQuery
+}
+
+extend type Mutation {
+    amPerm: AmPermMutation
+}

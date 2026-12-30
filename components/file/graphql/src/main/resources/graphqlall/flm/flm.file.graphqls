@@ -1,0 +1,93 @@
+# ==========================================
+# 도메인: FlmFile
+# 설명: FlmFile
+# ==========================================
+
+type FlmFile{
+	oid: ID!
+    compOid: String
+    folderOid: String
+    fileName: String
+    fileExt: String
+    contentType: String
+    currentItemOid: String
+    currentVersionNo: Int
+    fileSize: Long
+    fileType: String
+    fileStatus: String
+    lockYn: String
+    lockUserOid: String
+    lockTime: Long
+    thumbnailPath: String
+    fileDesc: String
+    tagText: String
+    downCount: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deleteUser: String
+    deleteTime: Long
+}
+
+input FlmFileInput{
+	oid: String
+    compOid: String
+    folderOid: String
+    fileName: String
+    fileExt: String
+    contentType: String
+    currentItemOid: String
+    currentVersionNo: Int
+    fileSize: Long
+    fileType: String
+    fileStatus: String
+    lockYn: String
+    lockUserOid: String
+    lockTime: Long
+    thumbnailPath: String
+    fileDesc: String
+    tagText: String
+    downCount: Long
+    itemStatus: String
+    insertUser: String
+    insertTime: Long
+    updateUser: String
+    updateTime: Long
+    deleteUser: String
+    deleteTime: Long
+}
+
+type FlmFileResult {
+    list: [FlmFile]
+    totalCount: Int
+    size: Int
+    page: Int
+}
+
+# 네임스페이스 그룹 타입 (Query)
+type FlmFileQuery {
+    get(oid: String!): FlmFile
+    list(searchParam: SearchParam): [FlmFile]
+    listWithPage(searchParam: SearchParam): FlmFileResult
+    count(searchParam: SearchParam): Long
+    countAll: Long
+}
+
+# 네임스페이스 그룹 타입 (Mutation)
+type FlmFileMutation {
+    add(input: FlmFileInput): FlmFile
+    edit(input: FlmFileInput): FlmFile
+    remove(oid: String!): FlmFile
+    changeFolder(type: String!, folderOid: String!, fileIdList:[String]): [String]
+}
+
+# 루트 타입 확장 (진입점 연결)
+extend type Query {
+    flmFile: FlmFileQuery
+}
+
+extend type Mutation {
+    flmFile: FlmFileMutation
+}

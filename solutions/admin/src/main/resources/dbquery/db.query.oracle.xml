@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <!-- ORACLE, TIBERO 겸용 application.yml 의 bandisnc.dbname 설정  -->
+	
+	<!-- 
+	<entry key="sso.login.statistics.query">
+        <![CDATA[
+        
+        ]]>
+    </entry>
+    -->
+    
+    <!--  부서의 하위 모두 값을 useYn 변경 (parentOid : 시작부서 )
+        
+        
+    -->
+    
+    <!-- 부서의 하위 모두 값을 useYn 변경 (oid : 시작부서 ) -->
+    <entry key="query.hr.dept.change.children.useyn.hierachy"><![CDATA[
+UPDATE now_hr_dept
+        SET use_yn = :useYn
+        WHERE oid IN (
+            SELECT oid
+            FROM now_hr_dept
+            START WITH oid = oid
+            CONNECT BY PRIOR oid = parent_oid
+        )
+    
+    ]]></entry> 
+    
+    <!-- 부모중에 use_yn='N' 개수 (oid : 시작부서 ) -->
+    <entry key="query.hr.dept.parent.useyn.count.hierachy"><![CDATA[
+SELECT COUNT(*) AS cnt
+    FROM now_hr_dept
+    WHERE use_yn = :useYn AND oid <> :oid
+    START WITH oid = :oid
+    CONNECT BY PRIOR parent_oid = oid
+    
+    ]]></entry>  
+    
+    <!--    자식중에 use_yn='N' 개수 (oid : 시작부서 ) -->
+    <entry key="query.hr.dept.child.useyn.count.hierachy"><![CDATA[
+SELECT COUNT(*) AS cnt
+    FROM now_hr_dept
+    WHERE use_yn = :useYn AND oid <> :oid
+    START WITH oid = :oid
+    CONNECT BY PRIOR oid = parent_oid;
+    
+    ]]></entry> 
+    
+</properties>

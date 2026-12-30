@@ -1,0 +1,11 @@
+dependencies {
+  implementation "org.springframework.graphql:spring-graphql:${springGraphqlVersion}"
+  implementation "org.aspectj:aspectjweaver:${aspectjVersion}"
+
+  api project(':now-cm-cmm')
+  api project(':now-cm-data')
+  api project(':now-cm-graphql')
+
+  api project(':now-cm-graphql-service')
+  testRuntimeOnly "org.springframework:spring-web"
+}

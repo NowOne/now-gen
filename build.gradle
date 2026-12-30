@@ -1,0 +1,111 @@
+plugins {
+    id 'base'
+    id 'org.springframework.boot' version '4.1.2' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+    id 'com.diffplug.spotless' version '8.10.3' apply false
+}
+
+apply from: 'gradle/versions.gradle'
+ext.springBootVersion = org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES.split(':').last()
+
+allprojects {
+    group = 'com.nowone'
+    version = '1.0.0-SNAPSHOT'
+
+    repositories {
+        maven { url = uri('https://repo.spring.io/milestone') }
+        mavenLocal()
+        mavenCentral()
+    }
+
+    pluginManager.withPlugin('maven-publish') {
+        publishing.repositories.maven {
+            name = 'nowoneNexus'
+            def channel = project.version.endsWith('SNAPSHOT') ? 'snapshot' : 'release'
+            url = uri("${nowoneNexusUrl}/bandi-maven-${channel}/")
+            credentials {
+                username = nowoneNexusUserName
+                password = nowoneNexusPassword
+            }
+            allowInsecureProtocol = true
+        }
+    }
+}
+
+// 도메인 디렉터리는 그룹이다. 실제 Java 모듈에만 컴파일·테스트·발행을 설정한다.
+def modules = modulePaths.keySet().collect { project(":${it}") }
+configure(modules) {
+    apply plugin: 'java-library'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'com.diffplug.spotless'
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(25)
+        withSourcesJar()
+    }
+
+    spotless {
+        java {
+            palantirJavaFormat('2.100.0')
+            removeUnusedImports()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
+
+    configurations.compileOnly.extendsFrom(configurations.annotationProcessor)
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs.add('-parameters')
+    }
+
+    tasks.withType(Test).configureEach {
+        systemProperty 'file.encoding', 'UTF-8'
+        useJUnitPlatform()
+        doFirst {
+            // Mockito inline은 Premain-Class가 있는 Byte Buddy 에이전트를 사용한다.
+            def agent = configurations.testRuntimeClasspath.find { it.name.startsWith('byte-buddy-agent') }
+            if (agent) jvmArgs "-javaagent:${agent.absolutePath}"
+        }
+    }
+
+    dependencyManagement {
+        imports { mavenBom "org.springframework.boot:spring-boot-dependencies:${springBootVersion}" }
+    }
+
+    dependencies {
+        implementation "jakarta.annotation:jakarta.annotation-api:${jakartaAnnotationApiVersion}"
+        compileOnly "org.slf4j:slf4j-api:${slf4jVersion}"
+        compileOnly "org.projectlombok:lombok:${lombokVersion}"
+        annotationProcessor "jakarta.annotation:jakarta.annotation-api:${jakartaAnnotationApiVersion}"
+        annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+
+        testImplementation 'org.mockito:mockito-junit-jupiter'
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        testImplementation 'org.assertj:assertj-core'
+    }
+}
+
+def libraries = modules.findAll { module ->
+    modulePaths[module.name].tokenize('/')[0] in ['platform', 'components', 'adapters', 'ui']
+}
+project(':now-platform').ext.platformLibraries = libraries
+configure(libraries + project(':now-cm-gen')) {
+    apply plugin: 'maven-publish'
+    publishing.publications {
+        mavenJava(MavenPublication) { from components.java }
+    }
+}
+
+// 솔루션을 외부 빌드로 복사하면 solutions/build.gradle이 BOM 좌표를 선택한다.
+configure([project(':now-minimal'), project(':now-content')]) { app ->
+    app.ext.platformModule = { String id -> app.project(id) }
+}
+
+apply from: 'gradle/quality.gradle'
+apply from: 'gradle/component-check.gradle'
+
+if (providers.gradleProperty('nativeApp').isPresent()) {
+    apply from: 'gradle/native.gradle'
+}

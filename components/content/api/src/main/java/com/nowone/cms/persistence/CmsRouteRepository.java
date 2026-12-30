@@ -1,0 +1,38 @@
+/*
+ * Copyright 2026 NowOne  ALL RIGHTS RESERVED
+ *
+ * 소스의 저작권은 NowOne에게 있습니다.
+ *
+ *   http://www.nowone.com
+ *
+ * 생성일: 2026-11-03 13:31:41
+ */
+
+package com.nowone.cms.persistence;
+
+import com.nowone.cm.persistence.CmRepository;
+import com.nowone.cms.cmm.dto.CmsRoute;
+import java.util.List;
+
+/**
+ * CmsRouteRepository
+ *
+ */
+public interface CmsRouteRepository extends CmRepository<CmsRoute.DTO, String> {
+
+    /**
+     * 라우트를 행 잠금으로 조회한다.
+     * @param oid 라우트 식별자
+     * @return 라우트 또는 null
+     */
+    CmsRoute.DTO findByOidForUpdate(String oid);
+
+    /**
+     * 콘텐츠 잠금 이후 조합의 라우트를 식별자 오름차순으로 잠근다.
+     *
+     * @param cntOid 콘텐츠
+     * @param cntLocale 로케일
+     * @return 잠근 라우트 목록
+     */
+    List<CmsRoute.DTO> findByCntOidAndCntLocaleForUpdate(String cntOid, String cntLocale);
+}
