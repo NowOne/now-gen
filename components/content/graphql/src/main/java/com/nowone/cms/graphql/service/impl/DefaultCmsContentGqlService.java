@@ -13,13 +13,20 @@ package com.nowone.cms.graphql.service.impl;
 import com.nowone.cm.data.search.PageResult;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.graphql.service.abst.AbstractGqlService;
+import com.nowone.cm.service.CmAccessChecker;
+import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.dto.CmsContentPubEvent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
 import com.nowone.cms.graphql.service.CmsContentGqlService;
+import com.nowone.cms.service.CmsContentPubEventService;
+import com.nowone.cms.service.CmsContentRevisionService;
 import com.nowone.cms.service.CmsContentService;
 import com.nowone.cms.service.CmsContentTaxonService;
 import java.util.List;
+import java.util.Objects;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 @Service("defaultCmsContentGqlService")
@@ -30,13 +37,125 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
 
     protected final CmsContentTaxonService cmsContentTaxonService;
 
+    private final CmsContentPubEventService cmsContentPubEventService;
+    private final CmsContentRevisionService cmsContentRevisionService;
+    private final CmAccessChecker gqlAmAccessChecker;
+
     public DefaultCmsContentGqlService(
-            CmsContentService cmsContentService, CmsContentTaxonService cmsContentTaxonService) {
+            CmsContentService cmsContentService,
+            CmsContentTaxonService cmsContentTaxonService,
+            CmsContentPubEventService cmsContentPubEventService,
+            CmsContentRevisionService cmsContentRevisionService,
+            @Qualifier("gqlAmAccessChecker") CmAccessChecker gqlAmAccessChecker) {
         super(cmsContentService);
 
         this.cmsContentService = cmsContentService;
 
         this.cmsContentTaxonService = cmsContentTaxonService;
+        this.cmsContentPubEventService = cmsContentPubEventService;
+        this.cmsContentRevisionService = cmsContentRevisionService;
+        this.gqlAmAccessChecker = gqlAmAccessChecker;
+    }
+
+    @Override
+    public Publication publication(String cntOid, String operatorOid) {
+        CmsContent.DTO content = cmsContentService.getContent(cntOid);
+        if (content == null) {
+            return null;
+        }
+
+        CmsContentPubEvent.DTO pending = cmsContentPubEventService.activeSchedule(cntOid);
+        CmsContent.DTO live = cmsContentService.getLiveContent(cntOid);
+        String liveOid = live == null ? null : live.getLiveRevOid();
+        String draftOid = content.getDraftRevOid();
+        boolean post = CmsConst.ContentType.POST.equals(content.getCntType());
+        boolean draft = CmsConst.ContentStatus.DRAFT.equals(content.getCntStatus());
+        boolean review = CmsConst.ContentStatus.REVIEW.equals(content.getCntStatus());
+        boolean reviewable = !post
+                && (pending == null
+                        || (CmsConst.PubStatus.WAITING.equals(pending.getPubStatus())
+                                && Objects.equals(pending.getRevOid(), draftOid)));
+        boolean reviewer = reviewable && review && !Objects.equals(operatorOid, content.getOwnerUserOid());
+        boolean failed = pending != null && CmsConst.PubStatus.FAILED.equals(pending.getPubStatus());
+        String errorCode = failed ? failureCode(pending) : null;
+        boolean enabled = cmsContentPubEventService.schedulingEnabled();
+        // 화면에는 실제 GraphQL 명령과 동일한 AM 경로의 판정을 사용한다. 실행 시 공통 Aspect에서 다시 검사한다.
+        return new Publication(
+                content.getCntType(),
+                content.getCntStatus(),
+                content.getCntTitle(),
+                draftOid,
+                version(cntOid, draftOid),
+                liveOid,
+                version(cntOid, liveOid),
+                pending == null ? null : version(cntOid, pending.getRevOid()),
+                pending == null
+                        ? null
+                        : new PublicationEvent(
+                                pending.getOid(),
+                                pending.getRevOid(),
+                                pending.getPubStatus(),
+                                pending.getScheduledTime(),
+                                errorCode,
+                                failed ? failureMessage(errorCode) : null),
+                enabled,
+                pending == null && (draft || review) && allowed(operatorOid, "CmsContentPubEventMutation.schedule"),
+                post
+                        && pending == null
+                        && (draft || review)
+                        && allowed(operatorOid, "CmsContentMutation.publishImmediately"),
+                reviewable && draft && allowed(operatorOid, "CmsContentMutation.submitReview"),
+                reviewer
+                        && allowed(operatorOid, "CmsContentMutation.approveReview")
+                        && allowed(operatorOid, "CmsContentMutation.rejectReview"),
+                pending != null
+                        && CmsConst.PubStatus.isAllowedTransition(pending.getPubStatus(), CmsConst.PubStatus.CANCELED)
+                        && allowed(operatorOid, "CmsContentPubEventMutation.cancel"),
+                failed && enabled && allowed(operatorOid, "CmsContentPubEventMutation.requeue"),
+                liveOid != null && allowed(operatorOid, "CmsContentMutation.stopPublication"));
+    }
+
+    // 워커의 기존 PUBLISH_FAILED 이력에서 알려진 업무 오류만 노출한다. DB 예외 원문은 전달하지 않는다.
+    private String failureCode(CmsContentPubEvent.DTO event) {
+        if ("CLAIM_TIMEOUT".equals(event.getErrorCode())) {
+            return "CLAIM_TIMEOUT";
+        }
+        return switch (String.valueOf(event.getErrorMessage())) {
+            case CmsConst.PubEventError.CONTENT_STATUS_INVALID -> CmsConst.PubEventError.CONTENT_STATUS_INVALID;
+            case CmsConst.PubEventError.REVISION_NOT_FOUND -> CmsConst.PubEventError.REVISION_NOT_FOUND;
+            default -> CmsConst.PubEventError.PUBLISH_FAILED;
+        };
+    }
+
+    private String failureMessage(String code) {
+        return switch (code) {
+            case "CLAIM_TIMEOUT" -> "예약 처리가 15분 동안 완료되지 않았습니다. 발행 상태를 확인하고 다시 시도하세요.";
+            case CmsConst.PubEventError.CONTENT_STATUS_INVALID -> "게시할 수 없는 상태입니다. 글과 검토 상태를 확인한 뒤 다시 시도하세요.";
+            case CmsConst.PubEventError.REVISION_NOT_FOUND -> "예약한 버전을 찾을 수 없습니다. 예약을 취소하고 작업본을 다시 예약하세요.";
+            default -> "예약 발행 중 오류가 발생했습니다. 공개본을 확인한 뒤 다시 시도하세요.";
+        };
+    }
+
+    private boolean allowed(String operatorOid, String operation) {
+        return gqlAmAccessChecker.check(operatorOid, "GQL:" + operation);
+    }
+
+    private Integer version(String cntOid, String revOid) {
+        if (revOid == null) {
+            return null;
+        }
+        CmsContentRevision.DTO revision = cmsContentRevisionService.get(revOid);
+        return revision != null && cntOid.equals(revision.getCntOid()) ? revision.getVersionNo() : null;
+    }
+
+    @Override
+    public CmsContent.DTO publishImmediately(String oid, String operatorOid, String draftRevOid) {
+        return cmsContentService.publishImmediately(oid, operatorOid, draftRevOid);
+    }
+
+    @Override
+    public CmsContent.DTO stopPublication(String oid, String liveRevOid) {
+        return cmsContentPubEventService.stopPublication(oid, liveRevOid);
     }
 
     // 소스 생성후 추가된 메소드  =========================================================

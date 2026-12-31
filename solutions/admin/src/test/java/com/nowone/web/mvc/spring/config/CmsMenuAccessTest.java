@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import com.nowone.am.cmm.dto.AmResource;
 import com.nowone.am.inter.AmModelInterService;
 import com.nowone.am.inter.impl.DefaultAmAccessChecker;
+import com.nowone.am.inter.impl.GqlAmAccessChecker;
 import com.nowone.am.persistence.jpa.entity.AmPermEntity;
 import com.nowone.am.persistence.jpa.entity.AmPermHashEntity;
 import com.nowone.am.persistence.jpa.entity.AmPermHashListEntity;
@@ -29,10 +30,52 @@ import java.util.UUID;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.ResourcePropertySource;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
+import org.springframework.mock.env.MockEnvironment;
 
 /** 실제 H2 메뉴 시드와 기존 공통 접근 검사기의 허용/거부 계약 검증. */
 class CmsMenuAccessTest {
+    /** CMS 설정으로 허용 역할, 미부여 사용자, 선행 명령 권한 회수와 이벤트 직접 변경 차단을 대조한다. */
+    @Test
+    void publicationCommandsRecheckOriginalPermissions() throws Exception {
+        MockEnvironment environment = new MockEnvironment();
+        environment
+                .getPropertySources()
+                .addLast(new ResourcePropertySource("classpath:config/optional/gql-access.properties"));
+        AmModelInterService model = mock(AmModelInterService.class);
+        when(model.listRoles("editor")).thenReturn(List.of("cms"));
+        GqlAmAccessChecker checker =
+                new GqlAmAccessChecker(model, List.of("cms"), (user, path) -> false, environment, List.of());
+        for (String path : List.of(
+                "CmsContentQuery.publication",
+                "CmsContentMutation.publishImmediately",
+                "CmsContentMutation.stopPublication",
+                "CmsContentMutation.submitReview",
+                "CmsContentMutation.approveReview",
+                "CmsContentMutation.rejectReview",
+                "CmsContentPubEventMutation.schedule",
+                "CmsContentPubEventMutation.cancel",
+                "CmsContentPubEventMutation.publishNow",
+                "CmsContentPubEventMutation.unpublish",
+                "CmsContentPubEventMutation.requeue")) {
+            assertTrue(checker.check("editor", "GQL:" + path), path);
+            assertFalse(checker.check("employee", "GQL:" + path), path);
+            environment.setProperty("ssx.gql.access." + path + ".denied-users", "editor");
+            assertFalse(checker.check("editor", "GQL:" + path), path);
+            environment.setProperty("ssx.gql.access." + path + ".denied-users", "");
+        }
+        environment.setProperty("ssx.gql.access.CmsContentPubEventMutation.publishNow.blocked", "true");
+        environment.setProperty("ssx.gql.access.CmsContentPubEventMutation.unpublish.blocked", "true");
+        environment.setProperty("ssx.gql.access.CmsContentQuery.get.blocked", "true");
+        assertFalse(checker.check("editor", "GQL:CmsContentMutation.publishImmediately"));
+        assertFalse(checker.check("editor", "GQL:CmsContentMutation.stopPublication"));
+        assertFalse(checker.check("editor", "GQL:CmsContentQuery.publication"));
+        for (String verb : List.of("add", "edit", "remove")) {
+            assertFalse(checker.check("editor", "GQL:CmsContentPubEventMutation." + verb));
+        }
+    }
+
     /** 기본 메뉴와 데모 권한 배정을 함께 읽어 관리자와 일반 사용자의 접근 결과를 비교한다. */
     @Test
     void seededCmsMenus_shouldRequireGrantedScreenPermission() throws Exception {

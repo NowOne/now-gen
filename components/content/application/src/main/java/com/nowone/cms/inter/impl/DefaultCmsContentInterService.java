@@ -66,7 +66,7 @@ public class DefaultCmsContentInterService implements CmsContentInterService {
      */
     @Override
     public CmsContentRevision.DTO getLiveRevision(String cntOid) {
-        CmsContent.DTO content = cmsContentService.getContent(cntOid);
+        CmsContent.DTO content = cmsContentService.getLiveContent(cntOid);
 
         if (content == null || content.getLiveRevOid() == null) {
             return null;

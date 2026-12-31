@@ -284,11 +284,8 @@ public class DefaultCmsContentBoardService
     @Transactional
     public CmsContentBoard.DTO updatePost(CmsContent.DTO content, String boardOid, String operatorOid) {
 
-        required(boardOid, "boardOid");
-        validateBoard(boardOid);
-
         requirePostContent(content);
-        required(content.getOid(), "cntOid");
+        CmsContent.DTO current = validateTargets(content.getOid(), boardOid);
 
         // 이 게시판에 연결된 글만 수정할 수 있다.
         mapping(content.getOid(), boardOid);
@@ -305,7 +302,7 @@ public class DefaultCmsContentBoardService
         CmsContent.DTO command = live.toBuilder()
                 .oid(live.getOid())
                 // 낙관 잠금 기준은 서버가 읽은 현재 작업중 리비전이다.
-                .draftRevOid(live.getDraftRevOid())
+                .draftRevOid(current.getDraftRevOid())
                 .cntTitle(content.getCntTitle())
                 .cntSummary(resolveSummary(content.getCntSummary(), content.getCntBody()))
                 .cntBody(content.getCntBody())

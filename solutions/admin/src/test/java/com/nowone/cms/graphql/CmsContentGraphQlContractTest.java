@@ -75,7 +75,17 @@ class CmsContentGraphQlContractTest {
         Set<String> fields = fieldNames(mutationType);
 
         assertEquals(
-                Set.of("add", "edit", "remove", "restore", "submitReview", "approveReview", "rejectReview"), fields);
+                Set.of(
+                        "add",
+                        "edit",
+                        "remove",
+                        "restore",
+                        "submitReview",
+                        "approveReview",
+                        "rejectReview",
+                        "publishImmediately",
+                        "stopPublication"),
+                fields);
         assertFalse(fields.contains("addWithRevision"), "구형 결합 저장 operation 이 남아 있다");
         assertFalse(fields.contains("editWithRevision"), "구형 결합 저장 operation 이 남아 있다");
     }

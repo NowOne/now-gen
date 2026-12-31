@@ -31,7 +31,7 @@
 //       (ENABLED | DISABLED | TRASHED | DELETED, now-cm 표준). 모든 row 가 보유.
 //     · 도메인 워크플로우는 해당 도메인에서만 단일 컬럼:
 //       - now_cms_cnt.cnt_status (DRAFT | REVIEW | PUBLISHED | ARCHIVED)
-//       - now_cms_cnt_pub_evt.pub_status (SCHEDULED | RUNNING | PUBLISHED | UNPUBLISHED | CANCELED | FAILED)
+//       - now_cms_cnt_pub_evt.pub_status (승인 대기와 승인 후 발행 상태는 아래 테이블 참고)
 //         ※ v1.4: 기존 pub_status+exec_status 두 축 → 단일 컬럼 6단계로 통합
 //       - now_cms_webhook_event.status (PENDING | DELIVERING | SUCCESS | FAILED) — 외부 시스템 합의 영향으로 별도 유지
 //     · use_yn(Y/N) 플래그는 더 이상 쓰지 않는다.
@@ -134,7 +134,7 @@ Table now_cms_cnt_rev {
 // -----------------------------------------------------------------------------
 // 3. now_cms_cnt_pub_evt - 예약 발행 이벤트
 //    v1.4 변경: pub_status+exec_status 두 축 → 단일 pub_status 6단계로 통합.
-//    SCHEDULED | RUNNING | PUBLISHED | UNPUBLISHED | CANCELED | FAILED.
+//    공식 문서의 승인 여부는 처리 중·실패 후에도 같은 상태 컬럼에서 구별한다.
 //    error_code/error_message/failed_time/retry_count 는 FAILED 처리용으로 유지.
 // -----------------------------------------------------------------------------
 Table now_cms_cnt_pub_evt {
@@ -142,13 +142,13 @@ Table now_cms_cnt_pub_evt {
     cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조)']
     rev_oid VARCHAR(50) [not null, note: '발행 대상 리비전 OID (now_cms_cnt_rev.oid 참조)']
 
-    pub_status VARCHAR(20) [not null, default: 'SCHEDULED', note: '발행 상태(단일 축): SCHEDULED / RUNNING / PUBLISHED / UNPUBLISHED / CANCELED / FAILED']
+    pub_status VARCHAR(20) [not null, default: 'SCHEDULED', note: '발행 상태(단일 축): WAITING / APPROVED / APPROVED_RUNNING / APPROVED_FAILED / SCHEDULED / RUNNING / PUBLISHED / UNPUBLISHED / CANCELED / FAILED']
     scheduled_time BIGINT [note: '예약 시간 (epoch millis). null 이면 즉시 발행.']
     published_time BIGINT [note: '실제 발행 완료 시간 (epoch millis)']
     published_user VARCHAR(50) [note: '발행 처리자']
-    error_code VARCHAR(100) [note: '실패 원인 코드 (FAILED row 한정)']
-    error_message VARCHAR(500) [note: '실패 원인 메시지 (FAILED row 한정)']
-    failed_time BIGINT [note: '마지막 실패 시각 (FAILED row 한정, epoch millis)']
+    error_code VARCHAR(100) [note: '실패 원인 코드 (FAILED 또는 APPROVED_FAILED)']
+    error_message VARCHAR(500) [note: '실패 원인 메시지 (FAILED 또는 APPROVED_FAILED)']
+    failed_time BIGINT [note: '마지막 실패 시각 (FAILED 또는 APPROVED_FAILED, epoch millis)']
     retry_count INT [default: 0, note: '수동 재큐잉 누적 횟수']
     sched_key VARCHAR(100) [not null, note: '스케줄 키. 기본 형식: cntOid:scheduledTime. (cnt_oid, sched_key) UNIQUE 로 cross-tenant 충돌 방지.']
 
@@ -167,7 +167,7 @@ Table now_cms_cnt_pub_evt {
         (cnt_oid, pub_status, scheduled_time) [name: 'idx_now_cms_cnt_pub_evt_cnt_status_scheduled_time']
     }
 
-    Note: 'Publish Event (단일 축 상태 모델). 예약 발행 및 배포 로그. SCHEDULED row 가 워커에 의해 RUNNING 으로 잠금 후 PUBLISHED/FAILED 로 전이. FAILED row 는 error_code/error_message/failed_time 으로 실패 원인 보관.'
+    Note: '예약과 즉시 발행 이력. 공식 문서는 승인된 버전만 예약 시각 이후 발행한다.'
 }
 
 

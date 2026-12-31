@@ -274,6 +274,18 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
         return convertToDTO(entity);
     }
 
+    @Override
+    @Transactional
+    public CmsContent.DTO withdraw(String oid) {
+        CmsContentEntity entity = getEntity(oid);
+        entity.setLiveRevOid(null);
+        if (CmsConst.ContentStatus.PUBLISHED.equals(entity.getCntStatus())) {
+            entity.setCntStatus(CmsConst.ContentStatus.DRAFT);
+        }
+        entity.setUpdateTime(DateUtil.currentTime());
+        return convertToDTO(entity);
+    }
+
     /**
      * 서비스중 리비전 포인터와 게시 상태를 함께 전환한다.
      *
@@ -291,7 +303,10 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
         }
 
         entity.setLiveRevOid(liveRevOid);
-        entity.setCntStatus(CmsConst.ContentStatus.PUBLISHED);
+        // 예약 뒤 새로 저장한 초안은 발행 대상으로 바꾸지 않는다.
+        if (liveRevOid.equals(entity.getDraftRevOid())) {
+            entity.setCntStatus(CmsConst.ContentStatus.PUBLISHED);
+        }
         entity.setUpdateTime(DateUtil.currentTime());
 
         return convertToDTO(entity);

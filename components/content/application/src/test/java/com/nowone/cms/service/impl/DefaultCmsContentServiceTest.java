@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -22,6 +23,7 @@ import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
+import com.nowone.cms.persistence.CmsContentPubEventRepository;
 import com.nowone.cms.persistence.CmsContentRepository;
 import com.nowone.cms.persistence.CmsContentReviewRepository;
 import com.nowone.cms.persistence.CmsContentRevisionRepository;
@@ -93,7 +95,8 @@ class DefaultCmsContentServiceTest {
                 revisionService,
                 reviewService,
                 eventPublisher,
-                contentTaxonRepository);
+                contentTaxonRepository,
+                mock(CmsContentPubEventRepository.class));
 
         oidSequence = 0;
     }
@@ -411,6 +414,8 @@ class DefaultCmsContentServiceTest {
                 .thenReturn(CmsContentRevision.DTO
                         .builder()
                         .oid("live-1")
+                        .cntOid(CONTENT_OID)
+                        .itemStatus("ENABLED")
                         .cntBody("게시된 본문")
                         .build());
 
@@ -432,20 +437,24 @@ class DefaultCmsContentServiceTest {
                         .oid("live-1")
                         .cntOid(CONTENT_OID)
                         .cntTitle("게시 제목")
+                        .itemStatus("ENABLED")
                         .cntSummary(null)
                         .cntBody("게시 본문")
                         .build());
 
         var live = service.getLiveContent(CONTENT_OID);
 
+        assertNull(live.getDraftRevOid());
+        assertEquals(CmsConst.ContentStatus.PUBLISHED, live.getCntStatus());
         assertEquals("게시 제목", live.getCntTitle());
         assertNull(live.getCntSummary());
         assertEquals("게시 본문", live.getCntBody());
         verify(revisionRepository, never()).get("draft-1");
     }
 
+    /** 공개본이 없으면 초안의 제목과 요약도 외부로 내보내지 않는다. */
     @Test
-    void 아직_게시되지_않았으면_서비스중_본문은_비어_있다() {
+    void 아직_게시되지_않았으면_메타도_공개하지_않는다() {
         when(repository.get(CONTENT_OID))
                 .thenReturn(existingContent(CmsConst.ContentStatus.DRAFT).toBuilder()
                         .liveRevOid(null)
@@ -453,7 +462,7 @@ class DefaultCmsContentServiceTest {
 
         CmsContent.DTO content = service.getLiveContent(CONTENT_OID);
 
-        assertNull(content.getCntBody());
+        assertNull(content);
         verify(revisionRepository, never()).get("live-1");
     }
 

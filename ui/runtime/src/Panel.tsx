@@ -32,6 +32,7 @@ import {
 import { fields, type Row, type Screen, type Widget } from './contracts'
 import { base, readonly, load, request, t } from './network/api'
 import { caption, format, isTree, isImmutable, label, search, value } from './domain/policy'
+import { Publication } from './domain/Publication'
 import { Editor } from './domain/Editor'
 import { loadCachePage } from './domain/cache'
 import { childPanels } from './domain/relations'
@@ -215,7 +216,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
   if (w.entity === 'CmsContent') {
     eventList.push(
       { name: 'issueCmsPreviewToken', label: '미리보기 발급' },
-      { name: 'scheduleCmsContentPubEvent', label: '발행 예약' },
+      { name: 'publicationCmsContent', label: t('발행 관리', 'Publication') },
     )
   }
   if (w.entity === 'CmsContent' && s.flow === 'cms-content-taxon') {
@@ -728,7 +729,9 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
           />
         </Modal>
       )}
-      {command && (
+      {command?.name === 'publicationCmsContent' ? (
+        <Publication oid={value(command.row.oid)} close={() => setCommand(undefined)} done={refresh} />
+      ) : command && (
         <Command
           {...command}
           close={() => setCommand(undefined)}

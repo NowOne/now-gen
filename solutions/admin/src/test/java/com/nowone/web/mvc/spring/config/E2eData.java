@@ -118,6 +118,18 @@ final class E2eData implements AutoCloseable {
                         "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)));
     }
 
+    /** 시험 회사의 발행 워커만 켜고 관리자 CMS 메뉴와 공개본, 수정본을 함께 준비한다. */
+    static E2eData cmsPublication(Path directory) throws SQLException {
+        return open(
+                directory,
+                List.of(
+                        "--spring.datasource.hikari.connection-init-sql=CREATE SCHEMA IF NOT EXISTS \"corpcompany0001\"; SET SCHEMA \"corpcompany0001\"",
+                        "--now.cms.pub-event.worker.enabled=true",
+                        "--now.cms.pub-event.worker.comp-oids=corpcompany0001",
+                        "--now.cms.pub-event.worker.fixed-delay=1000",
+                        "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)));
+    }
+
     /** 저장 범위를 두 필드와 지정한 CMS 화면으로 제한한다. */
     static E2eData cmsDrafts(Path directory) throws SQLException {
         String policy = """

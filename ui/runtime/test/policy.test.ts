@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
-import { screens } from '../src/contracts'
-import { buildInput, search, mutation, editable } from '../src/domain/policy'
+import { screens, operations } from '../src/contracts'
+import { isImmutable, buildInput, search, mutation, editable } from '../src/domain/policy'
 import { load } from '../src/network/api'
 import { loadCachePage } from '../src/domain/cache'
 vi.mock('../src/network/api', () => ({ t: (s: string) => s, load: vi.fn() }))
@@ -149,4 +149,16 @@ test('게시물 수정 전 비교는 게시판 연결의 수정 시각 대신 �
   const link={oid:'link',cntOid:'content',draftRevOid:'revision'}
   expect(recordSource(w,link)).toEqual({lookup:'getCmsContent',oid:'content',post:true})
   expect(recordSource(grid('share-code').w,{oid:'code'})).toEqual({lookup:'getShareCode',oid:'code',post:false})
+})
+
+test('REQ-040.6 발행 이력은 직접 등록·편집·삭제할 수 없다', () => {
+  const { w } = grid('cms-content-pub-event')
+  expect(isImmutable(w)).toBe(true)
+})
+
+test('REQ-040.6 예약과 게시 중단은 각각 선택한 작업본과 공개본을 보낸다', () => {
+  expect(operations.scheduleCmsContentPubEvent).toContain('draftRevOid: $draftRevOid')
+  expect(operations.publishImmediatelyCmsContent).toContain('draftRevOid: $draftRevOid')
+  expect(operations.stopPublicationCmsContent).toContain('liveRevOid: $liveRevOid')
+  expect(operations.publicationCmsContent).toContain('scheduleEnabled')
 })

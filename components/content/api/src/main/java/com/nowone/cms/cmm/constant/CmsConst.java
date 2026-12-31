@@ -205,17 +205,31 @@ public final class CmsConst {
     /**
      * 발행 이벤트 상태.
      *
-     * <p>발행 이벤트는 DBML v1.4에 따라 {@code pub_status} 단일 컬럼으로 6개 상태를 관리한다.
+     * <p>발행 이벤트는 {@code pub_status} 한 컬럼으로 승인 여부와 처리 상태를 보존한다.
      * 기존의 {@code exec_status} 축은 사용하지 않는다. 허용 전이는 {@code components/content/GLOSSARY.md}
      * §5.3 발행 상태 표를 기준으로 한다.</p>
      */
     public static final class PubStatus {
+        public static final String WAITING = "WAITING";
+        public static final String APPROVED_RUNNING = "APPROVED_RUNNING";
+        public static final String APPROVED_FAILED = "APPROVED_FAILED";
+        public static final String APPROVED = "APPROVED";
         public static final String SCHEDULED = "SCHEDULED";
         public static final String RUNNING = "RUNNING";
         public static final String PUBLISHED = "PUBLISHED";
         public static final String UNPUBLISHED = "UNPUBLISHED";
         public static final String CANCELED = "CANCELED";
         public static final String FAILED = "FAILED";
+
+        /** 승인한 공식 문서의 처리·실패를 일반 게시글과 구별해 재시도 시 승인 여부를 보존한다. */
+        public static boolean running(String status) {
+            return RUNNING.equals(status) || APPROVED_RUNNING.equals(status);
+        }
+
+        /** 처리 실패한 두 상태에 같은 재시도 및 취소 동작을 제공한다. */
+        public static boolean failed(String status) {
+            return FAILED.equals(status) || APPROVED_FAILED.equals(status);
+        }
 
         private PubStatus() {}
 
@@ -229,12 +243,16 @@ public final class CmsConst {
         static {
             Map<String, Set<String>> transitions = new HashMap<>();
 
-            transitions.put(SCHEDULED, Set.of(RUNNING, CANCELED));
+            transitions.put(WAITING, Set.of(APPROVED, CANCELED));
+            transitions.put(APPROVED, Set.of(APPROVED_RUNNING, CANCELED));
+            transitions.put(APPROVED_RUNNING, Set.of(PUBLISHED, APPROVED_FAILED));
+            transitions.put(APPROVED_FAILED, Set.of(APPROVED, CANCELED));
+            transitions.put(SCHEDULED, Set.of(RUNNING, WAITING, CANCELED));
             transitions.put(RUNNING, Set.of(PUBLISHED, FAILED));
             transitions.put(PUBLISHED, Set.of(UNPUBLISHED));
             transitions.put(UNPUBLISHED, Set.of());
             transitions.put(CANCELED, Set.of());
-            transitions.put(FAILED, Set.of(SCHEDULED));
+            transitions.put(FAILED, Set.of(SCHEDULED, WAITING, CANCELED));
 
             ALLOWED_TRANSITIONS = Collections.unmodifiableMap(transitions);
         }
@@ -254,7 +272,7 @@ public final class CmsConst {
          * 알려진 상태 값인지 판단한다.
          *
          * @param status 상태 값
-         * @return SCHEDULED/RUNNING/PUBLISHED/UNPUBLISHED/CANCELED/FAILED 중 하나이면 true
+         * @return 발행 전이표의 상태이면 true
          */
         public static boolean isValid(String status) {
             return status != null && ALLOWED_TRANSITIONS.containsKey(status);

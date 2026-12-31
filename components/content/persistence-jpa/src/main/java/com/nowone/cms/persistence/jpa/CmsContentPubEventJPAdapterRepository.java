@@ -202,7 +202,10 @@ public class CmsContentPubEventJPAdapterRepository
         updateToEntity(entity, dto);
 
         // FAILED → SCHEDULED는 null을 생략하지 않고 실패 정보를 실제로 지운다.
-        if ("SCHEDULED".equals(dto.getPubStatus()) && dto.getRetryCount() != null) {
+        if (("SCHEDULED".equals(dto.getPubStatus())
+                        || "APPROVED".equals(dto.getPubStatus())
+                        || "WAITING".equals(dto.getPubStatus()))
+                && dto.getRetryCount() != null) {
             entity.setErrorCode(dto.getErrorCode());
             entity.setErrorMessage(dto.getErrorMessage());
             entity.setFailedTime(dto.getFailedTime());
@@ -247,6 +250,32 @@ public class CmsContentPubEventJPAdapterRepository
             }
             throw exception;
         }
+    }
+
+    @Override
+    public CmsContentPubEvent.DTO active(String cntOid) {
+        return jpaRepository.active(cntOid, PageRequest.ofSize(1)).stream()
+                .findFirst()
+                .map(this::convertToDTO)
+                .orElse(null);
+    }
+
+    @Override
+    public CmsContentPubEvent.DTO latestPublication(String cntOid, String revOid) {
+        return jpaRepository.latestPublication(cntOid, revOid, PageRequest.ofSize(1)).stream()
+                .findFirst()
+                .map(this::convertToDTO)
+                .orElse(null);
+    }
+
+    @Override
+    public String contentId(String oid) {
+        return jpaRepository.contentId(oid);
+    }
+
+    @Override
+    public List<String> expiredClaims(long before, int limit) {
+        return jpaRepository.expiredClaims(before, PageRequest.ofSize(limit));
     }
 
     /** 호출자의 트랜잭션에서 이벤트 행을 잠근다. */

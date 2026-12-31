@@ -71,3 +71,25 @@ export function readPreferences(key: string): Preferences {
 export function formatCount(raw: string, locale: string) {
   return /^-?\d+$/.test(raw) ? new Intl.NumberFormat(locale).format(BigInt(raw)) : raw
 }
+
+// 예약은 브라우저 기본값이 아닌 사용자 설정 시간대다. 서머타임 전환의 누락·중복 시각은 추측하지 않는다.
+export function scheduleInstant(local: string, timeZone: string): number | null {
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(local)) return null
+  const target = Date.parse(local + ':00Z')
+  if (!Number.isFinite(target) || new Date(target).toISOString().slice(0, 16) !== local) return null
+  const format = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hourCycle: 'h23',
+    hour: '2-digit', minute: '2-digit', timeZone,
+  })
+  function wallTime(instant: number) {
+    const parts = Object.fromEntries(format.formatToParts(instant).map((p) => [p.type, Number(p.value)]))
+    return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute)
+  }
+  const day = 86_400_000
+  const matches = new Set<number>()
+  for (const sample of [target - day, target + day]) {
+    const instant = target - (wallTime(sample) - sample)
+    if (wallTime(instant) === target) matches.add(instant)
+  }
+  return matches.size === 1 ? [...matches][0] : null
+}

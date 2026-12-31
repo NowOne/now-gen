@@ -42,7 +42,7 @@ public interface CmsContentService extends CmService<CmsContent.DTO, String> {
      * <p>공개 렌더링 경로다. 관리자 편집 화면은 작업중 리비전을, 공개 사이트는 서비스중 리비전을
      * 본다. 단일 DTO 에 두 포인터를 섞지 않는다.</p>
      *
-     * <p>아직 게시되지 않았으면 본문·SEO 가 채워지지 않은 메타만 돌려준다.</p>
+     * <p>미발행·중단·삭제된 콘텐츠는 메타도 반환하지 않는다.</p>
      *
      * @param oid 조회할 콘텐츠 OID
      * @return 콘텐츠. 없으면 null
@@ -114,6 +114,9 @@ public interface CmsContentService extends CmService<CmsContent.DTO, String> {
      * @return 갱신된 콘텐츠
      */
     CmsContent.DTO publishImmediately(String oid, String operatorOid);
+
+    /** 화면에서 확인한 작업본에 한해 게시판 글을 즉시 게시한다. */
+    CmsContent.DTO publishImmediately(String oid, String operatorOid, String expectedRevOid);
 
     /**
      * 콘텐츠를 리뷰에 제출한다.

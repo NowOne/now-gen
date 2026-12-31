@@ -41,12 +41,17 @@ class DefaultCmsContentPubEventServiceTest {
                 cmsContentRepository,
                 cmsContentRevisionRepository,
                 cmsContentService);
+        service = spy(service);
+        doReturn(true).when(service).schedulingEnabled();
+        when(cmsContentPubEventRepository.contentId("event")).thenReturn("c");
         when(cmsContentRepository.getForUpdate("c"))
                 .thenReturn(CmsContent.DTO
                         .builder()
                         .oid("c")
                         .compOid("company")
                         .draftRevOid("r")
+                        .cntType("POST")
+                        .itemStatus("ENABLED")
                         .cntStatus("REVIEW")
                         .build());
         when(cmsContentRevisionRepository.get("r"))
@@ -95,8 +100,17 @@ class DefaultCmsContentPubEventServiceTest {
         assertEquals("CANCELED", service.cancel("event").getPubStatus());
         event("RUNNING");
         assertThrows(CmException.class, () -> service.cancel("event"));
-        event("PUBLISHED");
+        CmsContentPubEvent.DTO current = event("PUBLISHED");
+        when(cmsContentPubEventRepository.latestPublication("c", "r")).thenReturn(current);
+        when(cmsContentRepository.getForUpdate("c"))
+                .thenReturn(CmsContent.DTO
+                        .builder()
+                        .oid("c")
+                        .cntType("POST")
+                        .liveRevOid("r")
+                        .build());
         assertEquals("UNPUBLISHED", service.unpublish("event").getPubStatus());
+        verify(cmsContentRepository).withdraw("c");
         event("FAILED");
         assertThrows(CmException.class, () -> service.unpublish("event"));
         verifyNoInteractions(cmsContentService);
@@ -118,7 +132,7 @@ class DefaultCmsContentPubEventServiceTest {
 
     /** 발행 위임 이전에 실패해야 하는 도메인 오류를 각각 확인한다. */
     @Test
-    void 콘텐츠와_리비전_부재와_리뷰_외_상태는_발행하지_않는다() {
+    void 콘텐츠와_리비전_부재와_보관_상태는_발행하지_않는다() {
         event("SCHEDULED");
         when(cmsContentRepository.getForUpdate("c")).thenReturn(null);
         assertEquals(
@@ -130,7 +144,8 @@ class DefaultCmsContentPubEventServiceTest {
                         .builder()
                         .oid("c")
                         .compOid("company")
-                        .cntStatus("DRAFT")
+                        .cntType("POST")
+                        .cntStatus("ARCHIVED")
                         .build());
         assertEquals(
                 "CONTENT_STATUS_INVALID",
@@ -141,6 +156,7 @@ class DefaultCmsContentPubEventServiceTest {
                         .builder()
                         .oid("c")
                         .compOid("company")
+                        .cntType("POST")
                         .cntStatus("REVIEW")
                         .build());
         when(cmsContentRevisionRepository.get("r")).thenReturn(null);

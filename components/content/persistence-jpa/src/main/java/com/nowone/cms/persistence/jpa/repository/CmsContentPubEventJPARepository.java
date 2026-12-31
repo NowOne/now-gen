@@ -40,12 +40,40 @@ public interface CmsContentPubEventJPARepository extends SearchableJpaRepository
     @Query("""
             select e
             from CmsContentPubEventEntity e
-            where e.pubStatus = :pubStatus
+            where (e.pubStatus = :pubStatus or e.pubStatus = 'APPROVED')
+              and e.itemStatus = 'ENABLED'
               and (e.scheduledTime <= :now or e.scheduledTime is null)
             order by e.scheduledTime asc, e.oid asc
             """)
     List<CmsContentPubEventEntity> findDueCandidates(
             @Param("pubStatus") String pubStatus, @Param("now") Long now, Pageable pageable);
+
+    /** 활성 예약을 정해진 순서로 하나만 읽는다. */
+    @Query("""
+            select e from CmsContentPubEventEntity e where e.cntOid = :cnt
+            and e.pubStatus in ('WAITING','APPROVED','SCHEDULED','RUNNING','FAILED','APPROVED_RUNNING','APPROVED_FAILED')
+            and e.itemStatus = 'ENABLED' order by e.scheduledTime, e.oid
+            """)
+    List<CmsContentPubEventEntity> active(@Param("cnt") String cnt, Pageable page);
+
+    /** 구버전 중단 기록과 명시적 재게시를 구분하기 위해 해당 버전의 마지막 공개 이력을 찾는다. */
+    @Query("""
+            select e from CmsContentPubEventEntity e where e.cntOid = :cnt and e.revOid = :rev
+            and e.pubStatus in ('PUBLISHED','UNPUBLISHED')
+            order by coalesce(e.publishedTime, e.insertTime, 0) desc, e.insertTime desc, e.oid desc
+            """)
+    List<CmsContentPubEventEntity> latestPublication(@Param("cnt") String cnt, @Param("rev") String rev, Pageable page);
+
+    /** 콘텐츠를 먼저 잠그기 위한 스칼라 조회다. */
+    @Query("select e.cntOid from CmsContentPubEventEntity e where e.oid = :oid")
+    String contentId(@Param("oid") String oid);
+
+    /** 선점 시각이 기한 이전인 처리 중 이벤트만 제한 조회한다. */
+    @Query("""
+            select e.oid from CmsContentPubEventEntity e where e.pubStatus in ('RUNNING','APPROVED_RUNNING')
+            and e.updateTime <= :cutoff and e.itemStatus = 'ENABLED' order by e.updateTime, e.oid
+            """)
+    List<String> expiredClaims(@Param("cutoff") long cutoff, Pageable page);
 
     /** 이벤트 행을 배타 잠금하여 동시 선점을 직렬화한다. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

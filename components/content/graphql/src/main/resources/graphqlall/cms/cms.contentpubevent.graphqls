@@ -67,7 +67,7 @@ type CmsContentPubEventQuery {
 
 # 네임스페이스 그룹 타입 (Mutation)
 type CmsContentPubEventMutation {
-    schedule(cntOid: String!, scheduledTime: Long): CmsContentPubEvent
+    schedule(cntOid: String!, scheduledTime: Long!, draftRevOid: String!): CmsContentPubEvent
     publishNow(oid: String!): CmsContentPubEvent
     cancel(oid: String!): CmsContentPubEvent
     unpublish(oid: String!): CmsContentPubEvent

@@ -57,7 +57,7 @@ class DefaultCmsContentInterServiceTest {
 
     @Test
     void 서비스중_리비전_조회는_포인터가_있을_때만_반환한다() {
-        when(cmsContentService.getContent(CONTENT_OID))
+        when(cmsContentService.getLiveContent(CONTENT_OID))
                 .thenReturn(CmsContent.DTO
                         .builder()
                         .oid(CONTENT_OID)
@@ -77,7 +77,7 @@ class DefaultCmsContentInterServiceTest {
 
     @Test
     void 아직_게시되지_않았으면_서비스중_리비전은_null이다() {
-        when(cmsContentService.getContent(CONTENT_OID))
+        when(cmsContentService.getLiveContent(CONTENT_OID))
                 .thenReturn(CmsContent.DTO.builder().oid(CONTENT_OID).build());
 
         assertNull(interService.getLiveRevision(CONTENT_OID));

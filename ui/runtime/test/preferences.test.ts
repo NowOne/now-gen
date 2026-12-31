@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { languageFor, timeZoneFor, formatInstant, preferenceKey } from '../src/domain/preferences'
+import { scheduleInstant, languageFor, timeZoneFor, formatInstant, preferenceKey } from '../src/domain/preferences'
 
 test('REQ-128 인증 전후 언어 우선순위에서 비어 있거나 미지원인 값만 건너뛴다', () => {
   const all = { selectedLang: 'en_US', userLocale: 'ko', clientLocale: 'en', companyLocale: 'ko', browserLocale: 'en-US', systemLocale: 'ko' }
@@ -31,4 +31,12 @@ test('REQ-129 시간대 우선순위와 자정, 일광 절약 시간 전환에�
   const start=Date.parse('2026-03-08T06:59:00Z')
   expect(formatInstant(start,'en','America/New_York')).toContain('1:59:00')
   expect(formatInstant(start+60000,'en','America/New_York')).toContain('3:00:00')
+})
+
+test('REQ-040.6 예약은 브라우저 기본 시각과 관계없이 선택한 시간대의 한 시점으로 확정한다', () => {
+  expect(scheduleInstant('2027-03-15T13:45', 'Asia/Seoul')).toBe(Date.UTC(2027, 2, 15, 4, 45))
+  expect(scheduleInstant('2027-03-15T13:45', 'America/New_York')).toBe(Date.UTC(2027, 2, 15, 17, 45))
+  expect(scheduleInstant('2027-03-14T02:30', 'America/New_York')).toBeNull()
+  expect(scheduleInstant('2027-11-07T01:30', 'America/New_York')).toBeNull()
+  expect(scheduleInstant('', 'Asia/Seoul')).toBeNull()
 })

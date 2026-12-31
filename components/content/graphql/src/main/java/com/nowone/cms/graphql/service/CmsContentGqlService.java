@@ -26,6 +26,38 @@ public interface CmsContentGqlService extends GqlService<CmsContent.DTO, String>
 
     // 소스 생성후 추가된 메소드  =========================================================
 
+    /** 내부 예외와 감사 정보를 제외하고 운영자의 조치에 필요한 예약 정보만 전달한다. */
+    record PublicationEvent(
+            String oid, String revOid, String pubStatus, Long scheduledTime, String errorCode, String errorMessage) {}
+
+    record Publication(
+            String cntType,
+            String cntStatus,
+            String cntTitle,
+            String draftRevOid,
+            Integer draftVersion,
+            String liveRevOid,
+            Integer liveVersion,
+            Integer eventVersion,
+            PublicationEvent event,
+            boolean scheduleEnabled,
+            boolean canManage,
+            boolean canPublish,
+            boolean canSubmit,
+            boolean canReview,
+            boolean canCancel,
+            boolean canRetry,
+            boolean canStop) {}
+
+    /** 관리자에게 현재 버전과 예약, 권한별 조작 가능 여부를 제공한다. */
+    Publication publication(String cntOid, String operatorOid);
+
+    /** 화면에서 확인한 현재 게시판 작업본을 즉시 게시한다. */
+    CmsContent.DTO publishImmediately(String oid, String operatorOid, String draftRevOid);
+
+    /** 확인한 버전의 공개만 중단하고 작업본과 이력은 보존한다. */
+    CmsContent.DTO stopPublication(String oid, String liveRevOid);
+
     /**
      * 콘텐츠의 리비전 이력을 버전 오름차순으로 조회한다.
      *
