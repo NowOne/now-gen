@@ -377,11 +377,14 @@
     "DefaultCmsContentMediaRefServiceTest"
   ],
   "REQ-052.1": [
-    "FileHttpContractTest"
+    "FileHttpContractTest",
+    "FileSystemStorageTest"
   ],
   "REQ-052.2": [
     "AbstractFileUploadControllerTest",
-    "FileHttpContractTest"
+    "FileHttpContractTest",
+    "FileScanPolicyTest",
+    "FileSystemStorageTest"
   ],
   "REQ-054.1": [
     "AdminFileAccessCheckerTest",

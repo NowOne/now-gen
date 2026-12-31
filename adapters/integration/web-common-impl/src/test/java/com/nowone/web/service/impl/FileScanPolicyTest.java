@@ -12,6 +12,8 @@ import com.nowone.flm.service.FlmFileInterService;
 import com.nowone.web.mvc.upload.FileScanner;
 import com.nowone.web.mvc.upload.FileUploadInfo;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
@@ -40,6 +42,20 @@ class FileScanPolicyTest {
                 root.resolve("item"),
                 20,
                 20);
+    }
+
+    /** 저장 후 원본이 사라지거나 잘린 경우 검사기 없이도 일반 파일과 첨부 등록을 모두 중단한다. */
+    @Test
+    void rejectsMissingOrTruncatedFileBeforeRegistration() throws IOException {
+        FileUploadInfo upload = uploaded();
+        DefaultFileUploadService adapter = service(null);
+        Files.write(upload.targetPath(), new byte[0]);
+        assertThrows(UncheckedIOException.class, () -> adapter.uploadFile(upload));
+        assertThrows(UncheckedIOException.class, () -> adapter.uploadAttach(upload));
+        Files.delete(upload.targetPath());
+        assertThrows(UncheckedIOException.class, () -> adapter.uploadFile(upload));
+        assertThrows(UncheckedIOException.class, () -> adapter.uploadAttach(upload));
+        verifyNoInteractions(files);
     }
 
     /** 요청에 위조한 정상 판정이 있더라도 미설치면 미검사, 설치했을 때만 실제 저장한 바이트로 판정한다. */

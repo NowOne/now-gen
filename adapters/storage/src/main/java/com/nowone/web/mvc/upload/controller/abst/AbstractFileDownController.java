@@ -3,17 +3,14 @@ package com.nowone.web.mvc.upload.controller.abst;
 import com.nowone.cm.action.CmActionRegistry;
 import com.nowone.web.mvc.upload.FileDownInfo;
 import com.nowone.web.mvc.upload.FileStreamAction;
+import com.nowone.web.mvc.upload.FileSystemStorage;
 import com.nowone.web.mvc.upload.FileUploadService;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.LinkOption;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Iterator;
 import java.util.Optional;
 import javax.imageio.ImageIO;
@@ -140,65 +137,7 @@ public abstract class AbstractFileDownController {
      * @throws IOException 경로 이탈, 파일 부재, 읽기 불가 등 예외 발생 시
      */
     protected Path resolveExistingFile(Path root, String storageKey) throws IOException {
-        return resolveStorageFile(root, parseStoragePath(storageKey), false)
-                .orElseThrow(() -> new IOException("저장 파일을 찾을 수 없습니다."));
-    }
-
-    private static Path parseStoragePath(String storageKey) throws IOException {
-        if (storageKey == null || storageKey.isBlank()) {
-            throw new IOException("유효하지 않은 파일 요청입니다.");
-        }
-        try {
-            return Path.of(storageKey);
-        } catch (InvalidPathException failure) {
-            throw new IOException("저장 경로 형식이 유효하지 않습니다.", failure);
-        }
-    }
-
-    private static Optional<Path> resolveStorageFile(Path root, Path storageKey, boolean thumbnail) throws IOException {
-        if (root == null) {
-            throw new IOException("유효하지 않은 저장소 경로입니다.");
-        }
-        Path realRoot = root.toRealPath();
-        Path candidate = realRoot.resolve(storageKey).normalize();
-        if (!candidate.startsWith(realRoot) || candidate.equals(realRoot)) {
-            throw new IOException("허용되지 않은 파일 경로입니다.");
-        }
-
-        if (thumbnail && isMissingThumbnail(realRoot, candidate)) {
-            return Optional.empty();
-        }
-
-        Path realFile = candidate.toRealPath();
-        if (!realFile.startsWith(realRoot)
-                || (thumbnail && !realFile.equals(candidate))
-                || !Files.isRegularFile(realFile)
-                || !Files.isReadable(realFile)) {
-            throw new IOException("허용되지 않은 파일 형태이거나 접근 권한이 없습니다.");
-        }
-        return Optional.of(realFile);
-    }
-
-    /** 확인된 디렉터리 아래의 정상 부재만 대체 이미지 조건으로 구분한다. */
-    private static boolean isMissingThumbnail(Path realRoot, Path candidate) throws IOException {
-        Path current = realRoot;
-        for (Path component : realRoot.relativize(candidate)) {
-            current = current.resolve(component);
-            BasicFileAttributes attributes;
-            try {
-                attributes = Files.readAttributes(current, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-            } catch (NoSuchFileException absent) {
-                return true;
-            }
-            if (current.equals(candidate) ? !attributes.isRegularFile() : !attributes.isDirectory()) {
-                throw new IOException("허용되지 않은 썸네일 파일 또는 상위 디렉터리입니다.");
-            }
-            // 하위 항목의 부재를 판단하기 전에 상위 디렉터리 자체의 실제 위치를 확인한다.
-            if (!current.equals(candidate) && !current.toRealPath().equals(current)) {
-                throw new IOException("허용되지 않은 썸네일 상위 디렉터리입니다.");
-            }
-        }
-        return false;
+        return new FileSystemStorage(root).requireFile(storageKey);
     }
 
     protected Path resolveLocalPath(FileDownInfo fileDownInfo) throws IOException {
@@ -277,8 +216,8 @@ public abstract class AbstractFileDownController {
         if (!"LOCAL".equalsIgnoreCase(fileDownInfo.storageType())) {
             throw new IOException("로컬 저장소에서 생성된 썸네일만 제공할 수 있습니다.");
         }
-        Path original = parseStoragePath(fileDownInfo.storageKey());
-        Path thumbnail = parseStoragePath(fileDownInfo.thumbnailPath());
+        Path original = FileSystemStorage.parseStoragePath(fileDownInfo.storageKey());
+        Path thumbnail = FileSystemStorage.parseStoragePath(fileDownInfo.thumbnailPath());
         if (original.getRoot() != null || original.getFileName() == null || !original.equals(original.normalize())) {
             throw new IOException("썸네일의 원본 저장 키가 유효하지 않습니다.");
         }
@@ -290,7 +229,7 @@ public abstract class AbstractFileDownController {
         if (!thumbnail.toString().equals(expected.toString())) {
             throw new IOException("원본과 연결된 썸네일 경로가 아닙니다.");
         }
-        Optional<Path> target = resolveStorageFile(uploadPath, thumbnail, true);
+        Optional<Path> target = new FileSystemStorage(uploadPath).findThumbnail(fileDownInfo.thumbnailPath());
         if (target.isPresent()) {
             verifyJpegHeader(target.orElseThrow());
         }

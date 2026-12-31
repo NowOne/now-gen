@@ -4,6 +4,7 @@ import com.nowone.cm.dto.FileContentInfo;
 import com.nowone.cm.util.DirectoryUtil;
 import com.nowone.cm.util.UuidUtil;
 import com.nowone.web.mvc.upload.FileInfo;
+import com.nowone.web.mvc.upload.FileSystemStorage;
 import com.nowone.web.mvc.upload.FileUploadInfo;
 import com.nowone.web.mvc.upload.FileUploadService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -65,16 +66,7 @@ public abstract class AbstractFileUploadController {
     }
 
     protected Path resolveExistingFile(Path root, String storageKey) throws IOException {
-        Path realRoot = root.toRealPath();
-        Path candidate = realRoot.resolve(storageKey).normalize();
-        if (!candidate.startsWith(realRoot)) {
-            throw new IOException("허용되지 않은 파일 경로입니다.");
-        }
-        Path realFile = candidate.toRealPath();
-        if (!realFile.startsWith(realRoot) || !Files.isRegularFile(realFile)) {
-            throw new IOException("허용되지 않은 파일입니다.");
-        }
-        return realFile;
+        return new FileSystemStorage(root).requireFile(storageKey);
     }
 
     protected void removeItem(String itemOid, HttpServletRequest request) {

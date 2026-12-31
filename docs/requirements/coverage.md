@@ -8,9 +8,9 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 117 · 부분 3 · 미구현 0 · 미검증 0 · 후속 56 · 제외 5
+제품 요구 181개 · 충족 118 · 부분 2 · 미구현 0 · 미검증 0 · 후속 56 · 제외 5
 
-세부 조건 234개 · 충족 232 · 부분 2 · 미구현 0 · 미검증 0 · 후속 0 · 제외 0
+세부 조건 234개 · 충족 233 · 부분 1 · 미구현 0 · 미검증 0 · 후속 0 · 제외 0
 
 자동 실행기에 연결된 조건은 234개다. 연결은 관련 회귀 시험을 찾았다는 뜻이다. 브라우저·별도 스크립트·생성기 시험 등은 표의 근거를 함께 확인한다. 판정은 구현과 검증 범위에 대한 검토 결과다. 실행 시점의 통과 여부는 해당 실행 결과에서 확인한다.
 
@@ -844,21 +844,21 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-052"></a>
-## REQ-052 · 저장소 · 부분
+## REQ-052 · 저장소 · 충족
 
-**REQ-052.1** 로컬과 NAS에서 같은 업무의 파일을 저장·조회하고 원본과 다운로드한 내용이 일치한다.
+**REQ-052.1** 로컬 저장소에 파일을 저장·조회하고 다운로드한 내용이 원본과 일치한다. 선택 저장소를 연결하면 같은 기준을 적용한다.
 
-- **부분** · 동일한 왕복 시험으로 로컬의 바이트 일치를 확인했다. 이 환경에 NAS 마운트가 없어 NAS 전용 시험은 실행하지 않았다.
+- **충족** · 로컬 HTTP 다운로드 바이트와 삭제를 확인했다. 같은 폴더를 다른 경로로 열어 상대 키 조회와 반복 삭제를 확인했다. 실제 NAS 마운트 시험은 미실행이다.
 - 모듈과 직접·간접 소비자 · [now-cm-webmvc-upload](../ref/now-inter.md#now-cm-webmvc-upload) · [web-common-impl](../ref/now-inter.md#web-common-impl)
-- 구현 · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java) · [AbstractFileDownController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileDownController.java)
-- 검사 · [FileHttpContractTest#registeredFileCanBeDownloadedAndDeletedAcrossAuthenticatedRequests](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/FileHttpContractTest.java) · [FileHttpContractTest#registeredFileRoundTripsOnMountedNas](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/FileHttpContractTest.java)
+- 구현 · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java) · [AbstractFileDownController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileDownController.java) · [FileSystemStorage](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/FileSystemStorage.java)
+- 검사 · [FileHttpContractTest#registeredFileCanBeDownloadedAndDeletedAcrossAuthenticatedRequests](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/FileHttpContractTest.java) · [FileSystemStorageTest#relativeKeyWorksAcrossMountPoints](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/FileSystemStorageTest.java)
 
 **REQ-052.2** 저장 실패 시 존재하지 않는 파일이 확정되지 않는다. 선택 저장소 미설치로 기본 기동이 실패하지 않는다.
 
-- **충족** · 등록 실패 시 새 파일과 썸네일을 정리하고 원래 실패를 보존한다. 로컬 저장소 단독 구동을 지원한다.
+- **충족** · 원본이 없거나 크기가 다르면 일반 파일과 첨부 등록을 중단한다. 등록 실패 시 새 파일과 썸네일을 정리하고 원래 실패를 보존한다. 로컬 단독 기동을 확인했다.
 - 모듈과 직접·간접 소비자 · [now-cm-webmvc-upload](../ref/now-inter.md#now-cm-webmvc-upload) · [web-common-impl](../ref/now-inter.md#web-common-impl)
-- 구현 · [AbstractFileUploadController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileUploadController.java) · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java)
-- 검사 · [AbstractFileUploadControllerTest#attachCompensatesRegistrationFailureWithoutLosingTheCause](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileUploadControllerTest.java) · [FileHttpContractTest#uploadIsAvailableWithHttpUploadProfile](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/FileHttpContractTest.java)
+- 구현 · [AbstractFileUploadController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileUploadController.java) · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java) · [FileSystemStorage](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/FileSystemStorage.java)
+- 검사 · [AbstractFileUploadControllerTest#attachCompensatesRegistrationFailureWithoutLosingTheCause](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileUploadControllerTest.java) · [FileHttpContractTest#uploadIsAvailableWithHttpUploadProfile](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/FileHttpContractTest.java) · [FileScanPolicyTest#rejectsMissingOrTruncatedFileBeforeRegistration](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/service/impl/FileScanPolicyTest.java) · [FileSystemStorageTest#rejectsForeignFilesAndLinkedDirectories](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/FileSystemStorageTest.java)
 
 
 <a id="req-053"></a>

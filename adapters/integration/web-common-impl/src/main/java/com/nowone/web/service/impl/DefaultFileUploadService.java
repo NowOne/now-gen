@@ -11,6 +11,7 @@ import com.nowone.flm.service.FlmFileInterService;
 import com.nowone.web.mvc.upload.FileDownInfo;
 import com.nowone.web.mvc.upload.FileInfo;
 import com.nowone.web.mvc.upload.FileScanner;
+import com.nowone.web.mvc.upload.FileSystemStorage;
 import com.nowone.web.mvc.upload.FileUploadInfo;
 import com.nowone.web.mvc.upload.FileUploadService;
 import java.io.IOException;
@@ -30,7 +31,7 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
 
     public final FlmFileInterService flmFileInterService;
     private final LoggedInfoService loggedInfoService;
-    private final Path uploadRoot;
+    private final FileSystemStorage fileSystemStorage;
 
     private final Optional<FileScanner> fileScanner;
 
@@ -48,7 +49,7 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
         this.fileScanner = fileScanner;
         this.flmFileInterService = flmFileInterService;
         this.loggedInfoService = loggedInfoService;
-        this.uploadRoot = Path.of(uploadRoot).toAbsolutePath().normalize();
+        this.fileSystemStorage = new FileSystemStorage(Path.of(uploadRoot));
     }
 
     @Override
@@ -120,9 +121,9 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
         try {
             if (!marker) {
                 // 저장 대상이 모두 유효한지 메타데이터를 변경하기 전에 확인한다.
-                resolveLocalArtifact(item.getStorageKey());
+                fileSystemStorage.find(item.getStorageKey());
                 if (item.getThumbnailPath() != null) {
-                    resolveLocalArtifact(item.getThumbnailPath());
+                    fileSystemStorage.find(item.getThumbnailPath());
                 }
             }
             if (CmConst.ItemStatus.ENABLED.equals(item.getItemStatus())) {
@@ -140,9 +141,9 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
                 throw new IllegalArgumentException("삭제 가능한 임시 첨부 상태가 아닙니다.");
             }
             if (!marker) {
-                deleteLocalArtifact(item.getStorageKey());
+                fileSystemStorage.delete(item.getStorageKey());
                 if (item.getThumbnailPath() != null) {
-                    deleteLocalArtifact(item.getThumbnailPath());
+                    fileSystemStorage.delete(item.getThumbnailPath());
                 }
             }
         } catch (IOException failure) {
@@ -159,30 +160,6 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
         return ".temporary-upload-cancelled/" + itemOid;
     }
 
-    /** 저장소 범위를 벗어나거나 심볼릭 링크를 통한 삭제를 허용하지 않는다. */
-    private Path resolveLocalArtifact(String storageKey) throws IOException {
-        if (storageKey == null || storageKey.isBlank()) {
-            throw new IOException("저장소 키가 없습니다.");
-        }
-        Path relative = Path.of(storageKey);
-        if (relative.isAbsolute()) {
-            throw new IOException("절대 저장소 경로는 허용되지 않습니다.");
-        }
-        Path root = uploadRoot.toRealPath();
-        Path target = root.resolve(relative).normalize();
-        if (!target.startsWith(root) || target.equals(root)) {
-            throw new IOException("허용되지 않은 파일 경로입니다.");
-        }
-        // 첫 삭제가 완료됐거나 재시도하는 중이면 없는 물리 파일은 이미 제거된 상태다.
-        if (Files.notExists(target, LinkOption.NOFOLLOW_LINKS)) {
-            return null;
-        }
-        if (Files.isSymbolicLink(target) || !target.toRealPath().startsWith(root) || !Files.isRegularFile(target)) {
-            throw new IOException("허용되지 않은 파일입니다.");
-        }
-        return target;
-    }
-
     @Override
     public void deleteExpired(FlmFileItem.DTO item) {
         if (!CmConst.ItemStatus.DISABLED.equals(item.getItemStatus())
@@ -192,19 +169,12 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
             throw new IllegalArgumentException("정리 대상 임시 업로드가 아닙니다.");
         }
         try {
-            deleteLocalArtifact(item.getStorageKey());
+            fileSystemStorage.delete(item.getStorageKey());
             if (item.getThumbnailPath() != null) {
-                deleteLocalArtifact(item.getThumbnailPath());
+                fileSystemStorage.delete(item.getThumbnailPath());
             }
         } catch (IOException failure) {
             throw new UncheckedIOException(failure);
-        }
-    }
-
-    private void deleteLocalArtifact(String storageKey) throws IOException {
-        Path target = resolveLocalArtifact(storageKey);
-        if (target != null) {
-            Files.deleteIfExists(target);
         }
     }
 
@@ -305,19 +275,24 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
         if (user == null) {
             throw new IllegalArgumentException("로그인 사용자 정보가 없습니다.");
         }
-        Path uploadPath = uploadInfo.uploadPath();
-        Path thumbnail = uploadInfo.thumbnailPath();
+        String storageKey;
+        String thumbnailKey = null;
+        try {
+            storageKey = fileSystemStorage.storedKey(uploadInfo.targetPath(), uploadInfo.fileSize());
+            if (uploadInfo.thumbnailPath() != null) {
+                thumbnailKey = fileSystemStorage.storedKey(uploadInfo.thumbnailPath());
+            }
+        } catch (IOException failure) {
+            throw new UncheckedIOException("등록할 파일을 저장소에서 확인할 수 없습니다.", failure);
+        }
         return FlmFileItem.DTO
                 .builder()
                 .compOid(user.getCompOid())
                 .insertUser(user.getOid())
                 .updateUser(user.getOid())
                 .fileOid((String) uploadInfo.infoMap().get("fileOid"))
-                .storageKey(uploadPath.relativize(uploadInfo.targetPath()).toString())
-                .thumbnailPath(
-                        thumbnail == null
-                                ? null
-                                : uploadPath.relativize(thumbnail).toString())
+                .storageKey(storageKey)
+                .thumbnailPath(thumbnailKey)
                 .itemName(uploadInfo.itemName())
                 .itemExt(uploadInfo.itemExt())
                 .contentType(uploadInfo.contentType())
