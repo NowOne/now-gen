@@ -1,0 +1,12 @@
+# graphify 프로젝트 설정
+#
+# viz_node_limit=0 은 graph.html(HTML 시각화) 생성을 **항상 끈다**.
+#   - 이 저장소는 코드 규모가 커(노드 4만+) HTML 렌더링 비용·용량이 과도하다.
+#   - 그래프 질의(query/path/explain)와 GRAPH_REPORT.md 는 정상 생성된다.
+#
+# CLI 에서는 환경변수가 우선한다. 아래처럼 실행하면 HTML 이 생성되지 않는다.
+#   GRAPHIFY_VIZ_NODE_LIMIT=0 graphify update .
+#
+# git hook 으로 graphify 를 설치하는 경우 hooks 에 이 값이 baked-in 된다.
+
+viz_node_limit=0

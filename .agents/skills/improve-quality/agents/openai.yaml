@@ -1,0 +1,4 @@
+interface:
+  display_name: "전체 소스 품질 개선"
+  short_description: "도메인 소스 분석, 누락 테스트 작성, 코드 개선과 재검증"
+  default_prompt: "$improve-quality now-hr 전체 소스를 분석하고, 누락 테스트를 작성한 뒤 확인된 결함을 수정하고 재검증해 줘."

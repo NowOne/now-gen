@@ -1,0 +1,4 @@
+interface:
+  display_name: "A2UI 관리자 화면 작성"
+  short_description: "관리자 화면의 Express 배치와 위젯, 업무 어댑터를 연결하고 검증합니다."
+  default_prompt: "$a2ui-page 부서별 사용자 화면을 참고해 A2UI 관리자 화면을 작성해 줘."

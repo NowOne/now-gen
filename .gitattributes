@@ -1,0 +1,9 @@
+#
+# https://help.github.com/articles/dealing-with-line-endings/
+#
+# These are explicitly windows files and should use crlf
+*.bat           text eol=crlf
+
+# Keep now-js contracts and packaging inputs identical across fresh worktrees.
+now-ui/now-js/** text=auto eol=lf
+

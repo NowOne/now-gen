@@ -1,0 +1,80 @@
+HELP.md
+.gradle
+.metadata
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+/LOG_PATH_IS_UNDEFINED/					   
+
+### MAC ###
+.DS_STORE
+
+### add ###
+logs/
+*.log
+.DS_Store
+._.DS_Store
+**/.DS_Store
+**/._.DS_Store
+
+### Graphify 결과물 제외 ###
+graphify-out/
+.omo
+
+### 소스 생성기(now-cm-gen) 타임스탬프 백업 파일 제외 ###
+# 생성기가 기존 파일을 덮어쓸 때 남기는 "<파일명>.yyyyMMdd_HHmmss" 백업
+*.[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_[0-9][0-9][0-9][0-9][0-9][0-9]
+
+### Obsidian 설정 및 개인 작업 환경 전체 무시 ###
+.obsidian/
+
+/.scratch/
+/aiworks/.scratch/
+
+# nowjs WebUI 빌드 산출물(dist) — 테스트 중 재생성되므로 git 추적 제외
+ui/components/src/main/resources/META-INF/resources/webjars/nowjs/2.0.0/dist/
+/.ruff_cache/
+
+### 로컬 의존성, 실행 데이터와 환경 설정 ###
+node_modules/
+.pnpm-store/
+/uploads/
+/solutions/admin/uploads/
+.env
+.env.*
+!.env.example
+!.env.sample
+__pycache__/
+*.pyc
