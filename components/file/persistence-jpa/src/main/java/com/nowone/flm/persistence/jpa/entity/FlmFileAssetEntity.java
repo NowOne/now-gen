@@ -92,7 +92,7 @@ public class FlmFileAssetEntity extends AbstractEntity {
     @Column(name = "content_size")
     private Long contentSize;
 
-    @Column(name = "content_text")
+    @Column(name = "content_text", length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String contentText;
 

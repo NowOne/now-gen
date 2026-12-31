@@ -9,6 +9,8 @@ dependencies {
     implementation "org.modelmapper:modelmapper:${modelmapperVersion}"
     implementation "net.openhft:zero-allocation-hashing:${zahVersion}"
 
+    compileOnly "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+
     api project(':now-cm-data')
 
     api project(':now-cm-repository')

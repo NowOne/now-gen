@@ -81,6 +81,29 @@ class SolidCacheKeyContractTest {
         entityManagerFactory = factoryBean.getObject();
     }
 
+    /** 64KiB를 넘는 바이너리가 LOB 식별자로 변환되지 않고 16바이트 키로 다시 조회되어야 한다. */
+    @Test
+    void largeBinaryValueRoundTripsWithoutLobLocator() throws ReflectiveOperationException {
+        byte[] id = cacheId(9L);
+        byte[] value = new byte[65537];
+        value[0] = (byte) 0xff;
+        value[65536] = 42;
+        persist(new RevisedMappingMirrorEntity(id, SHARED_HASH, utf8("large"), value, null, "group-a"));
+        try (EntityManager manager = entityManagerFactory.createEntityManager()) {
+            assertThat(manager.find(RevisedMappingMirrorEntity.class, id).getCacheValue())
+                    .isEqualTo(value);
+        }
+        assertThat(AbstractSolidCacheEntity.class
+                        .getDeclaredField("cacheValue")
+                        .isAnnotationPresent(jakarta.persistence.Lob.class))
+                .isFalse();
+        assertThat(AbstractSolidCacheEntity.class
+                        .getDeclaredField("cacheId")
+                        .getAnnotation(jakarta.persistence.Column.class)
+                        .columnDefinition())
+                .isEmpty();
+    }
+
     /** 테스트가 만든 EntityManagerFactory와 인메모리 DB를 정리한다. */
     @AfterEach
     void tearDown() {

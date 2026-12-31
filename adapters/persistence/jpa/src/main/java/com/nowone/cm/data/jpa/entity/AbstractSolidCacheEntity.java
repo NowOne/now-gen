@@ -2,13 +2,14 @@ package com.nowone.cm.data.jpa.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.MappedSuperclass;
 import java.io.Serializable;
 import java.util.Arrays;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Getter
 @Setter
@@ -18,7 +19,8 @@ public abstract class AbstractSolidCacheEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Column(name = "cache_id", nullable = false, columnDefinition = "BINARY(16)")
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "cache_id", nullable = false, length = 16)
     protected byte[] cacheId; // UUIDv7 bytes(16)
 
     @Column(name = "key_hash", nullable = false)
@@ -30,8 +32,9 @@ public abstract class AbstractSolidCacheEntity implements Serializable {
     @Column(name = "cache_group", length = 50, nullable = false)
     protected String cacheGroup;
 
-    @Lob
-    @Column(name = "cache_value", nullable = false)
+    // 캐시 값은 JDBC LOB 식별자가 아닌 바이트 배열로 읽고 쓴다.
+    @JdbcTypeCode(SqlTypes.LONG32VARBINARY)
+    @Column(name = "cache_value", nullable = false, length = Integer.MAX_VALUE)
     protected byte[] cacheValue;
 
     @Column(name = "byte_size", nullable = false)

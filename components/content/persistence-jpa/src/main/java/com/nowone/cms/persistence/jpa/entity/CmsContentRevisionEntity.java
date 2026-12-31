@@ -76,11 +76,11 @@ public class CmsContentRevisionEntity extends AbstractEntity {
     private String bodyFormat;
 
     @NotNull
-    @Column(name = "cnt_body", nullable = false)
+    @Column(name = "cnt_body", nullable = false, length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String cntBody;
 
-    @Column(name = "meta_json", nullable = true)
+    @Column(name = "meta_json", nullable = true, length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String metaJson;
 

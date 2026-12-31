@@ -60,7 +60,7 @@ public class CmsWebhookEventEntity extends AbstractEntity {
     @Column(name = "event_type", length = 50, nullable = false)
     private String eventType;
 
-    @Column(name = "payload", nullable = true)
+    @Column(name = "payload", nullable = true, length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String payload;
 
@@ -75,7 +75,7 @@ public class CmsWebhookEventEntity extends AbstractEntity {
     @Column(name = "response_status_code")
     private Integer responseStatusCode;
 
-    @Column(name = "response_body", nullable = true)
+    @Column(name = "response_body", nullable = true, length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String responseBody;
 

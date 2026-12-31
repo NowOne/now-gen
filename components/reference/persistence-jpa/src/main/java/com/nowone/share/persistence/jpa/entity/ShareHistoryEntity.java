@@ -110,11 +110,11 @@ public class ShareHistoryEntity implements Serializable {
     @Column(name = "hist_reason", length = 500, nullable = true)
     private String histReason;
 
-    @Column(name = "hist_before")
+    @Column(name = "hist_before", length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String histBefore;
 
-    @Column(name = "hist_after")
+    @Column(name = "hist_after", length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String histAfter;
 

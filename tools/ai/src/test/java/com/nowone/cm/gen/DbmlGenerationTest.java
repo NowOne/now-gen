@@ -279,8 +279,10 @@ class DbmlGenerationTest {
         EntityInfo item = parser.parse(file).tables().getFirst();
         String entity = new JPAEntityGenerator(new SourceInfo("demo", item), "jpa_entity.txt").generate();
         assertTrue(entity.contains("@Column(name=\"amount\", nullable=false)"));
-        assertTrue(entity.contains("import jakarta.persistence.Lob;"));
-        assertTrue(entity.contains("@Lob"));
+        assertTrue(entity.contains("import org.hibernate.annotations.JdbcTypeCode;"));
+        assertTrue(entity.contains("import org.hibernate.type.SqlTypes;"));
+        assertTrue(entity.contains("@JdbcTypeCode(SqlTypes.LONG32VARBINARY)"));
+        assertFalse(entity.contains("@Lob"));
         assertTrue(entity.contains("byte[] payload"));
     }
 
@@ -364,6 +366,13 @@ class DbmlGenerationTest {
                 file,
                 "Table now_demo_item {\n cache_id BINARY(16) [pk]\n payload BLOB\n title TEXT\n amount bigint\n use_yn VARCHAR(1)\n}");
         SourceInfo info = new SourceInfo("demo", parser.parse(file).tables().getFirst());
+        String entity = new JPAEntityGenerator(info, "jpa_entity.txt").generate();
+        assertTrue(entity.contains("@JdbcTypeCode(SqlTypes.BINARY)"));
+        assertTrue(entity.contains("@JdbcTypeCode(SqlTypes.LONG32VARBINARY)"));
+        assertTrue(entity.contains("@JdbcTypeCode(SqlTypes.LONG32VARCHAR)"));
+        assertTrue(entity.contains("@Column(name=\"payload\", nullable=true, length=Integer.MAX_VALUE)"));
+        assertTrue(entity.contains("@Column(name=\"title\", nullable=true, length=Integer.MAX_VALUE)"));
+        assertFalse(entity.contains("columnDefinition"));
         for (String text :
                 List.of(new SqlGenerator(info, "sql.txt").generate(), new DbmlGenerator(info, "dbml.txt").generate())) {
             assertTrue(text.contains("cache_id BINARY(16)"));

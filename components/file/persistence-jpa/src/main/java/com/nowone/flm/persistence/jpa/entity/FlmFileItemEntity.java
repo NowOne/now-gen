@@ -112,7 +112,7 @@ public class FlmFileItemEntity extends AbstractEntity {
     @Column(name = "storage_key", length = 1000, nullable = false)
     private String storageKey;
 
-    @Column(name = "text_content")
+    @Column(name = "text_content", length = Integer.MAX_VALUE)
     @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     private String textContent;
 

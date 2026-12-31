@@ -27,6 +27,11 @@ public final class DbmlColumn extends FieldInfo {
         sqlType = length == null ? type : type + "(" + length + ")";
     }
 
+    /** DBML의 고정 길이 BINARY와 가변 길이 VARBINARY는 Java 타입이 같아 원본 타입으로 구별한다. */
+    public boolean isFixedBinary() {
+        return sqlType.equals("BINARY") || sqlType.startsWith("BINARY(");
+    }
+
     public static String sqlType(FieldInfo field) {
         if (field instanceof DbmlColumn column) return column.sqlType;
         throw new IllegalArgumentException("DBML 컬럼 타입이 없습니다. " + field.getColumnName());

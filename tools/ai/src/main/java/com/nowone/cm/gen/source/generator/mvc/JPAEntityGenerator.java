@@ -10,6 +10,7 @@
 package com.nowone.cm.gen.source.generator.mvc;
 
 import com.nowone.cm.data.info.FieldInfo;
+import com.nowone.cm.gen.dbml.DbmlColumn;
 import com.nowone.cm.gen.source.SourceInfo;
 import com.nowone.cm.gen.source.generator.abst.AbstractSourceGenerator;
 import java.util.List;
@@ -70,14 +71,9 @@ public class JPAEntityGenerator extends AbstractSourceGenerator {
         }
 
         if (f.isClob()) {
-
-            if ("byte[]".equals(f.getFieldType())) {
-                return idt() + "@Lob\n" + idt() + "@Column(name=\"" + f.getColumnName() + "\", nullable="
-                        + getNullable(f) + ")\n";
-            } else {
-                return idt() + "@Column(name=\"" + f.getColumnName() + "\", nullable=" + getNullable(f) + ") \n" + idt()
-                        + "@JdbcTypeCode(SqlTypes.LONG32VARCHAR) \n";
-            }
+            String type = "byte[]".equals(f.getFieldType()) ? "LONG32VARBINARY" : "LONG32VARCHAR";
+            return idt() + "@Column(name=\"" + f.getColumnName() + "\", nullable=" + getNullable(f)
+                    + ", length=Integer.MAX_VALUE)\n" + idt() + "@JdbcTypeCode(SqlTypes." + type + ")\n";
         }
 
         return idt() + "@Column(name=\"" + f.getColumnName() + "\"" + ", length=" + f.getMaxLength() + ", nullable="
@@ -101,8 +97,7 @@ public class JPAEntityGenerator extends AbstractSourceGenerator {
             importIdClass = "import " + getPackageName() + ".dto." + getEntityName() + ";";
         }
 
-        boolean isClob = false;
-        boolean isBlob = false;
+        boolean needsJdbcType = false;
         for (FieldInfo f : fieldList) {
             // AbstractTreeEntity가 식별자를 선언하므로 다음 일반 필드에 @Id를 붙이지 않는다.
             if (entityInfo.isTree() && "oid".equals(f.getFieldName())) {
@@ -118,14 +113,6 @@ public class JPAEntityGenerator extends AbstractSourceGenerator {
                 } else {
                     idFields += "+ \",\" +" + f.getFieldName();
                     lombokIdFields += ", \"" + f.getFieldName() + "\"";
-                }
-            }
-
-            if (f.isClob()) {
-                if ("byte[]".equals(f.getFieldType())) {
-                    isBlob = true;
-                } else {
-                    isClob = true;
                 }
             }
 
@@ -162,19 +149,21 @@ public class JPAEntityGenerator extends AbstractSourceGenerator {
             if (jpaSize != null) {
                 sb.append(idt() + jpaSize);
             }
+            if (f instanceof DbmlColumn column && column.isFixedBinary()) {
+                sb.append(idt()).append("@JdbcTypeCode(SqlTypes.BINARY)\n");
+                needsJdbcType = true;
+            }
+            needsJdbcType |= f.isClob();
             sb.append(getJPAColumn(f));
             sb.append(idt() + "private " + f.getFieldType() + " " + f.getFieldName() + ";\n\n");
         }
 
         String importClob = "";
-        if (isClob) {
+        if (needsJdbcType) {
             importClob = "import org.hibernate.annotations.JdbcTypeCode;\n";
             importClob += "import org.hibernate.type.SqlTypes;\n";
         }
 
-        if (isBlob) {
-            importClob += "import jakarta.persistence.Lob;\n";
-        }
         Map<String, String> templateMap = this.getBaseTemplateMap();
 
         templateMap.put("importClob", importClob);
