@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sso Admin Server | Log in</title>
+  <title th:text="${staffLogin == true ? '사내 게시판 로그인' : 'Sso Admin Server | Log in'}">Sso Admin Server | Log in</title>
 
   <link rel="stylesheet" th:href="@{/webjars/nowjs/{version}/dist/vite/auth.min.css(version=${mainJsVersion}, _fv=${mainFileVersion})}"/>
 
@@ -14,7 +14,8 @@
 <body class="login-page bg-body-secondary">
       <div class="login-box">
           <div class="login-logo">
-            <b data-signin-title>Admin Login</b>
+            <b th:if="${staffLogin == true}">사내 게시판</b>
+            <b th:unless="${staffLogin == true}" data-signin-title>Admin Login</b>
           </div> <!-- /.login-logo -->
           <div class="card">
               <div class="card-body login-card-body">
@@ -23,7 +24,7 @@
                   <form class="form-signin" id="signin-form" th:action="@{${actionUrl}}" method="POST">
                        <input th:if="${publicKey}" type="hidden" th:value="*{publicKey}" id="public-key" >
                        <input th:if="${publicKey}" type="hidden" name="encsymka" id="input-encsymka" >
-                       <input type="hidden" name="isa_dm" id="isa_dm-admin" value="Y">
+                       <input type="hidden" name="isa_dm" id="isa_dm-admin" value="Y" th:value="${staffLogin == true ? 'N' : 'Y'}">
                        <input type="hidden" name="p_bds_kidb" id="input-tabId" >
                       <div class="input-group mb-3">
                           <input type="text" name="user_id" th:value="*{userId}" id="input-userId" maxlength="30" class="form-control" placeholder="ID" required autofocus>

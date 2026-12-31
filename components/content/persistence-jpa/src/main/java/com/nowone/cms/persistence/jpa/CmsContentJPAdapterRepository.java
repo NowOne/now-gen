@@ -17,6 +17,7 @@ import com.nowone.cm.data.jpa.repository.SearchableJpaRepository;
 import com.nowone.cm.util.DateUtil;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.util.CmsBoardPath;
 import com.nowone.cms.persistence.CmsContentRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsContentJPARepository;
@@ -250,6 +251,46 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
     }
 
     // 소스 생성후 추가된 메소드  =========================================================
+
+    // 단건·목록·건수 모두 게시판과 게시본의 같은 연결을 요구한다.
+    private static final String STAFF_FROM = """
+            from CmsContentBoardEntity m join m.cmsContent c join m.cmsBoard b
+            join CmsContentRevisionEntity v on v.oid=c.liveRevOid and v.cntOid=c.oid
+            where m.boardOid=:board and m.itemStatus='ENABLED'
+            and b.boardType in :types and b.itemStatus='ENABLED' and c.cntType='POST'
+            and not exists (select x.oid from CmsContentBoardEntity x where x.cntOid=c.oid and x.boardOid<>m.boardOid)
+            """ + CmsRouteJPAdapterRepository.LIVE_CONTENT;
+
+    private static final String STAFF_FIELDS = "select c.oid,v.cntTitle,c.ownerUserOid,c.insertTime,v.oid,";
+
+    private <T> jakarta.persistence.TypedQuery<T> staffQuery(String board, String query, Class<T> type) {
+        return entityManager
+                .createQuery(query, type)
+                .setParameter("board", board)
+                .setParameter("types", CmsBoardPath.STAFF_TYPES);
+    }
+
+    @Override
+    public StaffPage staffPosts(String board, String title, int offset, int size) {
+        String from = STAFF_FROM + " and locate(lower(:title),lower(v.cntTitle))>0";
+        long total = staffQuery(board, "select count(c) " + from, Long.class)
+                .setParameter("title", title)
+                .getSingleResult();
+        List<StaffRow> rows = staffQuery(
+                        board, STAFF_FIELDS + "'' " + from + " order by c.insertTime desc,c.oid desc", StaffRow.class)
+                .setParameter("title", title)
+                .setFirstResult(offset)
+                .setMaxResults(size)
+                .getResultList();
+        return new StaffPage(rows, total);
+    }
+
+    @Override
+    public StaffRow staffPost(String board, String oid) {
+        return staffQuery(board, STAFF_FIELDS + "v.cntBody " + STAFF_FROM + " and c.oid=:oid", StaffRow.class)
+                .setParameter("oid", oid)
+                .getSingleResultOrNull();
+    }
 
     /**
      * 콘텐츠를 논리 삭제한다.

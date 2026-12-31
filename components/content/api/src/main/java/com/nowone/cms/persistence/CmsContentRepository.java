@@ -23,6 +23,16 @@ public interface CmsContentRepository extends CmRepository<CmsContent.DTO, Strin
 
     // 소스 생성후 추가된 메소드  =========================================================
 
+    record StaffRow(String oid, String title, String owner, Long time, String revision, String body) {}
+
+    record StaffPage(List<StaffRow> rows, long total) {}
+
+    /** 한 사내 게시판에만 연결된 게시본의 제목을 검색한다. 본문은 조회하지 않는다. */
+    StaffPage staffPosts(String board, String title, int offset, int size);
+
+    /** 사내 게시판과 글이 일치하면 현재 게시본을 반환한다. */
+    StaffRow staffPost(String board, String oid);
+
     record ListPage(List<CmsContent.DTO> rows, long total, Map<String, List<String>> boards) {}
 
     /** 관리자 글 검색 조건을 페이지 제한 전에 적용하고 해당 페이지의 게시판 이름을 함께 읽는다. */

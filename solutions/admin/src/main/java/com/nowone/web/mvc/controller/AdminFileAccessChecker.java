@@ -5,6 +5,7 @@ import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.service.AttachmentReadAccess;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
+import com.nowone.flm.cmm.constant.FlmConst;
 import com.nowone.flm.cmm.dto.FlmAttach;
 import com.nowone.flm.cmm.dto.FlmFile;
 import com.nowone.flm.cmm.dto.FlmFileFolder;
@@ -230,6 +231,7 @@ public class AdminFileAccessChecker implements FileAccessChecker, FileBrowseAcce
     private static boolean ownsTemporaryAttachment(CmUserInfo user, FlmAttach.DTO attachment) {
         return attachment != null
                 && "TEMP".equals(attachment.getBizType())
+                && !FlmConst.STAFF_UPLOAD.equals(attachment.getBizOid())
                 && CmConst.ItemStatus.DISABLED.equals(attachment.getItemStatus())
                 && user.getOid().equals(attachment.getInsertUser());
     }

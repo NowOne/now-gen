@@ -21,7 +21,10 @@ import com.nowone.cms.persistence.jpa.CmsContentReviewJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentRevisionJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentTaxonJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsRouteJPAdapterRepository;
+import com.nowone.cms.persistence.jpa.entity.CmsBoardEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsContentBoardEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsContentPubEventEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentReviewEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentRevisionEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentTaxonEntity;
@@ -85,8 +88,9 @@ class CmsContentTransactionIntegrationTest {
         configuration.addAnnotatedClass(CmsContentTaxonEntity.class);
         configuration.addAnnotatedClass(CmsTaxonEntity.class);
         configuration.addAnnotatedClass(CmsRouteEntity.class);
-        configuration.addAnnotatedClass(com.nowone.cms.persistence.jpa.entity.CmsBoardEntity.class);
-        configuration.addAnnotatedClass(com.nowone.cms.persistence.jpa.entity.CmsContentBoardEntity.class);
+        configuration.addAnnotatedClass(CmsBoardEntity.class);
+        configuration.addAnnotatedClass(CmsContentPubEventEntity.class);
+        configuration.addAnnotatedClass(CmsContentBoardEntity.class);
 
         entityManagerFactory = configuration.buildSessionFactory();
         oidSequence = new AtomicInteger();
@@ -95,6 +99,51 @@ class CmsContentTransactionIntegrationTest {
     @AfterEach
     void tearDown() {
         entityManagerFactory.close();
+    }
+
+    /** 사내 글 검색과 건수·상세는 모두 현재 게시본만 읽고 혼합 연결을 제외한다. */
+    @Test
+    void staffPosts() {
+        inTransaction(em -> {
+            DefaultCmsContentService service = service(em);
+            CmsContent.DTO saved =
+                    service.add(command(null).toBuilder().cntTitle("개발 100%").build());
+            String oid = saved.getOid();
+            service.publishImmediately(oid, USER_OID);
+            CmsContentJPAdapterRepository adapter = new CmsContentJPAdapterRepository(
+                    createRepository(em, CmsContentJPARepository.class), em, new ModelMapper(), () -> "unused");
+            linkBoard(em, oid, "team", "STAFF_DEPT");
+            assertEquals(1L, adapter.staffPosts("team", "", 0, 15).total());
+            assertEquals(
+                    "개발 100%",
+                    adapter.staffPosts("team", "%", 0, 15).rows().getFirst().title());
+            assertEquals(0L, adapter.staffPosts("team", "_", 0, 15).total());
+            assertEquals("본문", adapter.staffPost("team", oid).body());
+            assertNull(adapter.staffPost("all", oid));
+            linkBoard(em, oid, "notice", "NOTICE");
+            assertEquals(0L, adapter.staffPosts("team", "", 0, 15).total());
+            assertNull(adapter.staffPost("team", oid));
+            assertNull(adapter.staffPost("notice", oid));
+            return null;
+        });
+    }
+
+    /** 기존 데이터에 혼합 연결이 존재하는 상황도 재현할 수 있도록 매핑을 직접 추가한다. */
+    private void linkBoard(EntityManager em, String oid, String boardOid, String type) {
+        CmsBoardEntity board = new CmsBoardEntity();
+        board.setOid(boardOid);
+        board.setBoardName(boardOid);
+        board.setBoardType(type);
+        board.setItemStatus("ENABLED");
+        em.persist(board);
+        CmsContentBoardEntity mapping = new CmsContentBoardEntity();
+        mapping.setOid("link-" + boardOid);
+        mapping.setCntOid(oid);
+        mapping.setBoardOid(boardOid);
+        mapping.setPrimaryYn("N");
+        mapping.setItemStatus("ENABLED");
+        mapping.setSortOrder(1L);
+        em.persist(mapping);
     }
 
     /** 파일 모듈 없는 실제 CMS와 H2에서 첨부 요청만 거부하고 정상 작성은 유지한다. */
