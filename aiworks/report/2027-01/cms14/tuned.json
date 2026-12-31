@@ -1,0 +1,1152 @@
+{
+  "system": "Windows-10-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "logical": 8,
+  "ramMiB": 16060,
+  "db": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "paths": {
+    "detail": [
+      "/site/notices/load14/000001"
+    ],
+    "list20": [
+      "/site/notices",
+      "/site/notices?page=2"
+    ],
+    "search": [
+      "/site/search?q=bench14"
+    ]
+  },
+  "stages": [
+    {
+      "users": 1,
+      "utc": "2026-12-31T16:52:38.292465+00:00",
+      "seconds": 20.4494,
+      "requests": 400,
+      "operations": 300,
+      "operationsPerSec": 14.67,
+      "requestsPerSec": 19.56,
+      "warmup": [
+        {
+          "route": "detail",
+          "seq": "0-warm-0-detail",
+          "ms": 21.344,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "list20",
+          "seq": "0-warm-0-list20",
+          "ms": 146.779,
+          "calls": 2,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "search",
+          "seq": "0-warm-0-search",
+          "ms": 110.299,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "detail",
+          "seq": "0-warm-1-detail",
+          "ms": 8.928,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "list20",
+          "seq": "0-warm-1-list20",
+          "ms": 149.955,
+          "calls": 2,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "search",
+          "seq": "0-warm-1-search",
+          "ms": 116.596,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        }
+      ],
+      "write": {
+        "before": "B",
+        "after": [
+          {
+            "route": "detail",
+            "seq": "0-after-detail",
+            "ms": 23.099,
+            "calls": 1,
+            "version": "A",
+            "error": null
+          },
+          {
+            "route": "list20",
+            "seq": "0-after-list20",
+            "ms": 93.586,
+            "calls": 2,
+            "version": "A",
+            "error": null
+          },
+          {
+            "route": "search",
+            "seq": "0-after-search",
+            "ms": 74.487,
+            "calls": 1,
+            "version": "A",
+            "error": null
+          }
+        ],
+        "committedDuringRead": true,
+        "changed": true
+      },
+      "routes": {
+        "detail": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 4.89,
+          "p95ms": 17.819,
+          "goalMs": 100,
+          "goal": "달성",
+          "versions": {
+            "B": 1,
+            "A": 99
+          },
+          "slow": [
+            {
+              "route": "detail",
+              "seq": "0-225",
+              "ms": 29.853,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "0-0",
+              "ms": 22.631,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "0-87",
+              "ms": 22.426,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "0-150",
+              "ms": 18.197,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "0-84",
+              "ms": 17.989,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            }
+          ]
+        },
+        "list20": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 4.89,
+          "p95ms": 141.412,
+          "goalMs": 300,
+          "goal": "달성",
+          "versions": {
+            "B": 1,
+            "A": 99
+          },
+          "slow": [
+            {
+              "route": "list20",
+              "seq": "0-49",
+              "ms": 167.471,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "0-169",
+              "ms": 151.674,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "0-1",
+              "ms": 146.352,
+              "calls": 2,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "0-178",
+              "ms": 146.233,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "0-166",
+              "ms": 145.4,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            }
+          ]
+        },
+        "search": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 4.89,
+          "p95ms": 115.496,
+          "goalMs": 500,
+          "goal": "달성",
+          "versions": {
+            "A": 100
+          },
+          "slow": [
+            {
+              "route": "search",
+              "seq": "0-170",
+              "ms": 124.938,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "0-221",
+              "ms": 122.065,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "0-155",
+              "ms": 120.27,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "0-179",
+              "ms": 119.895,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "0-224",
+              "ms": 118.475,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            }
+          ]
+        }
+      },
+      "db": {
+        "selectCalls": 21527,
+        "hits": 7975181,
+        "reads": 0,
+        "ioReadMs": 0.0,
+        "top": [
+          [
+            206,
+            7464.32,
+            4117524,
+            0,
+            0.0,
+            "select cre1_0.oid,cre1_0.cnt_locale,cre1_0.cnt_oid,cre1_0.cnt_path,cre1_0.delete_time,cre1_0.delete_user,cre1_0.insert_time,cre1_0.insert_user,cre1_0.item_status,cre1_0.primary_yn,"
+          ],
+          [
+            103,
+            4022.7,
+            2058865,
+            0,
+            0.0,
+            "select cre1_0.cnt_path,cce1_0.oid,ccre1_0.cnt_title,ccre1_0.cnt_summary from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 "
+          ],
+          [
+            103,
+            3805.07,
+            1749661,
+            0,
+            0.0,
+            "select count(cre1_0.oid) from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 on ccre1_0.oid=cce1_0.live_rev_oid and ccre1_0."
+          ],
+          [
+            2781,
+            35.32,
+            8549,
+            0,
+            0.0,
+            "select ccpee1_0.oid,ccpee1_0.cnt_oid,ccpee1_0.delete_time,ccpee1_0.delete_user,ccpee1_0.error_code,ccpee1_0.error_message,ccpee1_0.failed_time,ccpee1_0.insert_time,ccpee1_0.insert_"
+          ],
+          [
+            2781,
+            23.82,
+            11124,
+            0,
+            0.0,
+            "select ccre1_0.oid,ccre1_0.body_format,ccre1_0.canonical_url,ccre1_0.change_note,ccre1_0.cnt_body,ccre1_0.cnt_oid,ccre1_0.cnt_summary,ccre1_0.cnt_title,ccre1_0.delete_time,ccre1_0."
+          ]
+        ]
+      },
+      "sampling": {
+        "samples": 81,
+        "javaCpuPct": 31.2,
+        "dbCpuPct": 87.0,
+        "javaPeakMiB": 809,
+        "activity": {
+          "executing": 66
+        }
+      }
+    },
+    {
+      "users": 100,
+      "utc": "2026-12-31T16:52:59.374033+00:00",
+      "seconds": 5.9947,
+      "requests": 400,
+      "operations": 300,
+      "operationsPerSec": 50.044,
+      "requestsPerSec": 66.725,
+      "warmup": [
+        {
+          "route": "detail",
+          "seq": "1-warm-0-detail",
+          "ms": 34.973,
+          "calls": 1,
+          "version": "A",
+          "error": null
+        },
+        {
+          "route": "list20",
+          "seq": "1-warm-0-list20",
+          "ms": 96.004,
+          "calls": 2,
+          "version": "A",
+          "error": null
+        },
+        {
+          "route": "search",
+          "seq": "1-warm-0-search",
+          "ms": 75.876,
+          "calls": 1,
+          "version": "A",
+          "error": null
+        },
+        {
+          "route": "detail",
+          "seq": "1-warm-1-detail",
+          "ms": 6.269,
+          "calls": 1,
+          "version": "A",
+          "error": null
+        },
+        {
+          "route": "list20",
+          "seq": "1-warm-1-list20",
+          "ms": 103.396,
+          "calls": 2,
+          "version": "A",
+          "error": null
+        },
+        {
+          "route": "search",
+          "seq": "1-warm-1-search",
+          "ms": 91.775,
+          "calls": 1,
+          "version": "A",
+          "error": null
+        }
+      ],
+      "write": {
+        "before": "A",
+        "after": [
+          {
+            "route": "detail",
+            "seq": "1-after-detail",
+            "ms": 31.557,
+            "calls": 1,
+            "version": "B",
+            "error": null
+          },
+          {
+            "route": "list20",
+            "seq": "1-after-list20",
+            "ms": 122.954,
+            "calls": 2,
+            "version": "B",
+            "error": null
+          },
+          {
+            "route": "search",
+            "seq": "1-after-search",
+            "ms": 76.047,
+            "calls": 1,
+            "version": "B",
+            "error": null
+          }
+        ],
+        "committedDuringRead": true,
+        "changed": true
+      },
+      "routes": {
+        "detail": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 16.681,
+          "p95ms": 1479.319,
+          "goalMs": 100,
+          "goal": "미달",
+          "versions": {
+            "B": 89,
+            "A": 11
+          },
+          "slow": [
+            {
+              "route": "detail",
+              "seq": "1-75",
+              "ms": 1783.139,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "1-39",
+              "ms": 1733.801,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "1-93",
+              "ms": 1486.895,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "1-96",
+              "ms": 1485.21,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "1-36",
+              "ms": 1479.339,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            }
+          ]
+        },
+        "list20": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 16.681,
+          "p95ms": 4741.297,
+          "goalMs": 300,
+          "goal": "미달",
+          "versions": {
+            "B": 87,
+            "A": 13
+          },
+          "slow": [
+            {
+              "route": "list20",
+              "seq": "1-1",
+              "ms": 5299.737,
+              "calls": 2,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "1-25",
+              "ms": 5141.412,
+              "calls": 2,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "1-88",
+              "ms": 5129.689,
+              "calls": 2,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "1-16",
+              "ms": 4845.149,
+              "calls": 2,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "1-52",
+              "ms": 4752.039,
+              "calls": 2,
+              "version": "B",
+              "error": null
+            }
+          ]
+        },
+        "search": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 16.681,
+          "p95ms": 1354.161,
+          "goalMs": 500,
+          "goal": "미달",
+          "versions": {
+            "B": 92,
+            "A": 8
+          },
+          "slow": [
+            {
+              "route": "search",
+              "seq": "1-2",
+              "ms": 1692.03,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "1-26",
+              "ms": 1577.297,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "1-56",
+              "ms": 1526.333,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "1-68",
+              "ms": 1525.416,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "1-38",
+              "ms": 1389.401,
+              "calls": 1,
+              "version": "B",
+              "error": null
+            }
+          ]
+        }
+      },
+      "db": {
+        "selectCalls": 21527,
+        "hits": 7975278,
+        "reads": 0,
+        "ioReadMs": 0.0,
+        "top": [
+          [
+            206,
+            27564.67,
+            4117529,
+            0,
+            0.0,
+            "select cre1_0.oid,cre1_0.cnt_locale,cre1_0.cnt_oid,cre1_0.cnt_path,cre1_0.delete_time,cre1_0.delete_user,cre1_0.insert_time,cre1_0.insert_user,cre1_0.item_status,cre1_0.primary_yn,"
+          ],
+          [
+            103,
+            12881.04,
+            2058867,
+            0,
+            0.0,
+            "select cre1_0.cnt_path,cce1_0.oid,ccre1_0.cnt_title,ccre1_0.cnt_summary from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 "
+          ],
+          [
+            103,
+            12668.25,
+            1749661,
+            0,
+            0.0,
+            "select count(cre1_0.oid) from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 on ccre1_0.oid=cce1_0.live_rev_oid and ccre1_0."
+          ],
+          [
+            2781,
+            51.51,
+            8549,
+            0,
+            0.0,
+            "select ccpee1_0.oid,ccpee1_0.cnt_oid,ccpee1_0.delete_time,ccpee1_0.delete_user,ccpee1_0.error_code,ccpee1_0.error_message,ccpee1_0.failed_time,ccpee1_0.insert_time,ccpee1_0.insert_"
+          ],
+          [
+            2781,
+            32.75,
+            11124,
+            0,
+            0.0,
+            "select ccre1_0.oid,ccre1_0.body_format,ccre1_0.canonical_url,ccre1_0.change_note,ccre1_0.cnt_body,ccre1_0.cnt_oid,ccre1_0.cnt_summary,ccre1_0.cnt_title,ccre1_0.delete_time,ccre1_0."
+          ]
+        ]
+      },
+      "sampling": {
+        "samples": 25,
+        "javaCpuPct": 78.8,
+        "dbCpuPct": 581.7,
+        "javaPeakMiB": 809,
+        "activity": {
+          "executing": 210,
+          "Client": 5
+        }
+      }
+    },
+    {
+      "users": 150,
+      "utc": "2026-12-31T16:53:06.023484+00:00",
+      "seconds": 6.19,
+      "requests": 400,
+      "operations": 300,
+      "operationsPerSec": 48.465,
+      "requestsPerSec": 64.62,
+      "warmup": [
+        {
+          "route": "detail",
+          "seq": "2-warm-0-detail",
+          "ms": 28.494,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "list20",
+          "seq": "2-warm-0-list20",
+          "ms": 94.405,
+          "calls": 2,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "search",
+          "seq": "2-warm-0-search",
+          "ms": 78.799,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "detail",
+          "seq": "2-warm-1-detail",
+          "ms": 7.603,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "list20",
+          "seq": "2-warm-1-list20",
+          "ms": 99.444,
+          "calls": 2,
+          "version": "B",
+          "error": null
+        },
+        {
+          "route": "search",
+          "seq": "2-warm-1-search",
+          "ms": 74.433,
+          "calls": 1,
+          "version": "B",
+          "error": null
+        }
+      ],
+      "write": {
+        "before": "B",
+        "after": [
+          {
+            "route": "detail",
+            "seq": "2-after-detail",
+            "ms": 31.895,
+            "calls": 1,
+            "version": "A",
+            "error": null
+          },
+          {
+            "route": "list20",
+            "seq": "2-after-list20",
+            "ms": 104.67,
+            "calls": 2,
+            "version": "A",
+            "error": null
+          },
+          {
+            "route": "search",
+            "seq": "2-after-search",
+            "ms": 79.798,
+            "calls": 1,
+            "version": "A",
+            "error": null
+          }
+        ],
+        "committedDuringRead": true,
+        "changed": true
+      },
+      "routes": {
+        "detail": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 16.155,
+          "p95ms": 2464.821,
+          "goalMs": 100,
+          "goal": "미달",
+          "versions": {
+            "A": 86,
+            "B": 14
+          },
+          "slow": [
+            {
+              "route": "detail",
+              "seq": "2-114",
+              "ms": 2941.096,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "2-3",
+              "ms": 2934.802,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "2-141",
+              "ms": 2913.019,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "2-267",
+              "ms": 2899.987,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "detail",
+              "seq": "2-249",
+              "ms": 2732.067,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            }
+          ]
+        },
+        "list20": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 16.155,
+          "p95ms": 5055.828,
+          "goalMs": 300,
+          "goal": "미달",
+          "versions": {
+            "A": 84,
+            "B": 16
+          },
+          "slow": [
+            {
+              "route": "list20",
+              "seq": "2-70",
+              "ms": 5147.796,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "2-94",
+              "ms": 5067.0,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "2-28",
+              "ms": 5066.214,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "2-124",
+              "ms": 5061.846,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "list20",
+              "seq": "2-19",
+              "ms": 5056.502,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            }
+          ]
+        },
+        "search": {
+          "count": 100,
+          "ok": 100,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 16.155,
+          "p95ms": 2225.81,
+          "goalMs": 500,
+          "goal": "미달",
+          "versions": {
+            "A": 86,
+            "B": 14
+          },
+          "slow": [
+            {
+              "route": "search",
+              "seq": "2-68",
+              "ms": 2722.468,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "2-74",
+              "ms": 2445.509,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "2-71",
+              "ms": 2421.334,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "2-50",
+              "ms": 2417.818,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            },
+            {
+              "route": "search",
+              "seq": "2-281",
+              "ms": 2380.293,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            }
+          ]
+        }
+      },
+      "db": {
+        "selectCalls": 21527,
+        "hits": 7975204,
+        "reads": 0,
+        "ioReadMs": 0.0,
+        "top": [
+          [
+            206,
+            27967.77,
+            4117528,
+            0,
+            0.0,
+            "select cre1_0.oid,cre1_0.cnt_locale,cre1_0.cnt_oid,cre1_0.cnt_path,cre1_0.delete_time,cre1_0.delete_user,cre1_0.insert_time,cre1_0.insert_user,cre1_0.item_status,cre1_0.primary_yn,"
+          ],
+          [
+            103,
+            13469.67,
+            1749661,
+            0,
+            0.0,
+            "select count(cre1_0.oid) from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 on ccre1_0.oid=cce1_0.live_rev_oid and ccre1_0."
+          ],
+          [
+            103,
+            13450.27,
+            2058868,
+            0,
+            0.0,
+            "select cre1_0.cnt_path,cce1_0.oid,ccre1_0.cnt_title,ccre1_0.cnt_summary from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 "
+          ],
+          [
+            2781,
+            50.5,
+            8549,
+            0,
+            0.0,
+            "select ccpee1_0.oid,ccpee1_0.cnt_oid,ccpee1_0.delete_time,ccpee1_0.delete_user,ccpee1_0.error_code,ccpee1_0.error_message,ccpee1_0.failed_time,ccpee1_0.insert_time,ccpee1_0.insert_"
+          ],
+          [
+            2781,
+            36.6,
+            8343,
+            0,
+            0.0,
+            "select cce1_0.oid,cce1_0.cnt_status,cce1_0.cnt_summary,cce1_0.cnt_title,cce1_0.cnt_type,cce1_0.delete_time,cce1_0.delete_user,cce1_0.draft_rev_oid,cce1_0.insert_time,cce1_0.insert_"
+          ]
+        ]
+      },
+      "sampling": {
+        "samples": 25,
+        "javaCpuPct": 71.6,
+        "dbCpuPct": 579.2,
+        "javaPeakMiB": 809,
+        "activity": {
+          "executing": 211,
+          "Client": 2
+        }
+      }
+    }
+  ],
+  "probes": {
+    "detail": {
+      "route": "detail",
+      "seq": "probe-detail",
+      "ms": 46.806,
+      "calls": 1,
+      "version": "B",
+      "error": null,
+      "db": {
+        "selectCalls": 27,
+        "hits": 69,
+        "reads": 3,
+        "ioReadMs": 0.056,
+        "top": [
+          [
+            1,
+            0.25,
+            37,
+            3,
+            0.056,
+            "select cre1_0.oid,cre1_0.cnt_locale,cre1_0.cnt_oid,cre1_0.cnt_path,cre1_0.delete_time,cre1_0.delete_user,cre1_0.insert_time,cre1_0.insert_user,cre1_0.item_status,cre1_0.primary_yn,"
+          ],
+          [
+            1,
+            0.08,
+            11,
+            0,
+            0.0,
+            "select ccbe1_0.cnt_oid,ccbe1_0.board_oid from now_cms_cnt_board ccbe1_0 join now_cms_board cb1_0 on cb1_0.oid=ccbe1_0.board_oid where ccbe1_0.cnt_oid in ($1) and ccbe1_0.board_oid "
+          ],
+          [
+            16,
+            0.06,
+            0,
+            0,
+            0.0,
+            "select current_schema()"
+          ],
+          [
+            3,
+            0.05,
+            4,
+            0,
+            0.0,
+            "select cbe1_0.oid,cbe1_0.board_code,cbe1_0.board_desc,cbe1_0.board_name,cbe1_0.board_slug,cbe1_0.board_type,cbe1_0.comment_yn,cbe1_0.default_yn,cbe1_0.delete_time,cbe1_0.delete_use"
+          ],
+          [
+            2,
+            0.05,
+            4,
+            0,
+            0.0,
+            "select ssce1_0.cache_id,ssce1_0.byte_size,ssce1_0.cache_group,ssce1_0.cache_key,ssce1_0.cache_value,ssce1_0.expires_at,ssce1_0.insert_time,ssce1_0.key_hash from now_share_solid_cac"
+          ]
+        ]
+      }
+    },
+    "list20": {
+      "route": "list20",
+      "seq": "probe-list20",
+      "ms": 215.393,
+      "calls": 2,
+      "version": "B",
+      "error": null,
+      "db": {
+        "selectCalls": 178,
+        "hits": 40284,
+        "reads": 14,
+        "ioReadMs": 0.24,
+        "top": [
+          [
+            2,
+            107.37,
+            39960,
+            14,
+            0.24,
+            "select cre1_0.oid,cre1_0.cnt_locale,cre1_0.cnt_oid,cre1_0.cnt_path,cre1_0.delete_time,cre1_0.delete_user,cre1_0.insert_time,cre1_0.insert_user,cre1_0.item_status,cre1_0.primary_yn,"
+          ],
+          [
+            26,
+            0.54,
+            79,
+            0,
+            0.0,
+            "select ccpee1_0.oid,ccpee1_0.cnt_oid,ccpee1_0.delete_time,ccpee1_0.delete_user,ccpee1_0.error_code,ccpee1_0.error_message,ccpee1_0.failed_time,ccpee1_0.insert_time,ccpee1_0.insert_"
+          ],
+          [
+            26,
+            0.37,
+            104,
+            0,
+            0.0,
+            "select ccre1_0.oid,ccre1_0.body_format,ccre1_0.canonical_url,ccre1_0.change_note,ccre1_0.cnt_body,ccre1_0.cnt_oid,ccre1_0.cnt_summary,ccre1_0.cnt_title,ccre1_0.delete_time,ccre1_0."
+          ],
+          [
+            24,
+            0.35,
+            48,
+            0,
+            0.0,
+            "select ccmre1_0.oid,ccmre1_0.cnt_oid,ccmre1_0.delete_time,ccmre1_0.delete_user,ccmre1_0.field_key,ccmre1_0.insert_time,ccmre1_0.insert_user,ccmre1_0.item_status,ccmre1_0.media_oid,"
+          ],
+          [
+            26,
+            0.33,
+            78,
+            0,
+            0.0,
+            "select cce1_0.oid,cce1_0.cnt_status,cce1_0.cnt_summary,cce1_0.cnt_title,cce1_0.cnt_type,cce1_0.delete_time,cce1_0.delete_user,cce1_0.draft_rev_oid,cce1_0.insert_time,cce1_0.insert_"
+          ]
+        ]
+      }
+    },
+    "search": {
+      "route": "search",
+      "seq": "probe-search",
+      "ms": 109.33,
+      "calls": 1,
+      "version": "B",
+      "error": null,
+      "db": {
+        "selectCalls": 14,
+        "hits": 37067,
+        "reads": 0,
+        "ioReadMs": 0.0,
+        "top": [
+          [
+            1,
+            45.44,
+            19988,
+            0,
+            0.0,
+            "select cre1_0.cnt_path,cce1_0.oid,ccre1_0.cnt_title,ccre1_0.cnt_summary from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 "
+          ],
+          [
+            1,
+            40.13,
+            16987,
+            0,
+            0.0,
+            "select count(cre1_0.oid) from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 on ccre1_0.oid=cce1_0.live_rev_oid and ccre1_0."
+          ],
+          [
+            1,
+            0.12,
+            88,
+            0,
+            0.0,
+            "select ccbe1_0.cnt_oid,ccbe1_0.board_oid from now_cms_cnt_board ccbe1_0 join now_cms_board cb1_0 on cb1_0.oid=ccbe1_0.board_oid where ccbe1_0.cnt_oid in ($1,$2,$3,$4,$5,$6,$7,$8,$9"
+          ],
+          [
+            3,
+            0.06,
+            4,
+            0,
+            0.0,
+            "select cbe1_0.oid,cbe1_0.board_code,cbe1_0.board_desc,cbe1_0.board_name,cbe1_0.board_slug,cbe1_0.board_type,cbe1_0.comment_yn,cbe1_0.default_yn,cbe1_0.delete_time,cbe1_0.delete_use"
+          ],
+          [
+            8,
+            0.02,
+            0,
+            0,
+            0.0,
+            "select current_schema()"
+          ]
+        ]
+      }
+    }
+  }
+}
