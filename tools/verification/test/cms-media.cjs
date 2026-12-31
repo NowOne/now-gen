@@ -115,12 +115,14 @@ async function run(){
     await button('편집으로 돌아가기').click()
     await check(visitor.request,live,expected)
     await button('바로 게시').click()
+    await page.getByText('게시했습니다.',{exact:true}).waitFor()
     await view.waitFor()
     await visitor.reload()
     const published=await urls(visitor.locator('article'))
     await check(visitor.request,published,[third,first,second,pdf])
     assert.equal((await visitor.request.get(live[0])).status(),404)
-    const oid=address.split('/').pop()
+    const posts=await admin.query(operations.listCmsPosts,{title:'자료 공지',board:'',view:'',kind:'',page:0,size:10})
+    const oid=posts.cmsContent.result.list.find(row=>row.cntTitle==='자료 공지').oid
     const sharedId=new URL(published[1]).searchParams.get('media')
     const another=async publicFiles=>{
       const {cmsContent}=await admin.query(operations.composeCmsContent,{input:{cntTitle:'다른 글',cntType:'POST',bodyFormat:'HTML',cntBody:'<img data-media-oid="'+sharedId+'" alt="공유">',ogImageMediaOid:sharedId},boardOid:'notice',intent:'PUBLISH',publicFiles})

@@ -52,13 +52,14 @@ public class CmsContentMutationGqlController {
             @Argument("boardOid") String boardOid,
             @Argument("taxonOids") java.util.List<String> taxonOids,
             @Argument("intent") String intent,
-            @Argument("publicFiles") Boolean publicFiles) {
+            @Argument("publicFiles") Boolean publicFiles,
+            @Argument("path") String path) {
         CmsContentGraphQlInput.Actor actor = CmsContentGraphQlInput.actor(loggedInfoService);
         CmsContent.DTO command =
                 input == null || input.getOid() == null || input.getOid().isBlank()
                         ? CmsContentGraphQlInput.createCommand(input, actor)
                         : CmsContentGraphQlInput.updateCommand(input, actor);
-        return cmsWritingService.compose(command, boardOid, taxonOids, intent, Boolean.TRUE.equals(publicFiles));
+        return cmsWritingService.compose(command, boardOid, taxonOids, intent, Boolean.TRUE.equals(publicFiles), path);
     }
 
     /**

@@ -135,6 +135,8 @@ public class DefaultCmsWritingService implements CmsWritingService {
         List<CmsContentMediaRef.DTO> refs = state == null || files.isEmpty() || state.draftRevOid() == null
                 ? List.of()
                 : references.listByRevision(oid, state.draftRevOid());
+        boolean route = writable && can.test("CmsRouteQuery.list") && can.test("CmsRouteMutation.add");
+        CmsRoute.DTO current = route && !creating ? primaryRoute(oid) : null;
         return new Options(
                 board
                         ? cmsBoardService.list(active(null)).stream()
@@ -158,13 +160,30 @@ public class DefaultCmsWritingService implements CmsWritingService {
                         .map(CmsContentMediaRef.DTO::getMediaOid)
                         .findFirst()
                         .orElse(null),
-                refs.stream().anyMatch(r -> r.getFieldKey().startsWith("editor_public_")));
+                refs.stream().anyMatch(r -> r.getFieldKey().startsWith("editor_public_")),
+                route
+                        && (current == null
+                                || ("ENABLED".equals(current.getItemStatus()) && can.test("CmsRouteMutation.edit"))),
+                current == null ? null : current.getCntPath());
+    }
+
+    private CmsRoute.DTO primaryRoute(String oid) {
+        return cmsRouteService.getFirst(SearchParam.builder()
+                .addColumn("cntOid", oid)
+                .addColumn("cntLocale", "ko")
+                .addColumn("primaryYn", "Y")
+                .build());
     }
 
     @Override
     @Transactional
     public CmsContent.DTO compose(
-            CmsContent.DTO command, String boardOid, List<String> taxonOids, String intent, boolean publicFiles) {
+            CmsContent.DTO command,
+            String boardOid,
+            List<String> taxonOids,
+            String intent,
+            boolean publicFiles,
+            String path) {
         String user = command.getOwnerUserOid();
         Predicate<String> can = allowed(user);
         boolean creating = command.getOid() == null || command.getOid().isBlank();
@@ -251,26 +270,38 @@ public class DefaultCmsWritingService implements CmsWritingService {
             for (String id : taxonOids.stream().distinct().toList())
                 if (!prior.contains(id)) cmsContentTaxonService.connect(oid, saved.getDraftRevOid(), id, 0L);
         }
-        if (!publish && !submit) return saved;
-        // 기존 경로를 덮어쓰지 않는다. 경로 생성 권한이 있는 경우만 최초 대표 주소를 부여한다.
-        if (can.test("CmsRouteMutation.add")
+        boolean automatic = path == null
+                && (publish || submit)
+                && can.test("CmsRouteMutation.add")
                 && can.test("CmsRouteQuery.list")
                 && cmsRouteService.getFirst(SearchParam.builder()
                                 .addColumn("cntOid", oid)
                                 .addColumn("cntLocale", "ko")
                                 .build())
-                        == null) {
+                        == null;
+        if (path != null) {
+            require(can.test("CmsRouteMutation.add") && can.test("CmsRouteQuery.list"));
+            CmsRoute.DTO current = primaryRoute(oid);
+            if (current != null)
+                require(can.test("CmsRouteMutation.edit") && "ENABLED".equals(current.getItemStatus()));
+            if (!com.nowone.cms.cmm.util.CmsRoutePath.isSitePath(path))
+                throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR, new String[] {"cntPath"});
+            if (current != null && path.equals(current.getCntPath())) path = null;
+        }
+        // 기존 대표 경로는 활성 별칭으로 유지한다.
+        if (automatic || path != null) {
             cmsRouteService.add(CmsRoute.DTO
                     .builder()
                     .cntOid(oid)
                     .cntLocale("ko")
-                    .cntPath("/" + oid)
+                    .cntPath(automatic ? "/" + oid : path)
                     .primaryYn("Y")
                     .itemStatus("ENABLED")
                     .insertUser(user)
                     .updateUser(user)
                     .build());
         }
+        if (!publish && !submit) return saved;
         if (submit) return cmsContentService.submitReview(oid, user);
         return cmsContentService.publishImmediately(oid, user, saved.getDraftRevOid());
     }
