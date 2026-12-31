@@ -11,6 +11,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.safety.Safelist;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.util.UriUtils;
 
@@ -138,10 +139,19 @@ final class SitePage {
         };
     }
 
-    ResponseEntity<String> html(int status) {
+    static ResponseEntity.BodyBuilder previewResponse(HttpStatus status) {
         return ResponseEntity.status(status)
-                .header("Cache-Control", "no-store")
-                .header(
+                .header("Cache-Control", "private, no-store")
+                .header("X-Robots-Tag", "noindex, nofollow, noarchive")
+                .header("Referrer-Policy", "no-referrer");
+    }
+
+    ResponseEntity<String> html(int status) {
+        return html(ResponseEntity.status(status).header("Cache-Control", "no-store"));
+    }
+
+    private ResponseEntity<String> html(ResponseEntity.BodyBuilder response) {
+        return response.header(
                         "Content-Security-Policy",
                         "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'self'")
                 .header("Content-Type", "text/html;charset=UTF-8")
@@ -168,10 +178,20 @@ final class SitePage {
                     .text(DATE.format(Instant.ofEpochMilli(time)));
     }
 
-    ResponseEntity<String> detail(String section, CmsContent.DTO article, int number) {
+    private void article(CmsContent.DTO article, boolean preview) {
         title(article.getCntTitle());
-        date(main, article);
+        if (!preview) date(main, article);
         main.appendElement("article").appendChildren(content(article).childNodesCopy());
+    }
+
+    ResponseEntity<String> preview(CmsContent.DTO article) {
+        page.head().appendElement("meta").attr("name", "robots").attr("content", "noindex,nofollow,noarchive");
+        article(article, true);
+        return html(previewResponse(HttpStatus.OK));
+    }
+
+    ResponseEntity<String> detail(String section, CmsContent.DTO article, int number) {
+        article(article, false);
         main.appendElement("hr");
         main.appendElement("a")
                 .attr(

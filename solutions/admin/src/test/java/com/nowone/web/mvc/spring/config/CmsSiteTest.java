@@ -119,9 +119,36 @@ class CmsSiteTest {
         }
     }
 
+    /** 편집 중인 긴 한글 제목과 표를 공개본과 비교하고 신규 페이지도 발행·저장 없이 확인한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void previewEditor(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            JdbcTemplate db = data.jdbc();
+            String title = "한글 제목".repeat(30);
+            String body = "<p>비교 본문</p><table><tr><td>표 내용</td></tr></table>";
+            db.update("update now_cms_cnt_rev set cnt_title=?,cnt_body=? where oid='e2eLive'", title, body);
+            browser(data, directory, "cms-preview");
+            assertEquals(2, db.queryForObject("select count(*) from now_cms_cnt", Integer.class));
+            assertEquals(4, db.queryForObject("select count(*) from now_cms_cnt_rev", Integer.class));
+            assertEquals(
+                    "e2eLive",
+                    db.queryForObject("select live_rev_oid from now_cms_cnt where oid='e2eNotice'", String.class));
+            assertEquals(1, db.queryForObject("select count(*) from now_cms_cnt_pub_evt", Integer.class));
+        }
+    }
+
     static void browser(E2eData data, Path directory, String name) throws Exception {
         ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + name + ".cjs");
         runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
+        if (name.equals("cms-preview")) {
+            Fixture fixture = new Fixture(data);
+            runner.environment()
+                    .put(
+                            "A2UI_TEST_LOGIN",
+                            fixture.account(Fixture.Account.ADMIN).login());
+            runner.environment().put("A2UI_TEST_PASSWORD", fixture.password(Fixture.Account.ADMIN));
+        }
         Path log = directory.resolve("browser.log");
         Process browser =
                 runner.redirectErrorStream(true).redirectOutput(log.toFile()).start();

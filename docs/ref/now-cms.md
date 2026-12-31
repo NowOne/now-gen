@@ -60,4 +60,4 @@ tags:
 - 사용 compileOnly→now-cms-api, compileOnly→now-corp-api, runtimeOnly→now-cms-application, runtimeOnly→now-cms-persistence-jpa, runtimeOnly→now-cms-graphql
 - 참조 now-admin-mvc-server
 - 간접 소비자 없음
-- 구현 2개 [CmsSiteController](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java) · [SitePage](../../components/content/starter/src/main/java/com/nowone/cms/site/SitePage.java)
+- 구현 3개 [CmsPreviewController](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsPreviewController.java) · [CmsSiteController](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java) · [SitePage](../../components/content/starter/src/main/java/com/nowone/cms/site/SitePage.java)

@@ -697,3 +697,12 @@ pre {
     display: none;
   }
 }
+
+.dialog-card:has(> .cms-preview) {
+  width: min(1320px, 100vw);
+}
+.cms-preview {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

@@ -27,11 +27,11 @@ export function Button({
 }: ComponentProps<'button'> & { variant?: 'default' | 'outline' | 'ghost' | 'danger' }) {
   return <button type={type} className={twMerge(clsx(button({ variant }), className))} {...rest} />
 }
-export function Modal({ children, title, close, footer, structured = false, icon: Icon = PanelTop }: {
-  children: ReactNode; title: string; close: () => void; footer?: ReactNode; structured?: boolean; icon?: LucideIcon
+export function Modal({ children, title, close, footer, structured = false, icon: Icon = PanelTop, returnFocus }: {
+  children: ReactNode; title: string; close: () => void; footer?: ReactNode; structured?: boolean; icon?: LucideIcon; returnFocus?: HTMLElement | null
 }) {
   // 호출 버튼은 Dialog.Root 바깥에 있으므로 닫을 때 원래 초점을 직접 복구한다.
-  const [opener] = useState(() => document.activeElement)
+  const [opener] = useState(() => returnFocus ?? document.activeElement)
   return (
     <Dialog.Root
       open

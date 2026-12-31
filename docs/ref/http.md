@@ -78,6 +78,13 @@ tags:
 - `PostMapping value = "/api/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE`
 - `PostMapping value = "/api/attach", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE`
 
+## CmsPreviewController
+
+[CmsPreviewController.java](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsPreviewController.java)
+- `RequestMapping "/adm/api/cms/preview"`
+- `PostMapping "/issue"`
+- `PostMapping "/render"`
+
 ## CmsSiteController
 
 [CmsSiteController.java](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java)
