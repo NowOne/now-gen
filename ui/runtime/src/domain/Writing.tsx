@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { type Row, type Screen, type Widget } from '../contracts'
-import { admin, execute, load, request, t } from '../network/api'
+import { admin, base, execute, load, request, t } from '../network/api'
 import { Button, ErrorText } from '../ui'
 import { useEditorMedia } from './EditorMedia'
 import { BodyEditor } from './BodyEditor'
@@ -15,7 +15,7 @@ import { Publication } from './Publication'
 type Props={screen:Screen;widget:Widget;row:Row;close:()=>void;done:()=>void}
 type Choice={oid:string;name:string;preferred:boolean}
 type Options={boards:Choice[];taxons:Choice[];boardOid?:string;taxonOids:string[]
-  canSave:boolean;canPublish:boolean;canSubmit:boolean;canReview:boolean;canReadReviews:boolean;attachmentOid?:string;publicFiles?:boolean}
+  canRoute?:boolean;primaryPath?:string;canSave:boolean;canPublish:boolean;canSubmit:boolean;canReview:boolean;canReadReviews:boolean;attachmentOid?:string;publicFiles?:boolean}
 type Intent='SAVE'|'SUBMIT'|'PUBLISH'
 
 function ids(raw:unknown):string[] {
@@ -38,7 +38,7 @@ export function Writing(props:Props) {
     },
     retry:false,gcTime:0,
   })
-  if(published) return <Published oid={value(published.oid)} done={props.done}
+  if(published) return <Published oid={value(published.oid)} revision={value(published.liveRevOid)} done={props.done}
     resume={()=>{edit(published);show(undefined)}}/>
   if(options.isError) return <div className="dialog-body"><ErrorText error={options.error}/>
     <Button onClick={()=>options.refetch()}>{t('다시 시도','Retry')}</Button></div>
@@ -46,9 +46,18 @@ export function Writing(props:Props) {
   return <WritingForm {...props} key={value(current.draftRevOid)} row={current} options={options.data} show={show}/>
 }
 
-function Published({oid,done,resume}:{oid:string;done:()=>void;resume:()=>void}) {
+function Published({oid,revision,done,resume}:{oid:string;revision:string;done:()=>void;resume:()=>void}) {
+  return <div className="dialog-body grid gap-4">
+    <strong role="status">{t('게시했습니다.','Published.')}</strong>
+    <PublicLink oid={oid} revision={revision}/>
+    <div className="flex gap-2"><Button onClick={done}>{t('목록','List')}</Button>
+      <Button variant="default" onClick={resume}>{t('계속 편집','Continue editing')}</Button></div>
+  </div>
+}
+
+function PublicLink({oid,revision}:{oid:string;revision:string}){
   const link=useQuery({
-    queryKey:['published',oid],gcTime:0,
+    queryKey:['published',oid,revision],gcTime:0,
     queryFn:async({signal})=>{
       const result=await request(admin+'/api/cms/preview/published',{method:'POST',body:JSON.stringify({oid}),signal})
       if(!result?.path) return null
@@ -58,17 +67,14 @@ function Published({oid,done,resume}:{oid:string;done:()=>void;resume:()=>void})
     },
   })
   const copy=useMutation({mutationFn:async()=>navigator.clipboard.writeText(link.data!)})
-  return <div className="dialog-body grid gap-4">
-    <strong role="status">{t('게시했습니다.','Published.')}</strong>
+  return <>
     {link.data ? <div className="flex flex-wrap items-center gap-3">
       <a className="text-link" href={link.data} rel="noopener" target="_blank">{t('글 보기','View post')}</a>
       <Button onClick={()=>copy.mutate()}>{copy.isSuccess?t('주소 복사 완료','Copied'):t('주소 복사','Copy URL')}</Button>
       {copy.isError && <input readOnly value={link.data} onFocus={e=>e.target.select()}/>}
     </div> : <p>{link.isPending?t('주소 확인 중…','Checking address…'):t('사이트 설정과 게시판의 공개 경로를 확인하세요.','Check the site and board route.')}</p>}
     <ErrorText error={link.error}/>
-    <div className="flex gap-2"><Button onClick={done}>{t('목록','List')}</Button>
-      <Button variant="default" onClick={resume}>{t('계속 편집','Continue editing')}</Button></div>
-  </div>
+  </>
 }
 
 function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:Options;show:(row:Row)=>void}) {
@@ -76,12 +82,12 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
   const [review,openReview]=useState(false)
   const inputs=editable(screen,widget)
   const policy=draftPolicy(screen.route,widget.entity,[...inputs,
-    ...['boardOid','taxonOids','bodyMediaOids','attachmentOid','publicFiles'].map(name=>({name,label:name,en:name,type:'InputText'}))])
+    ...['sitePath','boardOid','taxonOids','bodyMediaOids','attachmentOid','publicFiles'].map(name=>({name,label:name,en:name,type:'InputText'}))])
   const initialBoard=options.boardOid || (!row.oid && (
     options.boards.find(b=>b.oid===row.boardOid) ?? options.boards.find(b=>b.preferred) ?? options.boards[0]
   )?.oid) || ''
   const defaults:Row={...Object.fromEntries(inputs.map(f=>[f.name,f.default??''])),...row,bodyMediaOids:'[]',cntType:row.cntType||'POST',bodyFormat:row.bodyFormat||'HTML',
-    boardOid:initialBoard,taxonOids:JSON.stringify(options.taxonOids),attachmentOid:options.attachmentOid??'', publicFiles:options.publicFiles?'Y':'N'}
+    sitePath:'',boardOid:initialBoard,taxonOids:JSON.stringify(options.taxonOids),attachmentOid:options.attachmentOid??'', publicFiles:options.publicFiles?'Y':'N'}
   const {register,handleSubmit,control,watch,setValue,getValues,reset,formState:{isDirty,errors}}=useForm<Row>({
     defaultValues:defaults,shouldFocusError:false,
   })
@@ -94,6 +100,25 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
   const body=value(watch('cntBody'))
   const format=value(watch('bodyFormat'))
   const post=type==='POST'
+  const board=post?value(watch('boardOid')):null
+  const slug=value(watch('cntTitle')).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')
+  const proposed=value(watch('sitePath'))||options.primaryPath||'/'+slug
+  const changed=proposed!==options.primaryPath
+  const verifyAddress=(signal?:AbortSignal)=>request(admin+'/api/cms/navigation/address',{
+    method:'POST',signal,body:JSON.stringify({board,path:proposed}),
+  }) as Promise<{section:string|null;available:boolean}>
+  const address=useQuery({
+    queryKey:['site-path',board,proposed],enabled:!!options.canRoute,gcTime:0,retry:false,
+    queryFn:async({signal})=>{
+      await new Promise(resolve=>setTimeout(resolve,220))
+      signal.throwIfAborted()
+      return verifyAddress(signal)
+    },
+    placeholderData:prev=>prev,
+  })
+  const invalidPath=!/^(\/[\p{L}\p{N}._~-]+)+$/u.test(proposed)||proposed.split('/').some(p=>p==='.'||p==='..')
+  const warning=invalidPath?t('슬래시로 시작하는 주소를 입력하세요.','Enter a path starting with a slash.'):
+    t('이미 사용 중인 주소입니다. 다른 주소를 입력하세요.','This address is in use. Enter another path.')
   const selected=ids(watch('taxonOids'))
   useEffect(()=>{
     if(!policy?.fields.includes('bodyMediaOids')) return
@@ -119,7 +144,15 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
           throw Error(t('원본이 변경되었습니다. 입력을 유지합니다. 최신 글과 비교하세요.','Source changed. Compare with the latest version.'))
       }
       if(values.attachmentOid) input.attachmentOid=values.attachmentOid
-      const result=await execute('composeCmsContent',{input,intent,publicFiles:values.publicFiles==='Y',
+      let path=null
+      if(options.canRoute && changed) {
+        const checked=await verifyAddress()
+        if(checked.section) {
+          if(!checked.available) throw Error(warning)
+          path=proposed
+        }
+      }
+      const result=await execute('composeCmsContent',{input,intent,path,publicFiles:values.publicFiles==='Y',
         boardOid:post && values.boardOid && values.boardOid!==options.boardOid ? values.boardOid:null,
         taxonOids:values.taxonOids!==JSON.stringify(options.taxonOids)?JSON.parse(value(values.taxonOids)):null,
       })
@@ -200,6 +233,18 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
                 value(v).length<=250 || t('제목을 250자 이내로 줄이세요.','Limit the title to 250 characters.')})}/>
           </label>
           {errors.cntTitle && <p role="alert" id="title-error">{value(errors.cntTitle.message)}</p>}
+          {options.canRoute && address.data?.section && <div className="grid gap-1 text-sm">
+            <label>{t('대표 주소 경로','Primary path')}
+              <input readOnly={locked} maxLength={300} value={proposed}
+                onChange={e=>setValue('sitePath',e.target.value,{shouldDirty:true})}/>
+            </label>
+            <span className="break-all">{location.origin+base+'/site'+address.data.section+proposed}</span>
+            {changed && !address.isFetching && !address.data.available && <p role="alert">{warning}</p>}
+            {options.primaryPath && <span>{t('제목을 바꿔도 주소는 유지됩니다. 새 주소로 저장하면 이전 주소도 계속 연결됩니다.',
+              'Changing the title keeps the URL. Saving a new URL keeps the old link working.')}</span>}
+          </div>}
+          <ErrorText error={address.error}/>
+          {options.primaryPath && !!row.liveRevOid && <PublicLink oid={value(row.oid)} revision={value(row.liveRevOid)}/>}
           <BodyEditor toolsExtra={!save.isPending && media.controls} receive={save.isPending?undefined:media.receive} body={body} format={format} locked={locked} invalid={!!errors.cntBody}
             change={text=>setValue('cntBody',text,{shouldDirty:true,shouldValidate:true})}/>
           {!save.isPending && media.details}

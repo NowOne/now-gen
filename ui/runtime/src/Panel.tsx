@@ -33,6 +33,7 @@ import { fields, type Row, type Screen, type Widget } from './contracts'
 import { base, readonly, load, request, t } from './network/api'
 import { caption, format, isTree, isImmutable, label, search, value } from './domain/policy'
 import { PostFilters, PostGrid, copyPost, posts } from './domain/Posts'
+import { SiteMenu } from './domain/SiteMenu'
 import { Publication } from './domain/Publication'
 import { Editor } from './domain/Editor'
 import { loadCachePage } from './domain/cache'
@@ -400,6 +401,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
           <Button variant="ghost" aria-label={t('새로고침', 'Refresh')} onClick={refresh}>
             <RotateCw className={result.isFetching ? 'animate-spin' : ''} />
           </Button>
+          {canWrite && w.entity==='CmsRoute' && w.id===s.primary && <SiteMenu/>}
           {transferable && searches.length > 0 && (
             <Button variant="ghost" disabled={restoring || reopen.isPending} onClick={() => reopen.mutate()}>
               {t('검색 상태로 다시 열기', 'Reopen with filters')}

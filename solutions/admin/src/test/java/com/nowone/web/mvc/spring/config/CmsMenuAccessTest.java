@@ -48,6 +48,10 @@ class CmsMenuAccessTest {
         GqlAmAccessChecker checker =
                 new GqlAmAccessChecker(model, List.of("cms"), (user, path) -> false, environment, List.of());
         for (String path : List.of(
+                "CmsRouteQuery.list",
+                "CmsRouteMutation.add",
+                "CmsRouteMutation.edit",
+                "CmsBoardQuery.list",
                 "CmsContentQuery.posts",
                 "CmsContentMutation.add",
                 "CmsContentMutation.edit",

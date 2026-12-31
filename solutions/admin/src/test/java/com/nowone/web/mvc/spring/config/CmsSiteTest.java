@@ -36,8 +36,15 @@ class CmsSiteTest {
             db.update("update now_cms_cnt_board set board_oid='notice'");
             db.update("update now_cms_board set item_status='DISABLED' where oid='notice'");
             get(detail, 404);
+            get(list, 404);
+            assertFalse(get(root, 200).contains("href=\"/site/notices\""));
             db.update("update now_cms_board set item_status='ENABLED'");
-            db.update("update now_cms_route set item_status='DISABLED'");
+            db.update(
+                    "insert into now_cms_route(oid,cnt_locale,cnt_path,cnt_oid,primary_yn,item_status,insert_user,update_user,insert_time,update_time) values ('old','ko','/old','e2eNotice','N','ENABLED','sysuseroid','sysuseroid',1,1)");
+            get(list + "/old", 200);
+            assertFalse(get(list, 200).contains("/old"));
+            db.update("update now_cms_route set item_status='DISABLED' where primary_yn='Y'");
+            get(list + "/old", 404);
             get(detail, 404);
             db.update("update now_cms_route set item_status='ENABLED'");
             db.update("update now_cms_cnt set item_status='DELETED' where oid='e2eNotice'");
@@ -46,6 +53,7 @@ class CmsSiteTest {
             get(detail, 200);
             db.update("update now_cms_cnt_pub_evt set pub_status='UNPUBLISHED'");
             get(detail, 404);
+            get(list + "/old", 404);
             assertFalse(get(list, 200).contains("공개 공지"));
             db.update("update now_cms_cnt set live_rev_oid=null");
             get(detail, 404);
@@ -166,10 +174,30 @@ class CmsSiteTest {
         }
     }
 
+    /** 방문 메뉴를 공개하고 숨긴 뒤 게시 중단과 메뉴 숨김의 접근 차이를 확인한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void navigation(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            JdbcTemplate db = data.jdbc();
+            db.update(
+                    "update now_cms_cnt set cnt_type='PAGE',cnt_status='PUBLISHED',live_rev_oid='e2ePending' where oid='e2eReview'");
+            db.update("update now_cms_cnt_rev set cnt_title='회사 소개' where oid='e2ePending'");
+            db.update(
+                    "insert into now_cms_route(oid,cnt_locale,cnt_path,cnt_oid,primary_yn,item_status,insert_user,update_user,insert_time,update_time) values ('intro','ko','/intro','e2eReview','Y','ENABLED','sysuseroid','sysuseroid',1,1)");
+            db.update(
+                    "insert into now_cms_cnt_pub_evt(oid,cnt_oid,rev_oid,pub_status,published_time,sched_key,item_status,insert_user,update_user,insert_time,update_time) values ('intro','e2eReview','e2ePending','PUBLISHED',1735689600000,'intro','ENABLED','sysuseroid','sysuseroid',1,1)");
+            browser(data, directory, "cms-navigation");
+        }
+    }
+
     static void browser(E2eData data, Path directory, String name) throws Exception {
         ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + name + ".cjs");
         runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
-        if (name.equals("cms-preview") || name.equals("cms-writing") || name.equals("cms-media")) {
+        if (name.equals("cms-navigation")
+                || name.equals("cms-preview")
+                || name.equals("cms-writing")
+                || name.equals("cms-media")) {
             Fixture fixture = new Fixture(data);
             runner.environment()
                     .put(

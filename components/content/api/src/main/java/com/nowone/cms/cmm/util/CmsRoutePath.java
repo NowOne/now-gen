@@ -35,6 +35,14 @@ public final class CmsRoutePath {
     /** DBML `cnt_locale VARCHAR(10)`과 일치하는 최대 길이. */
     public static final int MAX_LOCALE_LENGTH = 10;
 
+    /** 공개 주소 입력에는 정규화로 의미가 바뀌지 않는 경로만 허용한다. */
+    public static boolean isSitePath(String path) {
+        return path != null
+                && path.length() <= MAX_PATH_LENGTH
+                && path.matches("(/[\\p{L}\\p{N}._~-]+)+")
+                && path.equals(normalizePath(path));
+    }
+
     /** 정적 유틸리티의 인스턴스 생성을 막는다. */
     private CmsRoutePath() {
         throw new AssertionError("No CmsRoutePath instances");

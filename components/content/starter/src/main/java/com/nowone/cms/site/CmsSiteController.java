@@ -42,16 +42,19 @@ public class CmsSiteController {
         }
     }
 
+    private final SiteNavigation navigation;
     private final SiteFiles files;
     private final Settings settings;
     private final CorpModelInterService corpModelInterService;
     private final CmsRouteService cmsRouteService;
 
     public CmsSiteController(
+            SiteNavigation navigation,
             SiteFiles files,
             Settings settings,
             CorpModelInterService corpModelInterService,
             CmsRouteService cmsRouteService) {
+        this.navigation = navigation;
         this.files = files;
         this.settings = settings;
         this.corpModelInterService = corpModelInterService;
@@ -78,19 +81,23 @@ public class CmsSiteController {
         }
         CmRequestContext context = new CmRequestContext("site", null, company, schema);
         return ScopedValue.where(CmScopedHelper.CTX, context).call(() -> {
-            SitePage view = new SitePage(root, settings);
+            java.util.Map<String, SiteNavigation.Target> targets = navigation.boards();
+            SitePage view = new SitePage(root, null);
+            if (request.getParameter("media") == null) view.navigation(navigation.visitor(targets));
             view.files = files;
             String id = request.getParameter("media");
             if (id != null && (path == null || path.isBlank())) return SiteFiles.missing();
             if (section == null) {
                 for (String key : List.of("notices", "news", "pages")) {
                     CmsRoute.Site site = settings.section(key);
-                    if (site != null) view.latest(key, cmsRouteService.site(site, null, 0, 3));
+                    if (site != null && (site.board() == null || targets.containsKey("board:" + site.board())))
+                        view.latest(key, cmsRouteService.site(site, null, 0, 3));
                 }
                 return view.html(200);
             }
             CmsRoute.Site site = settings.section(section);
-            if (site == null) return SitePage.missing(root);
+            if (site == null || (site.board() != null && !targets.containsKey("board:" + site.board())))
+                return SitePage.missing(root);
             if (path != null && !path.isBlank()) {
                 List<CmsRoute.ResolveResult> rows = cmsRouteService.site(site, path, 0, 1);
                 if (rows.isEmpty()) return SitePage.missing(root);

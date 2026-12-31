@@ -1,4 +1,5 @@
 dependencies {
+    implementation project(":now-cm-a2ui-service")
     compileOnly project(":now-cms-api")
     implementation project(":now-corp-api")
     compileOnly "org.springframework.boot:spring-boot-starter-web:${springBootVersion}"

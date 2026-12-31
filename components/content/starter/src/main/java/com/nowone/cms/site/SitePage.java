@@ -132,7 +132,7 @@ final class SitePage {
         page.head().appendElement("style").appendText("""
                 *{box-sizing:border-box}body{margin:0;color:#182d39;background:#fafbf9;font:16px/1.85 system-ui,sans-serif;overflow-wrap:anywhere}
                 main{max-width:820px;padding:36px 6% 96px;margin:auto;box-sizing:content-box}
-                nav{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #1b4447;padding-bottom:16px}
+                nav{display:flex;flex-wrap:wrap;gap:14px;overflow-wrap:anywhere;align-items:center;justify-content:space-between;border-bottom:2px solid #1b4447;padding-bottom:16px}
                 nav a{text-decoration:none;font-weight:750}a{color:#066c67}
                 h1,h2,h3{line-height:1.37;letter-spacing:-.035em;text-wrap:balance}
                 h1{font-size:clamp(27px,5vw,40px);margin:36px 0 10px}
@@ -163,7 +163,16 @@ final class SitePage {
             }
     }
 
-    private static String label(String section) {
+    void navigation(List<SiteNavigation.Link> links) {
+        Element nav = main.selectFirst("nav");
+        for (SiteNavigation.Link link : links) {
+            nav.appendElement("a")
+                    .attr("href", root + link.path())
+                    .text((link.depth() == 0 ? "" : "↳ ".repeat(link.depth())) + link.label());
+        }
+    }
+
+    static String label(String section) {
         return switch (section) {
             case "notices" -> "공지사항";
             case "news" -> "뉴스";

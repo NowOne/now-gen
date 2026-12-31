@@ -314,8 +314,10 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
         select r from CmsRouteEntity r
         join CmsContentEntity c on c.oid = r.cntOid
         join CmsContentRevisionEntity v on v.oid = c.liveRevOid and v.cntOid = c.oid
-        where r.itemStatus='ENABLED' and r.primaryYn='Y' and r.cntLocale=:locale
-          and (:path is null or r.cntPath=:path)
+        where r.itemStatus='ENABLED' and r.cntLocale=:locale
+          and ((:path is null and r.primaryYn='Y') or (r.cntPath=:path and exists (
+              select p.oid from CmsRouteEntity p where p.cntOid=r.cntOid and p.cntLocale=r.cntLocale
+                and p.primaryYn='Y' and p.itemStatus='ENABLED')))
                 """ + LIVE_CONTENT + """
           and ((:board is null and c.cntType='PAGE') or
               (c.cntType='POST' and exists (select m.oid from CmsContentBoardEntity m
