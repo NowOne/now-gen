@@ -1,0 +1,466 @@
+{
+  "before": {
+    "jarSha256": "cb70b0b2e1a04ca4d76f165d277730ecde23560733c9ac10b87100880c26f1ef",
+    "serverErrors": {
+      "SQLState: 22003": 0,
+      "L2 cache read failed": 0,
+      " ERROR ": 0
+    },
+    "db": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "system": "Windows-10-10.0.26300-SP0",
+    "cores": 8,
+    "ramMiB": 16060,
+    "paths": {
+      "detail": [
+        "/site/notices/load14/000001"
+      ],
+      "list20": [
+        "/site/notices",
+        "/site/notices?page=2"
+      ],
+      "search": [
+        "/site/search?q=bench14"
+      ],
+      "list20single": [
+        "/site/notices?size=20"
+      ]
+    },
+    "prime": 11.2333,
+    "warmupPerRoute": 2,
+    "isolated20": {
+      "detail": {
+        "selects": 420,
+        "seconds": 0.1536056000040844
+      },
+      "list20": {
+        "selects": 3480,
+        "seconds": 2.239747599931434
+      },
+      "search": {
+        "selects": 280,
+        "seconds": 1.7195475000189617
+      },
+      "list20single": {
+        "selects": 2700,
+        "seconds": 1.451179499970749
+      }
+    },
+    "stages": [
+      {
+        "users": 1,
+        "utc": "2026-12-31T23:43:43.673461+00:00",
+        "requests": 500,
+        "seconds": 27.7751,
+        "operations": 400,
+        "requestsPerSec": 18.002,
+        "operationsPerSec": 14.401,
+        "issuedSelects": 35432,
+        "committedDuringRead": true,
+        "changed": true,
+        "routes": {
+          "detail": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 13.844,
+            "goalMs": 100,
+            "goal": "달성",
+            "versions": {
+              "A": 1,
+              "B": 99
+            }
+          },
+          "list20single": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 88.519,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "B": 100
+            }
+          },
+          "list20": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 153.729,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "A": 1,
+              "B": 99
+            }
+          },
+          "search": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 123.069,
+            "goalMs": 500,
+            "goal": "달성",
+            "versions": {
+              "B": 100
+            }
+          }
+        }
+      },
+      {
+        "users": 100,
+        "utc": "2026-12-31T23:44:12.342135+00:00",
+        "requests": 500,
+        "seconds": 8.3607,
+        "operations": 400,
+        "requestsPerSec": 59.804,
+        "operationsPerSec": 47.843,
+        "issuedSelects": 35432,
+        "committedDuringRead": true,
+        "changed": true,
+        "routes": {
+          "detail": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 1770.829,
+            "goalMs": 100,
+            "goal": "미달",
+            "versions": {
+              "A": 95,
+              "B": 5
+            }
+          },
+          "list20single": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 4405.839,
+            "goalMs": 300,
+            "goal": "미달",
+            "versions": {
+              "B": 4,
+              "A": 96
+            }
+          },
+          "list20": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 4934.131,
+            "goalMs": 300,
+            "goal": "미달",
+            "versions": {
+              "A": 95,
+              "B": 5
+            }
+          },
+          "search": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 1675.872,
+            "goalMs": 500,
+            "goal": "미달",
+            "versions": {
+              "A": 93,
+              "B": 7
+            }
+          }
+        }
+      },
+      {
+        "users": 150,
+        "utc": "2026-12-31T23:44:21.619348+00:00",
+        "requests": 500,
+        "seconds": 8.4248,
+        "operations": 400,
+        "requestsPerSec": 59.349,
+        "operationsPerSec": 47.479,
+        "issuedSelects": 35438,
+        "committedDuringRead": true,
+        "changed": true,
+        "routes": {
+          "detail": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 2666.704,
+            "goalMs": 100,
+            "goal": "미달",
+            "versions": {
+              "A": 16,
+              "B": 84
+            }
+          },
+          "list20single": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 5313.972,
+            "goalMs": 300,
+            "goal": "미달",
+            "versions": {
+              "B": 95,
+              "A": 5
+            }
+          },
+          "list20": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 5997.038,
+            "goalMs": 300,
+            "goal": "미달",
+            "versions": {
+              "B": 86,
+              "A": 14
+            }
+          },
+          "search": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 2506.319,
+            "goalMs": 500,
+            "goal": "미달",
+            "versions": {
+              "B": 94,
+              "A": 6
+            }
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "jarSha256": "23895046f91c65dfee196e9556f05460f8dce9d1a31a8219972595c90778cdec",
+    "serverErrors": {
+      "SQLState: 22003": 0,
+      "L2 cache read failed": 0,
+      " ERROR ": 0
+    },
+    "db": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "system": "Windows-10-10.0.26300-SP0",
+    "cores": 8,
+    "ramMiB": 16060,
+    "paths": {
+      "detail": [
+        "/site/notices/load14/000001"
+      ],
+      "list20": [
+        "/site/notices",
+        "/site/notices?page=2"
+      ],
+      "search": [
+        "/site/search?q=bench14"
+      ],
+      "list20single": [
+        "/site/notices?size=20"
+      ]
+    },
+    "prime": 1.0758,
+    "warmupPerRoute": 2,
+    "isolated20": {
+      "detail": {
+        "selects": 180,
+        "seconds": 0.14378619997296482
+      },
+      "list20": {
+        "selects": 360,
+        "seconds": 1.0564037000294775
+      },
+      "search": {
+        "selects": 140,
+        "seconds": 0.497233200003393
+      },
+      "list20single": {
+        "selects": 180,
+        "seconds": 0.4340052999323234
+      }
+    },
+    "stages": [
+      {
+        "users": 1,
+        "utc": "2026-12-31T23:47:08.429796+00:00",
+        "requests": 500,
+        "seconds": 11.1315,
+        "operations": 400,
+        "requestsPerSec": 44.917,
+        "operationsPerSec": 35.934,
+        "issuedSelects": 4429,
+        "committedDuringRead": true,
+        "changed": true,
+        "routes": {
+          "detail": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 17.812,
+            "goalMs": 100,
+            "goal": "달성",
+            "versions": {
+              "A": 1,
+              "B": 99
+            }
+          },
+          "list20single": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 35.187,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "B": 100
+            }
+          },
+          "list20": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 67.903,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "A": 1,
+              "B": 99
+            }
+          },
+          "search": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 35.83,
+            "goalMs": 500,
+            "goal": "달성",
+            "versions": {
+              "A": 1,
+              "B": 99
+            }
+          }
+        }
+      },
+      {
+        "users": 100,
+        "utc": "2026-12-31T23:47:19.929849+00:00",
+        "requests": 500,
+        "seconds": 0.529,
+        "operations": 400,
+        "requestsPerSec": 945.224,
+        "operationsPerSec": 756.179,
+        "issuedSelects": 590,
+        "committedDuringRead": true,
+        "changed": true,
+        "routes": {
+          "detail": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 51.381,
+            "goalMs": 100,
+            "goal": "달성",
+            "versions": {
+              "B": 100
+            }
+          },
+          "list20single": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 142.113,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "B": 52,
+              "A": 48
+            }
+          },
+          "list20": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 192.39,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "B": 47,
+              "A": 53
+            }
+          },
+          "search": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 122.477,
+            "goalMs": 500,
+            "goal": "달성",
+            "versions": {
+              "B": 53,
+              "A": 47
+            }
+          }
+        }
+      },
+      {
+        "users": 150,
+        "utc": "2026-12-31T23:47:20.790942+00:00",
+        "requests": 500,
+        "seconds": 0.459,
+        "operations": 400,
+        "requestsPerSec": 1089.342,
+        "operationsPerSec": 871.474,
+        "issuedSelects": 535,
+        "committedDuringRead": true,
+        "changed": true,
+        "routes": {
+          "detail": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 63.979,
+            "goalMs": 100,
+            "goal": "달성",
+            "versions": {
+              "A": 100
+            }
+          },
+          "list20single": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 169.549,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "B": 40,
+              "A": 60
+            }
+          },
+          "list20": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 286.199,
+            "goalMs": 300,
+            "goal": "달성",
+            "versions": {
+              "A": 76,
+              "B": 24
+            }
+          },
+          "search": {
+            "count": 100,
+            "ok": 100,
+            "errors": {},
+            "p95ms": 134.115,
+            "goalMs": 500,
+            "goal": "달성",
+            "versions": {
+              "A": 100
+            }
+          }
+        }
+      }
+    ]
+  }
+}

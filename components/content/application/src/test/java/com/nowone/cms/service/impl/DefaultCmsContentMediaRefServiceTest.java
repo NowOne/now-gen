@@ -23,6 +23,7 @@ import com.nowone.cms.service.CmsMediaValidator;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.AfterEach;
@@ -194,6 +195,23 @@ class DefaultCmsContentMediaRefServiceTest {
         assertEquals(1, service.listByMedia("media-1").size());
         assertEquals(3, service.listByField("cnt-1", "rev-1", "body").size());
         assertEquals(0, service.listByField("cnt-1", "rev-1", "other").size());
+    }
+
+    /** 두 글의 리비전 집합에 과거 연결과 해제된 연결이 있어도 요청한 쌍의 활성 참조만 반환한다. */
+    @Test
+    void 목록의_미디어는_글과_버전이_모두_일치해야_한다() {
+        seed();
+        service.connect("cnt-1", "rev-1", "body", "media-1", 1L);
+        service.connect("cnt-2", "rev-2", "body", "media-2", 1L);
+        service.connect("cnt-1", "rev-3", "body", "media-3", 1L);
+        service.unlink(service.connect("cnt-1", "rev-1", "body", "media-4", 2L).getOid());
+        assertEquals(
+                2,
+                service.listByRevisions(Map.of("cnt-1", "rev-1", "cnt-2", "rev-2"))
+                        .size());
+        assertTrue(service.listByRevisions(Map.of("cnt-1", "rev-2", "cnt-2", "rev-1"))
+                .isEmpty());
+        assertTrue(service.listByRevisions(Map.of()).isEmpty());
     }
 
     /** 필수 식별자는 모두 필수값으로 구분한다. */

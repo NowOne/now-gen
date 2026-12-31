@@ -27,6 +27,9 @@ class CmsSiteTest {
             assertTrue(get(root, 200).contains("공개 공지"));
             assertTrue(get(list, 200).contains("2025. 01. 01."));
             assertTrue(get(list, 200).contains("공지 요약"));
+            assertTrue(get(list + "?page=2&size=20", 200).contains("?size=20&amp;page=1"));
+            get(list + "?size=20000", 404);
+            assertTrue(get(detail + "?size=20&page=2", 200).contains("?size=20&amp;page=2#entry-e2eNotice"));
             assertTrue(get(detail, 200).contains("공개 본문"));
             assertTrue(get(root + "/news", 200).contains("없습니다"));
             get(root + "/news/e2e/notice", 404);

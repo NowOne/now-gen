@@ -5,6 +5,7 @@ import com.nowone.cm.a2ui.A2uiPageRepository;
 import com.nowone.cm.a2ui.A2uiPageService.Page;
 import com.nowone.cm.a2ui.A2uiPageService.Status;
 import com.nowone.cm.a2ui.impl.FileA2uiPageRepository;
+import com.nowone.cm.data.search.OpType;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cms.cmm.dto.CmsBoard;
 import com.nowone.cms.cmm.dto.CmsRoute;
@@ -101,13 +102,20 @@ final class SiteNavigation {
 
     Map<String, Target> boards() {
         Map<String, Target> result = new LinkedHashMap<>();
+        Map<String, CmsBoard.DTO> active = new LinkedHashMap<>();
+        List<String> boards = settings.section("pages").allowedBoards();
+        if (!boards.isEmpty()) {
+            for (CmsBoard.DTO board : cmsBoardService.list(SearchParam.builder()
+                    .addColumn("oid", boards, OpType.IN)
+                    .addColumn("itemStatus", "ENABLED")
+                    .build())) {
+                active.put(board.getOid(), board);
+            }
+        }
         for (String key : List.of("notices", "news", "faq")) {
             CmsRoute.Site site = settings.section(key);
             if (site == null) continue;
-            CmsBoard.DTO board = cmsBoardService.getFirst(SearchParam.builder()
-                    .addColumn("oid", site.board())
-                    .addColumn("itemStatus", "ENABLED")
-                    .build());
+            CmsBoard.DTO board = active.get(site.board());
             if (board != null && !CmsBoardPath.isStaff(board.getBoardType()))
                 result.putIfAbsent("board:" + site.board(), new Target(board.getBoardName(), "/" + key));
         }

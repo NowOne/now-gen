@@ -16,6 +16,7 @@ import com.nowone.cms.persistence.jpa.CmsRouteJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsBoardEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentBoardEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsContentPubEventEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentRevisionEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsRouteEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsContentJPARepository;
@@ -24,8 +25,10 @@ import com.nowone.cms.persistence.jpa.repository.CmsRouteJPARepository;
 import com.nowone.cms.service.CmsContentService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
+import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +48,8 @@ class CmsRouteResolveIntegrationTest {
                 .setProperty("hibernate.connection.username", "sa")
                 .setProperty("hibernate.connection.password", "")
                 .setProperty("hibernate.hbm2ddl.auto", "create-drop")
+                .setProperty("hibernate.generate_statistics", "true")
+                .addAnnotatedClass(CmsContentPubEventEntity.class)
                 .addAnnotatedClass(CmsContentEntity.class)
                 .addAnnotatedClass(CmsContentRevisionEntity.class)
                 .addAnnotatedClass(CmsRouteEntity.class)
@@ -71,6 +76,52 @@ class CmsRouteResolveIntegrationTest {
     @AfterEach
     void 정리한다() {
         entityManagerFactory.close();
+    }
+
+    /** 메타와 초안의 값이 서로 달라도 목록과 상세는 경로·공개본·발행일을 한 쿼리로 조립해야 한다. */
+    @Test
+    void 공개경로는_행별_재조회없이_발행본만_반환한다() {
+        route("primary", "ko", "Y", "ENABLED", 1L);
+        CmsRoute.Site site = new CmsRoute.Site("ko", null, List.of());
+        inTransaction(entityManager -> {
+            entityManager.find(CmsContentEntity.class, "content").setCntType("PAGE");
+            CmsContentPubEventEntity event = new CmsContentPubEventEntity();
+            event.setOid("published");
+            event.setCntOid("content");
+            event.setRevOid("live");
+            event.setPubStatus("PUBLISHED");
+            event.setSchedKey("published");
+            event.setPublishedTime(35L);
+            entityManager.persist(event);
+            return null;
+        });
+        inTransaction(entityManager -> {
+            DefaultCmsRouteService routes = service(entityManager, null);
+            org.hibernate.stat.Statistics stats =
+                    entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+            stats.clear();
+            List<CmsRoute.ResolveResult> rows = routes.site(site, null, 0, 20);
+            assertEquals(1, rows.size());
+            assertEquals(1, stats.getPrepareStatementCount());
+            assertEquals("게시 본문", rows.getFirst().getContent().getCntBody());
+            assertEquals("리비전 제목", rows.getFirst().getContent().getCntTitle());
+            assertEquals(35L, rows.getFirst().getContent().getPublishedTime());
+            assertNull(rows.getFirst().getContent().getDraftRevOid());
+            assertEquals("live", rows.getFirst().getContent().getLiveRevOid());
+            assertEquals(
+                    "게시 본문",
+                    routes.site(site, "/a", 0, 1).getFirst().getContent().getCntBody());
+            assertEquals(2, stats.getPrepareStatementCount());
+            return null;
+        });
+        inTransaction(entityManager -> {
+            entityManager.find(CmsContentPubEventEntity.class, "published").setPubStatus("UNPUBLISHED");
+            return null;
+        });
+        inTransaction(entityManager -> {
+            assertTrue(service(entityManager, null).site(site, null, 0, 20).isEmpty());
+            return null;
+        });
     }
 
     /** 직접 경로 역시 공개 리비전이 있는 사내 게시물을 반환하지 않는다. */

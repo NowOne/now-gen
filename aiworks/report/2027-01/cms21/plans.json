@@ -1,0 +1,328 @@
+{
+  "new-list": [
+    {
+      "node": "Sort",
+      "relation": null,
+      "index": null,
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "cms14_board_cover",
+      "rows": 1000
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt",
+      "index": "now_cms_cnt_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_board",
+      "index": "now_cms_board_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_board",
+      "index": "now_cms_board_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_rev",
+      "index": "now_cms_cnt_rev_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_route",
+      "index": "idx_now_cms_route_cnt_locale_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "uq_now_cms_cnt_pub_evt_cnt_oid_sched_key",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    },
+    {
+      "node": "Sort",
+      "relation": null,
+      "index": null,
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    }
+  ],
+  "new-search": [
+    {
+      "node": "Sort",
+      "relation": null,
+      "index": null,
+      "rows": 1
+    },
+    {
+      "node": "WindowAgg",
+      "relation": null,
+      "index": null,
+      "rows": 1
+    },
+    {
+      "node": "Append",
+      "relation": null,
+      "index": null,
+      "rows": 1156
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt",
+      "index": "idx_now_cms_cnt_type_status_update_time",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "cms14_board_cover",
+      "rows": 1155
+    },
+    {
+      "node": "Bitmap Heap Scan",
+      "relation": "now_cms_board",
+      "index": null,
+      "rows": 99
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt",
+      "index": "cms14_live_cover",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_board",
+      "index": "now_cms_board_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_rev",
+      "index": "now_cms_cnt_rev_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_route",
+      "index": "idx_now_cms_route_cnt_locale_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "uq_now_cms_cnt_pub_evt_cnt_oid_sched_key",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    }
+  ],
+  "old-list": [
+    {
+      "node": "Sort",
+      "relation": null,
+      "index": null,
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt",
+      "index": "now_cms_cnt_pkey",
+      "rows": 49500
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_board",
+      "index": "now_cms_board_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "cms14_board_cover",
+      "rows": 1155
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 99000
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_rev",
+      "index": "now_cms_cnt_rev_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_board",
+      "index": "now_cms_board_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_route",
+      "index": "idx_now_cms_route_cnt_locale_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "uq_now_cms_cnt_pub_evt_cnt_oid_sched_key",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    }
+  ],
+  "old-search": [
+    {
+      "node": "Sort",
+      "relation": null,
+      "index": null,
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt",
+      "index": "now_cms_cnt_pkey",
+      "rows": 49500
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "cms14_board_cover",
+      "rows": 3000
+    },
+    {
+      "node": "Bitmap Heap Scan",
+      "relation": "now_cms_board",
+      "index": null,
+      "rows": 99
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 99000
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_board",
+      "index": "idx_now_cms_cnt_board_cnt_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_board",
+      "index": "now_cms_board_pkey",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_route",
+      "index": "idx_now_cms_route_cnt_locale_primary",
+      "rows": 1
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_rev",
+      "index": "idx_now_cms_cnt_rev_cnt_insert_time",
+      "rows": 3
+    },
+    {
+      "node": "Index Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "uq_now_cms_cnt_pub_evt_cnt_oid_sched_key",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    },
+    {
+      "node": "Index Only Scan",
+      "relation": "now_cms_cnt_pub_evt",
+      "index": "cms14_event_lookup",
+      "rows": 1
+    }
+  ]
+}

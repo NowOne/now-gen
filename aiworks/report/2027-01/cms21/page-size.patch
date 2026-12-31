@@ -1,0 +1,35 @@
+--- a/components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java
++++ b/components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java
+@@ -85 +85,4 @@
+-            SitePage view = new SitePage(root, null);
++            String size = request.getParameter("size");
++            if (size != null && !"12".equals(size) && !"20".equals(size)) return SitePage.missing(root);
++            int pageSize = "20".equals(size) ? 20 : SitePage.SIZE;
++            SitePage view = new SitePage(root, null, pageSize);
+@@ -144,3 +147,3 @@
+-                    cmsRouteService.site(site, null, (page - 1) * SitePage.SIZE, SitePage.SIZE + 1);
+-            boolean next = rows.size() > SitePage.SIZE;
+-            return view.index(section, next ? rows.subList(0, SitePage.SIZE) : rows, page, next);
++                    cmsRouteService.site(site, null, (page - 1) * pageSize, pageSize + 1);
++            boolean next = rows.size() > pageSize;
++            return view.index(section, next ? rows.subList(0, pageSize) : rows, page, next);
+--- a/components/content/starter/src/main/java/com/nowone/cms/site/SitePage.java
++++ b/components/content/starter/src/main/java/com/nowone/cms/site/SitePage.java
+@@ -121,0 +122,2 @@
++    private final String listQuery;
++
+@@ -122,0 +125,5 @@
++        this(root, settings, SIZE);
++    }
++
++    SitePage(String root, CmsSiteController.Settings settings, int pageSize) {
++        listQuery = pageSize == SIZE ? "?" : "?size=" + pageSize + "&";
+@@ -325 +332 @@
+-                        root + "/" + section + "?page=" + number + "#entry-"
++                        root + "/" + section + listQuery + "page=" + number + "#entry-"
+@@ -344 +351 @@
+-        pagination(number, next, "?");
++        pagination(number, next, listQuery);
+@@ -384 +391 @@
+-                    .attr("href", number == 1 ? url : url + "?page=" + number);
++                    .attr("href", number == 1 && "?".equals(listQuery) ? url : url + listQuery + "page=" + number);

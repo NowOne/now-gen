@@ -17,9 +17,13 @@ import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.util.DateUtil;
+import com.nowone.cms.cmm.constant.CmsConst;
+import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsRoute;
 import com.nowone.cms.cmm.util.CmsBoardPath;
 import com.nowone.cms.persistence.CmsRouteRepository;
+import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsContentRevisionEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsRouteEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsRouteJPARepository;
 import jakarta.persistence.EntityManager;
@@ -328,16 +332,23 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
                 .isEmpty();
     }
 
-    private static final String SITE = """
-         from CmsRouteEntity r
-        join CmsContentEntity c on c.oid = r.cntOid
-        join CmsContentRevisionEntity v on v.oid = c.liveRevOid and v.cntOid = c.oid
-        where r.itemStatus='ENABLED' and r.cntLocale=:locale
+    // (cnt_oid, board_oid)는 고유하므로 한 게시판에서 출발하면 다른 게시판의 연결 수와 무관하게 한 행이다.
+    private static final String SITE_POST = """
+         from CmsContentBoardEntity m
+         join CmsContentEntity c on c.oid=m.cntOid and c.cntType='POST'
+            and m.boardOid=:board and m.itemStatus='ENABLED'
+         join m.cmsBoard b on b.itemStatus='ENABLED'
+        """;
+
+    private static final String SITE_PAGE = """
+         from CmsContentEntity c
+        """;
+
+    private static final String SITE_ROUTE = """
+         join CmsRouteEntity r on r.cntOid=c.oid
+         join CmsContentRevisionEntity v on v.oid=c.liveRevOid and v.cntOid=c.oid
+         where r.itemStatus='ENABLED' and r.cntLocale=:locale
         """ + LIVE_CONTENT + " and not exists (" + STAFF_LINK + "c.oid)" + """
-          and ((:pages=true and c.cntType='PAGE') or
-              (c.cntType='POST' and exists (select m.oid from CmsContentBoardEntity m
-                 where m.cntOid=c.oid and m.itemStatus='ENABLED' and m.boardOid in :boards
-                   and m.cmsBoard.itemStatus='ENABLED')))
           and not exists (select x.oid from CmsContentBoardEntity x where x.cntOid=c.oid
               and x.itemStatus='ENABLED' and (c.cntType='PAGE' or x.boardOid not in :allowed))
         """;
@@ -349,58 +360,123 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
 
     private <T> jakarta.persistence.TypedQuery<T> siteQuery(
             CmsRoute.Site site, boolean search, String query, Class<T> type) {
-        List<String> boards = search ? site.allowedBoards() : site.board() == null ? List.of() : List.of(site.board());
-        return entityManager
+        jakarta.persistence.TypedQuery<T> result = entityManager
                 .createQuery(query, type)
                 .setParameter("locale", site.locale())
-                .setParameter("pages", search || site.board() == null)
-                .setParameter("boards", boards)
                 .setParameter("staffTypes", CmsBoardPath.STAFF_TYPES)
                 .setParameter("allowed", site.allowedBoards());
+        if (search) {
+            result.setParameter("boards", site.allowedBoards());
+        } else if (site.board() != null) {
+            result.setParameter("board", site.board());
+        }
+        return result;
     }
 
     @Override
     public List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size) {
+        return siteResults(site, path, offset, size).stream()
+                .map(CmsRoute.ResolveResult::getRoute)
+                .toList();
+    }
+
+    @Override
+    public List<CmsRoute.ResolveResult> siteResults(CmsRoute.Site site, String path, int offset, int size) {
         String filter = path == null ? " and r.primaryYn='Y' " : """
           and r.cntPath=:path and exists (
               select p.oid from CmsRouteEntity p where p.cntOid=r.cntOid and p.cntLocale=r.cntLocale
                 and p.primaryYn='Y' and p.itemStatus='ENABLED')
         """;
-        jakarta.persistence.TypedQuery<CmsRouteEntity> query =
-                siteQuery(site, false, "select r " + SITE + filter + ORDER, CmsRouteEntity.class);
+        // 공개 판정과 같은 스냅샷에서 본문을 읽는다. 중단 이력은 LIVE_CONTENT가 제외한다.
+        String select = """
+                select r,c,v,(select p.publishedTime from CmsContentPubEventEntity p
+                    where p.cntOid=c.oid and p.revOid=v.oid and p.pubStatus='PUBLISHED'
+                    order by coalesce(p.publishedTime,p.insertTime,0) desc,p.insertTime desc,p.oid desc limit 1)
+                """;
+        String scope =
+                site.board() == null ? SITE_PAGE + SITE_ROUTE + " and c.cntType='PAGE' " : SITE_POST + SITE_ROUTE;
+        jakarta.persistence.TypedQuery<SiteRow> query =
+                siteQuery(site, false, select + scope + filter + (path == null ? ORDER : ""), SiteRow.class);
         if (path != null) query.setParameter("path", path);
         return query.setFirstResult(offset).setMaxResults(size).getResultList().stream()
-                .map(this::convertToDTO)
+                .map(this::published)
                 .toList();
     }
 
-    @Override
-    public CmsRoute.Results search(CmsRoute.Site site, String keyword, int offset, int size) {
-        // 게시판을 여러 개 연결해도 대표 주소당 한 건이다. LIKE 와일드카드도 글자 그대로 찾는다.
-        String where = SITE + """
-          and r.primaryYn='Y'
+    private record SiteRow(
+            CmsRouteEntity route, CmsContentEntity content, CmsContentRevisionEntity revision, Long publishedTime) {}
+
+    private CmsRoute.ResolveResult published(SiteRow row) {
+        CmsContentRevisionEntity revision = row.revision();
+        CmsContent.DTO content = CmsContentJPAdapterRepository.contentDto(row.content()).toBuilder()
+                .publishedTime(row.publishedTime())
+                .draftRevOid(null)
+                .cntStatus(CmsConst.ContentStatus.PUBLISHED)
+                .cntTitle(revision.getCntTitle())
+                .cntSummary(revision.getCntSummary())
+                .bodyFormat(revision.getBodyFormat())
+                .cntBody(revision.getCntBody())
+                .metaJson(revision.getMetaJson())
+                .seoTitle(revision.getSeoTitle())
+                .seoDescription(revision.getSeoDescription())
+                .canonicalUrl(revision.getCanonicalUrl())
+                .robots(revision.getRobots())
+                .ogImageMediaOid(revision.getOgImageMediaOid())
+                .changeNote(revision.getChangeNote())
+                .build();
+        return new CmsRoute.ResolveResult(convertToDTO(row.route()), content);
+    }
+
+    // 페이지와 게시글의 후보를 분리해 전체 경로를 순회하지 않고 유형·게시판 인덱스를 이용한다.
+    // 여러 허용 게시판에 연결된 글은 한 번만 세며, 페이지와 게시글은 유형이 달라 중복되지 않는다.
+    private static final String SEARCH = """
+         from (
+            select p.oid as id, p.cntType as kind from CmsContentEntity p
+              where p.cntType='PAGE'
+            union all
+            select distinct m.cntOid as id, 'POST' as kind from CmsContentBoardEntity m
+              where m.itemStatus='ENABLED' and m.boardOid in :boards and m.cmsBoard.itemStatus='ENABLED'
+         ) candidate
+         join CmsContentEntity c on c.oid=candidate.id and c.cntType=candidate.kind
+         join CmsRouteEntity r on r.cntOid=c.oid
+         join CmsContentRevisionEntity v on v.oid=c.liveRevOid and v.cntOid=c.oid
+         where r.itemStatus='ENABLED' and r.cntLocale=:locale and r.primaryYn='Y'
+        """ + LIVE_CONTENT + " and not exists (" + STAFF_LINK + "c.oid)" + """
+          and not exists (select x.oid from CmsContentBoardEntity x where x.cntOid=c.oid
+              and x.itemStatus='ENABLED' and (c.cntType='PAGE' or x.boardOid not in :allowed))
           and (locate(lower(:term),lower(v.cntTitle))>0 or locate(lower(:term),lower(v.cntSummary))>0)
         """;
-        long total = siteQuery(site, true, "select count(r) " + where, Long.class)
-                .setParameter("term", keyword)
-                .getSingleResult();
-        if (offset >= total) return new CmsRoute.Results(total, List.of());
+
+    @Override
+    public CmsRoute.Results search(CmsRoute.Site site, String keyword, int offset, int size) {
         List<Match> rows = siteQuery(
-                        site, true, "select r.cntPath,c.oid,v.cntTitle,v.cntSummary " + where + ORDER, Match.class)
+                        site,
+                        true,
+                        "select r.cntPath,c.oid,v.cntTitle,v.cntSummary,count(*) over () " + SEARCH + ORDER,
+                        Match.class)
                 .setParameter("term", keyword)
                 .setFirstResult(offset)
                 .setMaxResults(size)
                 .getResultList();
+        if (rows.isEmpty()) {
+            // 범위를 벗어난 뒤쪽 페이지에는 전체 건수를 읽을 행이 없다.
+            long total = offset == 0
+                    ? 0L
+                    : siteQuery(site, true, "select count(r) " + SEARCH, Long.class)
+                            .setParameter("term", keyword)
+                            .getSingleResult();
+            return new CmsRoute.Results(total, List.of());
+        }
         Map<String, String> boards =
                 preferredBoards(site, rows.stream().map(Match::oid).toList());
         return new CmsRoute.Results(
-                total,
+                rows.getFirst().total(),
                 rows.stream()
                         .map(row -> new CmsRoute.Hit(row.path(), boards.get(row.oid()), row.title(), row.summary()))
                         .toList());
     }
 
-    private record Match(String path, String oid, String title, String summary) {}
+    private record Match(String path, String oid, String title, String summary, long total) {}
 
     /** 화면에 나오는 글만 한 번에 조회하고 사이트 설정 순서로 대표 게시판을 고른다. */
     @Override

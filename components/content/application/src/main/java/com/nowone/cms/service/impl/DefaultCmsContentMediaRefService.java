@@ -14,6 +14,7 @@ import static com.nowone.cms.service.util.CmsMappingGuard.required;
 
 import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.cm.data.search.OpType;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.data.search.SortOrderType;
 import com.nowone.cm.event.EventPublisher;
@@ -33,6 +34,7 @@ import com.nowone.cms.service.CmsMediaValidator;
 import com.nowone.cms.service.util.CmsContentGuard;
 import com.nowone.cms.service.util.CmsContentMediaRefGuard;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -184,6 +186,18 @@ public class DefaultCmsContentMediaRefService
         required(cntOid, "cntOid");
         required(revOid, "revOid");
         return listOrdered(SearchParam.builder().addColumn("cntOid", cntOid).addColumn("revOid", revOid));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CmsContentMediaRef.DTO> listByRevisions(Map<String, String> revisions) {
+        if (revisions.isEmpty()) return List.of();
+        return listOrdered(SearchParam.builder()
+                        .addColumn("cntOid", List.copyOf(revisions.keySet()), OpType.IN)
+                        .addColumn("revOid", List.copyOf(revisions.values()), OpType.IN))
+                .stream()
+                .filter(ref -> ref.getRevOid().equals(revisions.get(ref.getCntOid())))
+                .toList();
     }
 
     /** 미디어 범위 조회는 정렬 값·등록 시각·OID 순으로 결정적이다. */

@@ -49,9 +49,9 @@ def serve():
             subprocess.run([BIN/"pg_ctl.exe","stop","-m","fast","-D",DATA],check=True)
 
 
-def app(jar):
-    if hashlib.file_digest(jar.open("rb"),"sha256").hexdigest()!=JAR_HASH:
-        raise ValueError("#11 후보 불일치")
+def app(jar, expected_hash=JAR_HASH):
+    if hashlib.file_digest(jar.open("rb"),"sha256").hexdigest()!=expected_hash:
+        raise ValueError("시험 후보 체크섬 불일치")
     url="jdbc:postgresql://127.0.0.1:15414/postgres"
     opts=["-Xmx1536m","-jar",jar.resolve(),"--server.address=127.0.0.1","--server.port=18114",
           "--spring.profiles.active=test","--spring.profiles.group.test=test-db,http-upload",
@@ -87,11 +87,12 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=["serve","seed","app","tune","shutdown"])
     parser.add_argument("--jar",type=Path)
+    parser.add_argument("--sha256", default=JAR_HASH, help="비교할 로컬 빌드의 SHA-256. 기본은 #11 고정 후보")
     cmd=parser.parse_args()
     if cmd.action=="serve":
         serve()
     elif cmd.action=="app":
-        app(cmd.jar)
+        app(cmd.jar, cmd.sha256)
     elif cmd.action=="tune":
         sql("-f",HERE/"tune.sql")
     elif cmd.action=="seed":
