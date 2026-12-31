@@ -8,6 +8,7 @@ import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cms.cmm.dto.CmsRoute;
+import com.nowone.cms.persistence.CmsContentPubEventRepository;
 import com.nowone.cms.persistence.CmsContentTaxonRepository;
 import com.nowone.cms.persistence.jpa.CmsContentJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentRevisionJPAdapterRepository;
@@ -77,6 +78,8 @@ class CmsRouteResolveIntegrationTest {
         assertEquals("exact", result.getRoute().getOid());
         assertEquals("content", result.getContent().getOid());
         assertEquals("게시 본문", result.getContent().getCntBody());
+        assertNull(result.getContent().getDraftRevOid());
+        assertEquals("PUBLISHED", result.getContent().getCntStatus());
         assertEquals("live", result.getContent().getLiveRevOid());
     }
 
@@ -154,17 +157,15 @@ class CmsRouteResolveIntegrationTest {
         assertNull(resolve(null, "/a"));
     }
 
+    /** 경로가 남아 있어도 공개 버전이 없으면 제목조차 노출하지 않는다. */
     @Test
-    void 서비스중_리비전이_없으면_메타만_담긴_해석을_유지한다() {
+    void 서비스중_리비전이_없으면_주소도_해석하지_않는다() {
         route("route", "ko", "N", "ENABLED", 1L);
         inTransaction(entityManager -> {
             entityManager.find(CmsContentEntity.class, "content").setLiveRevOid(null);
             return null;
         });
-        CmsRoute.ResolveResult result = resolve(null, "/a");
-        assertNotNull(result);
-        assertEquals("메타 제목", result.getContent().getCntTitle());
-        assertNull(result.getContent().getCntBody());
+        assertNull(resolve(null, "/a"));
     }
 
     @Test
@@ -235,7 +236,8 @@ class CmsRouteResolveIntegrationTest {
                         null,
                         null,
                         eventPublisher,
-                        mock(CmsContentTaxonRepository.class));
+                        mock(CmsContentTaxonRepository.class),
+                        mock(CmsContentPubEventRepository.class));
         return new DefaultCmsRouteService(
                 idGenerator,
                 cmsRouteJPAdapterRepository,

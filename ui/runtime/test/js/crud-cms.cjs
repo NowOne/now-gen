@@ -65,22 +65,15 @@ module.exports = async ({ page, open, add, edit, remove, action, check, fileOid,
   assert.equal(await oidOf(target), cntOid)
 
   // 검토는 추가 전용 이력이다. 변경 명령은 검토 화면이 아니라 원본 콘텐츠에서 실행한다.
-  await action(target, '심사 요청')
-  await dialog.locator('[type=submit]').click()
-  await dialog.locator('pre').waitFor()
-  await page.keyboard.press('Escape')
-  await action(target, '반려')
+  const operations = require('../../src/data/operations.json')
+  await action(target, '발행 관리')
+  await dialog.getByRole('button', { name: '검토 요청', exact: true }).click()
+  await dialog.getByText('검토를 요청했습니다.', { exact: true }).waitFor()
+  assert.equal(await dialog.getByRole('button', { name: /^(지금 게시|승인|반려)$/ }).count(), 0)
   const feedback = '반려-' + id
-  await dialog.locator('[name=request]').fill(feedback)
-  await dialog.locator('[type=submit]').click()
-  assert.match(await dialog.getByRole('alert').innerText(), /접근이 거부/)
-  const discard = page.waitForEvent('dialog').then(async (prompt) => {
-    assert.equal(prompt.type(), 'confirm')
-    assert.match(prompt.message(), /수정한 내용을 버릴까요|Discard changes/)
-    await prompt.accept()
-  })
+  await assert.rejects(graphql(page.request, process.env.A2UI_ORIGIN, operations.rejectReviewCmsContent,
+    { request: { cntOid, feedback } }, headers), /GRAPHQL/)
   await page.keyboard.press('Escape')
-  await discard
   await dialog.waitFor({ state: 'hidden' })
   const review = await open('cms-content-review')
   const submitted = byText(review, '리뷰 요청')
@@ -101,15 +94,15 @@ module.exports = async ({ page, open, add, edit, remove, action, check, fileOid,
   )
 
   const expireTime = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
-  const schedKey = cntOid + ':' + Date.parse(expireTime)
-  await attempt('cms-content-pub-event', () =>
-    grid('cms-content-pub-event', {
-      values: { cntOid, revOid, pubStatus: 'SCHEDULED', scheduledTime: expireTime, schedKey },
-      created: schedKey,
-      changes: { pubStatus: 'CANCELED' },
-      updated: 'CANCELED',
-    }),
-  )
+  await attempt('cms-content-pub-event', async () => {
+    const history = await open('cms-content-pub-event')
+    assert.equal(await history.getByRole('button', { name: /^(등록|수정|삭제|작업|예약)$/ }).count(), 0)
+    const scheduledTime = Date.parse(expireTime)
+    const input = { cntOid, revOid, pubStatus: 'SCHEDULED', scheduledTime, schedKey: cntOid + ':' + scheduledTime }
+    await assert.rejects(graphql(page.request, process.env.A2UI_ORIGIN, operations.addCmsContentPubEvent,
+      { input }, headers), /GRAPHQL/)
+    check('cms-content-pub-event', '발행 이력 화면의 직접 편집 미노출 및 서버 직접 등록 거부')
+  })
   await attempt('cms-preview-token', () =>
     grid('cms-preview-token', {
       values: {

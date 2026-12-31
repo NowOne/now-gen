@@ -31,8 +31,8 @@ public class DefaultCmsContentPubEventGqlService extends AbstractGqlService<CmsC
 
     /** 예약을 업무 서비스에 위임한다. */
     @Override
-    public CmsContentPubEvent.DTO schedule(String cntOid, Long scheduledTime) {
-        return cmsContentPubEventService.schedule(cntOid, scheduledTime);
+    public CmsContentPubEvent.DTO schedule(String cntOid, Long scheduledTime, String draftRevOid) {
+        return cmsContentPubEventService.schedule(cntOid, scheduledTime, draftRevOid);
     }
 
     /** 즉시 발행을 위임하며 도메인 오류를 보존한다. */

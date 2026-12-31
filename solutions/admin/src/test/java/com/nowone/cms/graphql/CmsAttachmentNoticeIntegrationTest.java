@@ -15,6 +15,7 @@ import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.persistence.CmsContentPubEventRepository;
 import com.nowone.cms.persistence.CmsContentReviewRepository;
 import com.nowone.cms.persistence.CmsContentTaxonRepository;
 import com.nowone.cms.persistence.jpa.CmsContentJPAdapterRepository;
@@ -186,6 +187,7 @@ class CmsAttachmentNoticeIntegrationTest {
                 mock(CmsContentReviewService.class),
                 events,
                 mock(CmsContentTaxonRepository.class),
+                mock(CmsContentPubEventRepository.class),
                 Optional.of(files),
                 Optional.of(notices));
     }

@@ -167,73 +167,45 @@
 - **본문 채움 범위**: `now_cms_cnt_rev` 대응 9개 필드는 영속성 계층이 채우지 않는다. `service-default` 의 단일 채움 지점(`applyRevision`)이 리비전에서 가져와 채운다.
   - **단건 조회**(`get` / `getContent`)는 **작업중 리비전**으로 채운다.
   - **목록 조회**(`list` / `listWithPage` / `count` / `countAll`)는 **채우지 않는다**. N+1 조회와 본문 TEXT 로딩을 피하기 위한 정책이다.
-  - **공개 렌더링**은 InterService `getLiveContent(compOid, oid)` 가 **서비스중 리비전**으로 채운다. 관리자(draft)와 공개(live) 두 포인터를 단일 DTO 에 섞지 않는다.
+  - **공개 렌더링**은 `getLiveContent(oid)`로 공개본의 제목·요약·본문을 읽는다. 공개 상태는 `PUBLISHED`로 표시하며 작업본 식별자는 반환하지 않는다. 발행 전과 게시 중단·삭제·보관 후에는 콘텐츠를 반환하지 않는다. 구버전 포인터가 남았어도 해당 버전의 마지막 공개 이력이 중단이면 차단한다.
   - 이 9개 필드는 `now_cms_cnt` 에 대응 컬럼이 없으므로 **검색 컬럼으로 쓸 수 없다.** UI 그리드에서 필터를 지정하지 않는다.
 
 ### 5.3 발행 상태 `pub_status`
 
-| 상태 | 의미 | 허용 전이 |
-| --- | --- | --- |
-| `SCHEDULED` | 즉시 또는 예약 발행 대기 | `RUNNING`, `CANCELED` |
-| `RUNNING` | 워커가 발행 작업을 점유 | `PUBLISHED`, `FAILED` |
-| `PUBLISHED` | 발행 성공 | `UNPUBLISHED` |
-| `UNPUBLISHED` | 서비스중 리비전의 공개가 해제됨 | 최종 상태 |
-| `CANCELED` | 예약 또는 대기 발행 취소 | 최종 상태 |
-| `FAILED` | 발행 실패 | 수동 재큐잉으로 `SCHEDULED` 복귀 |
+[CMS V1.1.0 #2](https://github.com/NowOne/now-gen/issues/2)의 예약과 게시 중단에는 기존 발행 이벤트와 검토 이력을 사용한다. 전이는 `CmsConst.PubStatus.ALLOWED_TRANSITIONS`에서 검사한다.
 
-- `FAILED`는 `error_code`, `error_message`, `failed_time`, `retry_count`를 보관한다.
-- 워커는 `SCHEDULED → RUNNING` 전이를 원자적으로 선점해야 중복 발행을 막는다.
-- `(cnt_oid, sched_key)`는 유일해야 한다.
+| 대상 | 예약 | 선점 | 실패 | 성공 |
+| --- | --- | --- | --- | --- |
+| 게시판 글 | `SCHEDULED` | `RUNNING` | `FAILED` | `PUBLISHED` |
+| 공식 콘텐츠 | `WAITING` → 타인 승인 후 `APPROVED` | `APPROVED_RUNNING` | `APPROVED_FAILED` | `PUBLISHED` |
+
+관리 화면에는 두 종류의 처리 중·실패를 각각 같은 문구로 표시한다. 승인 근거가 없는 과거 공식 콘텐츠 예약은 대기 상태로 돌린다.
 
 #### 5.3.1 스케줄 키 `sched_key`
 
-- 기본 형식은 `cntOid:scheduledTime`이다. 예약 시각이 없는 즉시 발행은 `cntOid:immediate`를 사용한다.
-- `scheduled_time`이 null인 이벤트는 즉시 발행 대상으로 간주한다.
-- `(cnt_oid, sched_key)` UNIQUE 제약이 최종 방어선이며, 서비스 계층의 사전 검사와 DB 제약 위반을 같은 오류 코드(`ALREADY_REGISTERED_VALUE`)로 수렴시킨다.
-- 현재 Schema에서 이벤트와 대상 콘텐츠의 참조 관계가 일치하는지 검증한다. 이는 업무 정합성 검사이며 Schema 격리를 대체하지 않는다. (#112 로 `comp_oid` 검증은 제거)
+콘텐츠 행을 잠그고 활성 예약을 하나로 제한한다. 예약 키는 `cntOid:scheduledTime`이며 `(cnt_oid, sched_key)`는 고유하다. 취소한 시각으로 다시 예약할 때는 `reschedule:`에 새 식별자를 붙인다. 즉시 발행 이력은 `immediate:`와 이벤트 식별자로 구별한다.
 
 #### 5.3.2 발행 시도(선점) 규칙
 
-워커가 발행 대상 이벤트를 처리할 때 다음 순서를 따른다.
-
-1. `pub_status='SCHEDULED'`이면서 `scheduled_time <= now`인 이벤트(또는 `scheduled_time`이 null인 즉시 발행 이벤트)를 후보로 조회한다.
-2. 각 후보를 **row lock(`SELECT ... FOR UPDATE`)** 으로 조회하여 `SCHEDULED → RUNNING`을 **원자적으로 선점**한다.
-3. 선점에 실패(이미 `RUNNING`이거나 최종 상태)이면 그 이벤트를 건너뛴다. 이미 `PUBLISHED`된 이벤트를 다시 발행하지 않는다.
-4. 발행에 성공하면 `PUBLISHED`로 전이하고 `published_time`, `published_user`를 기록한다.
-5. 발행에 실패하면 `FAILED`로 전이하고 `error_code`, `error_message`, `failed_time`을 기록한다.
-
-- row lock은 DB 잠금이므로 인스턴스 구분 없이 중복 실행을 억제한다. 여러 인스턴드가 동시에 같은 후보를 조회해도 선점에 성공하는 쪽만 발행한다.
-- 워커는 한 건의 실패가 전체 배치를 중단하지 않도록 **건 단위로** 처리한다.
-- **워커가 `RUNNING` 상태에서 프로세스 크래시로 중단되면 이벤트가 `RUNNING`에 남는다.** stale `RUNNING` 자동 회수는 이번 이슈 범위에서 정책화하지 않았고, `retry_count`와 수동 재큐잉(`FAILED → SCHEDULED`)으로 복구한다. 향후 자동 회수 정책을 별도 이슈에서 결정한다.
+1. `processDue(limit)`는 도래한 예약을 조회한다. `claimDue`가 이벤트를 잠그고 시각과 승인 상태를 다시 확인해 한 작업자만 선점한다.
+2. 선점과 발행은 독립 트랜잭션이다. 발행 실패 시 별도 트랜잭션에서 사유와 시각을 기록한다. 한 건의 실패로 다음 건을 중단하지 않는다.
+3. 워커는 선점 후 15분 이상 갱신되지 않은 건을 조회한다. 콘텐츠와 이벤트 잠금을 얻은 뒤 상태와 시각을 다시 확인한다. 미완료 건만 `CLAIM_TIMEOUT` 실패로 표시한다. 자동 재발행은 하지 않는다.
 
 #### 5.3.3 발행 성공 시 원자적 갱신
 
-- 발행 성공 시 `now_cms_cnt`의 `live_rev_oid`를 이벤트 대상 리비전(`rev_oid`)으로, `cnt_status`를 `PUBLISHED`로 갱신한다.
-- **두 갱신과 발행 이벤트의 `PUBLISHED` 전이는 같은 트랜잭션 경계에 있어야 한다.** 하나라도 실패하면 모두 롤백된다.
-- 워커 경로에서는 `CmsContentRepository.publishLiveRevision(oid, liveRevOid)`를 사용한다. 일반 `edit` 경로의 `live_rev_oid` 불일치 가드를 적용하지 않는 이유는, 발행 담당자가 이전 `live_rev_oid` 값을 모른다는 점이다.
-- 서비스 계층의 발행 전환 계약은 `CmsContentService.publishRevision(compOid, oid, liveRevOid)`다. 콘텐츠 행을 잠그고 소유권을 확인한 뒤, 대상 리비전이 해당 콘텐츠 소속이고 같은 회사인지 검증하고, `publishLiveRevision`로 두 값을 함께 갱신한다. 호출자의 트랜잭션에 참여한다.
-- **게시 전이 조건은 `REVIEW`에서만 성립한다** (`CmsConst.ContentStatus.isAllowedTransition(from, PUBLISHED)`). `PUBLISHED`에서 `PUBLISHED`로의 재게시는 허용 전이가 아니다.
+예약한 버전의 소속을 확인하고 `live_rev_oid` 갱신과 이벤트 완료를 함께 커밋한다. 작업본과 공개 버전이 같으면 콘텐츠도 `PUBLISHED`가 된다. 이후 편집한 초안이 있으면 작업 포인터와 초안 상태를 유지한다.
 
 #### 5.3.4 수동 발행·취소·공개 해제·재큐잉
 
-| operation | 허용 시작 상태 | 결과 상태 | 비고 |
-| --- | --- | --- | --- |
-| `schedule` | (신규) | `SCHEDULED` | `scheduled_time`이 null이면 즉시 발행 예약 |
-| `publishNow` | `SCHEDULED`, `FAILED` | `PUBLISHED` | 즉시 실행. `scheduled_time` 무시 |
-| `cancel` | `SCHEDULED` | `CANCELED` | 최종 상태 |
-| `unpublish` | `PUBLISHED` | `UNPUBLISHED` | 최종 상태 |
-| `requeue` | `FAILED` | `SCHEDULED` | `retry_count` 증가, 실패 정보 초기화 |
-| 워커 선점 | `SCHEDULED` | `RUNNING` | 워커 전용 |
-
-- `PUBLISHED` 상태에서 `publishNow`를 호출하면 `INVALID_STATUS`로 거부한다. 재발행은 "새 리비전 발행"이므로 `SCHEDULED`/`FAILED` 이벤트에 대해 수행한다.
-- `cancel`은 `RUNNING` 상태에 적용할 수 없다. 워커가 이미 선점한 이벤트는 취소할 수 없다.
-- `requeue`는 `FAILED`에서만 가능하다. `retry_count`는 **수동 재큐잉 누적 횟수**이므로 워커의 자동 재시도에서 증가하지 않는다.
-- `unpublish`는 `live_rev_oid`를 해제하지 않는다. 공개 해제 상태 표시와 이력 기록만 담당한다. 실제 서비스중 리비전 제거 정책은 §15 미결정 질문 2번의 범위로 남는다.
+- `schedule`은 확인한 작업 버전과 미래 시각을 받는다. 공식 콘텐츠는 대기 중에 검토 요청과 타인 승인이 필요하다. 승인 후 편집해도 발행 대상은 바뀌지 않는다.
+- `cancel`과 반려는 예약을 `CANCELED`로 닫는다. 진행 중인 검토는 초안으로 돌아간다. 선점한 예약은 취소할 수 없다.
+- `publishNow`도 예약 시각과 승인을 검사한다. `requeue`와 실패 건 수동 실행은 재시도 횟수를 늘리고 오류 정보를 초기화한다. 이전 승인 증거가 있을 때만 승인을 유지한다.
+- `unpublish`는 현재 공개 버전의 마지막 발행 이벤트만 `UNPUBLISHED`로 전환한다. `stopPublication`은 확인한 공개 버전과 일치해야 한다. 두 경로 모두 공개 포인터를 비우고 수정본과 이력을 보존한다.
 
 #### 5.3.5 워커 구조
 
 - 워커는 `now-cms-application`의 `CmsContentPubEventWorker`에 위치한다.
-- 워커는 **스케줄 트리거만** 담당하고 발행 도메인 로직은 `CmsContentPubEventService.processDue(compOid, limit)`로 표현한 업무 계약에 위임한다. 호출 전에 공통 인프라가 해당 테넌트의 Schema를 선택해야 하며 `compOid` 인자만으로 격리되지 않는다. 서비스 호출 검증도 이 컨텍스트 전제를 충족해야 한다.
+- 워커는 **스케줄 트리거만** 담당하고 발행 도메인 로직은 `CmsContentPubEventService.processDue(limit)`로 표현한 업무 계약에 위임한다. 호출 전에 공통 인프라가 해당 테넌트의 Schema를 선택해야 하며 `compOid` 인자만으로 격리되지 않는다. 서비스 호출 검증도 이 컨텍스트 전제를 충족해야 한다.
 - 워커는 `now.cms.pub-event.worker.enabled=true`일 때만 활성화된다. CMS가 다른 서비스에 임베드될 때 워커가 중복 실행되지 않도록 **기본 비활성**이다.
 - 설정 항목:
   - `now.cms.pub-event.worker.enabled` — 활성화 여부 (기본 false)
@@ -242,20 +214,10 @@
   - `now.cms.pub-event.worker.limit` — 한 번에 처리할 최대 건수 (기본 100)
 - 대상 회사 목록은 처리 대상 지정이며 Schema 선택 자체가 아니다. 여러 테넌트를 처리할 때는 인프라의 회사→테넌트 매핑을 통해 각 Schema를 선택하고 테넌트별 작업·트랜잭션 경계를 분리한 뒤 컨텍스트를 정리한다. 컨텍스트 누락 시 기본 Schema로 처리하거나 일반 업무 Repository에서 전체 Schema를 순회하지 않는다. 이 조립의 실제 동작은 별도 멀티테넌트 검증 대상이다.
 
-#### 5.3.6 구현 기준 (#101, 2026-11-08 확정)
+#### 5.3.6 실행 환경
 
-- **구현 위치**: 규칙은 `CmsPubEventGuard`(순수 검증) 와 `DefaultCmsContentPubEventService`(업무·트랜잭션)에 있고, 워커는 `CmsContentPubEventWorker`(트리거 전용)에 있다. 상태 전이 맵은 `CmsConst.PubStatus.ALLOWED_TRANSITIONS` 가 단일 SSOT 이며 §5.3 표와 1:1 이다.
-- **수동 operation**: `CmsContentPubEventService` 의 `schedule` / `publishNow` / `cancel` / `unpublish` / `requeue` 가 §5.3.4 표의 동작을 구현한다. GraphQL mutation 5종으로 동일하게 노출된다(`cms.contentpubevent.graphqls`).
-- **스케줄 키**: `CmsPubEventKey.build(cntOid, scheduledTime)` 를 사용하고, `(cnt_oid, sched_key)` 중복은 서비스 사전 검사와 DB UNIQUE(`uq_now_cms_cnt_pub_evt_cnt_oid_sched_key`) 을 같은 오류 코드 `DUPLICATE_SCHEDULE` 로 수렴시킨다.
-- **워커 트랜잭션 경계**: §5.3.2 의 선점과 §5.3.3 의 발행은 각각 **독립 트랜잭션**으로 수행된다.
-  - `claimDue` — 이벤트 행을 `PESSIMISTIC_WRITE` 로 잠그고 `SCHEDULED → RUNNING` 으로 선점한다. 이미 `RUNNING` 이거나 최종 상태면 상태를 바꾸지 않고 건너뛴다. 선점은 커밋되므로 다른 인스턴스가 같은 후보를 조회해도 선점에 성공한 쪽만 발행한다.
-  - `publishClaimed` — `RUNNING → PUBLISHED` 전이와 `now_cms_cnt` 의 `live_rev_oid` · `cnt_status` 갱신은 **같은 트랜잭션**이다(§5.3.3). 하나라도 실패하면 모두 롤백된다.
-  - `failDue` — `RUNNING → FAILED` 전이와 `error_code` · `error_message` · `failed_time` 기록은 독립 트랜잭션이며, 한 건의 실패가 같은 배치의 다른 건을 중단시키지 않는다.
-  - `processDue` 는 트랜잭션 없이(**`NOT_SUPPORTED`**) 위 세 건별 트랜잭션을 호출하는 오케스트레이션에 그친다.
-- **`retry_count`**: 워커 실패 기록(`failDue`)에서는 증가하지 않는다. 수동 `requeue` 와 `publishNow` 의 `FAILED` 재시도 경로에서만 증가한다(§5.3.4).
-- **`published_user`**: 수동 발행은 요청 사용자 컨텍스트의 값을 기록한다. 워커 경로는 로그인 컨텍스트가 없으므로 **값이 비어간다**(null). 시스템 발행자 표기는 도입하지 않았다.
-- **워커 활성화 방식**: `now-cms-application` 는 Boot autoconfigure 의존성이 없어 `@ConditionalOnProperty` 대신 **프로퍼티 런타임 게이트**(`now.cms.pub-event.worker.enabled` 가 false 면 즉시 종료)로 활성화한다. 관측 동작은 §5.3.5 와 동일하며 기본 비활성이 유지된다.
-- **stale `RUNNING`**: §5.3.2 와 동일하게 자동 회수하지 않는다. `failDue` 는 선점 이후 발행 단계에서 실패한 경우에만 기록되므로, 프로세스 중단으로 `RUNNING` 에 남은 이벤트는 수동 개입 대상이다.
+관리자 서버의 `CmsSchedulingConfig`는 워커가 활성화된 경우에만 스케줄링을 켠다. 워커의 기존 트리거 하나만 사용한다.
+
 - **회사 단위 조립**: 워커는 회사마다 `CmRequestContext`(schemaId = 회사 OID)를 `ScopedValue` 로 바인딩해 호출하고, 처리 중 오류가 난 회사는 **그 회사만 건너뛰며** 로그를 남긴다. 전체 Schema 순회는 하지 않는다. 실제 회사→스키마 매핑과 운영 DB 잠금 동작은 **검증되지 않았으며 #108 운영 검증 대상**이다.
 - **검증 기준(2026-11-08 결정)**: 멀티테넌트 동작은 검증 범위에서 제외하고 **단일 인스턴스·단일 스키마인 것처럼** 검증한다. 스키마 전환·회사별 라우팅·운영 DB 잠금 동작은 미검증으로 기록하며 추정 통과로 다루지 않는다. 멀티테넌트 Hibernate 설정 결함과 해결책은 [당시 조사 기록](https://github.com/NowOne/now-gen/blob/5eaf2ab3892bfe329dbf380b0772f95f442c6ec1/aiworks/tech/multi_tenant_hibernate_config_issue.md)에 남아 있고, 실제 수정은 별도 이슈로 분리한다.
 - **기본 모델(2026-11-09 결정, 2026-11-12 #112 개정)**: 도메인 코드의 기본값은 **단일 스키마**다. 테넌트 격리는 공통 인프라가 처리하며 `now-cms` 는 이를 의식하지 않는다. **테넌트 변경은 항상 스키마 변경**으로 처리하고, CMS 테이블에는 `comp_oid` 컬럼을 두지 않는다.
@@ -368,7 +330,8 @@
 | `review_type` | 필요한 이전 상태 | 결과 상태 | `draft_rev_oid` | `live_rev_oid` |
 | --- | --- | --- | --- | --- |
 | `SUBMIT` | `DRAFT` | `REVIEW` | 유지 | 유지 |
-| `APPROVE` | `REVIEW` | `PUBLISHED` | 유지 | `draft_rev_oid`로 전환 |
+| `APPROVE` (즉시) | `REVIEW` | `PUBLISHED` | 유지 | `draft_rev_oid`로 전환 |
+| `APPROVE` (예약) | `REVIEW` | `DRAFT` | 유지 | 예약 실행까지 유지 |
 | `REJECT` | `REVIEW` | `DRAFT` | 유지 | 유지 |
 
 - `PUBLISHED → DRAFT` 전이는 "새 작업 시작"을 위한 것이므로 `REJECT`로 사용할 수 없다. `REJECT`는 반드시 `REVIEW`에서만 수행한다.
@@ -382,12 +345,12 @@
 - **리뷰 액션 규칙 맵**: `CmsConst.ReviewType.RULES` 가 액션별 `requiredFromStatus` · `toStatus` · `publishLiveRevision` 를 정의한다. `ContentStatus.ALLOWED_TRANSITIONS` 와는 **별개**다.
 - **검증 위치**: `CmsContentGuard.assertReviewActionAllowed` · `assertNotSelfReview` · `assertFeedbackRequired`. 상태 기계 규칙만 판단하고 JPA 를 참조하지 않는다.
 - **실행 경로**: `CmsContentService.submitReview` / `approveReview` / `rejectReview`. 콘텐츠 행을 **비관적 잠금**으로 읽은 **뒤에** 상태를 재검사하므로 동시 제출·동시 승인/반려가 직렬화된다.
-- **전이 구현**: `SUBMIT` · `REJECT` 은 `cnt_status` 만 바꾼다. `APPROVE` 는 발행 전환 전용 operation(`CmsContentService.publishRevision`)을 재사용해 `live_rev_oid` ← `draft_rev_oid` 와 `cnt_status = PUBLISHED` 를 함께 바꾼다.
+- 예약이 없으면 승인 시 바로 발행한다. 예약이 있으면 §5.3에 따라 승인과 실제 공개를 분리한다.
 - **원자성**: 상태 전환과 이력 insert 는 하나의 서비스 트랜잭션에 있다. 이력 insert 실패 시 상태 전환도 롤백된다.
 - **insert-only**: `DefaultCmsContentReviewService.add` / `edit` / `remove` 는 `UNSUPPORTED_OPERATION` 으로 차단된다. 유일한 쓰기 경로는 리뷰 operation 이다. 리비전과 같은 패턴이다.
 - **조회**: `CmsContentService.listReviews(compOid, cntOid)` 로 소유권을 확인한 뒤 `insert_time` 오름차순으로 반환한다(동률이면 `oid` 로 보조 정렬).
 - **영속성**: `now_cms_content_review` 의 `update_user` / `update_time` 은 `AbstractEntity` 상속으로 존재하지만 리뷰 이력은 불변이므로 값을 갱신하지 않는다. DBML v1.5 에 두 컬럼을 명시했다.
-- **권한 경로**: `GqlSchemaMappingAspect` 가 `GQL:CmsContentMutation.submitReview` · `approveReview` · `rejectReview` 를 만든다. 리소스 등록은 아직 없어 통과된다(§14, §15-33).
+- 검토 권한은 `GqlSchemaMappingAspect`가 검증한다. 발행 관리 화면도 같은 AM 권한을 확인한다.
 
 ### 5.6 라우팅(Route)
 
@@ -456,7 +419,7 @@
 3. locale이 없거나 exact match가 없으면:
    1. `cnt_path` 일치 중 `primary_yn='Y'`인 라우트를 우선한다.
    2. 없으면 `item_status='ENABLED'` 라우트 중 먼저 등록된 것을 반환한다.
-4. 해석된 라우트의 `cnt_oid`로 콘텐츠를 조회한다. 콘텐츠가 없거나 `item_status='DELETED'`면 해석 실패로 간주한다.
+4. 해석된 라우트의 `cnt_oid`로 공개본을 조회한다. 공개본이 없으면 경로 해석도 실패한다.
 
 - `resolve`는 `item_status='ENABLED'`인 라우트만 사용한다.
 - 해석 결과는 route와 content를 함께 담는 Java 타입 `CmsRoute.ResolveResult`로 반환한다. 외부 GraphQL 타입명은 `CmsRouteResolveResult`를 사용한다. **두 이름은 의도적으로 다르다.** Java 타입 `CmsRoute.ResolveResult` 는 `now-cms-api` 의 `CmsRoute` 중첩 타입이고, GraphQL 타입 `CmsRouteResolveResult` 는 `cms.route.graphqls` 의 SDL 타입이다.
@@ -1272,7 +1235,7 @@ tenant context가 인증/인가 흐름에서 확정되는 구체적 위치와 �
 6. media 참조는 실제 now-flm 파일 삭제와 연동하여 정리할 것인가? → **일부 해결(§5.9.8)**: 이번 이슈에서는 정리 작업을 수행하지 않고 **읽기 전용 조회 계약**(`listByMedia`)만 제공한다. 실제 정리는 `now-flm` 소유의 미디어 삭제 정책과 함께 결정해야 한다. CMS가 주기적으로 삭제를 실행하면 CMS가 `now-flm`의 소유권을 침범한다.
 7. CMS InterService를 capability별로 나눌 것인가, aggregate별로 묶을 것인가?
 8. tenant와 사용자 정보가 GraphQL/REST/InterService 경계를 통과할 때 canonical 전달 형식은 무엇인가?
-9. 워커가 `RUNNING` 상태에서 프로세스 크래시로 중단되었을 때, stale `RUNNING` 이벤트를 자동 회수할 것인가? (§5.3.2에서 수동 재큐잉으로만 복구하도록 임시 결정)
+9. 선점 직후 중단된 예약은 §5.3.2에 따라 15분 경과 후 수동 재시도 대상으로 분류한다.
 10. 게시판의 부모가 비활성화되거나 삭제되어 고아(orphan) 게시판이 되었을 때, 자식 게시판을 루트로 승격할 것인가, 아니면 고아 상태를 유지할 것인가? (§5.7.3에서 승격하지 않기로 임시 결정)
 11. `now_cms_board`의 `board_slug` UNIQUE가 `(board_type, board_slug)`이므로, 같은 slug를 다른 타입으로 사용할 수 있다. URL 관점에서 slug의 유일성 계약은 타입을 무시해야 하는가?
 12. `now_cms_taxon`에는 slug UNIQUE 제약이 없고 비유일 인덱스만 있다. 서비스 사전 검사만으로는 동시 요청이 중복을 만들 수 있다. DB UNIQUE를 추가할 것인가, 아니면 `(taxon_type, taxon_slug)` 대신 slug 없이 분류를 식별할 것인가?

@@ -147,6 +147,8 @@ class CmsSearchParamQueryTest {
                 revisionRepository,
                 mock(CmsContentService.class));
 
+        service = org.mockito.Mockito.spy(service);
+        org.mockito.Mockito.doReturn(true).when(service).schedulingEnabled();
         service.schedule("cnt-1", 99L);
 
         SearchParam searchParam = capture(repository, SearchParam.class);

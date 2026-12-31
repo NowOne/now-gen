@@ -15,6 +15,7 @@ import com.nowone.cm.exception.CmException;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsRoute;
+import com.nowone.cms.persistence.CmsContentPubEventRepository;
 import com.nowone.cms.persistence.jpa.CmsContentJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentReviewJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentRevisionJPAdapterRepository;
@@ -479,7 +480,8 @@ class CmsContentTransactionIntegrationTest {
                 revisionService,
                 reviewService,
                 eventPublisher,
-                taxonAdapter);
+                taxonAdapter,
+                org.mockito.Mockito.mock(CmsContentPubEventRepository.class));
     }
 
     /**

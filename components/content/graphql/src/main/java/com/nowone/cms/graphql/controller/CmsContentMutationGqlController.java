@@ -137,6 +137,22 @@ public class CmsContentMutationGqlController {
         return cmsContentGqlService.rejectReview(reviewRequest.getCntOid(), actor.user(), reviewRequest.getFeedback());
     }
 
+    /** 화면에서 확인한 게시판 글의 작업본만 로그인한 운영자로 게시한다. */
+    @SchemaMapping(field = "publishImmediately")
+    public CmsContent.DTO publishImmediately(
+            @Argument(name = "oid") String oid, @Argument(name = "draftRevOid") String draftRevOid) {
+        return cmsContentGqlService.publishImmediately(
+                oid, CmsContentGraphQlInput.actor(loggedInfoService).user(), draftRevOid);
+    }
+
+    /** 확인한 공개본과 현재 공개본이 일치할 때만 게시를 중단한다. */
+    @SchemaMapping(field = "stopPublication")
+    public CmsContent.DTO stopPublication(
+            @Argument(name = "oid") String oid, @Argument(name = "liveRevOid") String liveRevOid) {
+        CmsContentGraphQlInput.actor(loggedInfoService);
+        return cmsContentGqlService.stopPublication(oid, liveRevOid);
+    }
+
     @MutationMapping(name = "cmsContent")
     public CmsContentMutationGate gateMutation() {
         return CmsContentMutationGate.INSTANCE;

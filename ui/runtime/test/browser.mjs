@@ -1,3 +1,4 @@
+import { publication } from './publication.mjs'
 import { navigation } from './navigation.mjs'
 import { recovery } from './recovery.mjs'
 import { drafts } from './draft.mjs'
@@ -554,6 +555,7 @@ try {
   if (chrome.status === 'rejected') throw chrome.reason
   if (mode === 'preview' && !process.env.AI_PROOF) await navigation(web.value,chrome.value)
   if (mode === 'preview' && !process.env.AI_PROOF) await recovery(web.value,chrome.value)
+  if (mode === 'preview' && !process.env.AI_PROOF) await publication(web.value,chrome.value)
   if (mode === 'preview' && !process.env.AI_PROOF) await drafts(web.value,chrome.value)
   if (mode === 'preview' && !process.env.AI_PROOF) await studio(web.value,chrome.value)
   if (mode === 'preview' && !process.env.AI_PROOF) await responsive(web.value,chrome.value)

@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
+import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.LoggedInfoService;
@@ -39,24 +40,68 @@ class CmsContentPubEventGqlControllerTest {
     @BeforeEach
     void 준비한다() {
         cmsContentPubEventGqlService = mock(CmsContentPubEventGqlService.class);
-        controller = new CmsContentPubEventMutationGqlController(
-                cmsContentPubEventGqlService, mock(LoggedInfoService.class));
+        LoggedInfoService logged = mock(LoggedInfoService.class);
+        when(logged.isLogin()).thenReturn(true);
+        when(logged.loginUser())
+                .thenReturn(
+                        CmUserInfo.builder().oid("editor").compOid("company").build());
+        controller = new CmsContentPubEventMutationGqlController(cmsContentPubEventGqlService, logged);
+    }
+
+    /** 발행 상태를 조작하는 일반 입력을 보내면 승인 없이 이벤트를 쓰거나 지울 수 없어야 한다. */
+    @Test
+    void rejectDirectLifecycleWrites() {
+        CmsContentPubEvent.Input input =
+                CmsContentPubEvent.Input.builder().pubStatus("PUBLISHED").build();
+        assertThrows(CmException.class, () -> inScope(() -> controller.add(input, null)));
+        assertThrows(CmException.class, () -> inScope(() -> controller.edit(input, null)));
+        assertThrows(CmException.class, () -> inScope(() -> controller.remove("event", null)));
+        verifyNoInteractions(cmsContentPubEventGqlService);
+    }
+
+    /** 회사가 다르면 예약·취소·재시도·즉시 발행·중단을 모두 위임 전에 거부한다. */
+    @Test
+    void denyCrossCompanyCommands() {
+        LoggedInfoService logged = mock(LoggedInfoService.class);
+        when(logged.isLogin()).thenReturn(true);
+        when(logged.loginUser())
+                .thenReturn(CmUserInfo.builder().oid("editor").compOid("other").build());
+        controller = new CmsContentPubEventMutationGqlController(cmsContentPubEventGqlService, logged);
+        assertThrows(CmException.class, () -> inScope(() -> controller.schedule("content", 123L, "revision")));
+        assertThrows(CmException.class, () -> inScope(() -> controller.cancel("event")));
+        assertThrows(CmException.class, () -> inScope(() -> controller.requeue("event")));
+        assertThrows(CmException.class, () -> inScope(() -> controller.publishNow("event")));
+        assertThrows(CmException.class, () -> inScope(() -> controller.unpublish("event")));
+        verifyNoInteractions(cmsContentPubEventGqlService);
+    }
+
+    /** 예약 대상이 편집 중 바뀌지 않도록 작업 리비전 확인값을 요청에 요구한다. */
+    @Test
+    void requireExpectedDraftOnSchedule() throws IOException {
+        graphql.schema.GraphQLFieldDefinition schedule =
+                schema().getObjectType("CmsContentPubEventMutation").getFieldDefinition("schedule");
+        for (String name : List.of("cntOid", "scheduledTime", "draftRevOid")) {
+            assertTrue(
+                    graphql.schema.GraphQLTypeUtil.isNonNull(
+                            schedule.getArgument(name).getType()),
+                    name);
+        }
     }
 
     @Test
     void 예약은_컨텍스트_회사와_시각을_위임한다() {
         CmsContentPubEvent.DTO result = result("SCHEDULED");
-        when(cmsContentPubEventGqlService.schedule("content", 123L)).thenReturn(result);
-        assertSame(result, inScope(() -> controller.schedule("content", 123L)));
-        verify(cmsContentPubEventGqlService).schedule("content", 123L);
+        when(cmsContentPubEventGqlService.schedule("content", 123L, "revision")).thenReturn(result);
+        assertSame(result, inScope(() -> controller.schedule("content", 123L, "revision")));
+        verify(cmsContentPubEventGqlService).schedule("content", 123L, "revision");
     }
 
+    /** 즉시 발행과 예약은 별도 명령이다. 예약 시각 또는 사용자가 확인한 버전이 없으면 거부한다. */
     @Test
-    void 시각_null은_즉시_발행_예약으로_보존한다() {
-        CmsContentPubEvent.DTO result = result("SCHEDULED");
-        when(cmsContentPubEventGqlService.schedule("content", null)).thenReturn(result);
-        assertSame(result, inScope(() -> controller.schedule("content", null)));
-        verify(cmsContentPubEventGqlService).schedule("content", null);
+    void rejectUnconfirmedSchedule() {
+        assertThrows(CmException.class, () -> inScope(() -> controller.schedule("content", null, "revision")));
+        assertThrows(CmException.class, () -> inScope(() -> controller.schedule("content", 123L, " ")));
+        verifyNoInteractions(cmsContentPubEventGqlService);
     }
 
     @Test
@@ -98,9 +143,10 @@ class CmsContentPubEventGqlControllerTest {
         assertSame(invalid, assertThrows(CmException.class, () -> inScope(() -> controller.publishNow("published"))));
         CmException duplicate =
                 CmException.builder().errorId("DUPLICATE_SCHEDULE").build();
-        when(cmsContentPubEventGqlService.schedule("content", null)).thenThrow(duplicate);
+        when(cmsContentPubEventGqlService.schedule("content", 123L, "revision")).thenThrow(duplicate);
         assertSame(
-                duplicate, assertThrows(CmException.class, () -> inScope(() -> controller.schedule("content", null))));
+                duplicate,
+                assertThrows(CmException.class, () -> inScope(() -> controller.schedule("content", 123L, "revision"))));
     }
 
     @Test
@@ -109,9 +155,9 @@ class CmsContentPubEventGqlControllerTest {
                 "CmsContentPubEventMutation",
                 controller.getClass().getAnnotation(SchemaMapping.class).typeName());
         assertMapping(
-                controller.getClass().getMethod("schedule", String.class, Long.class),
+                controller.getClass().getMethod("schedule", String.class, Long.class, String.class),
                 "schedule",
-                List.of("cntOid", "scheduledTime"));
+                List.of("cntOid", "scheduledTime", "draftRevOid"));
         for (String operation : List.of("publishNow", "cancel", "unpublish", "requeue")) {
             assertMapping(controller.getClass().getMethod(operation, String.class), operation, List.of("oid"));
         }
@@ -155,6 +201,15 @@ class CmsContentPubEventGqlControllerTest {
                 List.of("cmsContentPubEvent", "publishNow"),
                 result.getErrors().get(0).getPath());
         verify(cmsContentPubEventGqlService).publishNow("published");
+    }
+
+    /** 운영자가 버전을 확인하고 실행하는 화면의 세 문서를 배포 스키마에서 검증한다. */
+    @Test
+    void validatePublicationCommands() throws IOException {
+        GraphQLSchema schema = CmsSchema.assemble("content", "contentreview", "contentrevision");
+        CmsSchema.validate(schema, "publicationCmsContent");
+        CmsSchema.validate(schema, "publishImmediatelyCmsContent");
+        CmsSchema.validate(schema, "stopPublicationCmsContent");
     }
 
     /** 실제 공통·루트·발행 이벤트 SDL로 미정의 타입까지 검증한다. 서버 빌드는 실행하지 않는다. */

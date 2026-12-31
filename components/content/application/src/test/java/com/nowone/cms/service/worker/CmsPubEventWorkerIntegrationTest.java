@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -18,23 +19,27 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
+import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.event.EventPublisher;
+import com.nowone.cm.exception.CmException;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentPubEvent;
 import com.nowone.cms.persistence.CmsContentPubEventRepository;
 import com.nowone.cms.persistence.CmsContentRepository;
-import com.nowone.cms.persistence.CmsContentReviewRepository;
 import com.nowone.cms.persistence.CmsContentRevisionRepository;
 import com.nowone.cms.persistence.CmsContentTaxonRepository;
 import com.nowone.cms.persistence.jpa.CmsContentJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentPubEventJPAdapterRepository;
+import com.nowone.cms.persistence.jpa.CmsContentReviewJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentRevisionJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentPubEventEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsContentReviewEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentRevisionEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsContentJPARepository;
 import com.nowone.cms.persistence.jpa.repository.CmsContentPubEventJPARepository;
+import com.nowone.cms.persistence.jpa.repository.CmsContentReviewJPARepository;
 import com.nowone.cms.persistence.jpa.repository.CmsContentRevisionJPARepository;
 import com.nowone.cms.service.CmsContentPubEventService;
 import com.nowone.cms.service.CmsContentReviewService;
@@ -85,12 +90,290 @@ class CmsPubEventWorkerIntegrationTest {
 
     @BeforeEach
     void 준비한다() {
-        context = new AnnotationConfigApplicationContext(TestConfiguration.class);
+        start("jdbc:h2:mem:worker_" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1", "create-drop");
+    }
+
+    private void start(String url, String ddl) {
+        context = new AnnotationConfigApplicationContext();
+        context.getEnvironment()
+                .getPropertySources()
+                .addFirst(new MapPropertySource(
+                        "schedule",
+                        Map.of(
+                                "test.url",
+                                url,
+                                "test.ddl",
+                                ddl,
+                                "now.cms.pub-event.worker.enabled",
+                                "true",
+                                "now.cms.pub-event.worker.comp-oids",
+                                "company")));
+        context.register(TestConfiguration.class);
+        context.refresh();
         entityManager = context.getBean(EntityManager.class);
         jpaTransactionManager = context.getBean(JpaTransactionManager.class);
         service = context.getBean(CmsContentPubEventService.class);
         cmsContentPubEventJPAdapterRepository = context.getBean(CmsContentPubEventRepository.class);
         eventPublisher = context.getBean(EventPublisher.class);
+    }
+
+    /** 미래 예약을 수동 호출해도 워커와 동일하게 예약 시각을 지킨다. */
+    @Test
+    void 미래_예약은_수동으로도_앞당길_수_없다() {
+        seed("later", "company", "REVIEW", "SCHEDULED", System.currentTimeMillis() + 600000);
+        assertThrows(CmException.class, () -> service.publishNow("later"));
+        assertEquals("SCHEDULED", event("later").getPubStatus());
+    }
+
+    /** 워커로 발행한 버전을 중단하면 이력만 남고 같은 주소의 공개 조회는 비어야 한다. */
+    @Test
+    void 중단한_콘텐츠는_재조회할_수_없다() {
+        seed("withdraw", "company", "REVIEW", "SCHEDULED", 1L);
+        service.processDue(10);
+        CmsContentService contents = context.getBean(CmsContentService.class);
+        assertEquals("본문", contents.getLiveContent("c-withdraw").getCntBody());
+        service.unpublish("withdraw");
+        assertEquals("UNPUBLISHED", event("withdraw").getPubStatus());
+        assertNull(contents.getLiveContent("c-withdraw"));
+        assertEquals("본문", contents.getContent("c-withdraw").getCntBody());
+    }
+
+    /** 구버전 중단 기록은 포인터가 남아도 숨기고, 명시적인 재게시 뒤에만 다시 노출한다. */
+    @Test
+    void 게시_중단_기록과_남은_포인터를_대조한다() {
+        seed("history", "company", "REVIEW", "SCHEDULED", 1L);
+        service.processDue(10);
+        service.unpublish("history");
+        CmsContentService contents = context.getBean(CmsContentService.class);
+        new TransactionTemplate(jpaTransactionManager)
+                .executeWithoutResult(tx ->
+                        entityManager.find(CmsContentEntity.class, "c-history").setLiveRevOid("r-history"));
+        assertNull(contents.getLiveContent("c-history"));
+        contents.publishImmediately("c-history", "owner", "r-history");
+        assertEquals("본문", contents.getLiveContent("c-history").getCntBody());
+        assertEquals("UNPUBLISHED", event("history").getPubStatus());
+        assertThrows(CmException.class, () -> service.unpublish("history"));
+        assertEquals("본문", contents.getLiveContent("c-history").getCntBody());
+    }
+
+    private void inCompany(Runnable work) {
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("request", "session", "company", "company"))
+                .run(work);
+    }
+
+    private CmsContent.DTO page() {
+        return context.getBean(CmsContentService.class)
+                .add(CmsContent.DTO
+                        .builder()
+                        .cntType("PAGE")
+                        .cntTitle("예약 제목")
+                        .cntBody("예약 원문")
+                        .bodyFormat("HTML")
+                        .ownerUserOid("writer")
+                        .itemStatus("ENABLED")
+                        .build());
+    }
+
+    private void makeDue(String oid) {
+        new TransactionTemplate(jpaTransactionManager)
+                .executeWithoutResult(tx ->
+                        entityManager.find(CmsContentPubEventEntity.class, oid).setScheduledTime(1L));
+    }
+
+    /** 공식 페이지에서 승인 후 다시 편집해도 예약한 원문만 한 번 공개하고 최신 초안을 보존한다. */
+    @Test
+    void 승인과_시각을_모두_충족한_버전만_발행한다() {
+        inCompany(() -> {
+            CmsContentService content = context.getBean(CmsContentService.class);
+            CmsContent.DTO page = page();
+            String id = page.getOid();
+            long future = System.currentTimeMillis() + 600000;
+            assertThrows(CmException.class, () -> service.schedule(id, future, "stale"));
+            CmsContentPubEvent.DTO pending = service.schedule(id, future, page.getDraftRevOid());
+            assertEquals("WAITING", pending.getPubStatus());
+            assertThrows(CmException.class, () -> service.schedule(id, future + 1, page.getDraftRevOid()));
+            content.submitReview(id, "writer");
+            assertThrows(CmException.class, () -> content.approveReview(id, "writer", null));
+            content.approveReview(id, "reviewer", null);
+            assertEquals("APPROVED", event(pending.getOid()).getPubStatus());
+            assertThrows(CmException.class, () -> service.publishNow(pending.getOid()));
+            assertNull(content.getLiveContent(id));
+            CmsContent.DTO draft = content.edit(
+                    page.toBuilder().cntTitle("새 초안").cntBody("새 본문").build());
+            assertThrows(CmException.class, () -> content.submitReview(id, "writer"));
+            makeDue(pending.getOid());
+            service.processDue(1);
+            service.processDue(1);
+            assertEquals("PUBLISHED", event(pending.getOid()).getPubStatus());
+            assertEquals("예약 원문", content.getLiveContent(id).getCntBody());
+            assertEquals("새 본문", content.getContent(id).getCntBody());
+            assertEquals("DRAFT", content.getContent(id).getCntStatus());
+            assertThrows(CmException.class, () -> service.stopPublication(id, draft.getDraftRevOid()));
+            content.submitReview(id, "writer");
+            content.approveReview(id, "reviewer", null);
+            assertThrows(CmException.class, () -> service.unpublish(pending.getOid()));
+            assertEquals("새 본문", content.getLiveContent(id).getCntBody());
+            service.stopPublication(id, draft.getDraftRevOid());
+            assertNull(content.getLiveContent(id));
+        });
+    }
+
+    /** 같은 시각으로 다시 예약해도 취소한 버전의 승인을 새 버전으로 승계하지 않는다. */
+    @Test
+    void 예약을_취소하면_같은_시각으로_수정본을_재예약하고_다시_승인한다() {
+        inCompany(() -> {
+            CmsContentService content = context.getBean(CmsContentService.class);
+            CmsContent.DTO page = page();
+            String id = page.getOid();
+            long future = System.currentTimeMillis() + 600000;
+            String prior = service.schedule(id, future, page.getDraftRevOid()).getOid();
+            content.submitReview(id, "writer");
+            content.approveReview(id, "reviewer", null);
+            CmsContent.DTO draft =
+                    content.edit(page.toBuilder().cntBody("재예약 본문").build());
+            service.cancel(prior);
+            String next = service.schedule(id, future, draft.getDraftRevOid()).getOid();
+            assertEquals("CANCELED", event(prior).getPubStatus());
+            assertThrows(CmException.class, () -> service.schedule(id, future, draft.getDraftRevOid()));
+            makeDue(next);
+            service.processDue(10);
+            assertEquals("WAITING", event(next).getPubStatus());
+            assertNull(content.getLiveContent(id));
+            content.submitReview(id, "writer");
+            content.approveReview(id, "reviewer", null);
+            service.processDue(10);
+            assertEquals("재예약 본문", content.getLiveContent(id).getCntBody());
+        });
+    }
+
+    /** 시각이 지나도 미승인 건은 대기하고 반려한 예약은 후속 승인으로 부활하지 않는다. */
+    @Test
+    void 승인_전에는_대기하고_반려하면_예약을_제외한다() {
+        inCompany(() -> {
+            CmsContentService content = context.getBean(CmsContentService.class);
+            CmsContent.DTO page = page();
+            String id = page.getOid();
+            String eventId = service.schedule(id, System.currentTimeMillis() + 600000, page.getDraftRevOid())
+                    .getOid();
+            content.submitReview(id, "writer");
+            makeDue(eventId);
+            service.processDue(10);
+            assertEquals("WAITING", event(eventId).getPubStatus());
+            assertThrows(CmException.class, () -> service.publishNow(eventId));
+            assertNull(content.getLiveContent(id));
+            content.rejectReview(id, "reviewer", "보완 필요");
+            assertEquals("CANCELED", event(eventId).getPubStatus());
+            service.processDue(10);
+            assertNull(content.getLiveContent(id));
+            assertNull(service.activeSchedule(id));
+        });
+    }
+
+    /** 워커가 비활성인 회사에서 수동 실행으로 예약 처리를 우회할 수 없다. */
+    @Test
+    void 미등록_회사에서_예약을_강제_실행하지_않는다() {
+        seed("blocked", "company", "REVIEW", "SCHEDULED", 1L);
+        assertThrows(CmException.class, () -> service.publishNow("blocked"));
+        assertEquals("SCHEDULED", event("blocked").getPubStatus());
+    }
+
+    /** 실제 선점 트랜잭션만 끝낸 상태에서 15분 경과를 재현하고 최근 선점과 구별한다. */
+    @Test
+    void 기한을_넘긴_선점만_실패로_복구하고_수동_재시도한다(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) {
+        context.close();
+        String url = "jdbc:h2:file:" + directory.resolve("restart");
+        start(url, "create");
+        seed("old", "company", "REVIEW", "SCHEDULED", 1L);
+        seed("new", "company", "REVIEW", "SCHEDULED", 1L);
+        assertTrue(service.claimDue("old"));
+        assertTrue(service.claimDue("new"));
+        context.close();
+        start(url, "validate");
+        assertEquals("RUNNING", event("old").getPubStatus());
+        expire("old");
+        service.processDue(10);
+        assertEquals("FAILED", event("old").getPubStatus());
+        assertEquals("CLAIM_TIMEOUT", event("old").getErrorCode());
+        assertEquals("RUNNING", event("new").getPubStatus());
+        assertThrows(CmException.class, () -> service.publishClaimed("old"));
+        assertThrows(CmException.class, () -> service.requeue("old"));
+        inCompany(() -> service.requeue("old"));
+        service.processDue(10);
+        assertEquals("PUBLISHED", event("old").getPubStatus());
+        assertEquals(8, event("old").getRetryCount());
+        assertNull(event("old").getErrorCode());
+        service.publishClaimed("new");
+        assertEquals("PUBLISHED", event("new").getPubStatus());
+    }
+
+    /** JPA의 자동 수정 시각 처리를 건너뛰고 장기 중단된 레코드를 재현한다. */
+    private void expire(String oid) {
+        new TransactionTemplate(jpaTransactionManager)
+                .executeWithoutResult(tx -> assertEquals(
+                        1,
+                        entityManager
+                                .createQuery(
+                                        "update CmsContentPubEventEntity e set e.updateTime = :past where e.oid = :oid")
+                                .setParameter("past", System.currentTimeMillis() - 960000)
+                                .setParameter("oid", oid)
+                                .executeUpdate()));
+    }
+
+    /** 예약을 취소하고 늦게 들어온 검토 응답이 자동 게시로 전환되지 않게 한다. */
+    @Test
+    void 검토_중_취소한_예약은_지연된_승인으로_게시되지_않는다() {
+        inCompany(() -> {
+            CmsContentService content = context.getBean(CmsContentService.class);
+            CmsContent.DTO page = page();
+            String id = page.getOid();
+            String eventId = service.schedule(id, System.currentTimeMillis() + 600000, page.getDraftRevOid())
+                    .getOid();
+            content.submitReview(id, "writer");
+            service.cancel(eventId);
+            assertThrows(CmException.class, () -> content.approveReview(id, "reviewer", null));
+            assertNull(content.getLiveContent(id));
+            assertEquals("DRAFT", content.getContent(id).getCntStatus());
+        });
+    }
+
+    /** 예약 시각이 지난 뒤 승인한 문서는 워커 재시작과 재시도 후에도 승인 버전만 공개한다. */
+    @Test
+    void 뒤늦게_승인한_예약은_복구_후에도_승인을_유지한다() {
+        inCompany(() -> {
+            CmsContentService content = context.getBean(CmsContentService.class);
+            CmsContent.DTO page = page();
+            String id = page.getOid();
+            String eventId = service.schedule(id, System.currentTimeMillis() + 600000, page.getDraftRevOid())
+                    .getOid();
+            content.submitReview(id, "writer");
+            makeDue(eventId);
+            assertFalse(service.claimDue(eventId));
+            content.approveReview(id, "reviewer", null);
+            assertTrue(service.claimDue(eventId));
+            expire(eventId);
+            service.processDue(10);
+            assertNull(content.getLiveContent(id));
+            assertEquals("FAILED", service.activeSchedule(id).getPubStatus());
+            assertEquals("APPROVED", service.requeue(eventId).getPubStatus());
+            service.processDue(10);
+            assertEquals(page.getDraftRevOid(), content.getLiveContent(id).getLiveRevOid());
+            assertNull(service.activeSchedule(id));
+        });
+    }
+
+    /** 구버전에서 승인 정보 없이 실패했던 공식 문서는 재시도 후에도 승인을 기다린다. */
+    @Test
+    void 구버전_실패_건을_재시도해도_미승인_문서를_게시하지_않는다() {
+        seed("legacy", "company", "REVIEW", "FAILED", 1L);
+        new TransactionTemplate(jpaTransactionManager)
+                .executeWithoutResult(tx ->
+                        entityManager.find(CmsContentEntity.class, "c-legacy").setCntType("PAGE"));
+        inCompany(() -> {
+            assertThrows(CmException.class, () -> service.publishNow("legacy"));
+            assertEquals("WAITING", service.requeue("legacy").getPubStatus());
+            service.processDue(10);
+            assertNull(context.getBean(CmsContentService.class).getLiveContent("c-legacy"));
+        });
     }
 
     @AfterEach
@@ -332,16 +615,15 @@ class CmsPubEventWorkerIntegrationTest {
     @EnableTransactionManagement(proxyTargetClass = false)
     static class TestConfiguration {
         @Bean(destroyMethod = "close")
-        EntityManagerFactory entityManagerFactory() {
+        EntityManagerFactory entityManagerFactory(org.springframework.core.env.Environment environment) {
             return new Configuration()
-                    .setProperty(
-                            "hibernate.connection.url",
-                            "jdbc:h2:mem:worker_" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1")
+                    .setProperty("hibernate.connection.url", environment.getRequiredProperty("test.url"))
                     .setProperty("hibernate.connection.username", "sa")
                     .setProperty("hibernate.connection.password", "")
-                    .setProperty("hibernate.hbm2ddl.auto", "create-drop")
+                    .setProperty("hibernate.hbm2ddl.auto", environment.getRequiredProperty("test.ddl"))
                     .addAnnotatedClass(CmsContentEntity.class)
                     .addAnnotatedClass(CmsContentRevisionEntity.class)
+                    .addAnnotatedClass(CmsContentReviewEntity.class)
                     .addAnnotatedClass(CmsContentPubEventEntity.class)
                     .buildSessionFactory();
         }
@@ -392,18 +674,25 @@ class CmsPubEventWorkerIntegrationTest {
 
         @Bean
         DefaultCmsContentService cmsContentService(
+                EntityManager entityManager,
                 CmsContentRepository cmsContentJPAdapterRepository,
                 CmsContentRevisionRepository cmsContentRevisionJPAdapterRepository,
+                CmsContentPubEventRepository pubEvents,
                 EventPublisher eventPublisher) {
             return new DefaultCmsContentService(
                     () -> UUID.randomUUID().toString(),
                     cmsContentJPAdapterRepository,
                     cmsContentRevisionJPAdapterRepository,
-                    mock(CmsContentReviewRepository.class),
+                    new CmsContentReviewJPAdapterRepository(
+                            new JpaRepositoryFactory(entityManager).getRepository(CmsContentReviewJPARepository.class),
+                            entityManager,
+                            new ModelMapper(),
+                            () -> UUID.randomUUID().toString()),
                     mock(CmsContentRevisionService.class),
                     mock(CmsContentReviewService.class),
                     eventPublisher,
-                    mock(CmsContentTaxonRepository.class));
+                    mock(CmsContentTaxonRepository.class),
+                    pubEvents);
         }
 
         @Bean

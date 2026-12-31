@@ -75,7 +75,37 @@ input CmsContentReviewRequest {
 }
 
 # 네임스페이스 그룹 타입 (Query)
+type CmsPublicationEvent {
+    oid: ID!
+    revOid: String!
+    pubStatus: String!
+    scheduledTime: Long
+    errorCode: String
+    errorMessage: String
+}
+
+type CmsPublication {
+    cntType: String!
+    cntStatus: String!
+    cntTitle: String!
+    draftRevOid: String
+    draftVersion: Int
+    liveRevOid: String
+    liveVersion: Int
+    eventVersion: Int
+    event: CmsPublicationEvent
+    scheduleEnabled: Boolean!
+    canManage: Boolean!
+    canPublish: Boolean!
+    canSubmit: Boolean!
+    canReview: Boolean!
+    canCancel: Boolean!
+    canRetry: Boolean!
+    canStop: Boolean!
+}
+
 type CmsContentQuery {
+    publication(cntOid: String!): CmsPublication
     get(oid: String!): CmsContent
     list(searchParam: SearchParam): [CmsContent]
     listWithPage(searchParam: SearchParam): CmsContentResult
@@ -94,6 +124,8 @@ type CmsContentQuery {
 # 리뷰 이력은 insert-only 이다. 리뷰 이력의 직접 쓰기 경로(cmsContentReview Mutation)는 두지
 # 않으며, 아래 3개 operation 과 그 상태 전이 안에서만 이력이 만들어진다.
 type CmsContentMutation {
+    publishImmediately(oid: String!, draftRevOid: String!): CmsContent
+    stopPublication(oid: String!, liveRevOid: String!): CmsContent
     restore(oid: String!, revisionOid: String!, draftRevOid: String!): CmsContent
     add(input: CmsContentInput!): CmsContent
     edit(input: CmsContentInput!): CmsContent

@@ -119,7 +119,7 @@ export const reference: Record<string, string> = {
   clientOid: 'CtClient',
 }
 export const isImmutable = (w: Widget) =>
-  ['CmsContentReview', 'CmsContentRevision', 'ShareHistory'].includes(w.entity)
+  ['CmsContentReview', 'CmsContentRevision', 'CmsContentPubEvent', 'ShareHistory'].includes(w.entity)
 export function editable(s: Screen, w: Widget) {
   if (w.entity === 'AmPermHashList')
     return [

@@ -21,6 +21,9 @@ public interface CmsContentRepository extends CmRepository<CmsContent.DTO, Strin
 
     // 소스 생성후 추가된 메소드  =========================================================
 
+    /** 잠긴 콘텐츠의 공개 포인터를 비우고 작업본과 이력을 유지한다. */
+    CmsContent.DTO withdraw(String oid);
+
     /**
      * 콘텐츠를 행 잠금으로 조회한다.
      *

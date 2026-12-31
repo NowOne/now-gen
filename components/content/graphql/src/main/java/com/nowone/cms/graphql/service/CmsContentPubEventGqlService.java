@@ -19,8 +19,8 @@ import com.nowone.cms.cmm.dto.CmsContentPubEvent;
  */
 public interface CmsContentPubEventGqlService extends GqlService<CmsContentPubEvent.DTO, String> {
 
-    /** 회사의 현재 작업중 리비전을 고정하여 예약한다. null 시각은 즉시 발행 대기다. */
-    CmsContentPubEvent.DTO schedule(String cntOid, Long scheduledTime);
+    /** 운영자가 확인한 작업본이 일치할 때만 예약한다. */
+    CmsContentPubEvent.DTO schedule(String cntOid, Long scheduledTime, String draftRevOid);
 
     /** 대기 또는 실패 이벤트를 즉시 발행한다. 부적법 전이 오류는 그대로 전달한다. */
     CmsContentPubEvent.DTO publishNow(String oid);

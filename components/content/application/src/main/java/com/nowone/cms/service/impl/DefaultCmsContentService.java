@@ -23,9 +23,11 @@ import com.nowone.cm.util.DateUtil;
 import com.nowone.cm.util.StringCheck;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.dto.CmsContentPubEvent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
 import com.nowone.cms.cmm.util.CmsSceneValidator;
+import com.nowone.cms.persistence.CmsContentPubEventRepository;
 import com.nowone.cms.persistence.CmsContentRepository;
 import com.nowone.cms.persistence.CmsContentReviewRepository;
 import com.nowone.cms.persistence.CmsContentRevisionRepository;
@@ -34,6 +36,7 @@ import com.nowone.cms.service.CmsContentReviewService;
 import com.nowone.cms.service.CmsContentRevisionService;
 import com.nowone.cms.service.CmsContentService;
 import com.nowone.cms.service.util.CmsContentGuard;
+import com.nowone.cms.service.util.CmsPubEventGuard;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -61,6 +64,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
     /** 콘텐츠 수정 시 활성 분류 매핑의 리비전을 따라가게 하는 매핑 저장소. */
     protected final CmsContentTaxonRepository cmsContentTaxonRepository;
 
+    private final CmsContentPubEventRepository cmsContentPubEventRepository;
     private final Optional<AttachmentLink> attachments;
     private final Optional<NoticeCenter> notices;
 
@@ -72,7 +76,8 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
             CmsContentRevisionService revisionService,
             CmsContentReviewService reviewService,
             EventPublisher eventPublisher,
-            CmsContentTaxonRepository cmsContentTaxonRepository) {
+            CmsContentTaxonRepository cmsContentTaxonRepository,
+            CmsContentPubEventRepository cmsContentPubEventRepository) {
         this(
                 idGenerator,
                 cmsContentRepository,
@@ -82,6 +87,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
                 reviewService,
                 eventPublisher,
                 cmsContentTaxonRepository,
+                cmsContentPubEventRepository,
                 Optional.empty(),
                 Optional.empty());
     }
@@ -96,10 +102,12 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
             CmsContentReviewService reviewService,
             EventPublisher eventPublisher,
             CmsContentTaxonRepository cmsContentTaxonRepository,
+            CmsContentPubEventRepository cmsContentPubEventRepository,
             Optional<AttachmentLink> attachments,
             Optional<NoticeCenter> notices) {
         super(idGenerator, cmsContentRepository);
 
+        this.cmsContentPubEventRepository = cmsContentPubEventRepository;
         this.attachments = attachments;
         this.notices = notices;
         this.revisionRepository = revisionRepository;
@@ -177,6 +185,10 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         if (!creating) {
             before = repository.getForUpdate(contentOid);
             CmsContentGuard.assertOwned(before);
+            CmsContentPubEvent.DTO reservation = cmsContentPubEventRepository.active(contentOid);
+            if (reservation != null && CmsConst.PubStatus.WAITING.equals(reservation.getPubStatus())) {
+                throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"pendingReview"});
+            }
             CmsContentGuard.assertEditable(before);
             CmsContentGuard.assertDraftUnchanged(command.getDraftRevOid(), before.getDraftRevOid());
         }
@@ -297,7 +309,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
     /**
      * 서비스중 리비전의 본문이 담긴 콘텐츠를 조회한다.
      *
-     * <p>공개 렌더링 경로다. 아직 게시되지 않았으면 본문·SEO 가 채워지지 않은 메타만 돌려준다.</p>
+     * <p>공개 렌더링 경로다. 공개할 수 없는 콘텐츠는 메타데이터도 반환하지 않는다.</p>
      *
      * @param oid 조회할 콘텐츠 OID
      * @return 콘텐츠. 없으면 null
@@ -307,11 +319,29 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
     public CmsContent.DTO getLiveContent(String oid) {
         CmsContent.DTO content = findOwnedContent(oid);
 
-        if (content == null || content.getLiveRevOid() == null) {
-            return content;
+        if (content == null
+                || content.getLiveRevOid() == null
+                || !CmConst.ItemStatus.ENABLED.equals(content.getItemStatus())
+                || CmsConst.ContentStatus.ARCHIVED.equals(content.getCntStatus())) {
+            return null;
         }
-
-        return applyRevision(content, revisionRepository.get(content.getLiveRevOid()), true);
+        CmsContentPubEvent.DTO publication =
+                cmsContentPubEventRepository.latestPublication(oid, content.getLiveRevOid());
+        if (publication != null && CmsConst.PubStatus.UNPUBLISHED.equals(publication.getPubStatus())) {
+            return null;
+        }
+        CmsContentRevision.DTO revision = revisionRepository.get(content.getLiveRevOid());
+        if (revision == null
+                || !oid.equals(revision.getCntOid())
+                || !CmConst.ItemStatus.ENABLED.equals(revision.getItemStatus())) {
+            return null;
+        }
+        // 공개 응답만 편집 상태와 작업본 식별자를 제외한다. 버전 복원에는 작업본 충돌 검사가 필요하다.
+        CmsContent.DTO published = content.toBuilder()
+                .draftRevOid(null)
+                .cntStatus(CmsConst.ContentStatus.PUBLISHED)
+                .build();
+        return applyRevision(published, revision, true);
     }
 
     /**
@@ -362,7 +392,19 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         CmsContent.DTO before = repository.getForUpdate(oid);
         CmsContentGuard.assertOwned(before);
 
-        if (!CmsContentGuard.canPublish(before.getCntStatus())) {
+        CmsContentPubEvent.DTO active = cmsContentPubEventRepository.active(oid);
+        boolean scheduled = active != null
+                && (CmsConst.ContentType.POST.equals(before.getCntType())
+                                ? CmsConst.PubStatus.RUNNING
+                                : CmsConst.PubStatus.APPROVED_RUNNING)
+                        .equals(active.getPubStatus())
+                && liveRevOid != null
+                && liveRevOid.equals(active.getRevOid())
+                && (active.getScheduledTime() == null || active.getScheduledTime() <= System.currentTimeMillis());
+        if (!CmConst.ItemStatus.ENABLED.equals(before.getItemStatus())
+                || (active != null && !scheduled)
+                || (!CmsContentGuard.canPublish(before.getCntStatus())
+                        && !(scheduled && CmsConst.ContentStatus.DRAFT.equals(before.getCntStatus())))) {
             throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"cntStatus"});
         }
 
@@ -399,6 +441,15 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
      */
     @Override
     @Transactional
+    public CmsContent.DTO publishImmediately(String oid, String operatorOid, String expectedRevOid) {
+        CmsContent.DTO content = repository.getForUpdate(oid);
+        CmsContentGuard.assertOwned(content);
+        CmsContentGuard.assertDraftUnchanged(expectedRevOid, content.getDraftRevOid());
+        return publishImmediately(oid, operatorOid);
+    }
+
+    @Override
+    @Transactional
     public CmsContent.DTO publishImmediately(String oid, String operatorOid) {
         CmsContent.DTO before = repository.getForUpdate(oid);
 
@@ -407,6 +458,10 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         // 즉시 발행(자기리뷰 금지 우회)은 게시판 글(POST) 에만 적용된다.
         // 화면이 아니라 도메인 규칙이므로 API 를 직접 호출해도 같은 제약이 적용된다.
         CmsContentGuard.assertPostContent(before);
+
+        if (cmsContentPubEventRepository.active(oid) != null) {
+            throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"activeSchedule"});
+        }
 
         // 이미 공개된 콘텐츠는 발행 단계가 필요 없다.
         if (CmsConst.ContentStatus.PUBLISHED.equals(before.getCntStatus())) {
@@ -671,7 +726,26 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
 
         CmsContent.DTO after;
 
-        if (rule.publishLiveRevision()) {
+        CmsContentPubEvent.DTO schedule = cmsContentPubEventRepository.active(oid);
+        // 미승인 예약은 검토한 버전에만 귀속한다. 취소 후 명시적으로 새 대상을 선택한다.
+        if (schedule != null
+                && (!CmsConst.PubStatus.WAITING.equals(schedule.getPubStatus())
+                        || !schedule.getRevOid().equals(before.getDraftRevOid()))) {
+            throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"activeSchedule"});
+        }
+        if (schedule != null && !CmsConst.ReviewType.SUBMIT.equals(reviewType)) {
+            String status = rule.publishLiveRevision() ? CmsConst.PubStatus.APPROVED : CmsConst.PubStatus.CANCELED;
+            CmsPubEventGuard.assertTransition(schedule.getPubStatus(), status);
+            CmsContentPubEvent.DTO saved = cmsContentPubEventRepository.edit(
+                    schedule.toBuilder().pubStatus(status).build());
+            eventPublisher.publish(new CmsContentPubEvent.Event(CmsContentPubEvent.Event.EDIT, saved, schedule));
+            // 공개본은 워커만 변경한다. 승인된 예약은 이후 초안 편집과 독립적이다.
+            after = repository.edit(before.toBuilder()
+                    .cntStatus(CmsConst.ContentStatus.DRAFT)
+                    .updateUser(reviewerOid)
+                    .build());
+            eventPublisher.publish(new CmsContent.Event(CmsContent.Event.EDIT, after, before));
+        } else if (rule.publishLiveRevision()) {
             // 승인은 발행 전환 전용 operation 을 재사용한다. 서비스중 포인터와 게시 상태가 함께 바뀐다.
             String liveRevOid = before.getDraftRevOid();
 
@@ -680,6 +754,21 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
             }
 
             after = publishRevision(oid, liveRevOid);
+            // 즉시 발행도 별도 이력을 남겨 같은 리비전을 중단·재게시한 경우를 구분한다.
+            String eventOid = newOid();
+            CmsContentPubEvent.DTO published = cmsContentPubEventRepository.add(CmsContentPubEvent.DTO
+                    .builder()
+                    .oid(eventOid)
+                    .cntOid(oid)
+                    .revOid(liveRevOid)
+                    .pubStatus(CmsConst.PubStatus.PUBLISHED)
+                    .publishedTime(System.currentTimeMillis())
+                    .publishedUser(reviewerOid)
+                    .schedKey("immediate:" + eventOid)
+                    .retryCount(0)
+                    .itemStatus(CmConst.ItemStatus.ENABLED)
+                    .build());
+            eventPublisher.publish(new CmsContentPubEvent.Event(CmsContentPubEvent.Event.ADD, published, published));
         } else {
             after = repository.edit(before.toBuilder()
                     .cntStatus(rule.toStatus())
@@ -690,7 +779,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         }
 
         CmsContentReview.DTO savedReview =
-                reviewRepository.add(buildReview(before, reviewerOid, feedback, reviewType, rule));
+                reviewRepository.add(buildReview(before, reviewerOid, feedback, reviewType, after.getCntStatus()));
 
         eventPublisher.publish(new CmsContentReview.Event(CmsContentReview.Event.ADD, savedReview));
 
@@ -761,15 +850,11 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
      * @param reviewerOid 리뷰 처리자 OID
      * @param feedback 리뷰 피드백
      * @param reviewType 리뷰 액션 타입
-     * @param rule 리뷰 액션 규칙
+     * @param toStatus 검토 결과로 저장한 상태
      * @return 저장할 리뷰 이력
      */
     private CmsContentReview.DTO buildReview(
-            CmsContent.DTO before,
-            String reviewerOid,
-            String feedback,
-            String reviewType,
-            CmsConst.ReviewType.Rule rule) {
+            CmsContent.DTO before, String reviewerOid, String feedback, String reviewType, String toStatus) {
         return CmsContentReview.DTO
                 .builder()
                 .oid(newOid())
@@ -779,7 +864,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
                 .reviewerOid(reviewerOid)
                 .feedback(feedback)
                 .fromStatus(before.getCntStatus())
-                .toStatus(rule.toStatus())
+                .toStatus(toStatus)
                 .itemStatus(CmConst.ItemStatus.ENABLED)
                 .insertUser(reviewerOid)
                 .updateUser(reviewerOid)

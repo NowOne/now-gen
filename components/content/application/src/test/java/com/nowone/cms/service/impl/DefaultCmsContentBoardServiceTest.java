@@ -380,7 +380,6 @@ class DefaultCmsContentBoardServiceTest {
                 .builder()
                 .oid("content")
                 .compOid("company")
-                .draftRevOid("draft-1")
                 .liveRevOid("live-1")
                 .cntType(CmsConst.ContentType.POST)
                 .cntStatus(CmsConst.ContentStatus.PUBLISHED)
@@ -428,7 +427,6 @@ class DefaultCmsContentBoardServiceTest {
                 .builder()
                 .oid("content")
                 .compOid("company")
-                .draftRevOid("draft-1")
                 .cntType(CmsConst.ContentType.POST)
                 .cntStatus(CmsConst.ContentStatus.PUBLISHED)
                 .cntTitle("이전 제목")
@@ -529,6 +527,7 @@ class DefaultCmsContentBoardServiceTest {
             entity.setOid(oid);
             // 게시판에 붙일 수 있는 콘텐츠는 게시판 글(POST) 뿐이다.
             entity.setCntType(CmsConst.ContentType.POST);
+            entity.setDraftRevOid("draft-1");
             entity.setCntStatus("DRAFT");
             entity.setCntTitle(oid);
             entity.setOwnerUserOid("owner");

@@ -10,6 +10,8 @@
 
 package com.nowone.cms.graphql.controller;
 
+import com.nowone.cm.exception.CmErrorCode;
+import com.nowone.cm.exception.CmException;
 import com.nowone.cm.graphql.controller.AbstractBaseMutationGqlController;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cms.cmm.dto.CmsContentPubEvent;
@@ -34,17 +36,14 @@ public class CmsContentPubEventMutationGqlController
 
     @Override
     protected CmsContentPubEvent.DTO inputToDTO(CmsContentPubEvent.Input input) {
-        applyAuditUser(input);
-        return input.toDTO();
+        // 공통 add/edit 경로에서 승인 상태나 예약 대상을 임의로 지정할 수 없다.
+        throw new CmException(CmErrorCode.ACCESS_DENIED);
     }
 
     @Override
     protected CmsContentPubEvent.DTO idToDTO(String oid) {
-        return CmsContentPubEvent.DTO
-                .builder()
-                .oid(oid)
-                .updateUser(loginUserOid())
-                .build();
+        // 기존 스키마의 remove 호출로 발행 이력을 지우지 못하도록 한다.
+        throw new CmException(CmErrorCode.ACCESS_DENIED);
     }
 
     @MutationMapping(name = "cmsContentPubEvent")
@@ -61,34 +60,44 @@ public class CmsContentPubEventMutationGqlController
 
     // 소스 생성후 추가된 메소드  =========================================================
 
-    /** 요청 회사의 콘텐츠를 예약한다. 예약 시각 생략은 즉시 발행 대기다. */
+    /** 운영자가 확인한 작업본의 예약을 요청한다. */
     @SchemaMapping(field = "schedule")
     public CmsContentPubEvent.DTO schedule(
-            @Argument(name = "cntOid") String cntOid, @Argument(name = "scheduledTime") Long scheduledTime) {
-        return cmsContentPubEventGqlService.schedule(cntOid, scheduledTime);
+            @Argument(name = "cntOid") String cntOid,
+            @Argument(name = "scheduledTime") Long scheduledTime,
+            @Argument(name = "draftRevOid") String draftRevOid) {
+        CmsContentGraphQlInput.actor(loggedInfoService);
+        if (scheduledTime == null || draftRevOid == null || draftRevOid.isBlank()) {
+            throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR);
+        }
+        return cmsContentPubEventGqlService.schedule(cntOid, scheduledTime, draftRevOid);
     }
 
     /** 요청 회사의 이벤트를 즉시 발행하며 도메인 예외를 그대로 전달한다. */
     @SchemaMapping(field = "publishNow")
     public CmsContentPubEvent.DTO publishNow(@Argument(name = "oid") String oid) {
+        CmsContentGraphQlInput.actor(loggedInfoService);
         return cmsContentPubEventGqlService.publishNow(oid);
     }
 
     /** 요청 회사의 예약을 취소한다. */
     @SchemaMapping(field = "cancel")
     public CmsContentPubEvent.DTO cancel(@Argument(name = "oid") String oid) {
+        CmsContentGraphQlInput.actor(loggedInfoService);
         return cmsContentPubEventGqlService.cancel(oid);
     }
 
     /** 요청 회사의 발행 이벤트를 공개 해제한다. */
     @SchemaMapping(field = "unpublish")
     public CmsContentPubEvent.DTO unpublish(@Argument(name = "oid") String oid) {
+        CmsContentGraphQlInput.actor(loggedInfoService);
         return cmsContentPubEventGqlService.unpublish(oid);
     }
 
     /** 요청 회사의 실패 이벤트를 재큐잉한다. */
     @SchemaMapping(field = "requeue")
     public CmsContentPubEvent.DTO requeue(@Argument(name = "oid") String oid) {
+        CmsContentGraphQlInput.actor(loggedInfoService);
         return cmsContentPubEventGqlService.requeue(oid);
     }
 }
