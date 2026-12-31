@@ -57,7 +57,7 @@ tags:
 
 [components/content/starter](../../components/content/starter/build.gradle)
 - **개선** · 게시판과 콘텐츠 규칙을 독립 자료실과 관리자에 공급한다. [REQ-040](../requirements/coverage.md#req-040) · [REQ-178](../requirements/coverage.md#req-178)
-- 사용 compileOnly→now-cms-api, compileOnly→now-corp-api, runtimeOnly→now-cms-application, runtimeOnly→now-cms-persistence-jpa, runtimeOnly→now-cms-graphql
+- 사용 compileOnly→now-cms-api, implementation→now-corp-api, runtimeOnly→now-cms-application, runtimeOnly→now-cms-persistence-jpa, runtimeOnly→now-cms-graphql
 - 참조 now-admin-mvc-server
 - 간접 소비자 없음
 - 구현 3개 [CmsPreviewController](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsPreviewController.java) · [CmsSiteController](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java) · [SitePage](../../components/content/starter/src/main/java/com/nowone/cms/site/SitePage.java)
