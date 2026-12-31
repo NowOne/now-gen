@@ -134,6 +134,8 @@ final class SitePage {
                 main{max-width:820px;padding:36px 6% 96px;margin:auto;box-sizing:content-box}
                 nav{display:flex;flex-wrap:wrap;gap:14px;overflow-wrap:anywhere;align-items:center;justify-content:space-between;border-bottom:2px solid #1b4447;padding-bottom:16px}
                 nav a{text-decoration:none;font-weight:750}a{color:#066c67}
+                form{display:flex;gap:8px;margin-top:24px}input,button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #839a99}
+                input{min-width:0;flex:1}button{color:white;background:#066c67;cursor:pointer}
                 h1,h2,h3{line-height:1.37;letter-spacing:-.035em;text-wrap:balance}
                 h1{font-size:clamp(27px,5vw,40px);margin:36px 0 10px}
                 time,small{color:#576b73;font-size:14px}article{margin-top:28px;border-top:1px solid #d7dfdf;padding-top:20px}
@@ -181,6 +183,47 @@ final class SitePage {
         };
     }
 
+    void searchForm(String term) {
+        Element form = main.appendElement("form")
+                .attr("role", "search")
+                .attr("action", root + "/search")
+                .attr("method", "get");
+        form.appendElement("input")
+                .attr("type", "search")
+                .attr("name", "q")
+                .attr("aria-label", "사이트 검색")
+                .attr("placeholder", "제목 또는 요약 검색")
+                .attr("maxlength", "100")
+                .attr("value", term);
+        form.appendElement("button").attr("type", "submit").text("검색");
+    }
+
+    ResponseEntity<String> results(
+            String term, CmsRoute.Results results, java.util.Map<String, SiteNavigation.Target> targets, int number) {
+        title("사이트 검색");
+        page.head().appendElement("meta").attr("name", "robots").attr("content", "noindex,follow");
+        if (term.isBlank()) {
+            main.appendElement("p").text("검색어를 입력하세요.");
+            return html(200);
+        }
+        main.appendElement("p").text("검색 결과 " + results.total() + "건");
+        if (results.items().isEmpty()) main.appendElement("p").text("검색 결과가 없습니다.");
+        for (CmsRoute.Hit hit : results.items()) {
+            SiteNavigation.Target target = targets.get(hit.board() == null ? "pages" : "board:" + hit.board());
+            if (target == null) continue;
+            Element card = main.appendElement("a")
+                    .addClass("story")
+                    .attr("href", root + target.path() + UriUtils.encodePath(hit.path(), StandardCharsets.UTF_8))
+                    .appendElement("div");
+            card.appendElement("small").text(target.name());
+            card.appendElement("strong").text(hit.title());
+            if (hit.summary() != null) card.appendElement("p").text(hit.summary());
+        }
+        pagination(
+                number, number * SIZE < results.total(), "?q=" + UriUtils.encode(term, StandardCharsets.UTF_8) + "&");
+        return html(200);
+    }
+
     static ResponseEntity.BodyBuilder previewResponse(HttpStatus status) {
         return ResponseEntity.status(status)
                 .header("Cache-Control", "private, no-store")
@@ -203,7 +246,7 @@ final class SitePage {
     static ResponseEntity<String> missing(String root) {
         SitePage view = new SitePage(root, null);
         view.title("페이지를 찾을 수 없습니다.");
-        return view.html(404);
+        return view.html(previewResponse(HttpStatus.NOT_FOUND));
     }
 
     private void title(String text) {
@@ -223,13 +266,6 @@ final class SitePage {
     private void article(CmsContent.DTO article, boolean preview) {
         title(article.getCntTitle());
         if (!preview) date(main, article);
-        if (!preview)
-            for (SiteFiles.Asset asset : assets)
-                if (asset.role().equals("cover"))
-                    page.head()
-                            .appendElement("meta")
-                            .attr("property", "og:image")
-                            .attr("content", asset.url());
         main.appendElement("article").appendChildren(content(article).childNodesCopy());
     }
 
@@ -239,8 +275,49 @@ final class SitePage {
         return html(previewResponse(HttpStatus.OK));
     }
 
-    ResponseEntity<String> detail(String section, CmsContent.DTO article, int number) {
+    private static String fallback(String custom, String basic) {
+        return custom == null || custom.isBlank() ? basic == null ? "" : basic.strip() : custom.strip();
+    }
+
+    private static String canonical(String configured, String address) {
+        try {
+            java.net.URI uri = java.net.URI.create(fallback(configured, address));
+            if (uri.getHost() != null
+                    && uri.getUserInfo() == null
+                    && uri.getFragment() == null
+                    && ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme())))
+                return uri.toASCIIString();
+        } catch (IllegalArgumentException invalid) {
+            // 이전에 저장한 잘못된 URL도 공개 경로로 복구한다.
+        }
+        return address;
+    }
+
+    private void meta(String key, String text) {
+        if (!text.isBlank())
+            page.head()
+                    .appendElement("meta")
+                    .attr(key.startsWith("og:") ? "property" : "name", key)
+                    .attr("content", text);
+    }
+
+    ResponseEntity<String> detail(String section, CmsContent.DTO article, int number, String origin, String address) {
         article(article, false);
+        String title = fallback(article.getSeoTitle(), article.getCntTitle());
+        String description = fallback(article.getSeoDescription(), article.getCntSummary());
+        String url = canonical(article.getCanonicalUrl(), origin + address);
+        page.title(title);
+        meta("description", description);
+        meta("robots", fallback(article.getRobots(), "index,follow"));
+        page.head().appendElement("link").attr("rel", "canonical").attr("href", url);
+        meta("og:type", "article");
+        meta("og:title", title);
+        meta("og:description", description);
+        meta("og:url", url);
+        assets.stream()
+                .filter(asset -> "cover".equals(asset.role()) && asset.id().equals(article.getOgImageMediaOid()))
+                .findFirst()
+                .ifPresent(asset -> meta("og:image", origin + asset.url()));
         main.appendElement("hr");
         main.appendElement("a")
                 .attr(
@@ -264,15 +341,23 @@ final class SitePage {
     ResponseEntity<String> index(String section, List<CmsRoute.ResolveResult> rows, int number, boolean next) {
         title(label(section));
         entries(main, section, rows, number);
+        pagination(number, next, "?");
+        return html(200);
+    }
+
+    private void pagination(int number, boolean next, String prefix) {
         if (number > 1 || next) {
             Element nav = main.appendElement("nav").attr("aria-label", "페이지 이동");
             if (number > 1)
-                nav.appendElement("a").attr("href", "?page=" + (number - 1)).text("이전");
+                nav.appendElement("a")
+                        .attr("href", prefix + "page=" + (number - 1))
+                        .text("이전");
             nav.appendElement("span").text(number + " 페이지");
             if (next)
-                nav.appendElement("a").attr("href", "?page=" + (number + 1)).text("다음");
+                nav.appendElement("a")
+                        .attr("href", prefix + "page=" + (number + 1))
+                        .text("다음");
         }
-        return html(200);
     }
 
     private void entries(Element parent, String section, List<CmsRoute.ResolveResult> rows, int number) {

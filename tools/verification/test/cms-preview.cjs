@@ -28,6 +28,8 @@ async function run() {
     await preview.click()
     await page.getByText('미리보기 · 아직 공개되지 않음',{exact:true}).waitFor()
     await visitor.goto(origin+'/site/notices/e2e/notice')
+    assert.match(await frame.locator('meta[name="robots"]').getAttribute('content'),/noindex/)
+    assert.equal(await frame.locator('meta[property^="og:"], link[rel="canonical"]').count(),0)
     for(const tag of ['h1','article','style']){
       assert.equal(await frame.locator(tag).innerHTML(),await visitor.locator(tag).innerHTML())
     }

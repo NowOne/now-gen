@@ -83,6 +83,7 @@ public class SiteFiles {
                 .header(
                         "Content-Type",
                         derived ? "image/jpeg" : file.image() ? file.type() : "application/octet-stream")
+                .header("X-Robots-Tag", "noindex, noarchive")
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Content-Security-Policy", "default-src 'none'; sandbox")
                 .header("Referrer-Policy", "no-referrer")

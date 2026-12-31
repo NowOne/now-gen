@@ -172,6 +172,20 @@ public class DefaultCmsRouteService extends AbstractCmService<CmsRoute.DTO, Stri
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public CmsRoute.Results search(CmsRoute.Site site, String keyword, int offset, int size) {
+        if (keyword == null || keyword.isBlank() || keyword.length() > 100 || offset < 0 || size < 1 || size > 100)
+            return new CmsRoute.Results(0, List.of());
+        return repository.search(site, keyword.strip(), offset, size);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String preferredBoard(CmsRoute.Site site, String oid) {
+        return repository.preferredBoards(site, List.of(oid)).get(oid);
+    }
+
     private CmsRoute.ResolveResult live(CmsRoute.DTO route) {
         CmsContent.DTO content;
         try {

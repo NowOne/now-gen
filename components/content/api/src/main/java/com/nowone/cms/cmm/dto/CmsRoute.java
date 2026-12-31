@@ -29,6 +29,11 @@ public class CmsRoute {
     /** 서버에서 지정한 공개 게시판. board가 null이면 게시판에 속하지 않는 일반 페이지다. */
     public record Site(String locale, String board, java.util.List<String> allowedBoards) {}
 
+    /** 검색 결과에는 발행본의 제목·요약과 공개 경로만 전달한다. */
+    public record Hit(String path, String board, String title, String summary) {}
+
+    public record Results(long total, java.util.List<Hit> items) {}
+
     /** 경로와 서비스중 리비전 콘텐츠를 함께 전달하는 해석 결과다. */
     @Getter
     @Builder(toBuilder = true)

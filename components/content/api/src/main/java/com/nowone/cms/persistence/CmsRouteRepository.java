@@ -38,4 +38,10 @@ public interface CmsRouteRepository extends CmRepository<CmsRoute.DTO, String> {
 
     /** 지정한 사이트의 게시판과 로케일에 속하는 활성 대표 경로 후보만 조회한다. */
     List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size);
+
+    /** 공개 조회를 통과한 콘텐츠별로 사이트 설정 순서상 첫 활성 게시판을 구한다. */
+    java.util.Map<String, String> preferredBoards(CmsRoute.Site site, List<String> ids);
+
+    /** 현재 사이트의 공개 대표 주소를 제목 또는 요약으로 검색한다. */
+    CmsRoute.Results search(CmsRoute.Site site, String keyword, int offset, int size);
 }

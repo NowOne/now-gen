@@ -22,7 +22,9 @@ import com.nowone.cms.persistence.CmsRouteRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsRouteEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsRouteJPARepository;
 import jakarta.persistence.EntityManager;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.jpa.domain.Specification;
@@ -304,39 +306,100 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
               where stop.cntOid=c.oid and stop.revOid=v.oid and stop.pubStatus='UNPUBLISHED'
               and not exists (select pub.oid from CmsContentPubEventEntity pub
                   where pub.cntOid=c.oid and pub.revOid=v.oid and pub.pubStatus='PUBLISHED'
-                    and coalesce(pub.publishedTime,pub.insertTime,0)>=coalesce(stop.publishedTime,stop.insertTime,0)))
+                    and (coalesce(pub.publishedTime,pub.insertTime,0),pub.insertTime,pub.oid)
+                      > (coalesce(stop.publishedTime,stop.insertTime,0),stop.insertTime,stop.oid)))
             """;
 
-    @Override
-    public List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size) {
-        return entityManager
-                .createQuery("""
-        select r from CmsRouteEntity r
+    private static final String SITE = """
+         from CmsRouteEntity r
         join CmsContentEntity c on c.oid = r.cntOid
         join CmsContentRevisionEntity v on v.oid = c.liveRevOid and v.cntOid = c.oid
         where r.itemStatus='ENABLED' and r.cntLocale=:locale
-          and ((:path is null and r.primaryYn='Y') or (r.cntPath=:path and exists (
-              select p.oid from CmsRouteEntity p where p.cntOid=r.cntOid and p.cntLocale=r.cntLocale
-                and p.primaryYn='Y' and p.itemStatus='ENABLED')))
-                """ + LIVE_CONTENT + """
-          and ((:board is null and c.cntType='PAGE') or
+        """ + LIVE_CONTENT + """
+          and ((:pages=true and c.cntType='PAGE') or
               (c.cntType='POST' and exists (select m.oid from CmsContentBoardEntity m
-                 where m.cntOid=c.oid and m.itemStatus='ENABLED' and m.boardOid=:board
+                 where m.cntOid=c.oid and m.itemStatus='ENABLED' and m.boardOid in :boards
                    and m.cmsBoard.itemStatus='ENABLED')))
           and not exists (select x.oid from CmsContentBoardEntity x where x.cntOid=c.oid
-              and x.itemStatus='ENABLED' and (:board is null or x.boardOid not in :allowed))
-        order by (select max(e.publishedTime) from CmsContentPubEventEntity e
+              and x.itemStatus='ENABLED' and (c.cntType='PAGE' or x.boardOid not in :allowed))
+        """;
+
+    private static final String ORDER = """
+         order by (select max(e.publishedTime) from CmsContentPubEventEntity e
               where e.cntOid=c.oid and e.revOid=v.oid and e.pubStatus='PUBLISHED') desc nulls last, r.oid desc
-                """, CmsRouteEntity.class)
+        """;
+
+    private <T> jakarta.persistence.TypedQuery<T> siteQuery(
+            CmsRoute.Site site, boolean search, String query, Class<T> type) {
+        List<String> boards = search ? site.allowedBoards() : site.board() == null ? List.of() : List.of(site.board());
+        return entityManager
+                .createQuery(query, type)
                 .setParameter("locale", site.locale())
-                .setParameter("board", site.board())
-                .setParameter("allowed", site.allowedBoards())
-                .setParameter("path", path)
-                .setFirstResult(offset)
-                .setMaxResults(size)
-                .getResultList()
-                .stream()
+                .setParameter("pages", search || site.board() == null)
+                .setParameter("boards", boards)
+                .setParameter("allowed", site.allowedBoards());
+    }
+
+    @Override
+    public List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size) {
+        String filter = path == null ? " and r.primaryYn='Y' " : """
+          and r.cntPath=:path and exists (
+              select p.oid from CmsRouteEntity p where p.cntOid=r.cntOid and p.cntLocale=r.cntLocale
+                and p.primaryYn='Y' and p.itemStatus='ENABLED')
+        """;
+        jakarta.persistence.TypedQuery<CmsRouteEntity> query =
+                siteQuery(site, false, "select r " + SITE + filter + ORDER, CmsRouteEntity.class);
+        if (path != null) query.setParameter("path", path);
+        return query.setFirstResult(offset).setMaxResults(size).getResultList().stream()
                 .map(this::convertToDTO)
                 .toList();
+    }
+
+    @Override
+    public CmsRoute.Results search(CmsRoute.Site site, String keyword, int offset, int size) {
+        // 게시판을 여러 개 연결해도 대표 주소당 한 건이다. LIKE 와일드카드도 글자 그대로 찾는다.
+        String where = SITE + """
+          and r.primaryYn='Y'
+          and (locate(lower(:term),lower(v.cntTitle))>0 or locate(lower(:term),lower(v.cntSummary))>0)
+        """;
+        long total = siteQuery(site, true, "select count(r) " + where, Long.class)
+                .setParameter("term", keyword)
+                .getSingleResult();
+        if (offset >= total) return new CmsRoute.Results(total, List.of());
+        List<Match> rows = siteQuery(
+                        site, true, "select r.cntPath,c.oid,v.cntTitle,v.cntSummary " + where + ORDER, Match.class)
+                .setParameter("term", keyword)
+                .setFirstResult(offset)
+                .setMaxResults(size)
+                .getResultList();
+        Map<String, String> boards =
+                preferredBoards(site, rows.stream().map(Match::oid).toList());
+        return new CmsRoute.Results(
+                total,
+                rows.stream()
+                        .map(row -> new CmsRoute.Hit(row.path(), boards.get(row.oid()), row.title(), row.summary()))
+                        .toList());
+    }
+
+    private record Match(String path, String oid, String title, String summary) {}
+
+    /** 화면에 나오는 글만 한 번에 조회하고 사이트 설정 순서로 대표 게시판을 고른다. */
+    @Override
+    public Map<String, String> preferredBoards(CmsRoute.Site site, List<String> ids) {
+        Map<String, String> selected = new HashMap<>();
+        List<String> order = site.allowedBoards();
+        if (ids.isEmpty() || order.isEmpty()) return selected;
+        for (Object[] row : entityManager
+                .createQuery("""
+                select m.cntOid,m.boardOid from CmsContentBoardEntity m
+                where m.cntOid in :ids and m.boardOid in :boards
+                  and m.itemStatus='ENABLED' and m.cmsBoard.itemStatus='ENABLED'
+                """, Object[].class)
+                .setParameter("ids", ids)
+                .setParameter("boards", order)
+                .getResultList()) {
+            selected.merge((String) row[0], (String) row[1], (a, b) -> order.indexOf(a) < order.indexOf(b) ? a : b);
+        }
+        return selected;
     }
 }

@@ -62,4 +62,10 @@ public interface CmsRouteService extends CmService<CmsRoute.DTO, String> {
 
     /** 공개 범위의 대표 경로를 발행순으로 조회한다. path를 지정하면 해당 주소만 확인한다. */
     java.util.List<CmsRoute.ResolveResult> site(CmsRoute.Site site, String path, int offset, int size);
+
+    /** 공개된 글의 공유 주소를 만들 때 사용할 게시판을 구한다. */
+    String preferredBoard(CmsRoute.Site site, String oid);
+
+    /** 현재 사이트의 공개 대표 주소를 제목 또는 요약으로 검색한다. */
+    CmsRoute.Results search(CmsRoute.Site site, String keyword, int offset, int size);
 }
