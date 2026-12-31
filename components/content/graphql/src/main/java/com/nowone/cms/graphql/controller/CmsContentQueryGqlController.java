@@ -37,6 +37,24 @@ public class CmsContentQueryGqlController extends AbstractBaseQueryGqlController
         this.cmsContentGqlService = cmsContentGqlService;
     }
 
+    @SchemaMapping(field = "posts")
+    public CmsContentGqlService.Page posts(
+            @Argument("title") String title,
+            @Argument("board") String board,
+            @Argument("view") String view,
+            @Argument("kind") String kind,
+            @Argument("page") int page,
+            @Argument("size") int size) {
+        return cmsContentGqlService.posts(
+                title,
+                board,
+                view,
+                kind,
+                page,
+                size,
+                CmsContentGraphQlInput.actor(loggedInfoService).user());
+    }
+
     /** 글의 작업본·공개본·예약본과 로그인한 운영자가 수행할 수 있는 명령을 함께 조회한다. */
     @SchemaMapping(field = "publication")
     public CmsContentGqlService.Publication publication(@Argument(name = "cntOid") String cntOid) {

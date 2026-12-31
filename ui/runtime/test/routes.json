@@ -390,12 +390,13 @@
   [
     "cms-content",
     "admin/adminCmsContent",
-    "listWithPageCmsContent",
+    "listCmsPosts",
     "cms-content",
     "filters",
     "Grid_CmsContent",
     "GridModal_CmsContentRevision",
-    "GridModal_CmsContentReview"
+    "GridModal_CmsContentReview",
+    "GridModal_CmsContentPubEvent"
   ],
   [
     "cms-board",

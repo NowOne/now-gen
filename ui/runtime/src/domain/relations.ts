@@ -8,6 +8,7 @@ const relations: Record<string, [string[], string, string, boolean]> = {
   ShareIpFilter: [['LoginUserInfo', 'HrUser'], 'entityOid', 'IP 접근 조건', true],
   FlmFileItem: [['FlmAttach'], 'fileOid', '첨부 항목', false],
   CmsContentRevision: [['CmsContent'], 'cntOid', '버전 목록', false],
+  CmsContentPubEvent: [['CmsContent'], 'cntOid', '발행 내역', false],
   CmsContentReview: [['CmsContent'], 'cntOid', '심사 목록', false],
   CmsContentTaxon: [['CmsContent'], 'cntOid', '분류 목록', false],
 }

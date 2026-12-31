@@ -162,7 +162,7 @@ def generate():
                           for name in sorted(modules)]
                 lines += ["- 모듈과 직접·간접 소비자 · " + " · ".join(labels)]
             for kind, label in (("source", "구현"), ("tests", "검사")):
-                refs = [f"[{ref.split('/')[-1]}]({os.path.relpath(paths[kind, ref], WIKI / 'requirements')})"
+                refs = [f"[{ref.split('/')[-1]}]({Path(os.path.relpath(paths[kind, ref], WIKI / 'requirements')).as_posix()})"
                         for ref in row[kind]]
                 if refs:
                     lines += [f"- {label} · " + " · ".join(refs)]

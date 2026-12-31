@@ -104,7 +104,30 @@ type CmsPublication {
     canStop: Boolean!
 }
 
+type CmsPostRow {
+    oid: String!
+    cntTitle: String
+    cntType: String
+    authorName: String
+    updateTime: Long
+    boardNames: [String!]!
+    publication: CmsPublication
+}
+
+type CmsPostPage {
+    list: [CmsPostRow!]!
+    totalCount: Long!
+    canAdd: Boolean!
+    canEdit: Boolean!
+    canGet: Boolean!
+    canRemove: Boolean!
+    canPublish: Boolean!
+    canReadBoards: Boolean!
+    histories: [String!]!
+}
+
 type CmsContentQuery {
+    posts(title: String!, board: String!, view: String!, kind: String!, page: Int!, size: Int!): CmsPostPage!
     publication(cntOid: String!): CmsPublication
     get(oid: String!): CmsContent
     list(searchParam: SearchParam): [CmsContent]

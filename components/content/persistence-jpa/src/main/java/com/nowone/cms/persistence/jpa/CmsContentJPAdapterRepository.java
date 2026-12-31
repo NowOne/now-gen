@@ -20,7 +20,12 @@ import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.persistence.CmsContentRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsContentJPARepository;
+import com.nowone.cms.persistence.jpa.repository.CmsContentPubEventJPARepository;
 import jakarta.persistence.EntityManager;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +57,64 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
         super(CmsContent.DTO.class, CmsContentEntity.class, entityManager, modelMapper, idGenerator);
 
         this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ListPage posts(String title, String board, String view, String kind, int offset, int size) {
+        String filter = switch (view) {
+            case "PUBLISHED" ->
+                " and exists (select v.oid from CmsContentRevisionEntity v where v.oid=c.liveRevOid and v.cntOid=c.oid "
+                        + CmsRouteJPAdapterRepository.LIVE_CONTENT + ")";
+            case "SCHEDULED" ->
+                " and exists (select e.oid from CmsContentPubEventEntity e where e.cntOid=c.oid and e.itemStatus='ENABLED' and "
+                        + CmsContentPubEventJPARepository.ACTIVE + ")";
+            case "DRAFT" -> " and c.cntStatus='DRAFT'";
+            case "REVIEW" -> " and c.cntStatus='REVIEW'";
+            default -> "";
+        };
+        String from = """
+            from CmsContentEntity c where (:kind='' or c.cntType=:kind)
+            and lower(c.cntTitle) like lower(:title) escape '!'
+            and (:board='' or exists (select m.oid from CmsContentBoardEntity m where m.cntOid=c.oid
+              and m.itemStatus='ENABLED' and m.cmsBoard.itemStatus='ENABLED' and m.boardOid=:board))
+            """
+                + ("TRASH".equals(view) ? " and c.itemStatus in ('DELETED','TRASHED')" : " and c.itemStatus='ENABLED'")
+                + filter;
+        String pattern = "%" + title.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        long total = entityManager
+                .createQuery("select count(c) " + from, Long.class)
+                .setParameter("kind", kind)
+                .setParameter("board", board)
+                .setParameter("title", pattern)
+                .getSingleResult();
+        List<CmsContent.DTO> rows = entityManager
+                .createQuery("select c " + from + " order by c.updateTime desc, c.oid desc", CmsContentEntity.class)
+                .setParameter("kind", kind)
+                .setParameter("board", board)
+                .setParameter("title", pattern)
+                .setFirstResult(offset)
+                .setMaxResults(size)
+                .getResultList()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+        Map<String, List<String>> boards = new HashMap<>();
+        if (!rows.isEmpty()) {
+            for (Object[] link : entityManager
+                    .createQuery("""
+                select m.cntOid, m.cmsBoard.boardName from CmsContentBoardEntity m
+                where m.cntOid in :ids and m.itemStatus='ENABLED' and m.cmsBoard.itemStatus='ENABLED'
+                order by m.primaryYn desc, m.cmsBoard.boardName
+                """, Object[].class)
+                    .setParameter(
+                            "ids", rows.stream().map(CmsContent.DTO::getOid).toList())
+                    .getResultList()) {
+                boards.computeIfAbsent((String) link[0], key -> new ArrayList<>())
+                        .add((String) link[1]);
+            }
+        }
+        return new ListPage(rows, total, boards);
     }
 
     @Override

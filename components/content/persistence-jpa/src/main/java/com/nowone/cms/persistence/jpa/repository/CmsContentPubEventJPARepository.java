@@ -48,10 +48,13 @@ public interface CmsContentPubEventJPARepository extends SearchableJpaRepository
     List<CmsContentPubEventEntity> findDueCandidates(
             @Param("pubStatus") String pubStatus, @Param("now") Long now, Pageable pageable);
 
+    String ACTIVE =
+            "e.pubStatus in ('WAITING','APPROVED','SCHEDULED','RUNNING','FAILED','APPROVED_RUNNING','APPROVED_FAILED')";
+
     /** 활성 예약을 정해진 순서로 하나만 읽는다. */
     @Query("""
             select e from CmsContentPubEventEntity e where e.cntOid = :cnt
-            and e.pubStatus in ('WAITING','APPROVED','SCHEDULED','RUNNING','FAILED','APPROVED_RUNNING','APPROVED_FAILED')
+            and """ + " " + ACTIVE + " " + """
             and e.itemStatus = 'ENABLED' order by e.scheduledTime, e.oid
             """)
     List<CmsContentPubEventEntity> active(@Param("cnt") String cnt, Pageable page);

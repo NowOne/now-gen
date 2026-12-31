@@ -12,6 +12,8 @@ package com.nowone.cms.graphql.service.impl;
 
 import com.nowone.cm.data.search.PageResult;
 import com.nowone.cm.data.search.SearchParam;
+import com.nowone.cm.exception.CmErrorCode;
+import com.nowone.cm.exception.CmException;
 import com.nowone.cm.graphql.service.abst.AbstractGqlService;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cms.cmm.constant.CmsConst;
@@ -20,12 +22,18 @@ import com.nowone.cms.cmm.dto.CmsContentPubEvent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
 import com.nowone.cms.graphql.service.CmsContentGqlService;
+import com.nowone.cms.persistence.CmsContentRepository;
 import com.nowone.cms.service.CmsContentPubEventService;
 import com.nowone.cms.service.CmsContentRevisionService;
 import com.nowone.cms.service.CmsContentService;
 import com.nowone.cms.service.CmsContentTaxonService;
+import com.nowone.hr.inter.HrUserInfoInterService;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +47,7 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
 
     private final CmsContentPubEventService cmsContentPubEventService;
     private final CmsContentRevisionService cmsContentRevisionService;
+    private final Optional<HrUserInfoInterService> hrUserInfoInterService;
     private final CmAccessChecker gqlAmAccessChecker;
 
     public DefaultCmsContentGqlService(
@@ -46,7 +55,8 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
             CmsContentTaxonService cmsContentTaxonService,
             CmsContentPubEventService cmsContentPubEventService,
             CmsContentRevisionService cmsContentRevisionService,
-            @Qualifier("gqlAmAccessChecker") CmAccessChecker gqlAmAccessChecker) {
+            @Qualifier("gqlAmAccessChecker") CmAccessChecker gqlAmAccessChecker,
+            Optional<HrUserInfoInterService> hrUserInfoInterService) {
         super(cmsContentService);
 
         this.cmsContentService = cmsContentService;
@@ -54,7 +64,66 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
         this.cmsContentTaxonService = cmsContentTaxonService;
         this.cmsContentPubEventService = cmsContentPubEventService;
         this.cmsContentRevisionService = cmsContentRevisionService;
+        this.hrUserInfoInterService = hrUserInfoInterService;
         this.gqlAmAccessChecker = gqlAmAccessChecker;
+    }
+
+    @Override
+    public Page posts(String title, String board, String view, String kind, int page, int size, String user) {
+        Predicate<String> allowed = op -> allowed(user, op);
+        boolean boards = allowed.test("CmsBoardQuery.list");
+        boolean publish = allowed.test("CmsContentQuery.publication");
+        if (!allowed.test("CmsContentQuery.listWithPage")
+                || (!boards && !board.isEmpty())
+                || (!publish && List.of("PUBLISHED", "SCHEDULED").contains(view))) {
+            throw new CmException(CmErrorCode.ACCESS_DENIED);
+        }
+        if (page < 0
+                || size < 1
+                || size > 100
+                || page > Integer.MAX_VALUE / size
+                || title.length() > 500
+                || !List.of("", "POST", "PAGE", "DOC").contains(kind)
+                || !List.of("", "DRAFT", "REVIEW", "PUBLISHED", "SCHEDULED", "TRASH")
+                        .contains(view)) {
+            throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR, new String[] {"posts"});
+        }
+        CmsContentRepository.ListPage result =
+                cmsContentService.posts(title.trim(), board, view, kind, page * size, size);
+        List<String> authors = result.rows().stream()
+                .map(CmsContent.DTO::getOwnerUserOid)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<String, String> names = authors.isEmpty()
+                ? Map.of()
+                : hrUserInfoInterService
+                        .map(service -> service.listNames(authors))
+                        .orElse(Map.of());
+        List<Post> rows = result.rows().stream()
+                .map(row -> new Post(
+                        row.getOid(),
+                        row.getCntTitle(),
+                        row.getCntType(),
+                        row.getOwnerUserOid() == null ? null : names.get(row.getOwnerUserOid()),
+                        row.getUpdateTime(),
+                        boards ? result.boards().getOrDefault(row.getOid(), List.of()) : List.of(),
+                        publish && !"TRASH".equals(view) ? publication(row, user, false) : null))
+                .toList();
+        boolean get = allowed.test("CmsContentQuery.get");
+        List<String> histories = Stream.of("CmsContentRevision", "CmsContentReview", "CmsContentPubEvent")
+                .filter(entity -> allowed.test(entity + "Query.listWithPage") && allowed.test(entity + "Query.get"))
+                .toList();
+        return new Page(
+                rows,
+                result.total(),
+                allowed.test("CmsContentMutation.add"),
+                get && allowed.test("CmsContentMutation.edit"),
+                get,
+                allowed.test("CmsContentMutation.remove"),
+                publish,
+                boards,
+                histories);
     }
 
     @Override
@@ -64,6 +133,12 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
             return null;
         }
 
+        return publication(content, operatorOid, true);
+    }
+
+    // 목록은 버전 번호가 필요 없어 본문이 포함된 리비전의 추가 조회를 생략한다.
+    private Publication publication(CmsContent.DTO content, String operatorOid, boolean versions) {
+        String cntOid = content.getOid();
         CmsContentPubEvent.DTO pending = cmsContentPubEventService.activeSchedule(cntOid);
         CmsContent.DTO live = cmsContentService.getLiveContent(cntOid);
         String liveOid = live == null ? null : live.getLiveRevOid();
@@ -85,10 +160,10 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
                 content.getCntStatus(),
                 content.getCntTitle(),
                 draftOid,
-                version(cntOid, draftOid),
+                versions ? version(cntOid, draftOid) : null,
                 liveOid,
-                version(cntOid, liveOid),
-                pending == null ? null : version(cntOid, pending.getRevOid()),
+                versions ? version(cntOid, liveOid) : null,
+                !versions || pending == null ? null : version(cntOid, pending.getRevOid()),
                 pending == null
                         ? null
                         : new PublicationEvent(

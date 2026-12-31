@@ -32,6 +32,7 @@ import {
 import { fields, type Row, type Screen, type Widget } from './contracts'
 import { base, readonly, load, request, t } from './network/api'
 import { caption, format, isTree, isImmutable, label, search, value } from './domain/policy'
+import { PostFilters, PostGrid, copyPost, posts } from './domain/Posts'
 import { Publication } from './domain/Publication'
 import { Editor } from './domain/Editor'
 import { loadCachePage } from './domain/cache'
@@ -135,7 +136,8 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
     list = ['List', 'Navigation'].includes(w.kind),
     detail = w.kind === 'View'
   const form = fields[w.entity]
-  const initial: Row = s.flow === 'membership' && w.kind === 'Grid' ? { itemStatus: 'ENABLED' } : {}
+  const postList = s.flow==='cms-content' && w.id===s.primary
+  const initial: Row = postList && new URLSearchParams(location.search).get('kind')==='PAGE' ? {kind:'PAGE'} : s.flow === 'membership' && w.kind === 'Grid' ? { itemStatus: 'ENABLED' } : {}
   const [draft, setDraft] = useState<Row>(initial),
     [filters, setFilters] = useState<Row>(initial)
   const [page, setPage] = useState(0),
@@ -149,7 +151,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
     [command, setCommand] = useState<{ name: string; row: Row }>()
   const [notice, setNotice] = useState(''),
     [expanded, setExpanded] = useState(false)
-  const searches = form.filter((f) => (s.search && w.kind === 'Grid' ? s.search.includes(f.name) : f.filter))
+  const searches = postList ? [] : form.filter((f) => (s.search && w.kind === 'Grid' ? s.search.includes(f.name) : f.filter))
   const transferable = w.id === s.primary && w.kind === 'Grid' && Boolean(document.querySelector('.now-a2ui'))
   const route = s.origin ?? s.route
   const [restoring, setRestoring] = useState(() => transferable && new URLSearchParams(location.search).has('nowPage'))
@@ -191,6 +193,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
     queryKey: ['records', s.route, w.id, params],
     enabled: !waiting && !restoring,
     queryFn: ({ signal }) =>
+      postList ? posts(filters,page,size,signal) :
       'cacheKey' in params && params.cacheKey ? loadCachePage(name,params.searchParam,params.cacheKey,signal)
       : load(name, params, signal),
   })
@@ -202,7 +205,13 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
   }, [result.isSuccess, result.isFetching, result.data, page, size])
   const rows = result.data?.list ?? [],
     total = result.data?.total ?? 0
-  const related = childPanels(s, w)
+  const rights = result.data && 'rights' in result.data ? result.data.rights as Awaited<ReturnType<typeof posts>>['rights'] : undefined
+  const trash = postList && filters.view==='TRASH'
+  const related = childPanels(s, w).filter(item=>!postList || rights?.histories?.includes(item.widget.entity))
+  const copy = useMutation({
+    mutationFn:copyPost,
+    onSuccess:row=>{setActions(undefined);setEdit({mode:'create',row})},
+  })
   const [child, openChild] = useState<{ widget: Widget; title: string; row: Row }>()
   const canWrite =
     !readonly &&
@@ -212,8 +221,10 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
   const [checked, check] = useState<string[]>([])
   const fileIds = rows.map((row) => value(row.oid)).filter((id) => checked.includes(id))
   const canCommand = canWrite || (!readonly && w.entity === 'ShareHistory')
-  const eventList = commands(w.entity)
-  if (w.entity === 'CmsContent') {
+  const eventList = postList ? [] as {name:string;label:string}[] : commands(w.entity)
+  if (postList && rights?.canPublish && !trash) {
+    eventList.push({name:'publicationCmsContent',label:t('발행 관리','Publication')})
+  } else if (!postList && w.entity === 'CmsContent') {
     eventList.push(
       { name: 'issueCmsPreviewToken', label: '미리보기 발급' },
       { name: 'publicationCmsContent', label: t('발행 관리', 'Publication') },
@@ -233,8 +244,11 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
     if (w.entity === 'CmsContentBoard') return { ...row, boardOid: parent?.oid }
     return row
   }
+  const hasActions = postList
+    ? related.length>0 || (!trash && (rights?.canGet || (canCommand && rights?.canPublish)))
+    : canCommand || s.flow === 'corp-company' || s.flow === 'select-company'
   const tools = (r: Row) =>
-    canCommand || s.flow === 'corp-company' || s.flow === 'select-company' ? (
+    hasActions ? (
       <Button variant="ghost" aria-label={message('action.more')} onClick={() => setActions(r)}>
         <MoreHorizontal />
       </Button>
@@ -359,6 +373,11 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
       setNotice(String(e))
     }
   }
+  const canCreate = canWrite && w.operations.create && (!postList || rights?.canAdd)
+  function newPost() {
+    setEdit({mode:'create',row:{cntType:filters.kind || 'POST'}})
+  }
+  const createLabel = filters.kind==='PAGE'?t('새 페이지 작성','New page'):filters.kind==='DOC'?t('새 문서 작성','New document'):t('새 글 쓰기','New post')
   const title = parent
     ? caption(s.widgets.find((x) => x.id === w.binding?.source)?.entity ?? w.entity, parent)
     : s.title
@@ -407,10 +426,10 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
           {canWrite && w.operations.create && Object.hasOwn(batchValidation,w.entity) && (
             <Button onClick={()=>validate(true)}>{t('여러 행 검증','Validate rows')}</Button>
           )}
-          {canWrite && w.operations.create && !detail && (
+          {canCreate && !detail && (
             <Button
               variant="default"
-              onClick={() =>
+              onClick={postList ? newPost : () =>
                 setEdit({
                   mode: 'create',
                   row: s.flow === 'share-code' ? { codeType: filters.codeType || 'JOB' } : {},
@@ -418,11 +437,12 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
               }
             >
               <Plus />
-              {message('action.create')}
+              {postList ? createLabel : message('action.create')}
             </Button>
           )}
         </div>
       </header>
+      {postList && <PostFilters draft={draft} setDraft={setDraft} apply={apply} rights={rights}/>}
       <ErrorText error={reopen.error} />
       {notice && (
         <button className="notice" role="status" onClick={() => setNotice('')}>
@@ -497,7 +517,13 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
         <div className="empty">
           <Inbox />
           {t('조회된 항목이 없습니다.', 'No results')}
+          {postList && (Object.values(filters).some(Boolean)
+            ? <Button onClick={()=>{setDraft({});apply({})}}>{t('필터 초기화','Clear filters')}</Button>
+            : canCreate && <Button onClick={newPost}>{t('첫 글 작성','Write first post')}</Button>)}
         </div>
+      ) : postList ? (
+        <PostGrid widget={w} route={s.route} rows={rows} rights={rights} trash={trash} writable={canWrite}
+          edit={row=>invoke('update',row)} tools={tools} done={message=>{setNotice(message);refresh()}}/>
       ) : tree ? (
         <Tree rows={rows} w={w} selected={selected} select={row=>jump('select',row)} tools={tools} />
       ) : list ? (
@@ -625,6 +651,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
             {(['get', 'update', 'delete'] as const).map(
               (m) =>
                 w.operations[m] &&
+                (!postList || (!trash && (m==='get' ? rights?.canGet : m==='update' && rights?.canEdit))) &&
                 (m === 'get' || canWrite) && (
                   <Button
                     key={m}
@@ -638,6 +665,10 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
                   </Button>
                 ),
             )}
+            {postList && !trash && canCreate && rights?.canGet && <>
+              <Button disabled={copy.isPending} onClick={()=>copy.mutate(actions.oid)}>{t('글 복사','Copy as draft')}</Button>
+              <ErrorText error={copy.error}/>
+            </>}
             {related.map((item) => (
               <Button
                 key={item.widget.id}

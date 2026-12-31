@@ -54,24 +54,38 @@ const allowed = new Set(
 const visible = screens.filter(
   (s) => local || s.route === 'index' || allowed.has(href(s).slice(base.length)) || allowed.has(href(s)),
 )
-const initialScreen = screens.find((s) =>
+const postsScreen = visible.find(s=>s.route==='cms-content')
+const requested = screens.find((s) =>
   mount
     ? s.view === mount.dataset.view
     : s.route === (new URLSearchParams(location.search).get('screen') || 'hr-dept-user'),
 )
+const initialScreen = !local && requested?.route==='index' && postsScreen && !mount?.dataset.savedPage
+  && !new URLSearchParams(location.search).has('upload') ? postsScreen : requested
 const domains: Record<string, [string, typeof Blocks]> = {
   hr: [t('사용자 관리', 'People'), UsersRound],
   am: [t('권한 관리', 'Access'), ShieldCheck],
   corp: [t('회사 관리', 'Companies'), Building2],
   share: [t('공통 관리', 'Settings'), Settings],
   cms: [t('콘텐츠', 'Content'), FileText],
+  advanced: [t('CMS 고급 설정', 'Advanced CMS settings'), Settings],
   login: [t('로그인 관리', 'Sign-in'), KeyRound],
   flm: [t('파일 관리', 'Files'), FolderOpen],
   ct: [t('클라이언트', 'Clients'), Blocks],
   common: [t('시작', 'Overview'), LayoutGrid],
 }
-const group = (s: Screen) => (s.route.split('-')[0] in domains ? s.route.split('-')[0] : 'common')
-const title = (s: Screen) => (ko ? s.title : s.route.replaceAll('-', ' '))
+const cmsRoutes=['cms-content','cms-board','cms-taxon','cms-route']
+const group = (s: Screen) => {
+  if(s.route.startsWith('cms-') && !cmsRoutes.includes(s.route)) return 'advanced'
+  return s.route.split('-')[0] in domains ? s.route.split('-')[0] : 'common'
+}
+function cmsLink(route:string,label:string) {
+  const target=visible.find(s=>s.route===route)
+  if(!target) return null
+  if(route==='cms-content') return <a href={href(target)+(local?'&':'?')+'kind=PAGE'}>{label}</a>
+  return <a data-route={route} data-nav="menu" href={href(target)}>{label}</a>
+}
+const title = (s: Screen) => s.route==='cms-route'?t('사이트 설정 · 경로','Site settings · Routes') : (ko ? s.title : s.route.replaceAll('-', ' '))
 function Surface({ screen }: { screen: Screen }) {
   const Icon = domains[group(screen)][1]
   const [selected, set] = useState<Record<string, Row | undefined>>({})
@@ -260,7 +274,8 @@ function App() {
             window.open(url,'_blank','noopener,noreferrer')
             window.addEventListener('focus',refreshOnReturn,{once:true})
           } else if (mayLeave()) {
-            if (kind==='page' || (!local && url.pathname===admin)) location.assign(url)
+            if (!local && target.route==='index' && postsScreen) location.assign(admin+'?upload=1')
+            else if (kind==='page' || (!local && url.pathname===admin)) location.assign(url)
             else return navigate(url,true)
           }
         },
@@ -275,7 +290,11 @@ function App() {
       if (!link) return
       e.preventDefault()
       if (link.dataset.nav) {
-        if (link.dataset.nav==='menu' && link.href===location.href) return
+        if (link.dataset.nav==='menu' && link.href===location.href && !(link.dataset.route==='index' && postsScreen)) return
+        if (link.dataset.route==='cms-content' && new URLSearchParams(location.search).has('kind')) {
+          if (mayLeave()) location.assign(link.href)
+          return
+        }
         void routes.open(link.dataset.nav,{route:link.dataset.route}).catch(error=>fail(String(error)))
       } else if (link.origin===location.origin && link.pathname.startsWith(admin+'/a2ui/') && mayLeave()) {
         void navigate(new URL(link.pathname,location.origin),true)
@@ -374,7 +393,8 @@ function App() {
         </a>
         <nav>
           {Object.entries(domains).map(([key, [name, Icon]]) => {
-            const pages = visible.filter((s) => group(s) === key)
+            const pages = visible.filter((s) => group(s) === key &&
+              (local || !postsScreen || !['cms-content-revision','cms-content-review','cms-content-pub-event'].includes(s.route)))
             return pages.length ? (
               <details key={key} open={active === key}>
                 <summary>
@@ -387,6 +407,10 @@ function App() {
                     {title(s)}
                   </a>
                 ))}
+                {key==='cms' && <>
+                  {cmsLink('cms-content',t('페이지','Pages'))}
+                  {cmsLink('flm-file-manager',t('미디어','Media'))}
+                </>}
               </details>
             ) : null
           })}

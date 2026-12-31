@@ -298,6 +298,15 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
     }
 
     /** 사이트 조립에서만 필요한 게시판·이력 조건은 이 조회를 호출할 때 해석한다. */
+    static final String LIVE_CONTENT = """
+          and c.itemStatus='ENABLED' and c.cntStatus<>'ARCHIVED' and v.itemStatus='ENABLED'
+          and not exists (select stop.oid from CmsContentPubEventEntity stop
+              where stop.cntOid=c.oid and stop.revOid=v.oid and stop.pubStatus='UNPUBLISHED'
+              and not exists (select pub.oid from CmsContentPubEventEntity pub
+                  where pub.cntOid=c.oid and pub.revOid=v.oid and pub.pubStatus='PUBLISHED'
+                    and coalesce(pub.publishedTime,pub.insertTime,0)>=coalesce(stop.publishedTime,stop.insertTime,0)))
+            """;
+
     @Override
     public List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size) {
         return entityManager
@@ -307,12 +316,7 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
         join CmsContentRevisionEntity v on v.oid = c.liveRevOid and v.cntOid = c.oid
         where r.itemStatus='ENABLED' and r.primaryYn='Y' and r.cntLocale=:locale
           and (:path is null or r.cntPath=:path)
-          and c.itemStatus='ENABLED' and c.cntStatus<>'ARCHIVED' and v.itemStatus='ENABLED'
-          and not exists (select stop.oid from CmsContentPubEventEntity stop
-              where stop.cntOid=c.oid and stop.revOid=v.oid and stop.pubStatus='UNPUBLISHED'
-              and not exists (select pub.oid from CmsContentPubEventEntity pub
-                  where pub.cntOid=c.oid and pub.revOid=v.oid and pub.pubStatus='PUBLISHED'
-                    and coalesce(pub.publishedTime,pub.insertTime,0)>=coalesce(stop.publishedTime,stop.insertTime,0)))
+                """ + LIVE_CONTENT + """
           and ((:board is null and c.cntType='PAGE') or
               (c.cntType='POST' and exists (select m.oid from CmsContentBoardEntity m
                  where m.cntOid=c.oid and m.itemStatus='ENABLED' and m.boardOid=:board

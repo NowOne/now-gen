@@ -14,6 +14,7 @@ import com.nowone.cm.service.CmService;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
+import com.nowone.cms.persistence.CmsContentRepository;
 import java.util.List;
 
 /**
@@ -23,6 +24,9 @@ import java.util.List;
 public interface CmsContentService extends CmService<CmsContent.DTO, String> {
 
     // 소스 생성후 추가된 메소드  =========================================================
+
+    /** 관리자 검색 조건에 맞는 글 한 페이지와 연결된 게시판을 읽는다. */
+    CmsContentRepository.ListPage posts(String title, String board, String view, String kind, int offset, int size);
 
     /**
      * 콘텐츠를 조회한다.

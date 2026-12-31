@@ -12,6 +12,8 @@ package com.nowone.cms.persistence;
 
 import com.nowone.cm.persistence.CmRepository;
 import com.nowone.cms.cmm.dto.CmsContent;
+import java.util.List;
+import java.util.Map;
 
 /**
  * CmsContentRepository
@@ -20,6 +22,11 @@ import com.nowone.cms.cmm.dto.CmsContent;
 public interface CmsContentRepository extends CmRepository<CmsContent.DTO, String> {
 
     // 소스 생성후 추가된 메소드  =========================================================
+
+    record ListPage(List<CmsContent.DTO> rows, long total, Map<String, List<String>> boards) {}
+
+    /** 관리자 글 검색 조건을 페이지 제한 전에 적용하고 해당 페이지의 게시판 이름을 함께 읽는다. */
+    ListPage posts(String title, String board, String view, String kind, int offset, int size);
 
     /** 잠긴 콘텐츠의 공개 포인터를 비우고 작업본과 이력을 유지한다. */
     CmsContent.DTO withdraw(String oid);
