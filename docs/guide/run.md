@@ -6,7 +6,7 @@ tags: [개발환경, Gradle, 실행]
 ---
 # 01 · 개발 환경에서 실행하기
 
-[목차](contents.md) · [빌드 입력과 문서 정리](../design/transition.md)
+[목차](contents.md) · [macOS와 Windows에서 PostgreSQL 준비와 데이터 이동](local-deploy.md) · [빌드 입력과 문서 정리](../design/transition.md)
 
 ## 준비와 첫 검증
 
