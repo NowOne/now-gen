@@ -1026,9 +1026,6 @@
   "REQ-178.2": [
     "ContentApplicationTest"
   ],
-  "REQ-179.1": [
-    "workflow"
-  ],
   "REQ-179.2": [
     "TreeAssemblyPerformanceTest",
     "hr-load",

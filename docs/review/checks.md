@@ -81,15 +81,15 @@ bash tools/verification/verify-cms-webui.sh
 - 기본 Java 시험에서 조건부로 제외되는 브라우저·회사 환경·Google 공개 설정 검사는 별도로 실행한다. [화면과 SSO 검증](../design/web.md)을 참고한다. 실제 사용자의 외부 계정으로 인증하는 시험은 포함하지 않는다.
 - [자료실 예제](../../solutions/README.md)의 DB는 단일 회사용이다. 회사별 격리는 관리자 앱에서 확인한다. 외부 소비자는 [파일 저장소로 의존성 확인](../design/architecture.md#solution-assembly) 후 앱을 별도 폴더에서 빌드한다.
 
-### 같은 변경의 로컬·CI 검사 비교
+### 로컬 품질 검사
 
-저장소 루트에서 [품질 검사](../../tools/verification/quality/gate.py)를 실행한다. 로컬과 CI에서 모두 같은 명령을 사용하고 CI 실행에만 CI 시스템이 제공한 환경 표시를 유지한다.
+저장소 루트에서 [품질 검사](../../tools/verification/quality/gate.py)를 실행한다.
 
 ```sh
 python -B tools/verification/quality/gate.py qualityGate --domain all --offline
 ```
 
-출력 첫 줄의 폴더에서 `summary.json`과 `gradle.log`를 한 쌍으로 보관한다. 다른 환경에서 위 명령 끝에 `--compare-with /경로/summary.json`을 붙이면 커밋·입력 파일의 해시·검사 명령·필수 모듈·양쪽 성공과 로그 일치 여부를 확인한다. 필수 태스크가 누락되거나 실행 중 파일이 바뀌거나 선택 검사의 미실행 사유가 비어 있으면 통과할 수 없다. `--output`으로 결과 상위 디렉터리를 지정할 수 있다. 같은 기기에서 CI 환경 변수만 바꾼 실행으로 실제 CI 결과를 대신할 수 없다.
+출력 첫 줄의 폴더에서 `summary.json`과 `gradle.log`를 한 쌍으로 보관한다. 필수 태스크가 누락되거나 실행 중 입력 파일이 바뀌면 검사가 실패한다. 선택 검사를 건너뛴 사유는 `summary.json`의 `optional`에서 확인한다. `--output`으로 결과 상위 디렉터리를 지정할 수 있다.
 
 ### 조건부 시험과 검증표 대조
 
