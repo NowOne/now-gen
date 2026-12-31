@@ -109,6 +109,8 @@ Chromium에서 관리자 화면 56개를 열고 18개 변경 흐름을 확인했
 
 **REQ-180과 [CMS V1.1.0](cms-v110.md) 검증 연계** · [#11](https://github.com/NowOne/now-gen/issues/11)에서 독립 빌드·설치·복구와 로그인·콘텐츠 재조회를, [#15](https://github.com/NowOne/now-gen/issues/15)에서 동일 버전으로 두 앱을 조립한 결과와 최소 앱 회귀 검사를 기록한다. 기존 이슈 보고서에 후보 버전과 체크섬, 해당 AC 번호와 근거를 남긴다. 실제 배포·복구와 AC-01~12 중 실패하거나 확인하지 못한 항목이 있으면 REQ-180과 출시 판정은 보류한다.
 
+CMS V1.1.0의 [독립 설치·복구 결과](../../aiworks/report/2027-01/github-nowone-now-gen-11.md)와 [두 앱 조립·AC별 확인 결과](../../aiworks/report/2027-01/github-nowone-now-gen-15.md)를 [최종 인수 보고서](../../aiworks/report/2027-01/github-nowone-now-gen-1.md)에 연결했다. 고정 후보의 실제 배포와 이전 버전 복구, AC-01~12 전체 통과가 확인되지 않아 출시를 보류한다.
+
 [검사 재현 방법](../review/checks.md)과 [고정 버전 조립·복구 명령](../guide/run.md)을 참고한다. 관리자 Native Image는 1.0 이후 검토한다. 현재 1.0 출시 승인은 보류한다.
 
 ### 7.2 로그인 이동 판정 예시
