@@ -102,7 +102,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_default_work_uses_request_and_result(self):
         rules = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("docs/now-gen/workflow.md#entry", rules)
+        self.assertIn("docs/workflow.md#entry", rules)
         self.assertIn("작업 요청 자체가 승인", rules)
         self.assertIn("결과만 보고", rules)
         self.assertIn("`now_gen`에서만", rules)
@@ -438,8 +438,12 @@ class WorkflowTests(unittest.TestCase):
                         name, _, anchor = unquote(href).partition("#")
                         target = (page.parent / name).resolve() if name else page
                         if target.is_relative_to(ROOT / "docs"):
-                            self.assertTrue(target.is_relative_to(ROOT / "docs/now-gen")
-                                            or target in (ROOT / "docs/manual/now-gen.html", ROOT / "docs/manual/prd.html"), href)
+                            relative = target.relative_to(ROOT / "docs")
+                            self.assertTrue(
+                                (not any(part.startswith(".") for part in relative.parts)
+                                 and (not relative.parts or relative.parts[0] != "manual"))
+                                or target in (ROOT / "docs/manual/now-gen.html", ROOT / "docs/manual/prd.html"),
+                                href)
                             if not (ROOT / "docs").exists():
                                 continue
                         self.assertTrue(target.exists())

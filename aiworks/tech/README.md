@@ -1,6 +1,6 @@
 # 기술 조사와 검증 자료
 
-조사 시점의 가설과 실험 조건을 볼 때 사용한다. 현재 동작은 [모듈별 소스와 테스트](../../docs/now-gen/ref/index.md), 반영 결과는 [작업 기록](../records/README.md)에서 확인한다.
+조사 시점의 가설과 실험 조건을 볼 때 사용한다. 현재 동작은 [모듈별 소스와 테스트](../../docs/ref/index.md), 반영 결과는 [작업 기록](../records/README.md)에서 확인한다.
 
 | 주제 | 조사 자료 |
 |---|---|
@@ -17,4 +17,4 @@
 
 [구조 분석](task_m100_59_analysis.md) → [기준선](task_m100_59_baseline.md) → [청커](task_m100_59_chunker.md) → [저장 코덱](task_m100_59_codec.md) → [처리 과정](task_m100_59_pipeline.md) → [검증](task_m100_59_final_verification.md) → [결과보고서](../report/archives/task_m100_59_report.md)
 
-[도메인별 분석](../analysis/README.md) · [현재 문서와 보관본 구분](../../docs/now-gen/maintenance.md) · [작업 공간](../README.md)
+[도메인별 분석](../analysis/README.md) · [현재 문서와 보관본 구분](../../docs/maintenance.md) · [작업 공간](../README.md)

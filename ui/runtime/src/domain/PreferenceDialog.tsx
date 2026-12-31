@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { regions } from './preferences'
 import { NoticePreferences } from './NoticePreferences'
 import { ProfileForm } from './ProfileForm'
@@ -8,10 +9,20 @@ import { Button, Modal } from '../ui'
 import { mayLeave } from './lifecycle'
 
 export function PreferenceDialog({ close, password }: { close: () => void; password?: string }) {
+  const formId = useId()
   const zones = new Set(['UTC', ...Intl.supportedValuesOf('timeZone')])
   return (
-    <Modal title={t('환경설정', 'Preferences')} close={close}>
+    <Modal title={t('환경설정', 'Preferences')} close={close}
+      footer={<div className="flex flex-wrap justify-end gap-2">
+        <Button onClick={() => {
+          if (!mayLeave()) return
+          sessionStorage.removeItem(preferenceId)
+          location.reload()
+        }}>{t('개인 설정 초기화', 'Reset preferences')}</Button>
+        <Button form={formId} type="submit" variant="default">{t('적용', 'Apply')}</Button>
+      </div>}>
       <form
+        id={formId}
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault()
@@ -47,14 +58,6 @@ export function PreferenceDialog({ close, password }: { close: () => void; passw
         </label>
         {password && <a href={password}>{t('비밀번호 변경', 'Change password')}</a>}
         <p>{t('현재 탭에서만 적용됩니다.', 'Changes apply only to this tab.')}</p>
-        <footer className="flex flex-wrap justify-end gap-2">
-          <Button onClick={() => {
-            if (!mayLeave()) return
-            sessionStorage.removeItem(preferenceId)
-            location.reload()
-          }}>{t('개인 설정 초기화', 'Reset preferences')}</Button>
-          <Button type="submit" variant="default">{t('적용', 'Apply')}</Button>
-        </footer>
       </form>
       <ProfileForm />
       <NoticePreferences />

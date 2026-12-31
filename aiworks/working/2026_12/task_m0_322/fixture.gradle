@@ -1,5 +1,0 @@
-// #322에서 명시적으로 선택한 실행에만 독립 검사 소스를 추가한다.
-gradle.projectsEvaluated {
-    def app = gradle.rootProject.project(':now-mvc-server:now-admin-mvc-server')
-    app.sourceSets.test.java.srcDir(gradle.rootProject.file('aiworks/working/2026_12/task_m0_322'))
-}

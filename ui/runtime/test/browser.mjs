@@ -89,9 +89,14 @@ async function exercise(server, page, routes) {
       const row = page.locator(selector).first()
       await row.getByText('업무 0', { exact: true }).waitFor()
       calls.length = 0
-      await row.getByRole('button', { name: '수정' }).click()
-      const name = page.locator('#edit-codeName')
+      const edit = row.getByRole('button', { name: '수정', exact: true })
+      assert.equal(await edit.locator('svg[aria-hidden=true]').count(), 1)
+      await edit.click()
+      const dialog = page.getByRole('dialog', { name: '수정', exact: true })
+      const name = dialog.locator('#edit-codeName')
       await name.waitFor()
+      const heading = dialog.getByRole('heading', { name: '수정', exact: true })
+      assert.equal(await heading.locator('svg[aria-hidden=true]').count(), 1)
       assert.equal(await name.inputValue(), '업무 0')
       await name.fill('변경된 이름')
       await page.getByRole('dialog').getByRole('button', { name: '저장', exact: true }).click()
@@ -329,7 +334,8 @@ async function exercise(server, page, routes) {
     if (['ct-client', 'login-config'].includes(screen.route)) {
       await page.locator('tbody tr').first().getByRole('button',{name:'작업'}).click()
       await page.getByRole('dialog').getByRole('button',{name:'상세',exact:true}).click()
-      await page.getByRole('dialog').getByText(screen.widgets[0].entity + ' · DB',{exact:true}).waitFor()
+      await page.getByRole('dialog').locator('.dialog-body .details')
+        .getByText(screen.widgets[0].entity + ' · DB', { exact: true }).waitFor()
       await page.keyboard.press('Escape')
       await page.getByRole('dialog').waitFor({state:'hidden'})
     }
@@ -417,12 +423,72 @@ async function exercise(server, page, routes) {
       assert.equal(await page.getByRole('dialog').locator('[name=taxonOid]').inputValue(), 'item1')
       await page.keyboard.press('Escape')
     }
+    async function checkJoinedPicker(field) {
+      const geometry = await page.locator(field).evaluate(input => {
+        const button = input.nextElementSibling
+        const inputBox = input.getBoundingClientRect()
+        const buttonBox = button.getBoundingClientRect()
+        const inputStyle = getComputedStyle(input)
+        const buttonStyle = getComputedStyle(button)
+        return {
+          gap: Math.round(buttonBox.left - inputBox.right),
+          sameHeight: Math.abs(inputBox.height - buttonBox.height) < 1,
+          seam: [inputStyle.borderTopRightRadius, buttonStyle.borderTopLeftRadius],
+          seamWidth: parseFloat(inputStyle.borderRightWidth) + parseFloat(buttonStyle.borderLeftWidth),
+        }
+      })
+      assert.deepEqual(geometry, { gap: 0, sameHeight: true, seam: ['0px', '0px'], seamWidth: 1 }, field)
+    }
+    if (screen.route === 'corp-schema') {
+      await page.getByRole('button', { name: '등록', exact: true }).click()
+      await checkJoinedPicker('#edit-compOid')
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    }
     async function checkUserGrid() {
       await page.getByRole('button', { name: '등록', exact: true }).click()
+      await checkJoinedPicker('#edit-userOid')
+      await page.setViewportSize({ width: 320, height: 320 })
+      await checkJoinedPicker('#edit-userOid')
+      const editor = page.getByRole('dialog')
+      const originalDark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
+      for (const dark of [false, true]) {
+        await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), dark)
+        const layout = await editor.evaluate(card => {
+          const field = card.querySelector('#edit-userOid')
+          const body = field.closest('.dialog-body') ?? card
+          const header = card.querySelector('header')
+          const footer = card.querySelector('form footer')
+          const top = element => element.getBoundingClientRect().top
+          const before = [top(header), top(footer), top(field)]
+          body.scrollTop = body.scrollHeight
+          const after = [top(header), top(footer), top(field)]
+          const result = {
+            scrollsContent: body.scrollTop > 0 && after[2] < before[2],
+            shellScroll: card.scrollTop,
+            stableBars: after[0] === before[0] && after[1] === before[1],
+            trackMatchesBody: getComputedStyle(body).scrollbarColor.endsWith(
+              getComputedStyle(card).backgroundColor,
+            ),
+          }
+          body.scrollTop = 0
+          return result
+        })
+        assert.deepEqual(layout, {
+          scrollsContent: true,
+          shellScroll: 0,
+          stableBars: true,
+          trackMatchesBody: true,
+        })
+      }
+      await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), originalDark)
+      await page.setViewportSize({ width: 1280, height: 720 })
       await page.locator('#edit-userOid + button').click()
       const picker = page.getByRole('dialog').last()
       const grid = picker.locator('table.records')
       await grid.locator('tbody tr').first().waitFor()
+      assert.equal(await picker.getByRole('heading', { name: '항목 선택', exact: true })
+        .locator('svg[aria-hidden=true]').count(), 1)
       assert.equal(await grid.locator('tbody tr').count(), 10)
       assert.ok(await grid.getByText('ID0', {exact:true}).isVisible())
       assert.ok(await grid.getByText('사용자 0', {exact:true}).isVisible())

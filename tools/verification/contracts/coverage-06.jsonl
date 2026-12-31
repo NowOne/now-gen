@@ -52,26 +52,26 @@
 {"id":"REQ-139.1","status":"충족","source":["A2uiDraftController","DefaultA2uiDraftService","A2uiPageStore","ui/runtime/src/domain/DraftBar.tsx","ui/runtime/src/domain/Editor.tsx"],"tests":["A2uiDraftServiceTest","A2uiDraftControllerTest","ui/runtime/test/draft.mjs"],"note":"화면·모델·스키마·대상·원본 버전·초안 버전과 현재 허용 필드를 비교한다. 호환되는 초안만 편집 창에 복원한다."}
 {"id":"REQ-139.2","status":"충족","source":["A2uiDraftController","DefaultA2uiDraftService","A2uiPageStore","ui/runtime/src/domain/DraftBar.tsx","ui/runtime/src/domain/Editor.tsx"],"tests":["A2uiDraftServiceTest","A2uiDraftControllerTest","ui/runtime/test/draft.mjs"],"note":"다른 리비전의 초안 저장과 복원은 거절한다. 최신 원본을 다시 연 경우 변경을 알리고 기존 입력과 별도 임시 저장본을 유지한다."}
 {"id":"REQ-140","status":"후속","source":[],"tests":[],"note":"분기·중단·재개를 포함한 단계형 입력은 후속이다."}
-{"id":"REQ-141","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"승인 요청 공통 계약 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-142","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"승인 대상 버전 고정 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-143","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"승인 후보 해석과 자기 승인 차단 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-144","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"복수 승인자 정족수 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-145","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"공통 반려 사유와 재요청 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-146","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"기한 초과 처리 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-147","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"승인과 업무 반영 경계 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-148","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"승인 회수와 취소 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-149","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"승인함 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-150","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"증빙 관리 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-151","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"승인 대기 중 원본 변경 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-152","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"중복 요청 억제 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-153","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"적용 정책 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-154","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"정책 변경 이력 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
-{"id":"REQ-155","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"대시보드 조립 기능은 1.0 이후 범위다."}
-{"id":"REQ-156","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"대시보드 위젯 계약 기능은 1.0 이후 범위다."}
-{"id":"REQ-157","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"기본 배치와 개인 변경 병합 기능은 1.0 이후 범위다."}
-{"id":"REQ-158","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"주기·표시 시점 갱신 기능은 1.0 이후 범위다."}
-{"id":"REQ-159","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"위젯 실패 격리 기능은 1.0 이후 범위다."}
-{"id":"REQ-160","status":"후속","source":["docs/now-gen/requirements/release.md"],"tests":[],"note":"위젯 사이 조건 연결 기능은 1.0 이후 범위다."}
+{"id":"REQ-141","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"승인 요청 공통 계약 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-142","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"승인 대상 버전 고정 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-143","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"승인 후보 해석과 자기 승인 차단 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-144","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"복수 승인자 정족수 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-145","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"공통 반려 사유와 재요청 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-146","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"기한 초과 처리 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-147","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"승인과 업무 반영 경계 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-148","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"승인 회수와 취소 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-149","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"승인함 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-150","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"증빙 관리 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-151","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"승인 대기 중 원본 변경 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-152","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"중복 요청 억제 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-153","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"적용 정책 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-154","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"정책 변경 이력 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다."}
+{"id":"REQ-155","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"대시보드 조립 기능은 1.0 이후 범위다."}
+{"id":"REQ-156","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"대시보드 위젯 계약 기능은 1.0 이후 범위다."}
+{"id":"REQ-157","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"기본 배치와 개인 변경 병합 기능은 1.0 이후 범위다."}
+{"id":"REQ-158","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"주기·표시 시점 갱신 기능은 1.0 이후 범위다."}
+{"id":"REQ-159","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"위젯 실패 격리 기능은 1.0 이후 범위다."}
+{"id":"REQ-160","status":"후속","source":["docs/requirements/release.md"],"tests":[],"note":"위젯 사이 조건 연결 기능은 1.0 이후 범위다."}
 {"id":"REQ-161.1","status":"충족","source":["ui/runtime/src/main.tsx","ui/runtime/src/Panel.tsx","ui/runtime/src/domain/Actions.tsx","ui/runtime/src/domain/catalog.ts","ui/runtime/src/domain/views.ts"],"tests":["ui/runtime/test/browser.mjs","ui/runtime/test/lifecycle.mjs","ui/runtime/test/studio.test.ts","ui/runtime/test/navigation.mjs"],"note":"등록된 여덟 이동 방식의 인수 허용 목록과 해제 동작을 시험했다. 브라우저에서는 허용 메뉴, 검색 결과, 모달, 새 탭, 단계, 인라인 트리와 관련 패널이 원본 행의 다른 값을 전달하지 않음을 검증했다. 맞춤 확장 동작의 인수는 단위 시험으로 확인했다."}
 {"id":"REQ-161.2","status":"충족","source":["ui/runtime/src/Panel.tsx","ui/runtime/src/main.tsx","ui/runtime/src/domain/catalog.ts","ui/runtime/src/domain/views.ts"],"tests":["ui/runtime/test/browser.mjs","A2uiBrowserTest","ui/runtime/test/studio.test.ts","ui/runtime/test/responsive.mjs","ui/runtime/test/navigation.mjs","ui/runtime/test/lifecycle.mjs"],"note":"등록한 경로로만 이동하고 URL에 임의로 추가된 조건은 버린다. 모달·관련 창의 복귀 시 목록과 선택 데이터를 재조회하며 탭에서 돌아오면 권한을 다시 확인한다."}
 {"id":"REQ-162.1","status":"충족","source":["ui/runtime/src/network/searchState.ts","ui/runtime/src/Panel.tsx","AdminStateController"],"tests":["ui/runtime/test/lifecycle.mjs","AdminStateControllerTest"],"note":"주 목록의 검색 상태 다시 열기에서 페이지 번호만 URL에 두고 크기와 임시 참조는 탭 이력으로 분리한다. 긴 검색어는 서버에 전달한 후 1회 복원하고 이전 이력에서 제거한다."}
@@ -104,5 +104,5 @@
 {"id":"REQ-178.1","status":"충족","source":["solutions/sample/build.gradle","solutions/settings.gradle","solutions/sample/src/main/resources/db/h2/V001__content.sql"],"tests":["ContentApplicationTest","ContentApplicationTest#separatesPublicAgencyAndEnterprise","tools/verification/check-solution-runtime.py"],"note":"플랫폼 경로가 없는 독립 프로젝트를 검증 버전 0.9.0-verify.1에 고정해 조립했다. 외부 설정으로 빈 H2에 이행 후 버전·시각·기존 행을 재확인했다. 운영 배포는 하지 않았다."}
 {"id":"REQ-178.2","status":"충족","source":["SolutionAccess","solutions/sample/build.gradle"],"tests":["ContentApplicationTest","tools/verification/check-solution-runtime.py"],"note":"독립 JAR에서 409 요청 ID와 로그를 대조하고 파일 H2 백업을 다른 경로로 복구했다. 작업 초기에 만든 이전 JAR로 재인증·스키마 검증·기존 자료 재조회와 중복 거부를 확인했다."}
 {"id":"REQ-179.1","status":"부분","source":["tools/verification/check_workflow.py","tools/verification/quality/gate.py"],"tests":["tools/verification/test_check_workflow.py","tools/verification/quality/test_gate.py#test_pair_requires_same_candidate_and_no_missing_checks"],"note":"로컬과 CI의 커밋·입력 해시·필수 태스크·로그와 선택 사유를 비교한다. 동일 커밋에 대한 실제 CI 실행 결과는 아직 없다."}
-{"id":"REQ-179.2","status":"충족","source":["docs/now-gen/requirements/release.md"],"tests":["TreeAssemblyPerformanceTest","tools/verification/check-hr-minimal-server.py#measure_hr"],"note":"단일 JVM·격리 H2의 HR 단건 및 20건 목록을 동시 1·4로 측정하고 p95·초당 처리량·실패 수를 목표와 비교한다. 운영 DB·분산·장기 부하는 미측정으로 구분한다."}
+{"id":"REQ-179.2","status":"충족","source":["docs/requirements/release.md"],"tests":["TreeAssemblyPerformanceTest","tools/verification/check-hr-minimal-server.py#measure_hr"],"note":"단일 JVM·격리 H2의 HR 단건 및 20건 목록을 동시 1·4로 측정하고 p95·초당 처리량·실패 수를 목표와 비교한다. 운영 DB·분산·장기 부하는 미측정으로 구분한다."}
 {"id":"REQ-180","status":"부분","source":["solutions/admin/build.gradle","solutions/sample/build.gradle"],"tests":["ContentApplicationTest","CmsContentTransactionIntegrationTest","tools/verification/check-solution-runtime.py"],"note":"고정 버전의 CMS를 분리 조립하고 로컬 실행·복구를 확인했다. 1.0 출시 평가에 필요한 외부 검증과 실제 배포는 남았다."}

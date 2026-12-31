@@ -119,7 +119,7 @@ details>*{display:block}
 </div></header>
 <main>
 <div id="dashboard">
-<div class="bar"><h2>개발 진행 현황</h2><a href="../now-gen/requirements/coverage.md">제품 요구 검증표 ↗</a></div>
+<div class="bar"><h2>개발 진행 현황</h2><a href="../requirements/coverage.md">제품 요구 검증표 ↗</a></div>
 <div class="overview">
 <div class="meter">
 <div><b>출시 범위 완료율</b><strong id="rate">{{rate}}</strong></div>
@@ -135,7 +135,7 @@ details>*{display:block}
 <div id="states" aria-label="전체 요구 상태별 조회"></div>
 <p>제품 검증표의 ‘충족’은 완료, ‘부분’은 진행으로 표시한다. 요구마다 같은 비중을 적용하고 완료 건수만 분자에 넣는다. 상태를 누르면 해당 요구만 조회할 수 있다.</p>
 <p>후속은 다음 단계의 목표이고 제외는 보류하거나 철회한 범위다. 같은 버전에서 출시 수락 시험과 배포·복구 기준을 모두 충족해야 한다.</p>
-<p>요구와 판정이 바뀌면 열어 둔 화면에도 자동 반영된다. <a href="../now-gen/requirements/README.md">갱신 기준과 오류 확인</a></p>
+<p>요구와 판정이 바뀌면 열어 둔 화면에도 자동 반영된다. <a href="../requirements/README.md">갱신 기준과 오류 확인</a></p>
 </div>
 <h2 id="index">업무별 요약</h2>
 <p>업무명을 선택하면 흐름도와 개별 요구로 이동한다. 업무별 완료율은 출시 대상 중 완료 비율이다. 검색과 상태 필터는 표의 건수와 아래 상세 목록에 적용된다.</p>
@@ -159,8 +159,8 @@ details>*{display:block}
 <footer id="sources">
 <h2>관련 명세와 검증 근거</h2>
 <p>제품 범위는 출시 기준을 우선한다. 도메인별 상세 명세에는 작성 당시의 제안과 보류 항목이 포함돼 있다.</p>
-<div class="links"><a href="../now-gen/requirements/README.md">요구 색인</a><a href="../now-gen/requirements/release.md">출시 범위와 품질 지표</a><a href="../now-gen/requirements/coverage.md">제품 요구 검증표</a><a href="../now-gen/requirements/decisions.md">설계 결정</a><a href="../now-gen/requirements/platform.md">개발 플랫폼 목표</a><a href="../now-gen/requirements/future.md">후속 제품</a></div>
-<div class="links"><a href="../now-gen/requirements/login.md">로그인</a><a href="../now-gen/requirements/am.md">권한</a><a href="../now-gen/requirements/corp.md">회사</a><a href="../now-gen/requirements/hr.md">인사</a><a href="../now-gen/requirements/cms.md">콘텐츠</a><a href="../now-gen/requirements/share.md">공통 업무</a><a href="../now-gen/requirements/inter.md">연동</a></div>
+<div class="links"><a href="../requirements/README.md">요구 색인</a><a href="../requirements/release.md">출시 범위와 품질 지표</a><a href="../requirements/coverage.md">제품 요구 검증표</a><a href="../requirements/decisions.md">설계 결정</a><a href="../requirements/platform.md">개발 플랫폼 목표</a><a href="../requirements/future.md">후속 제품</a></div>
+<div class="links"><a href="../requirements/login.md">로그인</a><a href="../requirements/am.md">권한</a><a href="../requirements/corp.md">회사</a><a href="../requirements/hr.md">인사</a><a href="../requirements/cms.md">콘텐츠</a><a href="../requirements/share.md">공통 업무</a><a href="../requirements/inter.md">연동</a></div>
 <a href="#index">요약표로 돌아가기 ↑</a>
 </footer>
 </main>

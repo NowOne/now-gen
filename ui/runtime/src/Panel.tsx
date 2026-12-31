@@ -27,6 +27,7 @@ import {
   MoreHorizontal,
   ListTree,
   MousePointerClick,
+  Pencil,
 } from 'lucide-react'
 import { fields, type Row, type Screen, type Widget } from './contracts'
 import { base, readonly, load, request, t } from './network/api'
@@ -579,6 +580,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
               <div className="flex items-center gap-1">
                 {canWrite && w.operations.update && (
                   <Button variant="ghost" onClick={() => invoke('update',r.original)}>
+                    <Pencil aria-hidden="true" />
                     {message('action.update')}
                   </Button>
                 )}

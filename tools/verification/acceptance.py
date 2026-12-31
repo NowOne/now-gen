@@ -14,7 +14,7 @@ import prd
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-WIKI = ROOT / "docs/now-gen"
+WIKI = ROOT / "docs"
 STATES = ("충족", "부분", "미구현", "미검증", "후속", "제외")
 
 
@@ -169,7 +169,7 @@ def generate():
             lines += [""]
     page, guide = prd.manuals(items, conditions, chapters, groups, evidence, statuses, mapped)
     outputs = {
-        req.DOC / "coverage.md": "\n".join(lines).rstrip() + "\n",
+        req.DOC / "coverage.md": prd.okf.preserve(req.DOC / "coverage.md", "\n".join(lines).rstrip() + "\n"),
         req.TEST / "conditions.json": json.dumps(sorted(conditions), indent=2) + "\n",
         req.TEST / "requirements.json": json.dumps(mapped, indent=2) + "\n",
         req.DOC / "README.md": prd.index(items, conditions, chapters),
@@ -180,12 +180,12 @@ def generate():
 
 def refresh(write):
     outputs, java, totals = generate()
-    changed = [p for p, text in outputs.items() if not p.exists() or p.read_text("utf-8") != text]
+    changed = [p for p, text in outputs.items() if not p.exists() or prd.okf.read(p) != text]
     if changed and not write:
         raise ValueError("갱신 필요 " + ", ".join(p.name for p in changed))
     for path in changed:
         # 브라우저가 쓰는 중간 결과를 읽지 않도록 완성된 파일을 교체한다.
-        with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as tmp:
+        with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", newline="", delete=False) as tmp:
             tmp.write(outputs[path])
         try:
             os.chmod(tmp.name, path.stat().st_mode & 0o777 if path.exists() else 0o644)

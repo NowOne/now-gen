@@ -35,7 +35,7 @@ Standard·Full은 [영향별 검사](quality.md)를 적용한다. 마지막 단�
 
 내부 작업의 종료 근거는 [내부 식별 기준](workflow-state-manager.md#internal)에 따른다. 두 경로 모두 통합 검증 실패 시 MERGED에서 보류한다. 원격 반영과 작업 트리·브랜치 정리는 각각 명시적으로 허용된 범위에서 실행한다.
 
-독립 FINAL 대상 공식 이슈는 실제 최종 승인 시 기존 상태 본문에 `FINAL_APPROVED <승인한 보고서 커밋 SHA>`를 기록한다. 이슈 종료·작업 트리 정리 전에 [승인·검증 근거](../../../docs/now-gen/tools.md#quality)를 `python -B scripts/report_pilot.py check <이슈 키>`로 한 번 대조한다. 실패하면 원본과 대조하고 원인을 해소한다. 필수 검사 누락·수동 기록 손실·오판·추적 실패가 있으면 자동 쓰기를 중단한다. 자체 검사 대상은 기존 결과 기록을 사용한다. 통계 수집은 승인·종료 조건에 포함하지 않는다.
+독립 FINAL 대상 공식 이슈는 실제 최종 승인 시 기존 상태 본문에 `FINAL_APPROVED <승인한 보고서 커밋 SHA>`를 기록한다. 이슈 종료·작업 트리 정리 전에 [승인·검증 근거](../../../docs/tools.md#quality)를 `python -B scripts/report_pilot.py check <이슈 키>`로 한 번 대조한다. 실패하면 원본과 대조하고 원인을 해소한다. 필수 검사 누락·수동 기록 손실·오판·추적 실패가 있으면 자동 쓰기를 중단한다. 자체 검사 대상은 기존 결과 기록을 사용한다. 통계 수집은 승인·종료 조건에 포함하지 않는다.
 
 <a id="holds" name="holds"></a>
 

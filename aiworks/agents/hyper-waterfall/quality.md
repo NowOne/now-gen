@@ -2,7 +2,7 @@
 
 작업 주관자가 아래 시점에 [실행기](../../../tools/verification/quality/waterfall.py)를 직접 호출한다. 사용자가 매번 명령을 입력하거나 중간 승인을 할 필요가 없다. 이 절차는 Light·Standard·Full, 대화형·Batch 모두에 적용한다. Git 훅이나 브랜치 보호 설정을 변경하지 않는다.
 
-같은 Worktree에서 Gradle을 실행할 때는 [공통 실행 경로](../../../docs/now-gen/run.md)를 사용한다. `project-test`에는 잠금이 내장되어 있다. 범위 조회와 계획 출력은 바로 실행한다. `ui/runtime` 전체 검증 시 [중복 빌드를 줄인 절차](../../../docs/now-gen/tools.md#workspace)를 사용하고, 필요한 검사별 증거와 위험도별 재실행 기준은 유지한다.
+같은 Worktree에서 Gradle을 실행할 때는 [공통 실행 경로](../../../docs/run.md)를 사용한다. `project-test`에는 잠금이 내장되어 있다. 범위 조회와 계획 출력은 바로 실행한다. `ui/runtime` 전체 검증 시 [중복 빌드를 줄인 절차](../../../docs/tools.md#workspace)를 사용하고, 필요한 검사별 증거와 위험도별 재실행 기준은 유지한다.
 
 ## 위험도별 실행과 근거 재사용
 
@@ -50,7 +50,7 @@
 ### 영향과 교정 검증
 
 - `scope --impact`는 변경 유형과 도메인, 반복 위험을 JSON으로 출력한다. 중간에는 직전 검증 커밋을 --since로 지정한다. UI는 단위·빌드·브라우저·서버 계약, Java는 모듈과 소비자, DB는 무결성·호환·복구, 빌드는 영향 모듈과 배포 산출물을 확인한다. 혼합 변경은 합집합을 적용한다. 독립 도구는 자체 검사를 유지한다. 경로로 확인할 수 없는 간접 소비자는 계획에서 추가한다.
-- UI 결함 교정 후 재검증은 [실행 방법](../../../docs/now-gen/tools.md#quality)을 따른다. 이전 단계와 누적 검사가 실제 PASS이고, 수정 범위가 ui/runtime/src의 TS·CSS뿐이며 Java와 외부 입력이 동일할 때만 관련 없는 Gradle 결과를 재사용한다. 수정된 UI와 서버 계약은 반드시 다시 확인한다. CRITICAL, 반복 위험, Java·DB·빌드 혼합, 불명확한 영향, 과거 재사용 결과는 축소 대상에서 제외한다. 신규 후보에서 final·report와 해당 독립 검증을 다시 수행한다.
+- UI 결함 교정 후 재검증은 [실행 방법](../../../docs/tools.md#quality)을 따른다. 이전 단계와 누적 검사가 실제 PASS이고, 수정 범위가 ui/runtime/src의 TS·CSS뿐이며 Java와 외부 입력이 동일할 때만 관련 없는 Gradle 결과를 재사용한다. 수정된 UI와 서버 계약은 반드시 다시 확인한다. CRITICAL, 반복 위험, Java·DB·빌드 혼합, 불명확한 영향, 과거 재사용 결과는 축소 대상에서 제외한다. 신규 후보에서 final·report와 해당 독립 검증을 다시 수행한다.
 - UI의 비동기·동시성·응답 순서 위험은 scope --impact의 ui_repeat와 실제 호출 흐름을 함께 확인한다. 위험이 있으면 해당 UI 시나리오와 브라우저 검사를 새로 두 번 실행해 같은 결과인지 확인한다. 혼합 작업에서는 교정에 따른 서버 검사 축소도 금지한다. 순수 UI라는 이유로 무관한 Java 검사를 추가하지 않는다.
 - Java·Kotlin 파일 경로가 세션·인증·비동기·동시성 위험을 나타내면 자동 반복한다. 경로에 드러나지 않는 위험과 간헐 실패 이력은 stage에 `--repeat`를 지정한다. MEDIUM은 Gate, HIGH는 최종 Full을 두 번 대조한다. CRITICAL과 CI의 기존 반복은 유지한다. UI 등 도메인 밖 위험과 표본에 없는 사례는 해당 재현 테스트를 직접 반복한다. 명령·사례·결과 불일치나 새 실패는 통과할 수 없다.
 
@@ -58,7 +58,7 @@
 
 ## 변경 전 검사 범위 조회
 
-최초 승인 요청 전 읽기 전용으로 [예상 파일 조회](../../../docs/now-gen/tools.md#quality)를 실행한다. 검토에 포함된 소비자도 지정한다. 실제 변경이 추가되면 같은 기준 커밋에서 다시 조회해 계획과 대조한다. 도메인·위험도가 늘거나 비교할 사례가 부족하면 [최초 기준선](#initial-baseline)을 보완하고 권한을 확인한다. 검사 실행과 재사용 판정에는 실제 후보를 사용한다.
+최초 승인 요청 전 읽기 전용으로 [예상 파일 조회](../../../docs/tools.md#quality)를 실행한다. 검토에 포함된 소비자도 지정한다. 실제 변경이 추가되면 같은 기준 커밋에서 다시 조회해 계획과 대조한다. 도메인·위험도가 늘거나 비교할 사례가 부족하면 [최초 기준선](#initial-baseline)을 보완하고 권한을 확인한다. 검사 실행과 재사용 판정에는 실제 후보를 사용한다.
 
 <a id="initial-baseline"></a>
 
@@ -68,7 +68,7 @@
 
 | 작업 공간 상태 | 등록 도메인의 MEDIUM 이상 작업 |
 |---|---|
-| 깨끗한 최초 커밋 | [기준선 명령](../../../docs/now-gen/tools.md#quality)으로 수집한다. 입력 일치가 입증된 경우만 [이전 결과](#baseline-reuse)를 재사용한다 |
+| 깨끗한 최초 커밋 | [기준선 명령](../../../docs/tools.md#quality)으로 수집한다. 입력 일치가 입증된 경우만 [이전 결과](#baseline-reuse)를 재사용한다 |
 | 계획서가 미추적이거나 인덱스에 있음 | 기존 파일·인덱스를 보존한다. 유효한 근거가 없으면 최초 커밋에서 격리 실행한다 |
 | 계획서가 이미 커밋됐거나 작업을 재개함 | 최초 SHA와 기존 세션을 대조한다. 기준이 없거나 범위·위험도가 달라지면 최초 커밋에서 새로 확보한다 |
 
@@ -76,7 +76,7 @@
 
 ## 적용 범위
 
-Python 도구·운영 지침·개발 문서 변경은 [로컬 검사 선택 절차](../../../docs/now-gen/tools.md#quality)에 따라 `python -B tools/verification/check_workflow.py --base $base`로 확인한다. 보고서 코드가 바뀌면 `tools/verification/test_report*.py`를 반드시 포함한다. 품질 실행기의 자체 테스트는 이 경로를 탐색하지 않는다. 도메인·UI·승인된 필수 검사는 별도로 대조한다.
+Python 도구·운영 지침·개발 문서 변경은 [로컬 검사 선택 절차](../../../docs/tools.md#quality)에 따라 `python -B tools/verification/check_workflow.py --base $base`로 확인한다. 보고서 코드가 바뀌면 `tools/verification/test_report*.py`를 반드시 포함한다. 품질 실행기의 자체 테스트는 이 경로를 탐색하지 않는다. 도메인·UI·승인된 필수 검사는 별도로 대조한다.
 
 계획 점검에서 수정 모듈과 소비자를 [도메인 목록](../../../gradle/quality-domains.json)에 대조하고 `quality.domains`에 기록한다. HR 작업은 `now-hr`, HR과 로그인 변경은 `now-hr,now-login`, 공통 기반과 전 도메인 작업은 `all`을 사용한다. AM의 기존 `--am`은 `--domain now-am`과 같다. 기준선부터 보고까지 같은 범위를 유지한다.
 
@@ -88,7 +88,7 @@ LOW는 영향 조회에만 `--risk LOW`를 쓰고 [대상별 검사](#planned-sc
 
 ## 실행 순서
 
-[Gradle 매뉴얼](../../../docs/now-gen/run.md)의 준비 조건을 확인한다. Python 3.11과 JDK 25를 사용한다. Issue Worktree 루트에서 한 번에 한 명령만 실행한다. 아래는 PowerShell 예시다. `$base`는 착수 시 한 번 정한 전체 커밋 SHA를 사용한다. 재개 시 상태 기록에서 복원한다. 의존성을 이미 갖췄으면 `--offline`을 추가할 수 있다.
+[Gradle 매뉴얼](../../../docs/run.md)의 준비 조건을 확인한다. Python 3.11과 JDK 25를 사용한다. Issue Worktree 루트에서 한 번에 한 명령만 실행한다. 아래는 PowerShell 예시다. `$base`는 착수 시 한 번 정한 전체 커밋 SHA를 사용한다. 재개 시 상태 기록에서 복원한다. 의존성을 이미 갖췄으면 `--offline`을 추가할 수 있다.
 
 ```powershell
 # 최초 승인 후 깨끗한 작업 공간에서 계획 파일을 쓰기 전
@@ -113,7 +113,7 @@ python -B tools/verification/quality/waterfall.py report --base $base --domain $
 | `baseline` | 표에 따른 기준선에서 ID·상태·원인·환경을 수집한다. AM의 기존 실패 허용 상한은 시범 기록으로 제한한다. |
 | `stage` | qualityGate에 포함된 Quick 필수 사례까지 확인하고 ArchUnit을 실행한다. [후보 고정 절차](verification.md#target)를 따른다. |
 | `final` | 마지막 단계의 원본·환경·후보를 대조한다. MEDIUM은 Gate와 경계 증거를 연결한다. HIGH 이상은 Python 검사와 표의 Full 횟수, 포맷·JaCoCo·PIT 표본 및 AM 포함 시 H2 계약까지 확인한다. |
-| `report` | 최종 후보와 실행 원본을 대조하고 [대시보드](../../../docs/now-gen/tools.md#quality)를 갱신한다. 신규 Standard MEDIUM·Full은 시작 문서와 월·식별자가 같은 최종 결과보고서 한 건을 커밋 전에 `--verify`로 전달한다. [최신 FINAL](templates/verification-report.md)의 HEAD·트리·PASS가 일치해야 한다. 구형 분리 검증서는 기존 작업 재개에만 쓴다. 독립 검증이 없는 Light는 --verify를 생략한다. 요청받은 Light 검증은 기존 Light 보고서를 지정한다. |
+| `report` | 최종 후보와 실행 원본을 대조하고 [대시보드](../../../docs/tools.md#quality)를 갱신한다. 신규 Standard MEDIUM·Full은 시작 문서와 월·식별자가 같은 최종 결과보고서 한 건을 커밋 전에 `--verify`로 전달한다. [최신 FINAL](templates/verification-report.md)의 HEAD·트리·PASS가 일치해야 한다. 구형 분리 검증서는 기존 작업 재개에만 쓴다. 독립 검증이 없는 Light는 --verify를 생략한다. 요청받은 Light 검증은 기존 Light 보고서를 지정한다. |
 
 단계 검사에 포함되지 않은 수락 조건별 RED·GREEN, 변경 대상과 소비자 테스트를 실행한다. 등록 표본은 모든 기능을 포괄하지 않는다. 독립 검증자는 [기존 기준](verification.md#scope)에 따라 증거와 핵심 사례를 직접 확인하며 도구의 상태가 독립 판정이나 사용자 승인을 대신하지 않는다.
 
@@ -123,9 +123,9 @@ python -B tools/verification/quality/waterfall.py report --base $base --domain $
 
 세션의 `statistics.json`은 개별 검사 명령 기준으로 실행 횟수, 재사용 횟수와 비율, 실제 실행한 사례 수, 실행 시간 합계(ms), 중단 기록과 회차별 이력을 제공한다. 시간에는 별도 브라우저·독립 검사, 준비 시간과 사용자 대기는 포함되지 않는다. 상태와 보고서에는 원본 경로와 결론만 기록한다.
 
-신규 합본의 UI 검사는 최종 커밋 기준으로 [UI 결과 수집](../../../docs/now-gen/tools.md#quality)을 사용한다. 필수 종류를 계획에서 확인하고 미리보기에도 지정한다. UI 전용 작업에서는 도메인 검사 결과를 만들지 않는다. 혼합 작업의 기존 도메인 검사는 유지한다.
+신규 합본의 UI 검사는 최종 커밋 기준으로 [UI 결과 수집](../../../docs/tools.md#quality)을 사용한다. 필수 종류를 계획에서 확인하고 미리보기에도 지정한다. UI 전용 작업에서는 도메인 검사 결과를 만들지 않는다. 혼합 작업의 기존 도메인 검사는 유지한다.
 
-UI·JAR 작업은 [외부 검사 실행기](../../../docs/now-gen/tools.md#quality)로 별도 통계를 수집한다. UI 단위·브라우저, 배포 JAR 실행 시간과 재사용 여부를 도메인 통계와 함께 확인한다. 같은 배포 조건의 관리자 JAR 빌드와 지정 테스트는 한 명령으로 실행한다. 패키징만 재사용해도 JAR 필수 검사는 실행한다. 재사용은 입력이 입증된 로컬 자체 검사에만 허용한다. RED·GREEN, 독립 검증, 통합 스모크, 반복 위험, CI와 CRITICAL은 새로 실행한다.
+UI·JAR 작업은 [외부 검사 실행기](../../../docs/tools.md#quality)로 별도 통계를 수집한다. UI 단위·브라우저, 배포 JAR 실행 시간과 재사용 여부를 도메인 통계와 함께 확인한다. 같은 배포 조건의 관리자 JAR 빌드와 지정 테스트는 한 명령으로 실행한다. 패키징만 재사용해도 JAR 필수 검사는 실행한다. 재사용은 입력이 입증된 로컬 자체 검사에만 허용한다. RED·GREEN, 독립 검증, 통합 스모크, 반복 위험, CI와 CRITICAL은 새로 실행한다.
 
 ## 예외와 선택 사항
 
@@ -136,7 +136,7 @@ UI·JAR 작업은 [외부 검사 실행기](../../../docs/now-gen/tools.md#quali
 
 ### 진행 중 독립 검증 요청
 
-Light MEDIUM 진행 중 독립 검증이 추가되면 기존 기록에 요청 원본을 연결한다. 같은 기준선·도메인·후보를 대조하고 [report에 `--require-verify`](../../../docs/now-gen/tools.md#quality)를 지정한다. 최신 FINAL PASS를 확인한 후에만 최종 승인을 요청한다. 도메인 밖에서도 [독립 판정 기준](verification.md#scope)을 직접 적용한다.
+Light MEDIUM 진행 중 독립 검증이 추가되면 기존 기록에 요청 원본을 연결한다. 같은 기준선·도메인·후보를 대조하고 [report에 `--require-verify`](../../../docs/tools.md#quality)를 지정한다. 최신 FINAL PASS를 확인한 후에만 최종 승인을 요청한다. 도메인 밖에서도 [독립 판정 기준](verification.md#scope)을 직접 적용한다.
 
 <a id="baseline-reuse"></a>
 
@@ -155,6 +155,6 @@ Light MEDIUM 진행 중 독립 검증이 추가되면 기존 기록에 요청 �
 ## 진행 판정과 재개
 
 - **PASS**면 나머지 필수 검사와 함께 다음 전이 조건을 확인한다.
-- **KNOWN**은 [기존 실패 추적](../../../docs/now-gen/tools.md#quality)에 원인과 해결 상태를 남긴다. **KNOWN**이면 비교용 회귀에 기존 실패 또는 생략이 남았다. 진단용 실행의 실패를 HTML과 원본에 그대로 보존한다. 변경 전과 동일한 사례·상태·원인이고 수락 조건과 무관한 비교용 검사일 때만 계속한다. 해당 동작 자체를 수정했거나 필수 검사가 실패했으면 단계는 FAIL이다. `qualityQuick`, 아키텍처·저장 계약 등 필수 검사는 예외가 없다.
+- **KNOWN**은 [기존 실패 추적](../../../docs/tools.md#quality)에 원인과 해결 상태를 남긴다. **KNOWN**이면 비교용 회귀에 기존 실패 또는 생략이 남았다. 진단용 실행의 실패를 HTML과 원본에 그대로 보존한다. 변경 전과 동일한 사례·상태·원인이고 수락 조건과 무관한 비교용 검사일 때만 계속한다. 해당 동작 자체를 수정했거나 필수 검사가 실패했으면 단계는 FAIL이다. `qualityQuick`, 아키텍처·저장 계약 등 필수 검사는 예외가 없다.
 - **FAIL**(종료 1), **BLOCKED**(종료 2), 비정상 종료, 근거 누락, 대상 불일치는 [수정·재검증](state-machine.md#holds)을 적용한다. 코드가 바뀌면 영향받는 `stage`부터 반복한다. 예산과 권한을 유지한다. 기준선이나 과거 검사 결과를 임의로 재사용하지 않는다.
 - 종료 0에는 PASS·KNOWN·NOT_APPLICABLE이 있으므로 판정을 직접 확인한다. `aiworks/quiality/기준선날짜/hyper-waterfall/HH-MM-SS_범위/index.html`과 실행별 `evidence.json`에 근거를 남긴다. 상태 본문 또는 Light 기록에 명령·판정·경로·후보 트리·잔존 사례를 누적한다. 실행 결과는 Git에서 제외하는 로컬 자료이므로 최종 보고서에 핵심 수치와 실패·생략 원인을 기록한다.

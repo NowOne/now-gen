@@ -40,7 +40,7 @@ tasks.register('checkArchitectureLayout') {
         }.files
         if (obsolete) throw new GradleException("이전 소스 루트가 남음: ${obsolete.take(3)}")
         def markers = ['ui/runtime/src/main.tsx', 'ui/catalog/a2ui-admin.catalog.json',
-                       'tools/verification/check-docs.py', 'docs/now-gen/architecture.md']
+                       'tools/verification/check-docs.py', 'docs/architecture.md']
         def missing = markers.findAll { !file(it).isFile() }
         if (missing) throw new GradleException("설계 필수 파일 누락: ${missing}")
         required.each { root, areas ->

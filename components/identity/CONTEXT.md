@@ -1,6 +1,6 @@
 # now-login CONTEXT
 
-> 배포 예시에는 과거의 독립 서버 구성이 포함되어 있다. 현재 프로젝트와 실행 경로는 [모듈 안내](../../docs/now-gen/ref/now-login.md)와 [관리자 서버 구성](../../docs/now-gen/architecture.md)을 기준으로 확인한다.
+> 배포 예시에는 과거의 독립 서버 구성이 포함되어 있다. 현재 프로젝트와 실행 경로는 [모듈 안내](../../docs/ref/now-login.md)와 [관리자 서버 구성](../../docs/architecture.md)을 기준으로 확인한다.
 
 ## 1. 도메인 목적
 
@@ -12,7 +12,7 @@
 
 `now-login`은 로그인 검증과 인증 상태 갱신 후 `LOGIN_SUCCESS` 결과 또는 이벤트를 생성할 수 있다. 최종 토큰 발급, refresh token 발급/저장, session 생성은 `LOGIN_SUCCESS` 이후 별도 토큰/세션 계층에서 수행한다.
 
-토큰/세션 발급 책임 경계는 `docs/now-gen/requirements/decisions.md`에 고정한다.
+토큰/세션 발급 책임 경계는 `docs/requirements/decisions.md`에 고정한다.
 
 `LOGIN_SUCCESS` 이벤트를 발행할 경우 이벤트 payload에는 비밀번호, 비밀번호 hash, OTP, token, refresh token, secret, 상세 실패 reason 전체, 과도한 개인정보를 포함하지 않는다. 이벤트는 후속 처리를 시작하기 위한 신호이며 보안 정보를 전달하는 통로가 아니다.
 
@@ -120,7 +120,7 @@ GraphQL/Web 응답에서는 `LOGIN_FAILED`의 세부 reason code를 기본적으
 
 ### 5.1 레이어별 책임
 
-[로그인 모듈 안내](../../docs/now-gen/ref/now-login.md)에 하위 프로젝트별 책임과 코드, 테스트 위치를 정리한다. [관리자 서버](../../docs/now-gen/architecture.md)는 기본 JPA 엔티티를 사용하고 별도 스키마용 엔티티를 제외한다.
+[로그인 모듈 안내](../../docs/ref/now-login.md)에 하위 프로젝트별 책임과 코드, 테스트 위치를 정리한다. [관리자 서버](../../docs/architecture.md)는 기본 JPA 엔티티를 사용하고 별도 스키마용 엔티티를 제외한다.
 
 ### 5.2 의존 방향 원칙
 
@@ -191,9 +191,9 @@ REST adapter는 각 도메인의 repository를 단독 서버로 실행하고, se
 
 ## 8. GraphQL 스키마 관리
 
-[로그인 스키마](graphql/src/main/resources/graphqlall/login)는 `now-login-graphql`에서 관리한다. [관리자 실행 설정](../../docs/now-gen/web.md)은 선택한 업무 JAR들의 `graphqlall` 아래에서 공통 타입과 각 업무의 필드를 읽는다.
+[로그인 스키마](graphql/src/main/resources/graphqlall/login)는 `now-login-graphql`에서 관리한다. [관리자 실행 설정](../../docs/web.md)은 선택한 업무 JAR들의 `graphqlall` 아래에서 공통 타입과 각 업무의 필드를 읽는다.
 
-1. 스키마 변경 시 [필드별 컨트롤러](../../docs/now-gen/ref/login.md), 서비스 구현, 입력과 응답을 함께 확인한다.
+1. 스키마 변경 시 [필드별 컨트롤러](../../docs/ref/login.md), 서비스 구현, 입력과 응답을 함께 확인한다.
 2. 실행 앱과 테스트가 같은 원본을 참조하도록 한다. 앱별 사본이나 별도 `graphql/` 디렉터리를 만들지 않는다.
 
 ## 9. 로그인 판정과 데이터 책임
@@ -209,7 +209,7 @@ REST adapter는 각 도메인의 repository를 단독 서버로 실행하고, se
 
 `loginid`는 전역 유일 키로 강제한다. 최종 보장은 공통 infra DB의 `loginid` 단일 컬럼 unique index가 담당한다. 로그인 아이디 생성 규칙은 `now-login`이 소유하며, 생성/변경은 `now-login-api`를 통해서만 수행한다.
 
-`loginid` 전역 유일성과 공통 infra DB의 tenant 해석 책임은 `docs/now-gen/requirements/decisions.md`에 고정한다.
+`loginid` 전역 유일성과 공통 infra DB의 tenant 해석 책임은 `docs/requirements/decisions.md`에 고정한다.
 
 tenant는 로그인 요청의 `loginid`로 먼저 식별한다. tenant 식별 실패 또는 공통 infra 장애는 fail-closed로 처리해 로그인을 거부한다. 외부 응답은 tenant 없음, 사용자 없음, infra 장애를 구분하지 않고 일반 로그인 실패로 숨기며, 내부 audit/error log에는 상세 reason code를 남긴다.
 
@@ -288,11 +288,11 @@ tenant는 로그인 요청의 `loginid`로 먼저 식별한다. tenant 식별 �
 
 `LoginInUser` 만료는 멱등 작업으로 정의한다. `expiredYn = N`인 활성 접속 상태를 `Y`로 전환한 최초 요청만 성공적인 만료 전환으로 본다. `loggedCount - 1`, 만료 audit, 만료 이벤트는 최초 전환 시 한 번만 수행한다. 이미 만료된 `LoginInUser`에 대한 재요청은 성공 응답을 반환할 수 있지만 상태 변경과 카운트 감소를 반복하지 않는다. DB 조건부 update는 `oid = ? AND expiredYn = N` 조건으로 수행하고, update 0건이면 최신 상태를 조회해 이미 만료된 상태로 처리한다.
 
-`LoginInUser` 접속 상태 경계와 토큰/세션 계층 분리 결정은 `docs/now-gen/requirements/decisions.md`에 고정한다.
+`LoginInUser` 접속 상태 경계와 토큰/세션 계층 분리 결정은 `docs/requirements/decisions.md`에 고정한다.
 
 `LoginInUser` 만료 시에도 outbox 이벤트를 발행한다. 단, 이벤트 의미는 토큰 또는 세션 폐기 명령이 아니라 `LOGIN_ACCESS_EXPIRED` 또는 `LOGIN_ACCESS_TERMINATED` 같은 `now-login` 접속 상태 변경 알림이다. 실제 토큰 폐기와 세션 무효화 책임은 토큰/세션 계층에 있다. `LoginInUser` 만료의 최초 전환 시에만 outbox event를 저장하고, 중복 expire 요청에서는 이벤트를 반복 생성하지 않는다. payload에는 `eventId`, `tenantId`, `loginUserId`, `loginInUserId`, `sessionId` reference, `expiredCause`, `occurredAt`, `correlationId` 정도만 포함하고 민감정보는 제외한다.
 
-로그인 성공/접속 만료 이벤트 outbox 발행과 멱등성 보장 결정은 `docs/now-gen/requirements/decisions.md`에 고정한다.
+로그인 성공/접속 만료 이벤트 outbox 발행과 멱등성 보장 결정은 `docs/requirements/decisions.md`에 고정한다.
 
 `expiredCause`는 자유 문자열이 아니라 표준 enum으로 제한한다. 초기 값은 `USER_LOGOUT`, `ADMIN_TERMINATED`, `DUPLICATE_LOGIN_POLICY`, `IDLE_TIMEOUT`, `MAX_LIFETIME_EXPIRED`, `SECURITY_POLICY`, `SYSTEM_CLEANUP`으로 둔다. 외부 입력에서 임의 문자열을 그대로 저장하지 않고, 허용 enum 외 값은 거부하거나 `SYSTEM_CLEANUP` 같은 안전한 기본 분류로 매핑한다. 상세 설명이 필요하면 별도 comment/detail 필드 또는 audit log에 남기고, 이벤트 payload에는 표준 cause만 포함한다.
 
@@ -312,7 +312,7 @@ idle timeout 연장은 토큰/세션 계층 또는 WebMVC/security filter가 인
 
 로그인 정책은 tenant별 전역 정책이다. config는 tenant schema에 묶이며, `now-inter/config service`를 통해 가져온다.
 
-tenant login config cache의 이벤트 invalidate, TTL fallback, 인스턴스별 single-flight 전략은 `docs/now-gen/requirements/decisions.md`에 고정한다.
+tenant login config cache의 이벤트 invalidate, TTL fallback, 인스턴스별 single-flight 전략은 `docs/requirements/decisions.md`에 고정한다.
 
 ### 10.1 cache 전략
 
@@ -365,7 +365,7 @@ audit은 로그인 및 운영 관리 행위 추적의 기본 저장소다.
 
 public endpoint와 internal/admin endpoint의 진입 경계는 서버 조합 또는 security config에서 명확히 분리한다. `now-login`은 권한 정책을 소유하지 않지만, 운영 관리 audit에는 요청 주체와 대상 행위를 남길 수 있어야 한다.
 
-권한 검증 책임 경계는 `docs/now-gen/requirements/decisions.md`에 고정한다.
+권한 검증 책임 경계는 `docs/requirements/decisions.md`에 고정한다.
 
 ## 13. 주요 코드 패턴
 
@@ -462,7 +462,7 @@ metadata 없는 legacy password hash는 tenant별 legacy password encoder 설정
 ## 18. 아직 결정 또는 문서화가 필요한 질문
 
 1. 모놀리식 서버와 repository 분리 서버에서 JPA/REST adapter를 선택하는 Spring profile 또는 Bean 조건을 어디에 명시할 것인가?
-2. 저장소를 별도 서버로 분리할 때는 현재 [관리자 서버 구성](../../docs/now-gen/architecture.md)과 달라지는 배포 단위를 명시한다.
+2. 저장소를 별도 서버로 분리할 때는 현재 [관리자 서버 구성](../../docs/architecture.md)과 달라지는 배포 단위를 명시한다.
 3. 스키마 변경 시 8절에 따라 동일 원본으로 관리자 앱과 테스트를 확인한다.
 4. `now-inter` facade에서 허용되는 타 도메인 `InterService` 참조 목록과 금지 규칙을 별도 문서화해야 한다.
 5. 운영 관리 audit hard-fail 대상 API 목록은 별도 정책으로 정리해야 한다.

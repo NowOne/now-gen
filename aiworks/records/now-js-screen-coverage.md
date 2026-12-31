@@ -29,7 +29,7 @@
 
 ## 기본 탐색
 
-실행 방법은 [개발 안내](../../docs/now-gen/web.md)를 따른다. 두 결과가 모두 성공한 뒤 now-ui/now-js에서 `node test/coverage-report.mjs`를 실행하면 이 표를 갱신한다.
+실행 방법은 [개발 안내](../../docs/web.md)를 따른다. 두 결과가 모두 성공한 뒤 now-ui/now-js에서 `node test/coverage-report.mjs`를 실행하면 이 표를 갱신한다.
 
 | 화면 | 경로 | H2 | 고정 응답 | 실제 서버에서 확인한 동작 | H2 초기 빈 목록 |
 |---|---|---:|---:|---|---|

@@ -6,7 +6,7 @@
 
 ## 플랫폼 안정화와 V1.1.0 등록 기록
 
-[당시 등록 순서](now-msa-1-0/README.md) · [진행 현황](../../docs/now-gen/requirements/README.md)
+[당시 등록 순서](now-msa-1-0/README.md) · [진행 현황](../../docs/requirements/README.md)
 
 - 01 · [개인 설정 파일 없이 클라이언트 계약 시험 9건 실행](now-msa-1-0/issues/01-client-tests.md)
 - 02 · [관리자 기본 컨텍스트와 이벤트 리스너 시험 설정 분리](now-msa-1-0/issues/02-admin-test-context.md)

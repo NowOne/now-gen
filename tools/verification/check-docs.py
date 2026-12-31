@@ -6,16 +6,88 @@ import re
 from pathlib import Path
 import subprocess
 import sys
+import yaml
 
 import graphql
 import jsonschema
 from markdown_it import MarkdownIt
 
 import docs_contracts as contracts
+import okf
 
 ROOT = Path(__file__).resolve().parents[2]
 A2UI = Path("ui/runtime")
-GUIDE = Path("docs/now-gen")
+GUIDE = Path("docs")
+
+
+class MetadataLoader(yaml.SafeLoader):
+    """중복 키를 허용하지 않는 저장소 메타데이터 로더."""
+
+    # PyYAML의 YAML 1.1 전용 불리언(on/off/yes/no)·날짜 변환을 피한다.
+    yaml_implicit_resolvers = {
+        char: [(tag, pattern) for tag, pattern in entries
+               if tag not in ("tag:yaml.org,2002:bool", "tag:yaml.org,2002:timestamp")]
+        for char, entries in yaml.SafeLoader.yaml_implicit_resolvers.items()
+    }
+
+    def construct_mapping(self, node, deep=False):
+        keys = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if not isinstance(key, str) or key in keys:
+                raise ValueError(f"중복되거나 문자열이 아닌 YAML 키: {key}")
+            keys.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
+MetadataLoader.add_implicit_resolver(
+    "tag:yaml.org,2002:bool", re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"), list("tTfF")
+)
+
+
+def check_okf(review, pages, okf):
+    """OKF 전체 SDK가 아니라 이 문서 묶음의 작성 계약만 검사한다."""
+    root_index = GUIDE / "index.md"
+    if root_index not in pages:
+        review.error(root_index, 1, "OKF 묶음 색인 누락")
+    for path in pages:
+        try:
+            envelope, body = okf.split(okf.read(path))
+            reserved = path.name in ("index.md", "log.md")
+            if reserved and path != root_index and envelope:
+                raise ValueError("하위 index.md와 log.md에는 frontmatter를 쓰지 않음")
+            if not reserved or path == root_index:
+                if not envelope:
+                    raise ValueError("YAML frontmatter 누락")
+                source = "".join(envelope.splitlines(keepends=True)[1:-1])
+                data = yaml.load(source, Loader=MetadataLoader)
+                if not isinstance(data, dict):
+                    raise ValueError("YAML frontmatter는 매핑이어야 함")
+                fields = ("title", "description") if reserved else ("type", "title", "description")
+                for field in fields:
+                    if not isinstance(data.get(field), str) or not data[field].strip():
+                        raise ValueError(f"비어 있지 않은 문자열 {field} 필요")
+                if path == root_index:
+                    node = yaml.compose(source, Loader=MetadataLoader)
+                    version = next((v for k, v in node.value if k.value == "okf_version"), None)
+                    if data.get("okf_version") != "0.3" or version is None or version.style not in ("'", '"'):
+                        raise ValueError('okf_version: "0.3" 필요')
+                elif not isinstance(data.get("tags"), list) or any(
+                    not isinstance(tag, str) or not tag.strip() for tag in data["tags"]
+                ):
+                    raise ValueError("tags는 비어 있지 않은 문자열의 목록이어야 함")
+            if path.name == "index.md" and (
+                not re.search(r"(?m)^#{1,6} .+", body) or not re.search(r"\[[^]]+\]\([^)]+\)", body)
+            ):
+                raise ValueError("index.md에는 제목과 문서 링크 목록이 필요")
+            if path.name == "log.md":
+                from datetime import date
+                for heading in re.findall(r"(?m)^## (.+)$", body):
+                    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", heading):
+                        raise ValueError("log.md 날짜 제목은 YYYY-MM-DD")
+                    date.fromisoformat(heading)
+        except (ValueError, yaml.YAMLError) as exc:
+            review.error(path, 1, str(exc))
 
 
 def read(path):
@@ -37,8 +109,11 @@ class Review:
         self.errors.append(f"{path}:{line}: {message}")
 
     def guide(self):
-        if not GUIDE.exists() and not Path("docs/manual/now-gen.html").exists():
+        if not (GUIDE / "README.md").is_file() and not (GUIDE / "manual/now-gen.html").is_file():
             return 0
+        pages = [p for p in GUIDE.rglob("*.md")
+                 if okf.visible(p, GUIDE) and p.resolve().is_relative_to(GUIDE.resolve())]
+        check_okf(self, pages, okf)
         subprocess.run([sys.executable, "-B", "-X", "utf8", str(GUIDE / "audit.py")], check=True)
         subprocess.run([sys.executable, "-B", "tools/verification/acceptance.py"], check=True)
         self.java = {Path(p).name for p in self.files if p.endswith(".java")}
@@ -49,9 +124,14 @@ class Review:
             r"""(?m)^\s*artifactId\s*=\s*['"]([\w-]+)['"]""", read(contracts.SERVER + "/build.gradle")
         ))
         markdown = MarkdownIt().enable("table")
-        pages = list(GUIDE.rglob("*.md"))
         for path in pages:
-            body = read(path)
+            original = read(path)
+            try:
+                envelope, body = okf.split(original)
+            except ValueError:
+                continue
+            # 본문만 파싱하되 기존 계약 오류의 원본 행 번호는 유지한다.
+            body = "\n" * envelope.count("\n") + body
             history = set(contracts.historical_lines(body, 0))
             for token in markdown.parse(body):
                 if token.type != "inline":

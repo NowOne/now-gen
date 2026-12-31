@@ -89,7 +89,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <p>Java 25 · Spring Boot 4.1.2 · Gradle 9.1.0<br>필요한 앱을 고르고, 요청이 처리되는 경로와 업무 규칙을 확인하세요.</p>
 </div></header>
 <main>
-<div class="jump"><a href="prd.html">PRD · 진행 현황과 업무 흐름</a><a href="../now-gen/contents.md">전체 목차</a><a href="../now-gen/run.md">설치와 실행</a><a href="../now-gen/architecture.md">시스템 구조</a><a href="../now-gen/persistence.md">데이터와 회사 분리</a><a href="../now-gen/web.md">API와 화면</a><a href="../now-gen/operations.md">장애 대응</a><a href="../now-gen/transition.md">빌드 입력과 문서 정리</a></div>
+<div class="jump"><a href="prd.html">PRD · 진행 현황과 업무 흐름</a><a href="../contents.md">전체 목차</a><a href="../run.md">설치와 실행</a><a href="../architecture.md">시스템 구조</a><a href="../persistence.md">데이터와 회사 분리</a><a href="../web.md">API와 화면</a><a href="../operations.md">장애 대응</a><a href="../transition.md">빌드 입력과 문서 정리</a></div>
 <section id="layout">
 <h2>소스 구조 · 어디에서 코드를 바꿀까?</h2>
 <div class="card">
@@ -101,7 +101,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <p id="layoutRule"></p>
 <div id="children"></div>
 <div class="hint"><b>실제 예제</b><p id="layoutExample"></p><code id="layoutCommand"></code></div>
-<div class="jump"><a id="layoutFile">예제 소스 열기</a><a href="../now-gen/architecture.md#source-layout">전체 설계도</a><a href="../../gradle/modules.json">Gradle ID 찾기</a></div>
+<div class="jump"><a id="layoutFile">예제 소스 열기</a><a href="../architecture.md#source-layout">전체 설계도</a><a href="../../gradle/modules.json">Gradle ID 찾기</a></div>
 </div>
 </div>
 </section>
@@ -139,7 +139,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <div><b>앱에서 선택</b><p>기본 구현은 starter로 불러옵니다. 자료실처럼 필요한 구현만 직접 연결할 수도 있습니다.</p></div>
 </div>
 <p class="note">업무 8개의 모듈을 94개에서 46개로 통합했습니다. 전체 92개 프로젝트 중 라이브러리 86개의 버전을 now-platform으로 맞춥니다. 단순 GraphQL 위임 27종은 DTO별로 구분되는 공통 구현을 씁니다.</p>
-<div class="jump"><a href="../now-gen/architecture.md#solution-assembly">이전 모듈과 새 위치 대조</a><a href="../../solutions/README.md">별도 저장소에서 빌드하기</a><a href="../../gradle/component-check.gradle">의존성 검사 규칙</a></div>
+<div class="jump"><a href="../architecture.md#solution-assembly">이전 모듈과 새 위치 대조</a><a href="../../solutions/README.md">별도 저장소에서 빌드하기</a><a href="../../gradle/component-check.gradle">의존성 검사 규칙</a></div>
 </section>
 <section id="java">
 <h2>이전 Java 공통화 작업의 측정 기록</h2>
@@ -158,7 +158,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <div class="metric"><span>수정 대상 조회와 누락 오류</span><b>JPA 46곳</b></div>
 <div class="metric"><span>작성자·수정자 기본값</span><b>GraphQL 19곳</b></div>
 <p class="note">각 어댑터는 바꿀 필드를 결정하고 공통 메서드는 조회와 오류 처리를 맡습니다. GraphQL은 호출자가 준 값을 보존합니다.</p>
-<div class="jump"><a href="../now-gen/review.md">파일별 검토</a><a href="../now-gen/duplicates.md">중복 판단 52묶음</a><a href="../now-gen/java-modules.md">모듈별 검토 지도</a><a href="../now-gen/java-review.md">변경 근거와 호환성</a></div>
+<div class="jump"><a href="../review.md">파일별 검토</a><a href="../duplicates.md">중복 판단 52묶음</a><a href="../java-modules.md">모듈별 검토 지도</a><a href="../java-review.md">변경 근거와 호환성</a></div>
 </div>
 </div>
 <div class="grid" style="margin-top:16px">
@@ -217,7 +217,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <p class="note">첫 행은 개별 수락 조건 유무, 둘째 행은 자동 시험 연결 여부로 구분합니다. 완료율은 제품 요구별 검증 판정으로 계산합니다.</p>
 <!-- PRD:END -->
 </div>
-<div class="jump"><a href="../now-gen/requirements/README.md">제품 요구 찾기</a><a href="../now-gen/requirements/release.md">출시 시나리오 12개</a><a href="../now-gen/requirements/done.md">완료 기준</a></div>
+<div class="jump"><a href="../requirements/README.md">제품 요구 찾기</a><a href="../requirements/release.md">출시 시나리오 12개</a><a href="../requirements/done.md">완료 기준</a></div>
 </div>
 </section>
 <section id="path">
@@ -295,7 +295,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <noscript>구현 경로 전환과 예제 계산에는 자바스크립트가 필요합니다. 아래 검증표에서 고정 기대값을 확인할 수 있습니다.</noscript>
 </main>
 <footer>
-<div class="row"><a href="../now-gen/README.md">AI 작업 시작점</a><a href="../now-gen/map.md">업무별 색인</a><a href="../now-gen/patterns.md">구현 경로</a><a href="../now-gen/checks.md">검증표와 명령</a><a href="../now-gen/analysis.md">분석과 측정 근거</a></div>
+<div class="row"><a href="../README.md">AI 작업 시작점</a><a href="../map.md">업무별 색인</a><a href="../patterns.md">구현 경로</a><a href="../checks.md">검증표와 명령</a><a href="../analysis.md">분석과 측정 근거</a></div>
 <p>저장소에 포함된 오프라인 매뉴얼입니다. 차트는 기록된 예시와 측정값을 사용하며 실제 서버를 호출하지 않습니다.</p>
 </footer>
 <script>
@@ -352,7 +352,7 @@ const layout = [
    'ai/project_template/component/README.md', './gradlew checkComponents'],
   ['개발자 문서', '아키텍처와 업무 규칙을 읽고 실제 코드와 테스트를 색인으로 찾습니다.',
    'now-gen manual', '검증기는 문서 링크와 등록 모듈, 화면 선언, 스키마 계약을 비교합니다.',
-   'now-gen/architecture.md', 'python -B tools/verification/check-docs.py']
+   'architecture.md', 'python -B tools/verification/check-docs.py']
 ];
 bind('folders', 1, (index, folder) => {
   const [title, rule, children, example, file, command] = layout[index];
@@ -381,7 +381,7 @@ bind('assemblyChoices', 0, index => {
   el('assemblyBody').textContent = body;
   el('assemblyCommand').textContent = './gradlew ' + task;
   el('assemblyTest').textContent = check;
-  el('assemblyLink').href = ['../../solutions/README.md','../../solutions/README.md','../../tools/verification/minimal-server-consumer/README.md','../now-gen/run.md'][index];
+  el('assemblyLink').href = ['../../solutions/README.md','../../solutions/README.md','../../tools/verification/minimal-server-consumer/README.md','../run.md'][index];
   el('assemblyBuild').href = '../../' + path + '/build.gradle';
   el('assemblyChart').querySelectorAll('.bar').forEach((bar,i) => {
     bar.style.width = Number(bar.textContent) / 77 * 100 + '%';
@@ -418,11 +418,11 @@ bind('domainButtons', 5, index => {
   el('domainCounts').textContent = stores + '개 · ' + pages + '개';
   el('domainTest').textContent = check;
   const requirements = document.createElement('a');
-  requirements.href = '../now-gen/requirements/' + ({ct:'product-05',flm:'product-03'}[key] || key) + '.md';
+  requirements.href = '../requirements/' + ({ct:'product-05',flm:'product-03'}[key] || key) + '.md';
   requirements.textContent = '요구와 검증 조건';
   el('domainLinks').replaceChildren(...[[key,'기능과 API'],['db-'+key,'저장 구조'],['now-'+key,'구현과 테스트']].map(([file,label]) => {
     const a = document.createElement('a');
-    a.href = '../now-gen/ref/' + file + '.md';
+    a.href = '../ref/' + file + '.md';
     a.textContent = label;
     return a;
   }), requirements);
@@ -455,6 +455,6 @@ function calculate() {
 ['before', 'after'].forEach(id => el(id).addEventListener('input', calculate));
 calculate();
 </script>
-<script src="prd-live.js" data-version="900f30cdf08589341d8a317a5d32e0a7045cddf488966a20d19cad97b338654d"></script>
+<script src="prd-live.js" data-version="07606003baad7dd8c524382104c3669ba4ae0f005371e09ed9fdb66c106fe26b"></script>
 </body>
 </html>

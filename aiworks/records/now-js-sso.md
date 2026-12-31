@@ -1,6 +1,6 @@
 # 관리자 SNS 로그인 검증
 
-2026-12-30에 `db7b19fe7`을 기준으로 [관리자 서버의 Google OIDC 설정](../../now-mvc-server/now-admin-mvc-server/src/main/java/com/nowone/web/mvc/spring/config/SnsConfig.java)과 [로그인 요구](../../docs/now-gen/requirements/login.md)의 FR-030을 점검했다. **Google 공개 설정과 키 조회는 성공했고, 계정 로그인과 토큰 교환은 격리된 로컬 제공자로 확인했다.** 등록된 외부 테스트 앱과 계정이 없어 Google에서 실제 사용자가 동의하고 인증 코드를 발급받는 단계는 미검증이다.
+2026-12-30에 `db7b19fe7`을 기준으로 [관리자 서버의 Google OIDC 설정](../../now-mvc-server/now-admin-mvc-server/src/main/java/com/nowone/web/mvc/spring/config/SnsConfig.java)과 [로그인 요구](../../docs/requirements/login.md)의 FR-030을 점검했다. **Google 공개 설정과 키 조회는 성공했고, 계정 로그인과 토큰 교환은 격리된 로컬 제공자로 확인했다.** 등록된 외부 테스트 앱과 계정이 없어 Google에서 실제 사용자가 동의하고 인증 코드를 발급받는 단계는 미검증이다.
 
 ## 관찰 결과
 

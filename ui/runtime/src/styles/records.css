@@ -202,7 +202,7 @@ tbody tr:hover {
   }
 }
 
-.dialog-card:has(> .selection-grid) {
+.dialog-card:has(.selection-grid) {
   width: min(1080px, 95vw);
 }
 .selection-grid tbody tr {

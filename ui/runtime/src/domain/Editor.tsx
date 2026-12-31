@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form'
 import { fields, type Widget, type Row, type Screen, type Field } from '../contracts'
 import { execute, load, t } from '../network/api'
 import { Button, ErrorText, Modal } from '../ui'
+import { Info, Pencil, Plus, Trash2 } from 'lucide-react'
 import {
   bind,
   buildInput,
@@ -55,14 +56,20 @@ export function Editor(props: Props) {
     update: message('action.update'),
     create: message('action.create'),
   }[mode]
+  const icon = {
+    get: Info,
+    delete: Trash2,
+    update: Pencil,
+    create: Plus,
+  }[mode]
   return (
-    <Modal title={title} close={() => mayLeave() && close()}>
+    <Modal title={title} icon={icon} close={() => mayLeave() && close()} structured>
       {fetchRow && q.isPending ? (
-        t('조회 중…', 'Loading…')
+        <div className="dialog-body">{t('조회 중…', 'Loading…')}</div>
       ) : q.error ? (
-        <ErrorText error={q.error} />
+        <div className="dialog-body"><ErrorText error={q.error} /></div>
       ) : fetchRow && !q.data?.list.length ? (
-        <p>항목이 없습니다.</p>
+        <div className="dialog-body"><p>항목이 없습니다.</p></div>
       ) : (
         <CmCrud
           {...props}
@@ -164,10 +171,10 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     }
     move()
   }
-  if (invalid) return <ErrorText error={t('폼의 필수값과 입력 항목을 확인하세요.', 'Check the configured form fields.')}/>
+  if (invalid) return <div className="dialog-body"><ErrorText error={t('폼의 필수값과 입력 항목을 확인하세요.', 'Check the configured form fields.')}/></div>
   if (mode === 'get')
     return (
-      <dl className="details">
+      <div className="dialog-body"><dl className="details">
         {w.entity === 'ShareHistory' && (
           <div>
             <dt>{t('버전 · 변경 필드', 'Versions · Changed fields')}</dt>
@@ -192,7 +199,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
               <dd>{format(row, f) || '—'}</dd>
             </div>
           ))}
-      </dl>
+      </dl></div>
     )
   const codes: Record<string, string> = {
     jobOid: 'JOB',
@@ -216,7 +223,8 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
               ? 'ShareGroup'
               : reference[f.name]
   return (
-    <form data-cm-crud={w.entity} onSubmit={handleSubmit((v) => save.mutate(v))}>
+    <form className="dialog-form" data-cm-crud={w.entity} onSubmit={handleSubmit((v) => save.mutate(v))}>
+      <div className="dialog-body">
       {plan==='staged' && <p role="status" className="mb-3">{committed
         ? t('콘텐츠가 저장되었습니다. 분류 연결만 다시 시도할 수 있습니다.', 'Content saved. Retry the category link only.')+' '+value(committed.cntOid)
         : t('콘텐츠를 먼저 저장합니다. 분류 연결에 실패해도 콘텐츠가 남습니다.', 'Content is saved first and remains if the category link fails.')}</p>}
@@ -343,7 +351,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                   ) : (setting ? setting.kind === 'textarea' : f.type === 'Textarea') ? (
                     <textarea rows={5} id={'edit-' + name} {...props} />
                   ) : (
-                    <div className="flex gap-1">
+                    <div className={ref && !locked ? 'picker-field flex' : 'flex gap-1'}>
                       <input
                         id={'edit-' + name}
                         {...props}
@@ -434,7 +442,8 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
           {policy === 'keep' && <small>{t('현재 편집 항목을 유지합니다.', 'The current edit stays open.')}</small>}
         </nav>
       )}
-      <footer className="flex flex-wrap gap-2 justify-end mt-5 border-t border-line pt-4">
+      </div>
+      <footer className="dialog-actions flex flex-wrap gap-2 justify-end">
         {mode !== 'delete' && !committed && (isDirty || attachment.selected) && (
           <Button disabled={save.isPending} onClick={() => { reset(); change({}); attachment.reset(); save.reset() }}>
             {t('원래대로', 'Reset')}
@@ -443,7 +452,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
         <Button disabled={save.isPending} onClick={() => mayLeave() && close()}>
           {message('action.cancel')}
         </Button>
-        <Button type="submit" variant="default" disabled={save.isPending}>
+        <Button type="submit" variant={mode === 'delete' ? 'danger' : 'default'} disabled={save.isPending}>
           {committed ? t('분류 연결 재시도','Retry category link') : mode === 'delete' ? message('action.delete') : message('action.save')}
         </Button>
       </footer>

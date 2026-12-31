@@ -5,7 +5,7 @@ description: 저장소 DBML을 직접 읽는 Gradle 명령으로 프로젝트와
 
 # DBML 프로젝트와 소스 생성
 
-[소스 생성 규칙](../../../../../docs/now-gen/patterns.md)과 [실행 절차](references/execution-workflow.md)를 따른다. Java 입력 클래스를 수동으로 만들지 않는다. 생성은 Gradle 태스크가 수행한다.
+[소스 생성 규칙](../../../../../docs/patterns.md)과 [실행 절차](references/execution-workflow.md)를 따른다. Java 입력 클래스를 수동으로 만들지 않는다. 생성은 Gradle 태스크가 수행한다.
 
 - `dbml-gen table=now_hr_group_user mode=analyze`로 경로와 충돌을 확인한다. 기본 동작은 읽기 전용이다.
 - `dbml-gen domain=hr mode=project`로 프로젝트 구성을 미리 본다. `withSources=true`로 소스를 포함한다.

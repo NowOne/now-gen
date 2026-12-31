@@ -8,7 +8,7 @@
 | 단일 회사의 자료실 API | [now-content](sample/src/main/java/com/nowone/solutions/content/ContentApplication.java) | 같은 인증 정책에 CMS 게시판과 파일 폴더의 생성·조회를 추가한다. |
 | 조직·인사·파일·CMS가 있는 관리자 화면 | [기존 관리자 앱](../solutions/admin/build.gradle) | 회사별 격리와 기존 업무별 권한, GraphQL, 관리자 화면을 사용한다. |
 
-`now-cm-access`는 앞의 두 앱에서 함께 쓰는 라이브러리다. 인사 계정이나 관리자 서버를 기동할 필요가 없다. 기존 관리자 앱의 HR 포함 최소 배포판은 별도 구성이다. [플랫폼 조립 원칙](../docs/now-gen/architecture.md#solution-assembly)도 함께 참고한다.
+`now-cm-access`는 앞의 두 앱에서 함께 쓰는 라이브러리다. 인사 계정이나 관리자 서버를 기동할 필요가 없다. 기존 관리자 앱의 HR 포함 최소 배포판은 별도 구성이다. [플랫폼 조립 원칙](../docs/architecture.md#solution-assembly)도 함께 참고한다.
 
 ## 1. 빌드와 HTTP 통합 시험
 
@@ -90,7 +90,7 @@ curl -i --user editor "$base/api/spaces/<oid>"
 
 ## 5. 플랫폼 소스 없이 별도 저장소에서 빌드하기
 
-[플랫폼 검증용 Maven 저장소 만들기](../docs/now-gen/architecture.md#solution-assembly)의 첫 발행 명령으로 임시 디렉터리를 준비하거나, 사용할 버전이 이미 올라간 사내 HTTPS 저장소를 지정한다. 아래는 macOS·Linux용 로컬 검증 예다. JDK 25와 원본의 Gradle Wrapper를 사용하고 업무 라이브러리는 복사한 프로젝트가 파일 저장소에서 받는다.
+[플랫폼 검증용 Maven 저장소 만들기](../docs/architecture.md#solution-assembly)의 첫 발행 명령으로 임시 디렉터리를 준비하거나, 사용할 버전이 이미 올라간 사내 HTTPS 저장소를 지정한다. 아래는 macOS·Linux용 로컬 검증 예다. JDK 25와 원본의 Gradle Wrapper를 사용하고 업무 라이브러리는 복사한 프로젝트가 파일 저장소에서 받는다.
 
 ```sh
 work=$(mktemp -d)

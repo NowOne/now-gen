@@ -1,6 +1,6 @@
 # 관리자 A2UI Express
 
-[개발 안내](../../../docs/now-gen/web.md)와 [화면 선언](../src/data/screens.json)을 기준으로 변경한다.
+[개발 안내](../../../docs/web.md)와 [화면 선언](../src/data/screens.json)을 기준으로 변경한다.
 [Express 카탈로그](a2ui-admin.express.catalog.json)는 [컴파일러](../tools/compile.mjs)가 읽는 컴포넌트 계약이다.
 화면별 배치는 [생성된 Surface](../src/data/surfaces.json)에서 확인한다.
 

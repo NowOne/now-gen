@@ -2,9 +2,9 @@
 
 도메인 구현과 공통 웹 자원을 한 애플리케이션으로 조립한다.
 
-[하위 프로젝트와 소스 경로](../../docs/now-gen/ref/now-mvc-server.md) · [설치와 실행](../../docs/now-gen/run.md) · [관리자 서버 구성](../../docs/now-gen/architecture.md)
+[하위 프로젝트와 소스 경로](../../docs/ref/now-mvc-server.md) · [설치와 실행](../../docs/run.md) · [관리자 서버 구성](../../docs/architecture.md)
 
-[전체 모듈](../../docs/now-gen/ref/index.md) · [프로젝트 위키](../../docs/now-gen/README.md)
+[전체 모듈](../../docs/ref/index.md) · [프로젝트 위키](../../docs/README.md)
 
 ## HR 포함 최소 서버 실행
 

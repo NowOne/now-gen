@@ -11,9 +11,11 @@
 }
 :root {
   --body-font: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --control-radius: 4px;
   --form-gap: 15px;
   --card: #fff;
   --bg: #f7f7f8;
+  --sidebar-bg: #ececf0;
   --line: #e2e2e6;
   --ink: #202126;
   --soft: #60616c;
@@ -26,6 +28,7 @@
 .dark {
   --card: #1b1c20;
   --bg: #131417;
+  --sidebar-bg: #0c0d10;
   --line: #34353c;
   --ink: #f2f2f4;
   --soft: #b5b6c1;
@@ -75,9 +78,22 @@ textarea {
   padding: 8px 11px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   min-height: 38px;
   font-weight: 400;
+}
+.picker-field > input {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.picker-field > button {
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.picker-field > :is(input, button):focus-visible {
+  position: relative;
+  z-index: 1;
 }
 input[type='checkbox'] {
   width: 16px;
@@ -115,7 +131,7 @@ aside {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  background: var(--bg);
+  background: var(--sidebar-bg);
   color: var(--soft);
   border-inline-end: 1px solid var(--line);
   z-index: 20;
@@ -146,6 +162,7 @@ aside nav {
   overflow-y: auto;
   padding: 18px 13px;
   scrollbar-width: thin;
+  scrollbar-color: var(--soft) var(--sidebar-bg);
 }
 summary,
 aside details a {
@@ -162,8 +179,9 @@ summary::-webkit-details-marker {
 summary {
   font-weight: 600;
 }
-aside details[open] summary {
+aside nav summary {
   color: var(--ink);
+  font-weight: 700;
 }
 aside details[open] summary svg:last-child {
   transform: rotate(90deg);
@@ -172,6 +190,8 @@ aside details a {
   position: relative;
   margin: 0 0 2px 31px;
   padding: 8px 10px 8px 18px;
+  color: var(--ink);
+  font-weight: 600;
 }
 aside details a::before {
   content: '';
@@ -187,16 +207,18 @@ aside details a[aria-current]::before {
   left: -13.5px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px var(--bg);
+  box-shadow: 0 0 0 4px var(--sidebar-bg);
 }
-aside details a:hover,
+aside nav :is(a:not([aria-current]), summary):hover {
+  background: color-mix(in srgb, var(--sidebar-bg) 88%, var(--ink));
+}
 summary:hover {
   background: var(--muted);
 }
 aside details a[aria-current] {
   color: var(--accent);
   background: var(--active);
-  font-weight: 600;
+  font-weight: 700;
 }
 .account {
   border-top: 1px solid var(--line);
@@ -319,9 +341,16 @@ h2 {
   gap: 10px;
   align-items: center;
   flex-wrap: wrap;
-  padding: 14px 18px;
-  min-height: 66px;
+  padding: 6px 18px;
+  min-height: 38px;
   justify-content: space-between;
+}
+.panel > .panel-head,
+.panel > .pager {
+  background: var(--bg);
+}
+.panel > .panel-head {
+  border-radius: 9px 9px 0 0;
 }
 .count {
   padding: 2px 9px;
@@ -360,6 +389,9 @@ h2 {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+.panel > .pager {
+  border-radius: 0 0 9px 9px;
+}
 .pager nav {
   display: flex;
   flex-wrap: wrap;
@@ -376,10 +408,10 @@ h2 {
   margin-inline-start: -1px;
 }
 .pager nav button:first-child {
-  border-radius: 6px 0 0 6px;
+  border-radius: 3px 0 0 3px;
 }
 .pager nav button:last-child {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 3px 3px 0;
 }
 .pager nav button:is(:focus-visible, [aria-current]) {
   position: relative;
@@ -388,6 +420,9 @@ h2 {
 @container (max-width: 520px) {
   .pager nav {
     width: 100%;
+  }
+  .panel > .pager nav {
+    width: auto;
   }
   .pager nav button {
     min-width: 29px;
@@ -475,18 +510,49 @@ h2 {
   font-size: 12px;
 }
 .dialog-card {
+  --dialog-inset: 24px;
   position: fixed;
   z-index: 50;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  margin: auto;
   width: min(670px, 95vw);
-  background: var(--card);
+  height: fit-content;
   max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dialog-card > header {
+  flex-shrink: 0;
+  padding-block: 6px;
+  padding-inline: var(--dialog-inset);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.dialog-body {
+  min-height: 0;
   overflow: auto;
-  padding: 24px;
-  border-radius: 18px;
-  box-shadow: 0 24px 80px #00112933;
+  padding: 20px var(--dialog-inset);
+  scrollbar-width: thin;
+  scrollbar-color: var(--soft) var(--card);
+}
+.dialog-actions {
+  flex-shrink: 0;
+  padding: 6px var(--dialog-inset);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.dialog-form > .dialog-body {
+  flex: 1 1 auto;
 }
 .details,
 .form-grid {
@@ -497,15 +563,26 @@ h2 {
 .span {
   grid-column: 1/-1;
 }
-.details div {
+.details > div {
+  min-width: 0;
+  padding: 10px 12px 11px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 10px;
   overflow-wrap: anywhere;
 }
-dt {
-  color: var(--soft);
+.details > div > dt {
+  margin: 0 0 6px;
+  color: var(--accent);
   font-size: 12px;
-  margin-bottom: 5px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.details > div > dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 pre {
   white-space: pre-wrap;
@@ -576,6 +653,10 @@ pre {
   .pager {
     padding: 13px;
   }
+  .panel-head,
+  .pager {
+    padding-block: 6px;
+  }
   .filters label {
     flex-basis: 120px;
   }
@@ -593,7 +674,7 @@ pre {
     margin-bottom: 14px;
   }
   .dialog-card {
-    padding: 16px;
+    --dialog-inset: 16px;
   }
   .pager {
     gap: 6px;

@@ -5,12 +5,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import okf
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parents[1] / "docs"
-SOURCE = DOCS / "now-gen/requirements"
+SOURCE = DOCS / "requirements"
 MANUAL = DOCS / "manual"
-BASE = "../now-gen/requirements/"
+BASE = "../requirements/"
 LABELS = {"충족": "완료", "부분": "진행", "미구현": "미구현", "미검증": "미검증", "후속": "후속", "제외": "제외"}
 
 
@@ -23,7 +24,7 @@ def percent(done, size):
 
 
 def marked(path, fragment):
-    before, start, rest = path.read_text("utf-8").partition("<!-- PRD:BEGIN -->")
+    before, start, rest = okf.read(path).partition("<!-- PRD:BEGIN -->")
     _, end, after = rest.partition("<!-- PRD:END -->")
     if not start or not end or start in rest or end in after:
         raise ValueError(f"{path} PRD 시작·종료 표시 확인")
@@ -38,7 +39,7 @@ def index(items, conditions, chapters):
     rows = [f"제품 요구 {len(items)}개 · 수락 조건 {len(conditions)}개. 개별 조건이 없으면 본문과 출시 기준으로 기대 결과를 정한다.",
             "", "## 제품 요구", "", "| 번호 | 주제 | 요구 | 수락 조건 |", "|---|---|---:|---:|"]
     for name, numbers in by_file.items():
-        title = (SOURCE / name).read_text("utf-8").splitlines()[0].removeprefix("# ")
+        title = okf.body(okf.read(SOURCE / name)).lstrip().splitlines()[0].removeprefix("# ")
         rows.append(f"| {numbers[0]}~{numbers[-1]} | [{title}]({name}) | {len(numbers)} | {counts[name]} |")
     return marked(SOURCE / "README.md", "\n".join(rows))
 

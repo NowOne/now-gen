@@ -70,7 +70,7 @@
 
 ## 과거 적용 예시 (Issue #123)
 
-아래는 이슈 당시의 데이터와 필드명이다. 현재 [환경 설정 화면](../../docs/now-gen/ref/ui.md#share-config)은 [화면 선언](../../ui/runtime/src/data/screens.json)에서 `ShareGroup.oid`를 목록 필터와 등록 입력의 `groupOid`에 연결한다.
+아래는 이슈 당시의 데이터와 필드명이다. 현재 [환경 설정 화면](../../docs/ref/ui.md#share-config)은 [화면 선언](../../ui/runtime/src/data/screens.json)에서 `ShareGroup.oid`를 목록 필터와 등록 입력의 `groupOid`에 연결한다.
 
 | 확인 항목 | ShareConfig 화면에서 확인한 값 |
 | --- | --- |
@@ -82,7 +82,7 @@
 
 ## 관련 문서
 
-- [화면 선언과 배포](../../docs/now-gen/web.md)
+- [화면 선언과 배포](../../docs/web.md)
 - [관리자 화면 작성 절차](../../.agents/skills/a2ui-page/SKILL.md)
 - `aiworks/agents/issue-tracker.md` — 로컬 Issue/PRD 관리 규칙
 - `aiworks/agents/triage-labels.md` — triage 라벨 규칙

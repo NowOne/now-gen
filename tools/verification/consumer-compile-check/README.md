@@ -10,7 +10,7 @@
 
 ## 격리된 저장소에서 조합 검증
 
-`docs/now-gen/architecture.md`의 별도 소비 프로젝트 검증 명령을 사용한다. `-PplatformRepository`를 지정하면 `com.nowone`은 그 저장소에서만 해석한다. `verifyComponents`는 BOM으로 버전을 선택한 JPA 소비 예제를 컴파일하고 BOM의 모든 컴포넌트를 API·실행 클래스패스에 각각 단독으로 불러온다. 이 중 7개 구성에는 필수·금지 의존 규칙도 적용한다. 클라이언트의 공개 타입과 실행 구현, HTTP·REST의 서비스 분리, 권한·콘텐츠·파일의 업무 경계를 비교한다.
+`docs/architecture.md`의 별도 소비 프로젝트 검증 명령을 사용한다. `-PplatformRepository`를 지정하면 `com.nowone`은 그 저장소에서만 해석한다. `verifyComponents`는 BOM으로 버전을 선택한 JPA 소비 예제를 컴파일하고 BOM의 모든 컴포넌트를 API·실행 클래스패스에 각각 단독으로 불러온다. 이 중 7개 구성에는 필수·금지 의존 규칙도 적용한다. 클라이언트의 공개 타입과 실행 구현, HTTP·REST의 서비스 분리, 권한·콘텐츠·파일의 업무 경계를 비교한다.
 
 ## 기존 단일 JPA 컴파일 검증
 
@@ -40,4 +40,4 @@
 
 - `aiworks/plans/2026_12/task_m100_173.md` — 수행계획서
 - `aiworks/report/2026_12/task_m100_173_report.md` — 최종 결과보고서
-- `docs/now-gen/persistence.md` · 모듈 의존 계약
+- `docs/persistence.md` · 모듈 의존 계약

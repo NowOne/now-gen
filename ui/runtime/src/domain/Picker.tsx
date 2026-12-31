@@ -52,7 +52,14 @@ export function Picker({
   }
   const searchLabel = searchable.map(label).join(' / ')
   return (
-    <Modal close={close} title={t('항목 선택', 'Select record')}>
+    <Modal close={close} title={t('항목 선택', 'Select record')}
+      footer={multiple && (
+        <div className="flex justify-end">
+          <Button variant="default" disabled={!selected.length} onClick={() => choose({ oid: selected.join(',') })}>
+            {t('선택 완료', 'Confirm selection')} ({selected.length})
+          </Button>
+        </div>
+      )}>
       <section className="selection-grid" aria-busy={q.isFetching}>
         <form
           className="flex gap-2 mb-3"
@@ -125,11 +132,6 @@ export function Picker({
               }}
             />
           </>
-        )}
-        {multiple && (
-          <Button variant="default" disabled={!selected.length} onClick={() => choose({ oid: selected.join(',') })}>
-            {t('선택 완료', 'Confirm selection')} ({selected.length})
-          </Button>
         )}
       </section>
     </Modal>

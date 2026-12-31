@@ -41,7 +41,7 @@ local/task{N+1} ─ 단계별 커밋 ─┤
 - 개별 작업 브랜치만 Git Worktree를 사용한다. 공식 Issue는 `local/task{issue}`, 번호 없는 내부 작업은 `local/task-{주제}`와 `../wt/task-{주제}/now-msa`로 구분한다.
 - 작업 브랜치는 `local/devel`을 기준으로 생성한다.
 - 개별 작업을 시작하기 위해 원본 저장소의 브랜치를 전환하지 않는다.
-- [Tier별 문서](workflow.md#task-tiers), 구현·빌드·검사·커밋은 해당 Worktree에서 수행한다. [새 Worktree 준비](../../../docs/now-gen/tools.md#workspace)에 따라 기존 도구를 먼저 활용하고, 선택한 검사에 필요한 의존성만 준비한다.
+- [Tier별 문서](workflow.md#task-tiers), 구현·빌드·검사·커밋은 해당 Worktree에서 수행한다. [새 Worktree 준비](../../../docs/tools.md#workspace)에 따라 기존 도구를 먼저 활용하고, 선택한 검사에 필요한 의존성만 준비한다.
 - 통합 후 Graphify 갱신이 필요하면 한 번 수행한다. 승인·통합·종료 기록은 가능한 한 한 커밋에 합치고 Git과 Issue에 있는 사실은 링크로 참조한다. 별도 권한과 실제 완료 확인은 유지한다.
 - 작업 중 원본 저장소 및 다른 Worktree의 작업 파일을 변경하지 않는다.
 - [통합 전이 조건](state-machine.md#transitions)을 확인한 뒤 [로컬 통합 판단](#local-integration)을 따른다.

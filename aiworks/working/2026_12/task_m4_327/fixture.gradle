@@ -1,5 +1,0 @@
-// 실제 업무 소스 변경 없이 #327의 격리 브라우저 검사만 등록한다.
-gradle.projectsEvaluated {
-    def app = gradle.rootProject.project(':now-mvc-server:now-admin-mvc-server')
-    app.sourceSets.test.java.srcDir(gradle.rootProject.file('aiworks/working/2026_12/task_m4_327'))
-}

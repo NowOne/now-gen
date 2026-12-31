@@ -1,6 +1,6 @@
 # now-js 관리자 업무 화면
 
-개발자의 자연어 요구를 AI가 구현하고 검증한다. [개발 안내](../../docs/now-gen/web.md)와 [화면 목록](../../docs/now-gen/ref/ui.md)을 따른다.
+개발자의 자연어 요구를 AI가 구현하고 검증한다. [개발 안내](../../docs/web.md)와 [화면 목록](../../docs/ref/ui.md)을 따른다.
 
 - 화면의 색상, 글꼴, 간격과 선택 표시는 [관리자 디자인 기준](../../DESIGN.md)을 따른다. [공통 테마](src/styles/nowjs.css)의 값을 바꾸면 디자인 문서의 해당 값도 갱신한다.
 - 화면은 [선언](src/data/screens.json)과 [타입](src/schema.ts)으로 정의한다. [Express 컴파일러](tools/compile.mjs)가 A2UI 1.0 메시지를 만든다. 생성한 surfaces.json을 직접 수정하지 않는다.
