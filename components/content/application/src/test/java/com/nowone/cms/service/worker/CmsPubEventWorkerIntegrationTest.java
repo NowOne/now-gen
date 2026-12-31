@@ -49,6 +49,9 @@ import com.nowone.cms.service.impl.DefaultCmsContentPubEventService;
 import com.nowone.cms.service.impl.DefaultCmsContentService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -304,6 +307,113 @@ class CmsPubEventWorkerIntegrationTest {
         assertNull(event("old").getErrorCode());
         service.publishClaimed("new");
         assertEquals("PUBLISHED", event("new").getPubStatus());
+    }
+
+    /** 두 중단 지점의 커밋 경계를 실제 프로세스로 분리해 기한 전 중복 선점과 복구 후 재발행을 막는다. */
+    @Test
+    void processExit(@org.junit.jupiter.api.io.TempDir Path directory) throws Exception {
+        Path evidence = Files.createDirectories(Path.of("../../../build/accept13"));
+        for (String point : List.of("claimed", "publishing")) {
+            String request = "cms13-" + UUID.randomUUID();
+            Path log = directory.resolve(point + ".log");
+            Path stop = directory.resolve(point + ".stop");
+            String url = "jdbc:h2:file:" + directory.resolve(point) + ";DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0";
+            Process child = new ProcessBuilder(
+                            Path.of(System.getProperty("java.home"), "bin", "java")
+                                    .toString(),
+                            "-Xmx256m",
+                            "-cp",
+                            System.getProperty("cms.worker.classpath", System.getProperty("java.class.path")),
+                            CmsPubEventWorkerIntegrationTest.class.getName(),
+                            url,
+                            point,
+                            request,
+                            stop.toString())
+                    .redirectErrorStream(true)
+                    .redirectOutput(log.toFile())
+                    .start();
+            try {
+                assertTrue(child.waitFor(90, TimeUnit.SECONDS));
+                assertEquals(73, child.exitValue(), Files.readString(log));
+            } finally {
+                if (child.isAlive()) child.destroyForcibly().waitFor();
+            }
+            context.close();
+            start(url, "validate");
+            service.processDue(10);
+            assertEquals("RUNNING", event(point).getPubStatus());
+            assertFalse(service.claimDue(point));
+            assertNull(event(point).getPublishedTime());
+            assertNull(live(point));
+            CmsContentService contents = context.getBean(CmsContentService.class);
+            assertNull(contents.getLiveContent("c-" + point));
+            expire(point);
+            service.processDue(10);
+            assertEquals("FAILED", event(point).getPubStatus());
+            assertEquals("CLAIM_TIMEOUT", event(point).getErrorCode());
+            assertNull(live(point));
+            assertNull(contents.getLiveContent("c-" + point));
+            Instant detected = Instant.now();
+            ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext(request, "session", "company", "company"))
+                    .run(() -> service.requeue(point));
+            service.processDue(10);
+            Long published = event(point).getPublishedTime();
+            assertNotNull(published);
+            service.processDue(10);
+            assertEquals("PUBLISHED", event(point).getPubStatus());
+            assertEquals(8, event(point).getRetryCount());
+            assertEquals("r-" + point, live(point));
+            assertEquals(published, event(point).getPublishedTime());
+            assertEquals("본문", contents.getLiveContent("c-" + point).getCntBody());
+            verify(eventPublisher, times(1))
+                    .publish(argThat(value -> value instanceof CmsContentPubEvent.Event e
+                            && "PUBLISHED".equals(e.getDto().getPubStatus())));
+            Files.writeString(
+                    evidence.resolve(point + ".txt"),
+                    request + " " + point + " " + Files.readString(stop) + " RUNNING/null -> " + detected
+                            + " CLAIM_TIMEOUT/null (16분 경과 모의) -> " + Instant.ofEpochMilli(published) + " PUBLISHED/"
+                            + live(point) + " retry=7→8 public=null→null→본문\n");
+        }
+    }
+
+    private String live(String point) {
+        return new TransactionTemplate(jpaTransactionManager)
+                .execute(tx ->
+                        entityManager.find(CmsContentEntity.class, "c-" + point).getLiveRevOid());
+    }
+
+    /** 자식 JVM에서만 실행한다. 정상 종료 훅이나 예외 처리로 실패 이력이 기록되기 전에 멈춘다. */
+    public static void main(String[] args) {
+        CmsPubEventWorkerIntegrationTest worker = new CmsPubEventWorkerIntegrationTest();
+        worker.start(args[0], "create");
+        String point = args[1];
+        worker.seed(point, "company", "REVIEW", "SCHEDULED", 1L);
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext(args[2], "session", "company", "company"))
+                .run(() -> {
+                    assertTrue(worker.service.claimDue(point));
+                    if ("claimed".equals(point)) stop(Path.of(args[3]));
+                    doAnswer(call -> {
+                                if (call.getArgument(0) instanceof CmsContentPubEvent.Event e
+                                        && "PUBLISHED".equals(e.getDto().getPubStatus())) {
+                                    worker.entityManager.flush();
+                                    assertEquals("r-" + point, worker.live(point));
+                                    stop(Path.of(args[3]));
+                                }
+                                return null;
+                            })
+                            .when(worker.eventPublisher)
+                            .publish(any());
+                    worker.service.publishClaimed(point);
+                });
+    }
+
+    private static void stop(Path marker) {
+        try {
+            Files.writeString(marker, Instant.now().toString());
+        } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+        }
+        Runtime.getRuntime().halt(73);
     }
 
     /** JPA의 자동 수정 시각 처리를 건너뛰고 장기 중단된 레코드를 재현한다. */

@@ -25,6 +25,13 @@ class StaffPostsBrowserTest {
         run(directory, "staff-comments");
     }
 
+    /** 로그인한 원작성자가 글과 답글을 연 상태에서 소속, 재직 또는 게시판이 바뀌면 기존 주소와 수정 권한도 바로 회수되어야 한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void revocation(@TempDir Path directory) throws Exception {
+        run(directory, "staff-revocation");
+    }
+
     static void run(Path directory, String script) throws Exception {
         try (E2eData data = E2eData.cmsMedia(directory)) {
             JdbcTemplate db = data.jdbc();
@@ -36,11 +43,13 @@ class StaffPostsBrowserTest {
             """);
             ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + script + ".cjs");
             runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
+            String author = null;
             for (String name : java.util.List.of("AUTHOR", "PEER", "OTHER")) {
                 String dept = "OTHER".equals(name) ? "deptoid0004" : "deptoid0003";
                 Fixture.User user =
                         fixture.user().department(dept).role("SSO_USER").build();
                 db.update("update now_hr_user set user_division='EMPLOYEE',user_name=? where oid=?", name, user.oid());
+                if ("AUTHOR".equals(name)) author = user.oid();
                 runner.environment().put(name, user.login());
                 runner.environment().put(name + "_PASSWORD", data.password(user.company(), user.oid()));
             }
@@ -66,7 +75,7 @@ class StaffPostsBrowserTest {
                                             "update now_cms_board set write_yn=?, comment_yn=? where oid='team'",
                                             change.substring(7, 8),
                                             change.substring(8)));
-                        else throw new IllegalArgumentException("알 수 없는 시험 상태");
+                        else simulate(db, author, change);
                         Files.delete(command);
                     }
                 }
@@ -75,6 +84,62 @@ class StaffPostsBrowserTest {
             } finally {
                 if (process.isAlive()) process.destroyForcibly();
             }
+        }
+    }
+
+    private static void simulate(JdbcTemplate db, String author, String change) {
+        switch (change) {
+            case "transfer" -> {
+                assertEquals(1, db.update("update now_hr_user set dept_oid='deptoid0004' where oid=?", author));
+                assertEquals(1, db.update("""
+                        update now_hr_group_user set org_yn='N',item_status='DISABLED'
+                        where user_oid=? and group_oid='deptoid0003'
+                        """, author));
+                assertEquals(1, db.update("""
+                        insert into now_hr_group_user
+                          (oid,group_oid,user_oid,job_oid,org_yn,sort_order,join_time,start_time,end_time,
+                           item_status,insert_user,insert_time,update_user,update_time)
+                        select 'otherDept13','deptoid0004',user_oid,job_oid,'Y',0,join_time,start_time,end_time,
+                               'ENABLED',insert_user,insert_time,update_user,update_time
+                        from now_hr_group_user where user_oid=? and group_oid='deptoid0003'
+                        """, author));
+            }
+            case "expire", "renew" ->
+                assertEquals(
+                        1,
+                        db.update(
+                                """
+                    update now_hr_group_user set end_time=? where user_oid=? and group_oid='deptoid0003' and org_yn='N'
+                    """,
+                                change.equals("expire") ? System.currentTimeMillis() - 1000 : 4102441199000L,
+                                author));
+            case "retire", "reinstate" ->
+                assertEquals(
+                        1,
+                        db.update(
+                                "update now_hr_user set user_status=? where oid=?",
+                                change.equals("retire") ? "OUT" : "ACTIVE",
+                                author));
+            case "revoke", "grant" ->
+                assertEquals(
+                        1,
+                        db.update(
+                                "update now_cms_board set item_status=? where oid='team'",
+                                change.equals("revoke") ? "DISABLED" : "ENABLED"));
+            case "mix" -> {
+                // 정상 API로는 만들 수 없는 과거 혼합 자료를 격리된 시험 DB에서만 준비한다.
+                assertEquals(1, db.queryForObject("""
+                        select count(*) from now_cms_cnt_board where item_status='ENABLED'
+                        and cnt_oid in (select cnt_oid from now_cms_cnt_board where board_oid='team')
+                        """, Integer.class));
+                assertEquals(1, db.update("""
+                        insert into now_cms_cnt_board(oid,cnt_oid,board_oid,sort_order,primary_yn,item_status,
+                            insert_user,update_user,insert_time,update_time)
+                        select 'mixedLink13',cnt_oid,'notice',2,'N','ENABLED',insert_user,update_user,insert_time,update_time
+                        from now_cms_cnt_board where board_oid='team' and item_status='ENABLED'
+                        """));
+            }
+            default -> throw new IllegalArgumentException("알 수 없는 시험 상태");
         }
     }
 }
