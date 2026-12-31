@@ -144,13 +144,17 @@ ssx.web.views.solution={"cms-content-taxon":{"saveMode":"staged"}}
 
 ### CMS 편집 내용 임시 저장
 
-기본값은 꺼짐이다. 예시는 게시물 제목과 본문만 저장하며 마지막 변경 후 10초가 지나면 자동으로 저장한다. `autoSeconds`가 0이면 수동 저장만 허용한다.
+[CMS 설치 기본 설정](../../components/content/starter/src/main/resources/config/optional/cms-writing.properties)은 마지막 변경 10초 후 제목, 본문, 게시판·분류, 이미지·첨부 참조와 추가 설정을 개인 초안에 저장한다. 아래는 제목과 본문만 저장하는 재정의 예시다. `autoSeconds`가 0이면 수동 저장만 허용한다. 정책이 없으면 업무 저장만 가능하다.
+
+**새 글 쓰기**는 목록에서 고른 게시판을 우선하며 선택이 없으면 기본 게시판을 사용한다. HTML은 서식 도구와 원문 중 선택하고 기존 텍스트·마크다운·JSON은 해당 형식으로 편집한다. **저장**은 작업본을 만들고 **바로 게시**는 공개로 전환한다. 사이트와 게시판 경로가 구성돼 방문자가 읽을 수 있을 때 글 보기와 주소 복사를 제공한다. 공식 페이지와 문서는 검토를 요청하고 반려 의견에 따라 수정한 뒤 다시 요청한다. 다른 담당자가 승인한다.
+
+개인 초안은 JSON 직렬화 결과가 65,536바이트를 넘거나 이미지 원본이 들어 있으면 저장하지 않는다. 입력을 줄이거나 업무 저장으로 작업본을 남긴다. 실패한 경우 입력을 유지한 채 **임시 저장 재시도**를 누른다. 첨부 파일은 참조만 복원하므로 파일을 다시 선택하거나 참조를 해제한다.
 
 ```properties
 ssx.web.drafts={"cms-content":{"model":"CmsContent","schema":"1","fields":["cntTitle","cntBody"],"autoSeconds":10}}
 ```
 
-[임시 저장](../../ui/runtime/src/domain/DraftBar.tsx)은 업무 원본과 공개본을 변경하지 않는다. 기존 게시물은 CMS 초안 리비전 또는 수정 시각으로 식별한다. 신규 작성은 여러 건을 저장할 수 있다. 수정은 같은 사용자와 원본에 대해 한 건을 갱신한다. [관리자 API](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiDraftController.java)는 요청마다 메뉴 권한과 허용 필드를 검사하며 회사·Client·사용자 범위는 서버가 정한다. 암호와 인증 키를 제외하고 입력 128개, JSON 64 KiB로 제한한다.
+[임시 저장](../../ui/runtime/src/domain/DraftBar.tsx)은 업무 원본과 공개본을 변경하지 않는다. 기존 게시물은 CMS 초안 리비전 또는 수정 시각으로 식별한다. 신규 작성은 여러 건을 저장할 수 있다. 수정은 같은 사용자와 원본 리비전·화면 버전에 대해 한 건을 갱신한다. [관리자 API](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiDraftController.java)는 요청마다 메뉴 권한과 허용 필드를 검사하며 회사·Client·사용자 범위는 서버가 정한다. 암호와 인증 키를 제외하고 입력 128개, JSON 64 KiB로 제한한다.
 
 같은 화면을 다시 열어 **초안 복원**을 선택한다. 원본 리비전, 화면, 모델, 대상, schema 또는 저장 버전이 달라지면 복원을 중단한다. 호환되지 않는 화면 변경 시 schema 값을 올린다. 개인 임시 저장 파일은 `now.a2ui.directory` 아래 `editor-drafts`에 보관된다. 단일 서버의 파일 저장을 기준으로 시험했다. [서비스 시험](../../platform/web/a2ui/src/test/java/com/nowone/cm/a2ui/impl/A2uiDraftServiceTest.java)은 저장소 재개방·소유자 격리·충돌을, [브라우저 시험](../../ui/runtime/test/draft.mjs)은 고정 응답으로 CMS 원본 유지와 수동·자동 저장을 확인한다.
 

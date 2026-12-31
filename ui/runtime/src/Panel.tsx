@@ -375,7 +375,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
   }
   const canCreate = canWrite && w.operations.create && (!postList || rights?.canAdd)
   function newPost() {
-    setEdit({mode:'create',row:{cntType:filters.kind || 'POST'}})
+    setEdit({mode:'create',row:{cntType:filters.kind || 'POST',boardOid:filters.board}})
   }
   const createLabel = filters.kind==='PAGE'?t('새 페이지 작성','New page'):filters.kind==='DOC'?t('새 문서 작성','New document'):t('새 글 쓰기','New post')
   const title = parent

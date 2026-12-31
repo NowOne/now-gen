@@ -38,6 +38,7 @@ export function DraftBar({page,policy,row,control,setValue,dirty,pending,lookup}
   const {model,fields,schema,autoSeconds}=policy
   const target:Target={page,model,schema,oid:value(row.oid),version:value(row.draftRevOid??row.updateTime)}
   const [selected,select]=useState<Snapshot>()
+  const [savedAt,time]=useState('')
   const [last,setLast]=useState('')
   const entries=useQuery<Snapshot[]>({
     queryKey:['draft',preferenceId,target],gcTime:0,
@@ -46,7 +47,7 @@ export function DraftBar({page,policy,row,control,setValue,dirty,pending,lookup}
   const watched = useWatch({control,name:fields})
   const content = JSON.stringify(Object.fromEntries(fields.map((key,index)=>[key,value(watched[index])])))
   useEffect(()=>{
-    if (!dirty || pending) return
+    if (!dirty) return
     const capture=()=>{
       const permitted=recoveryValues(policy,JSON.parse(content),content===last)
       memory.hold(currentScope(document),target,permitted)
@@ -76,11 +77,15 @@ export function DraftBar({page,policy,row,control,setValue,dirty,pending,lookup}
     onSuccess:apply,
   })
   const recovery=memory.status(target)
+  const bytes = new TextEncoder().encode(content).length
+  const oversized = bytes>65536
+  const embedded = model==='CmsContent' && /data:image\/[a-z0-9.+-]+;base64,/i.test(content)
   const save = useMutation({
     mutationFn:async(automatic:boolean):Promise<Snapshot>=>post('save',{
       target, id:selected?.id, revision:selected?.revision??0,values:JSON.parse(content),automatic,
     }),
     onSuccess:saved=>{
+      time(new Date().toLocaleTimeString())
       select(saved)
       setLast(JSON.stringify(Object.fromEntries(fields.map(field=>[field,saved.values[field]]))))
     },
@@ -97,28 +102,37 @@ export function DraftBar({page,policy,row,control,setValue,dirty,pending,lookup}
     },
   })
   const conflict = (entry:Snapshot)=>entry.target.version!==target.version || entry.target.schema!==schema
-  const waiting = Boolean(target.oid && !selected && entries.data?.length)
-  const ready = !recover.isPending && entries.isSuccess && !pending && dirty && !save.isPending && !restore.isPending && !waiting && content!==last
+  const waiting = Boolean(target.oid && !selected && entries.data?.some(entry=>!conflict(entry)))
+  const ready = !oversized && !embedded && !recover.isPending && entries.isSuccess && !pending && dirty && !save.isPending && !restore.isPending && !waiting && content!==last
   useEffect(()=>{
     if (!ready || !autoSeconds || save.isError) return
     const timer=setTimeout(()=>save.mutate(true),autoSeconds*1000)
     return ()=>clearTimeout(timer)
   },[ready,autoSeconds,content,save.isError,selected])
   return (
-    <div className="mt-4 flex flex-wrap gap-2 items-center">
+    <div className="draft-bar flex flex-wrap gap-2 items-center">
+      <span>{autoSeconds?t('자동 저장 간격 '+autoSeconds+'초','Autosave after '+autoSeconds+'s')
+        :t('자동 저장 꺼짐 · 임시 저장을 이용하세요.','Autosave off · Save drafts manually.')}</span>
+      {oversized && <p role="alert">{bytes.toLocaleString()} / 65,536 B · {t('임시 저장 한도 초과. 본문을 줄이거나 저장으로 작업본을 남기세요.','Draft too large. Shorten the body or save the working copy.')}</p>}
+      {embedded && <p role="alert">{t('이미지 원본은 임시 저장할 수 없습니다. 파일 참조를 사용하세요.','Use image references instead of inline data.')}</p>}
+      {save.isPending ? <span role="status">{t('임시 저장 중…','Saving draft…')}</span>
+        : save.isError ? <span role="alert">{t('저장 실패 · 입력을 유지했습니다.','Save failed · Input retained.')}</span>
+        : dirty && content!==last && <span role="status">{t('저장되지 않음','Unsaved')}</span>}
+      {savedAt && <span>{t('마지막 임시 저장 ','Last draft ')}{savedAt}</span>}
+      {entries.isError && <Button onClick={()=>entries.refetch()}>{t('초안 다시 조회','Reload drafts')}</Button>}
       {recovery==='ready' && <Button disabled={pending||recover.isPending||save.isPending||restore.isPending}
         onClick={()=>{if(!dirty||confirm(t('현재 입력을 바꿀까요?','Replace current input?'))) recover.mutate()}}>
         {t('만료 전 입력 복원','Restore previous input')}</Button>}
       {recovery==='conflict' && <p role="alert">{t('원본 버전이 변경되어 이전 입력을 복원할 수 없습니다.', 'Source version changed.')}</p>}
       <ErrorText error={recover.error}/>
-      <Button disabled={!ready} onClick={()=>save.mutate(false)}>{t('임시 저장','Save draft')}</Button>
+      <Button disabled={!ready} onClick={()=>save.mutate(false)}>{save.isError?t('임시 저장 재시도','Retry draft'):t('임시 저장','Save draft')}</Button>
       {!selected && entries.data?.map(entry=>conflict(entry)
         ? <p role="alert" key={entry.id}>{t('원본 또는 화면 버전이 변경되어 초안을 유지했습니다.','Source or form changed. Draft preserved.')}</p>
         : <Button key={entry.id} disabled={pending||save.isPending||restore.isPending||recover.isPending}
             onClick={()=>{ if(!dirty||confirm(t('입력한 내용을 초안으로 바꿀까요?','Replace changes with the draft?'))) restore.mutate(entry) }}>
             {t('초안 복원','Restore draft')} · {entry.id.slice(-8)} · v{entry.revision}
           </Button>)}
-      {selected && content===last && <span role="status">{t('임시 저장됨','Draft saved')} · v{selected.revision}</span>}
+      {selected && content===last && !save.isError && <span role="status">{t('임시 저장됨','Draft saved')} · v{selected.revision}</span>}
       <ErrorText error={entries.error??save.error??restore.error}/>
     </div>
   )

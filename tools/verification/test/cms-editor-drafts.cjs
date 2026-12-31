@@ -25,6 +25,7 @@ async function run() {
       const row = page.locator('.records tbody tr[data-oid="e2eNotice"]')
       await row.getByRole('button', { name: '수정' }).click()
       await title.waitFor()
+      await editor.getByRole('button',{name:'HTML 원문'}).click()
       await editor.getByRole('button', { name: '임시 저장', exact: true }).waitFor()
       return { cntTitle: await title.inputValue(), cntBody: await body.inputValue() }
     }

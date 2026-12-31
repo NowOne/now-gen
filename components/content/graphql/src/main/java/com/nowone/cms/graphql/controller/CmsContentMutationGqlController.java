@@ -13,6 +13,7 @@ package com.nowone.cms.graphql.controller;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.graphql.service.CmsContentGqlService;
+import com.nowone.cms.graphql.service.CmsWritingService;
 import graphql.GraphQLContext;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -34,10 +35,29 @@ public class CmsContentMutationGqlController {
 
     protected final LoggedInfoService loggedInfoService;
 
+    private final CmsWritingService cmsWritingService;
+
     public CmsContentMutationGqlController(
-            CmsContentGqlService cmsContentGqlService, LoggedInfoService loggedInfoService) {
+            CmsWritingService cmsWritingService,
+            CmsContentGqlService cmsContentGqlService,
+            LoggedInfoService loggedInfoService) {
+        this.cmsWritingService = cmsWritingService;
         this.cmsContentGqlService = cmsContentGqlService;
         this.loggedInfoService = loggedInfoService;
+    }
+
+    @SchemaMapping(field = "compose")
+    public CmsContent.DTO compose(
+            @Argument("input") CmsContent.Input input,
+            @Argument("boardOid") String boardOid,
+            @Argument("taxonOids") java.util.List<String> taxonOids,
+            @Argument("intent") String intent) {
+        CmsContentGraphQlInput.Actor actor = CmsContentGraphQlInput.actor(loggedInfoService);
+        CmsContent.DTO command =
+                input == null || input.getOid() == null || input.getOid().isBlank()
+                        ? CmsContentGraphQlInput.createCommand(input, actor)
+                        : CmsContentGraphQlInput.updateCommand(input, actor);
+        return cmsWritingService.compose(command, boardOid, taxonOids, intent);
     }
 
     /**

@@ -134,6 +134,33 @@ public class CmsPreviewController {
         return route == null ? null : route.getCntPath();
     }
 
+    /** 실제 사이트의 공개 조건을 통과한 현재 글에만 방문 주소를 제공한다. */
+    @PostMapping("/published")
+    public ResponseEntity<?> published(@RequestBody Target target, HttpServletRequest request) {
+        if (target.oid() == null || target.boardOid() != null || editor(target) == null) return denied();
+        String path = path(target);
+        if (path != null && settings.company() != null && !settings.company().isBlank()) {
+            for (String key : java.util.List.of("notices", "news", "faq", "pages")) {
+                CmsRoute.Site section = settings.section(key);
+                if (section != null
+                        && cmsRouteService.site(section, path, 0, 1).stream()
+                                .anyMatch(row ->
+                                        target.oid().equals(row.getContent().getOid()))) {
+                    String url = org.springframework.web.util.UriComponentsBuilder.fromPath(
+                                    request.getContextPath() + "/site/" + key)
+                            .path(path)
+                            .build()
+                            .encode()
+                            .toUriString();
+                    return ResponseEntity.ok()
+                            .cacheControl(org.springframework.http.CacheControl.noStore())
+                            .body(java.util.Map.of("path", url));
+                }
+            }
+        }
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/issue")
     public ResponseEntity<?> issue(@RequestBody Target target, HttpSession session) {
         Editor editor = editor(target);

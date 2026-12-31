@@ -12,6 +12,41 @@ import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.ObjectMapper;
 
 class A2uiDraftServiceTest {
+    /** 긴 한글과 파일 참조를 포함한 JSON이 한도 직전과 한도에서 복원되고 1바이트 초과하면 거부되는지 확인한다. */
+    @Test
+    void serializedLimit(@TempDir Path directory) throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        DefaultA2uiDraftService drafts =
+                new DefaultA2uiDraftService(new FileA2uiPageRepository(mapper, directory), mapper);
+        Owner owner = new Owner("a", "admin", "me");
+        Target target = new Target("cms-content", "CmsContent", "", "", "1");
+        Map<String, String> values = new java.util.LinkedHashMap<>(Map.of(
+                "cntBody",
+                "한글".repeat(10000),
+                "taxonOids",
+                "[\"news\"]",
+                "ogImageMediaOid",
+                "cover",
+                "bodyMediaOids",
+                "[\"image\"]",
+                "attachmentOid",
+                "file"));
+        int overhead =
+                mapper.writeValueAsBytes(values).length + mapper.writeValueAsBytes(Map.of("cntTitle", "")).length - 1;
+        for (int n : new int[] {65535, 65536, 65537}) {
+            values.put("cntTitle", "x".repeat(n - overhead));
+            assertEquals(n, mapper.writeValueAsBytes(values).length);
+            if (n > 65536) assertThrows(A2uiPageException.class, () -> drafts.save(owner, target, null, 0, values));
+            else {
+                com.nowone.cm.a2ui.A2uiDraftService.Draft saved = drafts.save(owner, target, null, 0, values);
+                assertEquals(
+                        values,
+                        drafts.restore(owner, target, saved.id(), saved.revision())
+                                .values());
+            }
+        }
+    }
+
     @Test
     void separatesOwnersTargetsAndVersions(@TempDir Path directory) throws Exception {
         var mapper = new ObjectMapper();
@@ -30,6 +65,9 @@ class A2uiDraftServiceTest {
         assertEquals(draft.id(), revised.id());
         assertEquals(1, drafts.list(owner, edit).size());
         assertEquals(revised, drafts.restore(owner, edit, revised.id(), revised.revision()));
+        Target next = new Target("cms-content", "CmsContent", "content1", "rev2", "1");
+        assertNotEquals(revised.id(), drafts.save(owner, next, null, 0, values).id());
+        assertEquals(revised, drafts.restore(owner, edit, draft.id(), revised.revision()));
         assertTrue(repository.list("a").isEmpty());
         for (var different : java.util.List.of(
                 new Owner("b", "admin", "me"), new Owner("a", "other", "me"), new Owner("a", "admin", "other"))) {

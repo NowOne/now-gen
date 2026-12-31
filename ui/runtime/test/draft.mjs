@@ -8,15 +8,20 @@ export async function drafts(server,browser) {
   const row={oid:'content1',cntTitle:'현재 초안',cntType:'PAGE',cntBody:'원문',bodyFormat:'HTML',draftRevOid:'rev1',liveRevOid:'published'}
   const errors=[]
   let updates=0,autoSeconds=0
+  let fields=['cntTitle','cntBody']
+  let fail=false
   let draft, contents=0, links=0
   page.on('pageerror',e=>errors.push(e.message))
   await page.route(url,async route=>{
     const html=await (await fetch(origin)).text()
-    const config=JSON.stringify({'cms-content':{model:'CmsContent',schema:'1',fields:['cntTitle','cntBody'],autoSeconds}})
+    const config=JSON.stringify({'cms-content':{model:'CmsContent',schema:'1',fields,autoSeconds}})
     return route.fulfill({contentType:'text/html',body:html.replace('<html ',"<html data-attachments='true' data-draft-policy='"+config+"' ")})
   })
   await page.route('**/graphql',route=>{
     const {operationName,variables}=route.request().postDataJSON()
+    if(operationName==='editorCmsContent') return route.fulfill({json:{data:{cmsContent:{item:{
+      canSave:true,boards:[],taxons:[{oid:'news',name:'새소식'}],taxonOids:[]
+    }}}}})
     if(operationName==='addCmsContent') {
       contents++
       return route.fulfill({json:{data:{cmsContent:{item:{oid:'created',draftRevOid:'draft'}}}}})
@@ -41,7 +46,8 @@ export async function drafts(server,browser) {
     }
     if(action==='list') return route.fulfill({json:draft ? [{id:draft.id,revision:draft.revision,target:draft.target}] : []})
     if(action==='restore') return route.fulfill({json:draft})
-    assert.deepEqual(Object.keys(input.values).sort(),['cntBody','cntTitle'])
+    assert.deepEqual(Object.keys(input.values).sort(),[...fields].sort())
+    if(fail) return route.fulfill({status:409,json:{message:'충돌'}})
     calls.push(input)
     draft={id:'draft1',revision:(draft?.revision??0)+1,target:input.target,values:input.values}
     return route.fulfill({json:draft})
@@ -62,6 +68,17 @@ export async function drafts(server,browser) {
   }
   try {
     await open()
+    await dialog.getByText('자동 저장 꺼짐 · 임시 저장을 이용하세요.').waitFor()
+    const rich=dialog.locator('#edit-cntBody')
+    for(const [name,tag] of [['소제목','h2'],['글머리 기호 목록','ul'],['링크','a[href="/notice"]'],['표','table'],['구분선','hr']]){
+      await rich.fill('안내')
+      await rich.press('Control+a')
+      if(name==='링크') page.once('dialog',d=>d.accept('/notice'))
+      await dialog.getByRole('button',{name,exact:true}).click()
+      await rich.locator(tag).first().waitFor({state:'attached'})
+      await dialog.getByRole('button',{name:'원래대로'}).click()
+      await dialog.getByRole('button',{name:'원래대로'}).waitFor({state:'hidden'})
+    }
     const guarded=()=>page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})))
     await dialog.locator('input[type=file]').setInputFiles({name:'draft.txt',mimeType:'text/plain',buffer:Buffer.from('temporary')})
     assert.equal(await guarded(),true)
@@ -69,10 +86,23 @@ export async function drafts(server,browser) {
     await page.keyboard.press('Escape')
     assert.equal(await dialog.locator('input[type=file]').evaluate(el=>el.files.length),1)
     await dialog.getByRole('button',{name:'원래대로'}).click()
+    await dialog.getByRole('button',{name:'원래대로'}).waitFor({state:'hidden'})
     assert.equal(await guarded(),false)
     assert.equal(await dialog.locator('input[type=file]').evaluate(el=>el.files.length),0)
+    await dialog.getByRole('button',{name:'HTML 원문'}).click()
+    const source=dialog.locator('#edit-cntBody')
+    await source.fill('한'.repeat(22000))
+    await dialog.getByText(/임시 저장 한도 초과/).waitFor()
+    assert.equal(await source.inputValue(),'한'.repeat(22000))
+    await source.fill('원문')
+    fail=true
     await title.fill('수동 초안')
     await dialog.getByRole('button',{name:'임시 저장',exact:true}).click()
+    await dialog.getByText(/저장 실패 · 입력을 유지했습니다/).waitFor()
+    assert.equal(await title.inputValue(),'수동 초안')
+    assert.equal(await dialog.getByText(/임시 저장됨/).count(),0)
+    fail=false
+    await dialog.getByRole('button',{name:'임시 저장 재시도',exact:true}).click()
     await dialog.getByText('임시 저장됨 · v1').waitFor()
     assert.equal(calls.length,1)
     assert.equal(calls[0].automatic,false)
@@ -81,6 +111,7 @@ export async function drafts(server,browser) {
     await open()
     await dialog.getByRole('button',{name:'초안 복원'}).click()
     await page.waitForFunction(()=>document.querySelector('#edit-cntTitle').value==='수동 초안')
+    await dialog.getByText('자동 저장 간격 1초').waitFor()
     await title.fill('자동 초안')
     await dialog.getByText('임시 저장됨 · v2').waitFor()
     assert.equal(calls.length,2)
@@ -100,6 +131,45 @@ export async function drafts(server,browser) {
     assert.equal(row.liveRevOid,'published')
     assert.equal(updates,0)
     await page.keyboard.press('Escape')
+    autoSeconds=0
+    draft=undefined
+    fields.push('taxonOids','bodyMediaOids','ogImageMediaOid','attachmentOid')
+    await open()
+    await dialog.getByRole('button',{name:'HTML 원문'}).click()
+    const markup='<p>본문</p><img data-media-oid="media1" alt="안내">'
+    await source.fill(markup)
+    await dialog.getByLabel('새소식').check()
+    await dialog.getByLabel('대표 이미지 참조').fill('cover')
+    await dialog.locator('input[type=file]').setInputFiles({name:'test.txt',mimeType:'text/plain',buffer:Buffer.from('reference')})
+    await dialog.getByRole('button',{name:'임시 저장',exact:true}).click()
+    await dialog.getByText('임시 저장됨 · v1').waitFor()
+    assert.equal(draft.values.bodyMediaOids,'["media1"]')
+    assert.equal(draft.values.taxonOids,'["news"]')
+    assert.ok(draft.values.attachmentOid)
+    await close()
+    await open()
+    await dialog.getByRole('button',{name:'초안 복원'}).click()
+    await dialog.getByText('첨부 참조 · '+draft.values.attachmentOid).waitFor()
+    assert.equal(await dialog.getByLabel('대표 이미지 참조').inputValue(),'cover')
+    assert.ok(await dialog.getByLabel('새소식').isChecked())
+    await dialog.getByRole('button',{name:'HTML 원문'}).click()
+    assert.equal(await source.inputValue(),markup)
+    row.draftRevOid='rev3'
+    await dialog.getByRole('button',{name:'저장',exact:true}).click()
+    await dialog.getByText(/최신 글과 비교하세요/).waitFor()
+    assert.equal(await source.inputValue(),markup)
+    assert.equal(updates,0)
+    await close()
+    draft=undefined
+    for(const [format,raw] of [['HTML','<P class="old"> A &amp; B </P>'],['TEXT','  본문  '],['MARKDOWN','## 제목\n\n**강조**'],['JSON','{ "a" : 1 }']]){
+      row.bodyFormat=format
+      row.cntBody=raw
+      await open()
+      if(format==='HTML') await dialog.getByRole('button',{name:'HTML 원문'}).click()
+      assert.equal(await source.inputValue(),raw)
+      assert.equal(await guarded(),false)
+      await close()
+    }
     await page.goto(origin+'?screen=share-group')
     await page.locator('.branch').first().getByRole('button',{name:'작업'}).click()
     await dialog.getByRole('button',{name:'수정'}).click()

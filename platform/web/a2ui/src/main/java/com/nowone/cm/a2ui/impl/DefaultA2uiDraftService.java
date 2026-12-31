@@ -78,12 +78,18 @@ public final class DefaultA2uiDraftService implements A2uiDraftService {
                                 || SECRET.matcher(k).find())
                 || values.values().stream().anyMatch(Objects::isNull)
                 || mapper.writeValueAsBytes(values).length > 65536) throw new A2uiPageException(Reason.INVALID);
-        String key = target.oid().isEmpty()
-                ? Objects.requireNonNullElseGet(id, () -> "new-" + UUID.randomUUID())
-                : "edit-"
-                        + UUID.nameUUIDFromBytes(
-                                mapper.writeValueAsBytes(List.of(target.page(), target.model(), target.oid())));
-        if (id != null && !id.equals(key)) throw new A2uiPageException(Reason.INVALID);
+        // 기존 초안은 전달된 키와 저장된 대상·버전으로 검증한다. 새 원본은 이전 초안을 보존한다.
+        String key = id != null
+                ? id
+                : target.oid().isEmpty()
+                        ? "new-" + UUID.randomUUID()
+                        : "edit-"
+                                + UUID.nameUUIDFromBytes(mapper.writeValueAsBytes(List.of(
+                                        target.page(),
+                                        target.model(),
+                                        target.oid(),
+                                        target.version(),
+                                        target.schema())));
         Page saved = store.update(scope(owner), key, current -> {
             if (id != null || revision != 0L || current != null) matches(current, target, revision);
             var draft = new Draft(key, Math.incrementExact(revision), target, Map.copyOf(values));

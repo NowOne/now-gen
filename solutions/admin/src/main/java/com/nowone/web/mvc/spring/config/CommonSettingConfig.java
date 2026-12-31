@@ -8,6 +8,7 @@ import org.springframework.context.annotation.PropertySources;
 @PropertySources({
     @PropertySource("classpath:config/cfg.server.settings.xml"),
     @PropertySource("classpath:config/gql-access.properties"),
+    @PropertySource(value = "classpath:config/optional/cms-writing.properties", ignoreResourceNotFound = true),
     @PropertySource(value = "classpath:config/optional/gql-access.properties", ignoreResourceNotFound = true),
     @PropertySource("classpath:config/cfg.bean.settings.xml"),
     @PropertySource("classpath:config/cfg.template.mappings.xml"),
