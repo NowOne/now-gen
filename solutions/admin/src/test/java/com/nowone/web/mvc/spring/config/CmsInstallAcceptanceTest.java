@@ -86,6 +86,61 @@ class CmsInstallAcceptanceTest {
         run(home, jar, users, port, false, "usability-" + role);
     }
 
+    /** A에서 승인한 문서와 파일을 B에서 같은 계약으로 열고, 소속 회수 후 차단과 다시 기동한 A의 독립성을 검증한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_ASSEMBLY", matches = "true")
+    void assembly(@TempDir Path root) throws Exception {
+        evidence = Files.createTempDirectory(
+                Files.createDirectories(
+                        Path.of("../../build/accept15").toAbsolutePath().normalize()),
+                "run-");
+        Path a = Files.createDirectory(root.resolve("home"));
+        Path b = Files.createDirectory(root.resolve("portal"));
+        Path again = Files.createDirectory(root.resolve("again"));
+        Path jar = Path.of(System.getenv("NOW_CMS_JAR"));
+        Map<String, String> users = new HashMap<>();
+        try (E2eData data = E2eData.cmsInstall(a, url(a))) {
+            users.putAll(accounts(data));
+            CmsStaffAcceptanceTest.staffAccounts(data, users);
+        }
+        int port;
+        try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            port = socket.getLocalPort();
+        }
+        run(a, jar, users, port, false, "accept-editor");
+        snapshot(a, b);
+        snapshot(a, again);
+        try (java.sql.Connection connection = java.sql.DriverManager.getConnection(url(b), "sa", "");
+                java.sql.Statement sql = connection.createStatement()) {
+            assertEquals(3, sql.executeUpdate("""
+                insert into now_cms_board(oid,board_type,board_name,dept_oid,write_yn,comment_yn,sort_order,node_depth,full_path,item_status,insert_user,update_user,insert_time,update_time)
+                values('reader15','STAFF_DEPT','공식 문서 독자','deptoid0003','N','N',5,0,'/reader15','ENABLED','sysuseroid','sysuseroid',1,1),
+                        ('team','STAFF_DEPT','개발팀 게시판','deptoid0003','Y','Y',1,0,'/team','ENABLED','sysuseroid','sysuseroid',1,1),
+                        ('free','STAFF','자유게시판',null,'Y','Y',2,0,'/free','ENABLED','sysuseroid','sysuseroid',1,1)
+                """));
+        }
+        run(b, Path.of(System.getenv("NOW_PORTAL_JAR")), users, port, false, "portal15");
+        run(again, jar, users, port, true, "accept-editor");
+    }
+
+    private String portalUrl(Path home) {
+        return url(home).replace("DB_CLOSE_ON_EXIT=FALSE", "AUTO_SERVER=TRUE");
+    }
+
+    private void revoke(Path home) throws Exception {
+        try (java.sql.Connection connection = java.sql.DriverManager.getConnection(portalUrl(home), "sa", "");
+                java.sql.Statement sql = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            assertEquals(1, sql.executeUpdate("""
+                update now_hr_group_user set item_status='DISABLED'
+                where group_oid='deptoid0003' and user_oid=(select oid from now_hr_user where user_name='개발팀 가')
+                """));
+            assertEquals(1, sql.executeUpdate("update now_hr_user set dept_oid='deptoid0004' where user_name='개발팀 가'"));
+            connection.commit();
+        }
+        Files.createFile(evidence.resolve("revoked15"));
+    }
+
     private String url(Path home) {
         return "jdbc:h2:file:" + home.resolve("cms") + ";NON_KEYWORDS=VALUE;DB_CLOSE_ON_EXIT=FALSE";
     }
@@ -133,17 +188,20 @@ class CmsInstallAcceptanceTest {
         Path app = Files.copy(jar, home.resolve("cms.jar"));
         assertEquals(-1L, Files.mismatch(jar, app));
         String origin = "http://127.0.0.1:" + port;
-        Path log = evidence.resolve(restored ? "restored.log" : "jar-server.log");
+        boolean portal = "portal15".equals(scenario);
+        String jdbc = portal ? portalUrl(home) : url(home);
+        Path log = evidence.resolve(portal ? "portal-server.log" : restored ? "restored.log" : "jar-server.log");
         Process server = new ProcessBuilder(
                         ProcessHandle.current().info().command().orElseThrow(),
+                        "-Dh2.bindAddress=127.0.0.1",
                         "-jar",
                         app.toString(),
                         "--spring.profiles.active=test",
                         "--spring.profiles.group.test=test-db,http-upload",
                         "--server.address=127.0.0.1",
                         "--server.port=" + port,
-                        "--spring.datasource.url=" + url(home),
-                        "--spring.datasource.hikari.jdbc-url=" + url(home),
+                        "--spring.datasource.url=" + jdbc,
+                        "--spring.datasource.hikari.jdbc-url=" + jdbc,
                         "--spring.datasource.username=sa",
                         "--spring.datasource.password=",
                         "--spring.sql.init.mode=never",
@@ -156,14 +214,15 @@ class CmsInstallAcceptanceTest {
                         "--now.cms.site.company=corpcompany0001",
                         "--now.cms.site.notices=notice",
                         "--now.cms.site.news=news",
-                        "--now.cms.site.faq=faq")
+                        "--now.cms.site.faq=faq",
+                        portal ? "--now.portal.reader-board=reader15" : "--spring.main.banner-mode=off")
                 .directory(home.toFile())
                 .redirectErrorStream(true)
                 .redirectOutput(log.toFile())
                 .start();
         try {
             NowJsViteJarTest.awaitServer(server, URI.create(origin + "/adm"));
-            browse(origin, accounts, restored, scenario);
+            browse(origin, accounts, restored, scenario, home);
         } finally {
             server.destroy();
             if (!server.waitFor(20, TimeUnit.SECONDS)) {
@@ -173,7 +232,7 @@ class CmsInstallAcceptanceTest {
         }
     }
 
-    private void browse(String origin, Map<String, String> accounts, boolean restored, String scenario)
+    private void browse(String origin, Map<String, String> accounts, boolean restored, String scenario, Path... homes)
             throws Exception {
         ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + scenario + ".cjs");
         runner.environment().putAll(accounts);
@@ -187,6 +246,15 @@ class CmsInstallAcceptanceTest {
         Process browser =
                 runner.redirectErrorStream(true).redirectOutput(log.toFile()).start();
         try {
+            if ("portal15".equals(scenario)) {
+                long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(4);
+                while (System.nanoTime() < deadline && !browser.waitFor(200, TimeUnit.MILLISECONDS)) {
+                    if (Files.exists(evidence.resolve("revoke15"))) {
+                        revoke(homes[0]);
+                        break;
+                    }
+                }
+            }
             assertTrue(browser.waitFor(7, TimeUnit.MINUTES), "브라우저 시험 시간 초과");
             assertEquals(0, browser.exitValue(), log.toString());
         } finally {

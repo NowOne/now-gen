@@ -27,6 +27,15 @@ dependencies {
     }
 }
 
+// 사내 문서 열람 정책만 동일한 배포 패키지 위에 조립한다.
+if (providers.gradleProperty('portal').getOrElse('false').toBoolean()) {
+    if (!withCms) throw new GradleException('사내 포털에는 CMS가 필요합니다.')
+    sourceSets.main.java.srcDir('portal')
+    tasks.named('compileJava') {
+        classpath = configurations.runtimeClasspath
+    }
+}
+
 def report = layout.buildDirectory.file('reports/platform-runtime.txt')
 tasks.register('verifyPlatformRuntime') {
     outputs.file(report)
