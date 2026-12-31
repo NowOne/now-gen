@@ -42,7 +42,15 @@ final class E2eData implements AutoCloseable {
                     @ComponentScan.Filter(
                             type = FilterType.REGEX,
                             pattern = {"com[.]nowone[.]NowAdminMvcServerApplication", ".*Test.*"}))
-    static class E2eTestApplication {}
+    static class E2eTestApplication {
+        @org.springframework.context.annotation.Bean
+        @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+                name = "now.cms.boundary",
+                havingValue = "true")
+        CmsBoundaryBrowserTest.Sessions sessions() {
+            return new CmsBoundaryBrowserTest.Sessions();
+        }
+    }
 
     enum Scenario {
         HR("hr/department.sql"),
@@ -131,6 +139,15 @@ final class E2eData implements AutoCloseable {
                                 + ",classpath:/e2e/cms/site.sql"));
     }
 
+    /** 독립 설치에서만 사용한다. 시험 DB를 초기화하고 서버 실행 전에 연결을 닫는다. */
+    static E2eData cmsInstall(Path directory, String url) throws SQLException {
+        return open(
+                directory,
+                url,
+                List.of("--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)
+                        + ",classpath:/e2e/cms/site.sql"));
+    }
+
     /** 공개 사이트와 파일 업로드를 함께 구성한다. */
     static E2eData cmsMedia(Path directory) throws SQLException {
         return open(
@@ -142,6 +159,21 @@ final class E2eData implements AutoCloseable {
                         "--now.cms.site.notices=notice",
                         "--now.cms.site.news=news",
                         "--now.cms.site.faq=faq",
+                        "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)
+                                + ",classpath:/e2e/cms/site.sql"));
+    }
+
+    /** 예약을 실제 시각에 처리하는 동안 같은 시험 회사의 공개 주소로 공개본을 확인한다. */
+    static E2eData cmsPublicationSite(Path directory) throws SQLException {
+        return open(
+                directory,
+                List.of(
+                        "--spring.datasource.hikari.connection-init-sql=CREATE SCHEMA IF NOT EXISTS \"corpcompany0001\"; SET SCHEMA \"corpcompany0001\"",
+                        "--now.cms.pub-event.worker.enabled=true",
+                        "--now.cms.pub-event.worker.comp-oids=corpcompany0001",
+                        "--now.cms.pub-event.worker.fixed-delay=1000",
+                        "--now.cms.site.company=corpcompany0001",
+                        "--now.cms.site.notices=notice",
                         "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)
                                 + ",classpath:/e2e/cms/site.sql"));
     }

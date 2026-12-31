@@ -187,7 +187,7 @@ class NowJsViteJarTest {
                 () -> "제거한 UI25D 산출물이 패키지에 포함됨: " + name);
     }
 
-    private static void awaitServer(Process server, URI entry) throws InterruptedException {
+    static void awaitServer(Process server, URI entry) throws InterruptedException {
         HttpRequest request =
                 HttpRequest.newBuilder(entry).timeout(Duration.ofSeconds(2)).build();
         try (HttpClient client = HttpClient.newHttpClient()) {
