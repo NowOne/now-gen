@@ -13,6 +13,7 @@ package com.nowone.cms.service;
 import com.nowone.cm.service.CmService;
 import com.nowone.cms.cmm.dto.CmsContentMediaRef;
 import java.util.List;
+import java.util.Map;
 
 /**
  * CmsContentMediaRefService
@@ -77,6 +78,13 @@ public interface CmsContentMediaRefService extends CmService<CmsContentMediaRef.
      * @return 정렬 값·등록 시각·OID 순으로 정렬된 참조 목록
      */
     List<CmsContentMediaRef.DTO> listByRevision(String cntOid, String revOid);
+
+    /** 목록에 표시할 콘텐츠별 리비전 쌍과 일치하는 활성 참조만 순서대로 반환한다. */
+    default List<CmsContentMediaRef.DTO> listByRevisions(Map<String, String> revisions) {
+        return revisions.entrySet().stream()
+                .flatMap(entry -> listByRevision(entry.getKey(), entry.getValue()).stream())
+                .toList();
+    }
 
     /**
      * 특정 미디어가 참조되는 활성 위치를 읽는다. 저장 부수효과는 없다.

@@ -150,6 +150,10 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
 
     @Override
     protected CmsContent.DTO convertToDTO(CmsContentEntity entity, boolean isOrigin) {
+        return contentDto(entity);
+    }
+
+    static CmsContent.DTO contentDto(CmsContentEntity entity) {
         if (entity == null) {
             return null;
         }

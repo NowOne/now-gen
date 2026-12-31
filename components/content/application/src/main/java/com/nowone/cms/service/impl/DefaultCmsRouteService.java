@@ -166,8 +166,8 @@ public class DefaultCmsRouteService extends AbstractCmService<CmsRoute.DTO, Stri
     @Transactional(readOnly = true)
     public List<CmsRoute.ResolveResult> site(CmsRoute.Site site, String path, int offset, int size) {
         if (site.board() != null && !site.allowedBoards().contains(site.board())) return List.of();
-        return repository.siteRoutes(site, path, offset, size).stream()
-                .map(this::live)
+        return repository.siteResults(site, path, offset, size).stream()
+                .map(row -> row.getContent() == null ? live(row.getRoute()) : row)
                 .filter(Objects::nonNull)
                 .toList();
     }

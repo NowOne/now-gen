@@ -3,10 +3,13 @@ package com.nowone.cms.site;
 import com.nowone.cm.service.AttachmentMedia;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentMediaRef;
+import com.nowone.cms.cmm.dto.CmsRoute;
 import com.nowone.cms.service.CmsContentMediaRefService;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.CacheControl;
@@ -34,9 +37,29 @@ public class SiteFiles {
                 .toList();
     }
 
+    Map<String, List<CmsContentMediaRef.DTO>> allowed(List<CmsRoute.ResolveResult> rows) {
+        if (media.isEmpty() || rows.isEmpty()) return Map.of();
+        Map<String, String> revisions = new HashMap<>();
+        for (CmsRoute.ResolveResult row : rows) {
+            CmsContent.DTO article = row.getContent();
+            if (article.getLiveRevOid() != null) revisions.put(article.getOid(), article.getLiveRevOid());
+        }
+        Map<String, List<CmsContentMediaRef.DTO>> grouped = new HashMap<>();
+        for (CmsContentMediaRef.DTO ref : references.listByRevisions(revisions)) {
+            if (ref.getFieldKey().startsWith("editor_public_"))
+                grouped.computeIfAbsent(ref.getRevOid(), key -> new ArrayList<>())
+                        .add(ref);
+        }
+        return grouped;
+    }
+
     List<Asset> assets(CmsContent.DTO article, String url) {
+        return assets(article, url, allowed(article));
+    }
+
+    List<Asset> assets(CmsContent.DTO article, String url, List<CmsContentMediaRef.DTO> refs) {
         List<Asset> result = new ArrayList<>();
-        for (CmsContentMediaRef.DTO ref : allowed(article)) {
+        for (CmsContentMediaRef.DTO ref : refs) {
             try {
                 AttachmentMedia.File file = media.orElseThrow().published(ref.getMediaOid());
                 String role = ref.getFieldKey().substring("editor_public_".length());

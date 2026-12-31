@@ -1,12 +1,14 @@
 package com.nowone.cms.site;
 
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.dto.CmsContentMediaRef;
 import com.nowone.cms.cmm.dto.CmsRoute;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -119,7 +121,14 @@ final class SitePage {
     private final Document page;
     private final Element main;
 
+    private final String listQuery;
+
     SitePage(String root, CmsSiteController.Settings settings) {
+        this(root, settings, SIZE);
+    }
+
+    SitePage(String root, CmsSiteController.Settings settings, int pageSize) {
+        listQuery = pageSize == SIZE ? "?" : "?size=" + pageSize + "&";
         this.root = root;
         page = Document.createShell("");
         page.title("새 소식");
@@ -322,7 +331,7 @@ final class SitePage {
         main.appendElement("a")
                 .attr(
                         "href",
-                        root + "/" + section + "?page=" + number + "#entry-"
+                        root + "/" + section + listQuery + "page=" + number + "#entry-"
                                 + UriUtils.encode(article.getOid(), StandardCharsets.UTF_8))
                 .text("← 목록으로");
         return html(200);
@@ -341,7 +350,7 @@ final class SitePage {
     ResponseEntity<String> index(String section, List<CmsRoute.ResolveResult> rows, int number, boolean next) {
         title(label(section));
         entries(main, section, rows, number);
-        pagination(number, next, "?");
+        pagination(number, next, listQuery);
         return html(200);
     }
 
@@ -363,13 +372,15 @@ final class SitePage {
     private void entries(Element parent, String section, List<CmsRoute.ResolveResult> rows, int number) {
         if (rows.isEmpty()) parent.appendElement("p").text("등록된 글이 없습니다.");
         Element list = parent.appendElement("div").addClass(section);
+        Map<String, List<CmsContentMediaRef.DTO>> references = files == null ? Map.of() : files.allowed(rows);
         for (CmsRoute.ResolveResult row : rows) {
             CmsContent.DTO article = row.getContent();
             if (files != null)
                 assets = files.assets(
                         article,
                         root + "/" + section
-                                + UriUtils.encodePath(row.getRoute().getCntPath(), StandardCharsets.UTF_8));
+                                + UriUtils.encodePath(row.getRoute().getCntPath(), StandardCharsets.UTF_8),
+                        references.getOrDefault(article.getLiveRevOid(), List.of()));
             if ("faq".equals(section)) {
                 Element question = list.appendElement("details");
                 question.appendElement("summary").text(article.getCntTitle());
@@ -381,8 +392,11 @@ final class SitePage {
             Element card = list.appendElement("a")
                     .addClass("story")
                     .attr("id", "entry-" + article.getOid())
-                    .attr("href", number == 1 ? url : url + "?page=" + number);
-            Element cover = content(article).selectFirst("img.cover");
+                    .attr("href", number == 1 && "?".equals(listQuery) ? url : url + listQuery + "page=" + number);
+            // 일반 텍스트에는 인라인 표지가 없다. HTML 이미지와 별도 표지의 기존 검증은 유지한다.
+            boolean hasMarkup = "HTML".equals(article.getBodyFormat())
+                    && article.getCntBody().contains("<");
+            Element cover = hasMarkup || !assets.isEmpty() ? content(article).selectFirst("img.cover") : null;
             if (cover != null) {
                 if (cover.attr("src").contains("?revision=")) cover.attr("src", cover.attr("src") + "&variant=thumb");
                 card.appendChild(cover);

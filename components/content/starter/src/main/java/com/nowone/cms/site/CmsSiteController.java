@@ -42,6 +42,7 @@ public class CmsSiteController {
         }
     }
 
+    private final SiteReads<ResponseEntity<?>> reads = new SiteReads<>();
     private final SiteNavigation navigation;
     private final SiteFiles files;
     private final Settings settings;
@@ -71,6 +72,33 @@ public class CmsSiteController {
         String root = request.getContextPath() + "/site";
         String company = settings.company();
         if (company.isBlank() || page < 1 || page > 100000) return SitePage.missing(root);
+        String size = request.getParameter("size");
+        if (size != null && !"12".equals(size) && !"20".equals(size)) return SitePage.missing(root);
+        int pageSize = "20".equals(size) ? 20 : SitePage.SIZE;
+        String origin = org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromContextPath(request)
+                .replacePath(null)
+                .build()
+                .toUriString();
+        SiteReads.Key key = new SiteReads.Key(
+                company,
+                origin,
+                root,
+                section,
+                path,
+                page,
+                pageSize,
+                "search".equals(section) ? request.getParameter("q") : null);
+        if (request.getParameter("media") != null) return render(request, key);
+        return reads.enqueue(key, () -> render(request, key)).call();
+    }
+
+    private ResponseEntity<?> render(HttpServletRequest request, SiteReads.Key visit) throws Exception {
+        String company = visit.company();
+        String root = visit.root();
+        String section = visit.section();
+        String path = visit.path();
+        int page = visit.page();
+        int pageSize = visit.size();
         CorpCompany.DTO owner = corpModelInterService.getCompany(company);
         if (owner == null || !"ENABLED".equals(owner.getItemStatus())) return SitePage.missing(root);
         String schema;
@@ -82,12 +110,12 @@ public class CmsSiteController {
         CmRequestContext context = new CmRequestContext("site", null, company, schema);
         return ScopedValue.where(CmScopedHelper.CTX, context).call(() -> {
             java.util.Map<String, SiteNavigation.Target> targets = navigation.boards();
-            SitePage view = new SitePage(root, null);
+            SitePage view = new SitePage(root, null, pageSize);
             if (request.getParameter("media") == null) view.navigation(navigation.visitor(targets));
             view.files = files;
             String id = request.getParameter("media");
             if (id != null && (path == null || path.isBlank())) return SiteFiles.missing();
-            String keyword = "search".equals(section) ? request.getParameter("q") : null;
+            String keyword = visit.term();
             String term = keyword == null ? "" : keyword.strip();
             if (term.length() > 100) return SitePage.missing(root);
             view.searchForm(term);
@@ -122,8 +150,11 @@ public class CmsSiteController {
                 if (primary == null) return SitePage.missing(root);
                 String segment = "/pages";
                 if (site.board() != null) {
-                    String board = cmsRouteService.preferredBoard(
-                            site, row.getContent().getOid());
+                    // 첫 게시판이 공개 경로 조회에서 이미 확인되면 더 높은 우선순위 후보가 없다.
+                    String board = site.board().equals(site.allowedBoards().getFirst())
+                            ? site.board()
+                            : cmsRouteService.preferredBoard(
+                                    site, row.getContent().getOid());
                     SiteNavigation.Target target = targets.get("board:" + board);
                     if (target == null) return SitePage.missing(root);
                     segment = target.path();
@@ -133,17 +164,11 @@ public class CmsSiteController {
                         + org.springframework.web.util.UriUtils.encodePath(
                                 primary.getCntPath(), java.nio.charset.StandardCharsets.UTF_8);
                 view.assets = files.assets(row.getContent(), address);
-                String origin = org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromContextPath(
-                                request)
-                        .replacePath(null)
-                        .build()
-                        .toUriString();
-                return view.detail(section, row.getContent(), page, origin, address);
+                return view.detail(section, row.getContent(), page, visit.origin(), address);
             }
-            List<CmsRoute.ResolveResult> rows =
-                    cmsRouteService.site(site, null, (page - 1) * SitePage.SIZE, SitePage.SIZE + 1);
-            boolean next = rows.size() > SitePage.SIZE;
-            return view.index(section, next ? rows.subList(0, SitePage.SIZE) : rows, page, next);
+            List<CmsRoute.ResolveResult> rows = cmsRouteService.site(site, null, (page - 1) * pageSize, pageSize + 1);
+            boolean next = rows.size() > pageSize;
+            return view.index(section, next ? rows.subList(0, pageSize) : rows, page, next);
         });
     }
 }

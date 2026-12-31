@@ -1,8 +1,8 @@
 """모든 수치는 로컬 시험 클러스터와 후보 JVM에 한정한다."""
+import argparse
 import json
 import os
 import platform
-import sys
 import threading
 from types import SimpleNamespace
 
@@ -47,14 +47,17 @@ def capture(db, operation):
     return result
 
 
-def run(label):
+def run(label, single20=False, prime=False):
     os.environ.update(lab.env())
-    options=SimpleNamespace(port=18114,timeout=30,warmup=2,samples=100,psql=str(lab.BIN/"psql.exe"))
+    routes=load.paths(single20)
+    options=SimpleNamespace(port=18114,timeout=30,warmup=2,samples=100,psql=str(lab.BIN/"psql.exe"),
+                            single20=single20)
     with psycopg.connect(autocommit=True) as db:
         report=dict(system=platform.platform(),cpu=platform.processor(),logical=psutil.cpu_count(),
                     ramMiB=psutil.virtual_memory().total//1048576,db=db.execute("select version()").fetchone()[0],
-                    paths=load.PATHS, stages=[], probes={})
-        for name in load.PATHS:
+                    paths=routes, stages=[], probes={}, warmupPerRoute=options.warmup,
+                    samplesPerRoute=options.samples, timeoutSec=options.timeout)
+        for name in routes:
             def probe():
                 client=load.HTTPConnection("127.0.0.1",18114,timeout=30)
                 try:
@@ -63,6 +66,15 @@ def run(label):
                     client.close()
             report["probes"][name]=capture(db,probe)
             print(name,report["probes"][name]["ms"],report["probes"][name]["error"],flush=True)
+        if prime:
+            # 별도 동시 예열로 서버 스레드 생성 비용을 분리한다. 측정 사용자는 새 연결에서 시작한다.
+            warm = SimpleNamespace(**vars(options))
+            warm.psql = None
+            warm.samples = 100
+            report["prime"] = load.stage(warm, 150, -1)
+            if any(r["errors"] for r in report["prime"]["routes"].values()):
+                raise RuntimeError("동시 예열 응답 검증 실패")
+            print("prime", report["prime"]["seconds"], flush=True)
         for index,count in enumerate([1,100,150]):
             result=capture(db,lambda:load.stage(options,count,index))
             report["stages"].append(result)
@@ -73,4 +85,9 @@ def run(label):
 
 
 if __name__=="__main__":
-    run(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label")
+    parser.add_argument("--single20", action="store_true", help="기존 목록 두 면 조회에 단일 요청 20건 추가")
+    parser.add_argument("--prime", action="store_true", help="본 측정 전 150명 동시 요청을 한 차례 검증하고 별도 기록")
+    args = parser.parse_args()
+    run(args.label, args.single20, args.prime)
