@@ -140,7 +140,7 @@ docker compose exec db psql -U now_dev -d now_restore_01 -c "SELECT current_data
 
 1. 관리자 런타임에 PostgreSQL JDBC 드라이버를 추가한다. [QueryDSL](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/QueryDslConfig.java)의 PostgreSQL 선택과 [DB별 SQL 로딩 설정](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/CommonSettingConfig.java)을 확인하고 [캐시 갱신](../../solutions/admin/src/main/resources/dbquery/db.query.mysql.xml) 등 실제 쿼리를 함께 검증한다.
 2. `local`은 `now_local`, `local-deploy`는 `now_deploy`에 연결한다. 두 프로필에서 `test-db`를 제외하고 `custapp.dbname`과 `custapp.querydsl.dbname`을 `postgresql`로 맞춘다. 접속 정보와 업로드·외부 설정 경로는 PC별로 주입한다.
-3. Flyway로 PostgreSQL용 스키마와 필수 시험 데이터를 준비한다. Hibernate는 `ddl-auto=validate`, Spring SQL 초기화는 `spring.sql.init.mode=never`로 두고 빈 DB 설치와 두 번째 기동을 각각 검사한다.
+3. 빈 DB의 초기 스키마는 [DBML 기반 PostgreSQL DDL](../../database/postgres/schema.sql)로 준비한다. Flyway 연결과 필수 시험 데이터는 별도로 준비한다. Hibernate는 `ddl-auto=validate`, Spring SQL 초기화는 `spring.sql.init.mode=never`로 두고 빈 DB 설치와 두 번째 기동을 각각 검사한다.
 4. [관리자 JAR](run.md#배포-단위)을 빌드해 로컬에서 먼저 시험한다. 기존 기본 포트는 8021, 관리자 경로는 `/adm`이다. 이후 앱을 같은 Compose 네트워크로 옮기면 DB 주소는 `jdbc:postgresql://db:5432/now_deploy`를 쓴다. 컨테이너의 `127.0.0.1`은 해당 컨테이너 자신을 가리킨다.
 
 ## 문제 해결
