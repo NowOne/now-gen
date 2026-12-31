@@ -21,6 +21,21 @@ local/task{N+1} ─ 작업별 커밋 ─┤
 - 작업별 커밋 이력을 유지한다. **Squash는 승인된 통합 시점에만 수행**하며 변경 이력을 잃지 않도록 한다.
 - 통합 전 `git status`로 미커밋 변경을 확인한다.
 
+<a id="first-setup"></a>
+
+## 새 컴퓨터에서 처음 시작할 때
+
+`main`은 릴리즈용이다. 새로 복제할 때는 `devel`을 선택하고, 로컬 통합 브랜치는 원격 추적 없이 만든다.
+
+```bash
+git clone --branch devel https://github.com/NowOne/now-gen.git
+cd now-gen
+git switch --no-track -c local/devel origin/devel
+git status -sb
+```
+
+이미 복제했다면 `git status -sb`, `git worktree list`, `git fetch origin devel`로 기존 작업과 원격 기준을 확인한다. `local/devel`이 없을 때만 `git branch --no-track local/devel origin/devel`로 만든다. 기존 브랜치와 미커밋 변경은 유지한다. 개별 작업을 시작하기 전에 `local/devel`의 `AGENTS.md`와 `docs/requirements/`에 있는 해당 PRD를 확인한다.
+
 <a id="local-integration" name="local-integration"></a>
 
 ## 로컬 통합 판단

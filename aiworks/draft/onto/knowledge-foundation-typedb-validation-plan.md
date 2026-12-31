@@ -7,7 +7,7 @@
 
 [기반 설계](../../../docs/specs/knowledge/foundation.md), [Person 설계](../../../docs/specs/knowledge/person-affiliation.md), [Resource 설계](../../../docs/specs/knowledge/resource.md), [논리 명세](../../../docs/specs/knowledge/typeql.md), [독립 가상 모델](../../../docs/specs/knowledge/virtual-model.md)의 일치 여부를 후속 검증 대상으로 삼는다.
 
-실행 SSOT는 [사용자 제공 schema.tql + TypeDB 3.15.0 최소 호환 조정](typedb-validation/person-affiliation/schema.tql)이다. 교체 지시·Batch 재개 승인은 [기반 설계 Q26](../../tech/knowledge-design-history-117.md#11-질문답변-이력)에 기록한다. 현재 실행·커밋 허용 범위와 실제 결과는 [수행 변경계획](../../plans/2026_11/task_m100_117_v2.md)·[구현 변경계획](../../plans/2026_11/task_m100_117_impl_v3.md) 및 작업지시자의 명시적 승인에 따른다. 이 문서 자체가 Batch 승인 원본이거나 실행 성공 증거는 아니다. 문서 담당은 legacy README·기존 계획·보고·상태파일을 수정하지 않고 링크로만 연결한다.
+실행 SSOT는 [사용자 제공 schema.tql + TypeDB 3.15.0 최소 호환 조정](typedb-validation/person-affiliation/schema.tql)이다. 교체 지시·Batch 재개 승인은 [기반 설계 Q26](https://github.com/NowOne/now-gen/blob/5eaf2ab3892bfe329dbf380b0772f95f442c6ec1/aiworks/tech/knowledge-design-history-117.md#11-질문답변-이력)에 기록한다. 현재 실행·커밋 허용 범위와 실제 결과는 [수행 변경계획](../../plans/2026_11/task_m100_117_v2.md)·[구현 변경계획](../../plans/2026_11/task_m100_117_impl_v3.md) 및 작업지시자의 명시적 승인에 따른다. 이 문서 자체가 Batch 승인 원본이거나 실행 성공 증거는 아니다. 문서 담당은 legacy README·기존 계획·보고·상태파일을 수정하지 않고 링크로만 연결한다.
 
 보안 계약 영향으로 HIGH이며 공식 맥락은 GitHub #117/m100/local/task117이다. [아키텍처](../../../docs/manual/architecture.md)·[소스 생성 규칙](../../../docs/manual/source-generation-workflow.md)을 따르며 DBML SSOT 예외·GenTest 실행을 임의 승인하지 않는다. Batch 승인 범위 밖 변경·새 설계 결정·외부 연동은 별도 승인 전 수행하지 않는다.
 
