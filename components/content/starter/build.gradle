@@ -1,4 +1,9 @@
 dependencies {
+    compileOnly project(":now-cms-api")
+    compileOnly project(":now-corp-api")
+    compileOnly "org.springframework.boot:spring-boot-starter-web:${springBootVersion}"
+    implementation 'org.jsoup:jsoup:1.23.1'
+
     runtimeOnly project(":now-cms-application")
     runtimeOnly project(":now-cms-persistence-jpa")
     runtimeOnly project(":now-cms-graphql")

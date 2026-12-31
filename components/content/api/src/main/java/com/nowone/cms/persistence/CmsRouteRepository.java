@@ -35,4 +35,7 @@ public interface CmsRouteRepository extends CmRepository<CmsRoute.DTO, String> {
      * @return 잠근 라우트 목록
      */
     List<CmsRoute.DTO> findByCntOidAndCntLocaleForUpdate(String cntOid, String cntLocale);
+
+    /** 지정한 사이트의 게시판과 로케일에 속하는 활성 대표 경로 후보만 조회한다. */
+    List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size);
 }

@@ -118,6 +118,19 @@ final class E2eData implements AutoCloseable {
                         "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)));
     }
 
+    /** 단일 사이트의 회사와 공개 게시판을 서버 설정으로 고정한다. */
+    static E2eData cmsSite(Path directory) throws SQLException {
+        return open(
+                directory,
+                List.of(
+                        "--now.cms.site.company=corpcompany0001",
+                        "--now.cms.site.notices=notice",
+                        "--now.cms.site.news=news",
+                        "--now.cms.site.faq=faq",
+                        "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)
+                                + ",classpath:/e2e/cms/site.sql"));
+    }
+
     /** 시험 회사의 발행 워커만 켜고 관리자 CMS 메뉴와 공개본, 수정본을 함께 준비한다. */
     static E2eData cmsPublication(Path directory) throws SQLException {
         return open(

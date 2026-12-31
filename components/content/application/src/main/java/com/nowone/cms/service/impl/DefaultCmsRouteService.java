@@ -159,6 +159,20 @@ public class DefaultCmsRouteService extends AbstractCmService<CmsRoute.DTO, Stri
         if (route == null) {
             return null;
         }
+        return live(route);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CmsRoute.ResolveResult> site(CmsRoute.Site site, String path, int offset, int size) {
+        if (site.board() != null && !site.allowedBoards().contains(site.board())) return List.of();
+        return repository.siteRoutes(site, path, offset, size).stream()
+                .map(this::live)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private CmsRoute.ResolveResult live(CmsRoute.DTO route) {
         CmsContent.DTO content;
         try {
             content = cmsContentService.getLiveContent(route.getCntOid());

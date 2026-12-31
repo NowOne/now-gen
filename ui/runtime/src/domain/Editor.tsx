@@ -1,3 +1,4 @@
+import { Preview } from './Preview'
 import { Picker } from './Picker'
 import { saveOperation, savePlan } from './composite'
 import { formFields, issue, normalized, type Changes } from './input'
@@ -101,6 +102,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     if (f.type === 'DataPicker') defaults[f.name] = dateInput(defaults[f.name])
   const {
     reset,
+    getValues,
     register,
     control,
     setValue,
@@ -444,6 +446,11 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
       )}
       </div>
       <footer className="dialog-actions flex flex-wrap gap-2 justify-end">
+        {mode !== 'delete' && !committed && (w.entity === 'CmsContent' || w.entity === 'CmsContentBoard') && (
+          <Preview values={getValues} disabled={save.isPending}
+            oid={w.entity === 'CmsContentBoard' ? row.cntOid : row.oid}
+            boardOid={w.entity === 'CmsContentBoard' ? defaults.boardOid : undefined} />
+        )}
         {mode !== 'delete' && !committed && (isDirty || attachment.selected) && (
           <Button disabled={save.isPending} onClick={() => { reset(); change({}); attachment.reset(); save.reset() }}>
             {t('원래대로', 'Reset')}
