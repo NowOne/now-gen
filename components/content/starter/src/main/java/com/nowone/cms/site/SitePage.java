@@ -1,0 +1,234 @@
+package com.nowone.cms.site;
+
+import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.dto.CmsRoute;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.safety.Safelist;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.util.UriUtils;
+
+/** 공개본과 로그인 미리보기가 공용으로 사용하는 공지 템플릿. */
+final class SitePage {
+    private static final Safelist MARKUP = Safelist.none()
+            .addTags(
+                    "h2",
+                    "h3",
+                    "p",
+                    "div",
+                    "br",
+                    "strong",
+                    "b",
+                    "i",
+                    "em",
+                    "u",
+                    "s",
+                    "ol",
+                    "ul",
+                    "li",
+                    "a",
+                    "blockquote",
+                    "aside",
+                    "table",
+                    "thead",
+                    "tbody",
+                    "tr",
+                    "th",
+                    "td",
+                    "figure",
+                    "figcaption",
+                    "img",
+                    "hr",
+                    "pre",
+                    "code",
+                    "span")
+            .addAttributes("a", "href")
+            .addAttributes("img", "src", "alt", "width", "class")
+            .addEnforcedAttribute("a", "rel", "noopener noreferrer nofollow");
+    private static final DateTimeFormatter DATE =
+            DateTimeFormatter.ofPattern("yyyy. MM. dd.").withZone(ZoneId.of("Asia/Seoul"));
+
+    private static Element content(CmsContent.DTO article) {
+        if (!"HTML".equals(article.getBodyFormat()))
+            return new Element("div").appendChild(new Element("pre").text(article.getCntBody()));
+        Element body = Jsoup.parseBodyFragment(Jsoup.clean(article.getCntBody(), MARKUP))
+                .body();
+        for (Element link : body.select("a")) {
+            String href = link.attr("href");
+            if (!href.matches("https?://[^\\s\\\\]+|/(?!/)[^\\s\\\\]*")) {
+                link.removeAttr("href");
+            }
+        }
+        for (Element image : body.select("img")) {
+            if (!image.attr("src").matches("data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+")) {
+                image.remove();
+                continue;
+            }
+            if (!image.hasClass("cover")) image.removeAttr("class");
+            else image.attr("class", "cover");
+            if (!image.attr("width").matches("[1-9][0-9]{0,3}")) image.removeAttr("width");
+        }
+        for (Element table : body.select("table")) {
+            table.wrap("<div class='table' tabindex='0' role='region' aria-label='표'></div>");
+        }
+        return body;
+    }
+
+    static final int SIZE = 12;
+    private final String root;
+    private final Document page;
+    private final Element main;
+
+    SitePage(String root, CmsSiteController.Settings settings) {
+        this.root = root;
+        page = Document.createShell("");
+        page.title("새 소식");
+        page.selectFirst("html").attr("lang", "ko");
+        page.head().appendElement("meta").attr("charset", "utf-8");
+        page.head()
+                .appendElement("meta")
+                .attr("name", "viewport")
+                .attr("content", "width=device-width,initial-scale=1");
+        page.head().appendElement("style").appendText("""
+                *{box-sizing:border-box}body{margin:0;color:#182d39;background:#fafbf9;font:16px/1.85 system-ui,sans-serif;overflow-wrap:anywhere}
+                main{max-width:820px;padding:36px 6% 96px;margin:auto;box-sizing:content-box}
+                nav{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #1b4447;padding-bottom:16px}
+                nav a{text-decoration:none;font-weight:750}a{color:#066c67}
+                h1,h2,h3{line-height:1.37;letter-spacing:-.035em;text-wrap:balance}
+                h1{font-size:clamp(27px,5vw,40px);margin:36px 0 10px}
+                time,small{color:#576b73;font-size:14px}article{margin-top:28px;border-top:1px solid #d7dfdf;padding-top:20px}
+                img{max-width:100%;height:auto;border-radius:8px}pre{white-space:pre-wrap;font:inherit}
+                figure{margin:18px 0}figcaption{color:#576b73;font-size:.9em}
+                table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{padding:8px;border:1px solid #bfcbcd}
+                th{background:#eef4f3}aside,blockquote{margin:16px 0;background:#e8f3ef;border-left:4px solid #107569;padding:16px}
+                .story{display:flex;align-items:center;gap:20px;padding:22px 0;border-bottom:1px solid #d7dfdf;text-decoration:none;color:inherit}
+                .story img{width:22%;aspect-ratio:4/3;object-fit:cover}.story strong{display:block;font-size:1.2rem}
+                .story:hover strong{text-decoration:underline}.story p{margin:4px 0;color:#576b73}
+                nav{flex-wrap:wrap;gap:14px}nav a{padding:8px 0;font-size:16px}
+                section{margin:40px 0}section h2 a{text-decoration:none}
+                .story>div{min-width:0}.table{overflow:auto;max-width:100%}
+                .news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:16px}
+                .news .story{display:block;padding:20px;background:white;border:1px solid #d7dfdf;border-radius:12px}
+                .news img{width:100%;margin-bottom:12px}
+                summary{cursor:pointer;font-weight:650;padding:16px 0}details{border-bottom:1px solid #d7dfdf}
+                :focus-visible{outline:3px solid #146fce;outline-offset:3px}
+                """);
+        main = page.body().appendElement("main");
+        Element nav = main.appendElement("nav").attr("aria-label", "주 메뉴");
+        nav.appendElement("a").attr("href", root).text("홈");
+        if (settings != null)
+            for (String key : List.of("notices", "news", "faq", "pages")) {
+                if (settings.section(key) != null)
+                    nav.appendElement("a").attr("href", root + "/" + key).text(label(key));
+            }
+    }
+
+    private static String label(String section) {
+        return switch (section) {
+            case "notices" -> "공지사항";
+            case "news" -> "뉴스";
+            case "faq" -> "자주 묻는 질문";
+            default -> "일반 페이지";
+        };
+    }
+
+    ResponseEntity<String> html(int status) {
+        return ResponseEntity.status(status)
+                .header("Cache-Control", "no-store")
+                .header(
+                        "Content-Security-Policy",
+                        "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'self'")
+                .header("Content-Type", "text/html;charset=UTF-8")
+                .body(page.outerHtml());
+    }
+
+    static ResponseEntity<String> missing(String root) {
+        SitePage view = new SitePage(root, null);
+        view.title("페이지를 찾을 수 없습니다.");
+        return view.html(404);
+    }
+
+    private void title(String text) {
+        page.title(text);
+        main.appendElement("h1").text(text);
+    }
+
+    private static void date(Element parent, CmsContent.DTO article) {
+        Long time = article.getPublishedTime();
+        if (time == null) parent.appendElement("small").text("게시일 미상");
+        else
+            parent.appendElement("time")
+                    .attr("datetime", Instant.ofEpochMilli(time).toString())
+                    .text(DATE.format(Instant.ofEpochMilli(time)));
+    }
+
+    ResponseEntity<String> detail(String section, CmsContent.DTO article, int number) {
+        title(article.getCntTitle());
+        date(main, article);
+        main.appendElement("article").appendChildren(content(article).childNodesCopy());
+        main.appendElement("hr");
+        main.appendElement("a")
+                .attr(
+                        "href",
+                        root + "/" + section + "?page=" + number + "#entry-"
+                                + UriUtils.encode(article.getOid(), StandardCharsets.UTF_8))
+                .text("← 목록으로");
+        return html(200);
+    }
+
+    void latest(String section, List<CmsRoute.ResolveResult> rows) {
+        if (main.selectFirst("h1") == null) title("새 소식");
+        Element block = main.appendElement("section");
+        block.appendElement("h2")
+                .appendElement("a")
+                .attr("href", root + "/" + section)
+                .text(label(section) + " →");
+        entries(block, section, rows, 1);
+    }
+
+    ResponseEntity<String> index(String section, List<CmsRoute.ResolveResult> rows, int number, boolean next) {
+        title(label(section));
+        entries(main, section, rows, number);
+        if (number > 1 || next) {
+            Element nav = main.appendElement("nav").attr("aria-label", "페이지 이동");
+            if (number > 1)
+                nav.appendElement("a").attr("href", "?page=" + (number - 1)).text("이전");
+            nav.appendElement("span").text(number + " 페이지");
+            if (next)
+                nav.appendElement("a").attr("href", "?page=" + (number + 1)).text("다음");
+        }
+        return html(200);
+    }
+
+    private void entries(Element parent, String section, List<CmsRoute.ResolveResult> rows, int number) {
+        if (rows.isEmpty()) parent.appendElement("p").text("등록된 글이 없습니다.");
+        Element list = parent.appendElement("div").addClass(section);
+        for (CmsRoute.ResolveResult row : rows) {
+            CmsContent.DTO article = row.getContent();
+            if ("faq".equals(section)) {
+                Element question = list.appendElement("details");
+                question.appendElement("summary").text(article.getCntTitle());
+                question.appendElement("div").appendChildren(content(article).childNodesCopy());
+                continue;
+            }
+            String url =
+                    root + "/" + section + UriUtils.encodePath(row.getRoute().getCntPath(), StandardCharsets.UTF_8);
+            Element card = list.appendElement("a")
+                    .addClass("story")
+                    .attr("id", "entry-" + article.getOid())
+                    .attr("href", number == 1 ? url : url + "?page=" + number);
+            Element cover = content(article).selectFirst("img.cover");
+            if (cover != null) card.appendChild(cover);
+            Element text = card.appendElement("div");
+            date(text, article);
+            text.appendElement("strong").text(article.getCntTitle());
+            if (article.getCntSummary() != null) text.appendElement("p").text(article.getCntSummary());
+        }
+    }
+}

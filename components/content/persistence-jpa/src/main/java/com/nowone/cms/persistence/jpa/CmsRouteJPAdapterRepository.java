@@ -296,4 +296,41 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
         return cmsRouteJPARepository.count(
                 (root, query, builder) -> root.get("itemStatus").in("ENABLED", "DISABLED"));
     }
+
+    /** 사이트 조립에서만 필요한 게시판·이력 조건은 이 조회를 호출할 때 해석한다. */
+    @Override
+    public List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size) {
+        return entityManager
+                .createQuery("""
+        select r from CmsRouteEntity r
+        join CmsContentEntity c on c.oid = r.cntOid
+        join CmsContentRevisionEntity v on v.oid = c.liveRevOid and v.cntOid = c.oid
+        where r.itemStatus='ENABLED' and r.primaryYn='Y' and r.cntLocale=:locale
+          and (:path is null or r.cntPath=:path)
+          and c.itemStatus='ENABLED' and c.cntStatus<>'ARCHIVED' and v.itemStatus='ENABLED'
+          and not exists (select stop.oid from CmsContentPubEventEntity stop
+              where stop.cntOid=c.oid and stop.revOid=v.oid and stop.pubStatus='UNPUBLISHED'
+              and not exists (select pub.oid from CmsContentPubEventEntity pub
+                  where pub.cntOid=c.oid and pub.revOid=v.oid and pub.pubStatus='PUBLISHED'
+                    and coalesce(pub.publishedTime,pub.insertTime,0)>=coalesce(stop.publishedTime,stop.insertTime,0)))
+          and ((:board is null and c.cntType='PAGE') or
+              (c.cntType='POST' and exists (select m.oid from CmsContentBoardEntity m
+                 where m.cntOid=c.oid and m.itemStatus='ENABLED' and m.boardOid=:board
+                   and m.cmsBoard.itemStatus='ENABLED')))
+          and not exists (select x.oid from CmsContentBoardEntity x where x.cntOid=c.oid
+              and x.itemStatus='ENABLED' and (:board is null or x.boardOid not in :allowed))
+        order by (select max(e.publishedTime) from CmsContentPubEventEntity e
+              where e.cntOid=c.oid and e.revOid=v.oid and e.pubStatus='PUBLISHED') desc nulls last, r.oid desc
+                """, CmsRouteEntity.class)
+                .setParameter("locale", site.locale())
+                .setParameter("board", site.board())
+                .setParameter("allowed", site.allowedBoards())
+                .setParameter("path", path)
+                .setFirstResult(offset)
+                .setMaxResults(size)
+                .getResultList()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
 }

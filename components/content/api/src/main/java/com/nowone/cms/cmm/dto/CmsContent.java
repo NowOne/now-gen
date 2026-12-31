@@ -111,6 +111,9 @@ public class CmsContent {
 
         private String liveRevOid;
 
+        /** 공개 리비전의 마지막 발행 시각. 구버전 이력이 없으면 미상이다. */
+        private Long publishedTime;
+
         private String cntType;
 
         private String cntStatus;

@@ -1,0 +1,146 @@
+package com.nowone.web.mvc.spring.config;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.net.URI;
+import java.net.http.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+class CmsSiteTest {
+    private final HttpClient client = HttpClient.newHttpClient();
+
+    /** 공개·수정 리비전과 발행일을 다르게 준비해 익명 조회가 공개 시점만 따르고 중단 직후 차단되는지 확인한다. */
+    @Test
+    void onlyLiveRoutes(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            String root = "http://127.0.0.1:" + data.port() + "/site";
+            String list = root + "/notices";
+            String detail = list + "/e2e/notice";
+            JdbcTemplate db = data.jdbc();
+            assertTrue(get(root, 200).contains("공개 공지"));
+            assertTrue(get(list, 200).contains("2025. 01. 01."));
+            assertTrue(get(list, 200).contains("공지 요약"));
+            assertTrue(get(detail, 200).contains("공개 본문"));
+            assertTrue(get(root + "/news", 200).contains("없습니다"));
+            get(root + "/news/e2e/notice", 404);
+            get(root + "/pages/e2e/notice", 404);
+            get(root + "/unknown", 404);
+            db.update("update now_cms_cnt_board set board_oid='other'");
+            get(detail, 404);
+            db.update("update now_cms_cnt_board set board_oid='notice'");
+            db.update("update now_cms_board set item_status='DISABLED' where oid='notice'");
+            get(detail, 404);
+            db.update("update now_cms_board set item_status='ENABLED'");
+            db.update("update now_cms_route set item_status='DISABLED'");
+            get(detail, 404);
+            db.update("update now_cms_route set item_status='ENABLED'");
+            db.update("update now_cms_cnt set item_status='DELETED' where oid='e2eNotice'");
+            get(detail, 404);
+            db.update("update now_cms_cnt set item_status='ENABLED' where oid='e2eNotice'");
+            get(detail, 200);
+            db.update("update now_cms_cnt_pub_evt set pub_status='UNPUBLISHED'");
+            get(detail, 404);
+            assertFalse(get(list, 200).contains("공개 공지"));
+            db.update("update now_cms_cnt set live_rev_oid=null");
+            get(detail, 404);
+        }
+    }
+
+    /** 같은 경로와 식별자를 두 스키마에 둬도 외부 입력이 공개 사이트의 회사를 바꾸지 못한다. */
+    @Test
+    void fixedTenant(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            JdbcTemplate db = data.jdbc();
+            for (String schema : new String[] {"SITE_A", "SITE_B"}) {
+                db.execute("create schema " + schema);
+                for (String table : new String[] {"cnt", "cnt_rev", "cnt_board", "board", "route", "cnt_pub_evt"}) {
+                    db.execute("create table " + schema + ".now_cms_" + table + " as select * from public.now_cms_"
+                            + table);
+                }
+                db.update("update " + schema + ".now_cms_cnt_rev set cnt_title=? where oid='e2eLive'", schema);
+                db.update(
+                        "insert into now_corp_schema(oid,comp_oid,schema_id,schema_title,sort_order,item_status,insert_user,update_user,insert_time,update_time) values (?,?,?,?,1,'ENABLED','sysuseroid','sysuseroid',1,1)",
+                        schema,
+                        schema.equals("SITE_A") ? "corpcompany0001" : "corpcompany0002",
+                        schema,
+                        schema);
+            }
+            String list = "http://127.0.0.1:" + data.port() + "/site/notices";
+            for (String path : new String[] {"", "/e2e/notice"}) {
+                String body = get(list + path + "?compOid=corpcompany0002&schema=SITE_B", 200);
+                assertTrue(body.contains("SITE_A"));
+                assertFalse(body.contains("SITE_B"));
+            }
+        }
+    }
+
+    /** 공지 13건과 각 서식의 긴 글을 준비해 실제 Chrome에서 페이지 복귀와 키보드 탐색을 확인한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void siteBrowser(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            JdbcTemplate db = data.jdbc();
+            for (int i = 1; i <= 15; i++) {
+                String oid = "story" + i;
+                String board = i <= 12 ? "notice" : i == 13 ? "news" : i == 14 ? "faq" : null;
+                db.update(
+                        "insert into now_cms_cnt(oid,cnt_type,cnt_status,cnt_title,owner_user_oid,item_status,insert_user,update_user,insert_time,update_time) values (?,?,'PUBLISHED','원문','sysuseroid','ENABLED','sysuseroid','sysuseroid',1,1)",
+                        oid,
+                        board == null ? "PAGE" : "POST");
+                db.update(
+                        "insert into now_cms_cnt_rev(oid,cnt_oid,version_no,cnt_title,body_format,cnt_body,item_status,insert_user,update_user,insert_time,update_time) values (?,?,1,?,'HTML',?,'ENABLED','sysuseroid','sysuseroid',1,1)",
+                        oid,
+                        oid,
+                        oid + "한글".repeat(80),
+                        """
+                    <script>window.ran=1</script><a href="javascript:alert(1)">금지</a>
+                    <a href="https://example.org">참조</a><img onerror="alert(1)" width="4000" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ssAAAAASUVORK5CYII=">
+                    <table><tr>""" + "<td>긴셀</td>".repeat(30) + "</tr></table>");
+                db.update("update now_cms_cnt set live_rev_oid=? where oid=?", oid, oid);
+                db.update(
+                        "insert into now_cms_route(oid,cnt_locale,cnt_path,cnt_oid,primary_yn,item_status,insert_user,update_user,insert_time,update_time) values (?,'ko',?,?,'Y','ENABLED','sysuseroid','sysuseroid',1,1)",
+                        oid,
+                        "/" + oid,
+                        oid);
+                if (board != null)
+                    db.update(
+                            "insert into now_cms_cnt_board(oid,cnt_oid,board_oid,sort_order,primary_yn,item_status,insert_user,update_user,insert_time,update_time) values (?,?,?,1,'Y','ENABLED','sysuseroid','sysuseroid',1,1)",
+                            oid,
+                            oid,
+                            board);
+            }
+            browser(data, directory, "cms-site");
+        }
+    }
+
+    static void browser(E2eData data, Path directory, String name) throws Exception {
+        ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + name + ".cjs");
+        runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
+        Path log = directory.resolve("browser.log");
+        Process browser =
+                runner.redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        try {
+            assertTrue(browser.waitFor(65, TimeUnit.SECONDS), "브라우저 종료 시간 초과");
+            assertEquals(0, browser.exitValue(), Files.readString(log));
+        } finally {
+            if (browser.isAlive()) browser.destroyForcibly();
+        }
+    }
+
+    private String get(String url, int status) throws Exception {
+        HttpResponse<String> result = client.send(
+                HttpRequest.newBuilder(URI.create(url)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(status, result.statusCode(), url);
+        assertFalse(result.body().contains("초안"));
+        assertFalse(result.body().contains("작업 중 공지"));
+        if (status == 404)
+            assertFalse(result.body().contains("공개 공지") || result.body().contains("공개 본문"));
+        return result.body();
+    }
+}

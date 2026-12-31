@@ -338,6 +338,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         }
         // 공개 응답만 편집 상태와 작업본 식별자를 제외한다. 버전 복원에는 작업본 충돌 검사가 필요하다.
         CmsContent.DTO published = content.toBuilder()
+                .publishedTime(publication == null ? null : publication.getPublishedTime())
                 .draftRevOid(null)
                 .cntStatus(CmsConst.ContentStatus.PUBLISHED)
                 .build();

@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,372개 · 메서드와 생성자 8,504개 · 동일 본문 후보 70개
+운영 파일 1,375개 · 메서드와 생성자 8,570개 · 동일 본문 후보 70개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -45,13 +45,13 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-corp-persistence-jpa-entity](../../components/company/persistence-jpa/entity/build.gradle) | 3 | 0 | 0 | — |
 | [now-corp-persistence-jpa-entity-schema](../../components/company/persistence-jpa/entity-schema/build.gradle) | 3 | 0 | 0 | — |
 | [now-corp-starter](../../components/company/starter/build.gradle) | 0 | 0 | 0 | — |
-| [now-cms-api](../../components/content/api/build.gradle) | 53 | 372 | 0 | [CmsSceneValidator.validateObject](../../components/content/api/src/main/java/com/nowone/cms/cmm/util/CmsSceneValidator.java#L448) · 18 |
-| [now-cms-application](../../components/content/application/build.gradle) | 45 | 401 | 0 | [CmsPostSummary.fromBody](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsPostSummary.java#L40) · 16 |
-| [now-cms-graphql](../../components/content/graphql/build.gradle) | 51 | 282 | 16 | [CmsContentGraphQlInput.actor](../../components/content/graphql/src/main/java/com/nowone/cms/graphql/controller/CmsContentGraphQlInput.java#L39) · 7 |
-| [now-cms-persistence-jpa](../../components/content/persistence-jpa/build.gradle) | 39 | 139 | 0 | [CmsContentRevisionJPAdapterRepository.updateToEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentRevisionJPAdapterRepository.java#L118) · 18 |
-| [now-cms-starter](../../components/content/starter/build.gradle) | 0 | 0 | 0 | — |
+| [now-cms-api](../../components/content/api/build.gradle) | 53 | 387 | 0 | [CmsSceneValidator.validateObject](../../components/content/api/src/main/java/com/nowone/cms/cmm/util/CmsSceneValidator.java#L448) · 18 |
+| [now-cms-application](../../components/content/application/build.gradle) | 45 | 415 | 0 | [CmsPostSummary.fromBody](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsPostSummary.java#L40) · 16 |
+| [now-cms-graphql](../../components/content/graphql/build.gradle) | 51 | 295 | 16 | [DefaultCmsContentGqlService.publication](../../components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsContentGqlService.java#L60) · 28 |
+| [now-cms-persistence-jpa](../../components/content/persistence-jpa/build.gradle) | 39 | 149 | 0 | [CmsContentRevisionJPAdapterRepository.updateToEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentRevisionJPAdapterRepository.java#L118) · 18 |
+| [now-cms-starter](../../components/content/starter/build.gradle) | 2 | 14 | 0 | [CmsSiteController.visit](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java#L56) · 14 |
 | [now-flm-api](../../components/file/api/build.gradle) | 19 | 100 | 0 | [FlmConst.forUpload](../../components/file/api/src/main/java/com/nowone/flm/cmm/constant/FlmConst.java#L72) · 3 |
-| [now-flm-application](../../components/file/application/build.gradle) | 13 | 81 | 0 | [DefaultFlmAttachService.saveItem](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmAttachService.java#L135) · 30 |
+| [now-flm-application](../../components/file/application/build.gradle) | 13 | 81 | 0 | [DefaultFlmAttachService.saveItem](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmAttachService.java#L136) · 33 |
 | [now-flm-graphql](../../components/file/graphql/build.gradle) | 15 | 55 | 0 | [FlmFileFolderMutationGqlController.inputToDTO](../../components/file/graphql/src/main/java/com/nowone/flm/graphql/controller/FlmFileFolderMutationGqlController.java#L38) · 4 |
 | [now-flm-persistence-jpa](../../components/file/persistence-jpa/build.gradle) | 15 | 47 | 0 | [FlmFileItemJPAdapterRepository.updateToEntity](../../components/file/persistence-jpa/src/main/java/com/nowone/flm/persistence/jpa/FlmFileItemJPAdapterRepository.java#L146) · 29 |
 | [now-flm-starter](../../components/file/starter/build.gradle) | 0 | 0 | 0 | — |
@@ -101,7 +101,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-http-service](../../platform/web/http-service/build.gradle) | 10 | 49 | 0 | [AbstractHttpParam.bindAllowed](../../platform/web/http-service/src/main/java/com/nowone/web/cm/http/action/abst/AbstractHttpParam.java#L171) · 8 |
 | [now-cm-webmvc](../../platform/web/mvc/build.gradle) | 46 | 378 | 7 | [HttpUtil.isValidIp](../../platform/web/mvc/src/main/java/com/nowone/web/mvc/cm/util/HttpUtil.java#L291) · 25 |
 | [now-cm-restclient-service](../../platform/web/rest-client/build.gradle) | 10 | 96 | 0 | [AbstractRepositoryRestController.callByType](../../platform/web/rest-client/src/main/java/com/nowone/cm/restclient/controller/AbstractRepositoryRestController.java#L129) · 2 |
-| [now-admin-mvc-server](../../solutions/admin/build.gradle) | 47 | 231 | 0 | [ClientRules.admission](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/ClientRules.java#L45) · 23 |
+| [now-admin-mvc-server](../../solutions/admin/build.gradle) | 48 | 231 | 0 | [ClientRules.admission](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/ClientRules.java#L45) · 23 |
 | [now-minimal](../../solutions/minimal/build.gradle) | 1 | 1 | 0 | — |
 | [now-content](../../solutions/sample/build.gradle) | 5 | 16 | 0 | [DefaultSpaceService.find](../../solutions/sample/src/main/java/com/nowone/solutions/content/DefaultSpaceService.java#L72) · 8 |
 | [now-cm-gen](../../tools/ai/build.gradle) | 80 | 366 | 0 | [SourceGenMain.run](../../tools/ai/src/main/java/com/nowone/cm/gen/source/SourceGenMain.java#L35) · 42 |

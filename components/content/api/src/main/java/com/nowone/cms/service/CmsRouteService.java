@@ -59,4 +59,7 @@ public interface CmsRouteService extends CmService<CmsRoute.DTO, String> {
      * @return 점유된 라우트 또는 null
      */
     CmsRoute.DTO findOccupiedPath(String cntLocale, String cntPath);
+
+    /** 공개 범위의 대표 경로를 발행순으로 조회한다. path를 지정하면 해당 주소만 확인한다. */
+    java.util.List<CmsRoute.ResolveResult> site(CmsRoute.Site site, String path, int offset, int size);
 }
