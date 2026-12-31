@@ -250,6 +250,7 @@ async function official(author, reviewer, visitors, assets) {
   await compare(first, '08-pending')
   await review(reviewer, next.title, false)
   await compare(next, '09-approved')
+  if (process.env.NOW_CMS_ASSEMBLY) await json('official15.json', next)
   await step('두 방문자 세션에서 동일 주소의 수정 전·검토 중·승인 후 제목과 본문 및 이미지 대조')
 }
 
@@ -287,6 +288,18 @@ async function run() {
       await row(page, post.title).waitFor()
       await visit(visitor, post, '10-restored')
       await step('복구 후 로그인·원래 주소 및 이미지·첨부 바이트 대조')
+      if (process.env.NOW_CMS_ASSEMBLY === 'true') {
+        const title = '포털 조립 후 공지'
+        await compose(page, title, '정상 운영합니다.', 'notice')
+        const url = await publish(page)
+        assert.equal((await visitor.goto(url)).status(), 200)
+        assert.equal(await visitor.locator('h1').innerText(), title)
+        await click(row(page, title), '게시 중단')
+        await click(page.getByRole('dialog'), '중단 확정')
+        await page.getByText(/게시를 중단했습니다/).waitFor()
+        assert.equal((await visitor.goto(url)).status(), 404)
+        await step('포털 조립 후 새 글 게시 200, 중단 뒤 404')
+      }
       return
     }
     const reviewer = await session(browser, true)
@@ -339,7 +352,7 @@ async function run() {
   }
 }
 
-module.exports = { materials }
+module.exports = { materials, visit }
 if (require.main === module) run().catch(error => {
   console.error(error.message.slice(0, 560), error.stack.split('\n').filter(line => line.includes('accept-editor.cjs')).slice(0, 5))
   process.exitCode = 1

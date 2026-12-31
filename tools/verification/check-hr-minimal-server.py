@@ -354,7 +354,56 @@ def measure_hr(origin, secret):
             check(len(times) == 120 and not failures, f"측정 실패 {operation} 동시 {clients}개")
 
 
-def verify(jar, minimal, java, measure=False):
+def configure_access(fixture_file):
+    # bskim과 관리자에게 같은 역할을 부여하고 관리자 홈과 HR 화면 권한을 분리해 HR에만 개인 거부를 추가한다.
+    with fixture_file.open("a", encoding="ascii") as out:
+        out.write("""
+UPDATE now_am_resource SET perm_hash_oid='perm_hash_0002' WHERE oid='res_menu_0031';
+UPDATE now_hr_user SET user_division='CONTRACTOR' WHERE oid='testoid';
+INSERT INTO now_am_role_subject
+(oid,role_oid,subject_type,subject_oid,subject_name,start_time,end_time,insert_user,insert_time,update_user,update_time)
+VALUES ('access15role','roleoid0001','USER','useroid0001','reader',0,4102441199000,'sysuseroid',1,'sysuseroid',1);
+INSERT INTO now_am_perm_subject
+(oid,perm_oid,subject_type,effect_type,subject_oid,subject_name,cascade_yn,cond_count,start_time,end_time,
+insert_user,insert_time,update_user,update_time)
+VALUES ('access15deny','permoid0003','USER','DENY','useroid0001','reader','N',0,0,4102441199000,
+'sysuseroid',1,'sysuseroid',1);
+""")
+
+
+def check_access(origin, secret, allowed, denied, directory):
+    # GraphQL 동일 기능은 protected_read에서 각각 허용과 차단을 검증한다.
+    for opener, expected in ((allowed, 200), (denied, 403)):
+        headers = csrf_headers(origin, opener, "application/x-www-form-urlencoded")
+        request_id = "access15-" + secrets.token_hex(12)
+        headers["X-Request-ID"] = request_id
+        status, _, _ = send(opener, origin + "/adm/api/a2ui/pageinfo", b"path=%2Fadm%2Fhr-user", headers)
+        if expected == 403:
+            record = request_id + " POST /adm/api/a2ui/pageinfo 403"
+            files = (directory / "trace").glob("*.log")
+            check(any(record in f.read_text(encoding="utf-8") for f in files), "거부 요청 로그 누락")
+            print("PASS 요청 추적 " + record)
+        check(status == expected, f"HR 화면 권한 기대 {expected}, 실제 {status}")
+    # 잠긴 계정을 휴직 후 복귀시켜도 별도 로그인 잠금은 유지돼야 한다.
+    for state in ("LEAVE", "ACTIVE"):
+        request = {
+            "query": "mutation ($input: HrUserInput!) { hrUser { edit(input: $input) { userStatus } } }",
+            "variables": {"input": {"oid": "testoid", "userId": "test", "userStatus": state, "userName": "Test"}},
+        }
+        status, _, reply = send(allowed, origin + "/graphql", json.dumps(request).encode(),
+                                csrf_headers(origin, allowed, "application/json"))
+        result = json.loads(reply)
+        updated = (((result.get("data") or {}).get("hrUser") or {}).get("edit") or {}).get("userStatus")
+        check(status == 200 and updated == state and not result.get("errors"),
+              f"잠금 대상 HR 상태 변경 실패 {state} HTTP {status} {result}")
+    locked, cookies, (status, headers, _) = login(origin, "test", secret)
+    check(urllib.parse.urlparse(headers.get("Location", "")).path.rstrip("/") != "/adm",
+          f"복직 직후 잠금 계정 로그인 허용 HTTP {status}")
+    protected_read(origin, locked, cookies, expected=False)
+    print("PASS 동일 역할의 개인 거부 우선 적용, HR 화면·직접 API 차단, 복직 후 잠금 유지")
+
+
+def verify(jar, minimal, java, measure=False, access=False):
     locations = assembly(jar, minimal)
     with tempfile.TemporaryDirectory(prefix="now-hr-server-") as temp:
         directory = Path(temp)
@@ -369,6 +418,12 @@ def verify(jar, minimal, java, measure=False):
             "--spring.jpa.properties.hibernate.show_sql=false",
             "--spring.sql.init.data-locations=" + ",".join(locations),
         ]
+        if access:
+            configure_access(fixture_file)
+            command.extend(["--server.tomcat.accesslog.enabled=true", "--server.tomcat.accesslog.buffered=false",
+                            "--server.tomcat.accesslog.directory=" + str(directory / "trace"),
+                            "--server.tomcat.accesslog.pattern=%{X-Request-ID}i %m %U %s"])
+            command.append("--ssx.gql.access.HrUserQuery.listWithPage.resource=/adm/hr-user")
         if measure:
             url = "jdbc:h2:mem:nowone_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;NON_KEYWORDS=VALUE"
             command.extend(["--spring.datasource.url=" + url, "--spring.datasource.hikari.jdbc-url=" + url])
@@ -418,6 +473,8 @@ def verify(jar, minimal, java, measure=False):
                 browser_assets(origin, anonymous, allowed, login_page, admin_page)
                 if measure:
                     measure_hr(origin, secret)
+                if access:
+                    check_access(origin, secret, allowed, unprivileged, directory)
                 check_logout_scopes(origin, secret)
                 check_hr_deactivation(origin, secret)
                 print("PASS 기본 계정 로그인과 HR 조회, 독립 계정 인증, 기존 접근 거부 10종, 현재·전체 로그아웃과 퇴직 후 접속 차단")
@@ -440,6 +497,7 @@ def main():
     parser.add_argument("jar", type=Path)
     parser.add_argument("--edition", choices=("minimal", "admin"), default="minimal")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--access-regression", action="store_true", help="AC-04 개인별 거부와 복직 후 잠금 검증")
     mode.add_argument("--assembly-only", action="store_true")
     mode.add_argument("--measure", action="store_true", help="격리 H2에서 HR 단건·20건 목록을 동시 1·4개로 측정")
     parser.add_argument("--java", default="java")
@@ -448,7 +506,7 @@ def main():
         assembly(args.jar, args.edition == "minimal")
         print("PASS 실행 JAR 조립")
     else:
-        verify(args.jar, args.edition == "minimal", args.java, args.measure)
+        verify(args.jar, args.edition == "minimal", args.java, args.measure, args.access_regression)
 
 
 if __name__ == "__main__":

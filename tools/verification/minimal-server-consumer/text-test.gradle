@@ -1,0 +1,25 @@
+// 독립 소비 프로젝트에서 기존 트랜잭션 시험을 배포된 라이브러리로 실행한다.
+def candidate = file(providers.gradleProperty('candidate').get())
+def unpacked = layout.buildDirectory.dir('text-libraries')
+def unpack = tasks.register('extractTextRuntime', Sync) {
+    from(zipTree(candidate)) {
+        include 'BOOT-INF/lib/*.jar'
+        exclude 'BOOT-INF/lib/now-flm-*.jar'
+    }
+    into unpacked
+}
+dependencies {
+    testImplementation enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mockito:mockito-core'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation fileTree(unpacked) { include '**/*.jar' }
+}
+tasks.named('compileTestJava') { dependsOn unpack }
+tasks.named('test') {
+    useJUnitPlatform()
+    classpath = sourceSets.test.output + configurations.testRuntimeClasspath.filter { !it.name.startsWith('now-flm-') }
+    doFirst {
+        if (classpath.files.any { it.name.startsWith('now-flm-') }) throw new GradleException('파일 모듈 혼입')
+    }
+}

@@ -7,7 +7,7 @@ const {login, assert} = require('./staff-support.cjs')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const origin = process.env.A2UI_ORIGIN
-const evidence = path.resolve(__dirname, '../../../build/accept11/staff')
+const evidence = process.env.ACCEPT_EVIDENCE || path.resolve(__dirname, '../../../build/accept11/staff')
 const free = '자유게시판'
 const team = '개발팀 게시판'
 const button = (area, name) => area.getByRole('button', {name, exact:true})
@@ -245,7 +245,7 @@ async function run() {
   }
 }
 
-module.exports = {adminBoards, button, row, edit, cleanup, free, team}
+module.exports = {converse, restricted, adminBoards, button, row, edit, cleanup, free, team}
 
 if (require.main === module) run().catch(error => {
   console.error(error.message.slice(0,600), error.stack.split('\n').filter(line => line.includes('accept-staff.cjs')))
