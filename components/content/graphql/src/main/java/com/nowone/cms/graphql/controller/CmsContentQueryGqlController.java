@@ -18,6 +18,7 @@ import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
 import com.nowone.cms.graphql.service.CmsContentGqlService;
+import com.nowone.cms.graphql.service.CmsWritingService;
 import java.util.List;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -30,11 +31,22 @@ public class CmsContentQueryGqlController extends AbstractBaseQueryGqlController
 
     protected final CmsContentGqlService cmsContentGqlService;
 
+    private final CmsWritingService cmsWritingService;
+
     public CmsContentQueryGqlController(
-            CmsContentGqlService cmsContentGqlService, LoggedInfoService loggedInfoService) {
+            CmsWritingService cmsWritingService,
+            CmsContentGqlService cmsContentGqlService,
+            LoggedInfoService loggedInfoService) {
         super(cmsContentGqlService, loggedInfoService);
 
+        this.cmsWritingService = cmsWritingService;
         this.cmsContentGqlService = cmsContentGqlService;
+    }
+
+    @SchemaMapping(field = "editor")
+    public CmsWritingService.Options editor(@Argument("oid") String oid) {
+        return cmsWritingService.options(
+                oid, CmsContentGraphQlInput.actor(loggedInfoService).user());
     }
 
     @SchemaMapping(field = "posts")

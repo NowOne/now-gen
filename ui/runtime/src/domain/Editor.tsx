@@ -1,3 +1,4 @@
+import { Writing } from './Writing'
 import { Preview } from './Preview'
 import { Picker } from './Picker'
 import { saveOperation, savePlan } from './composite'
@@ -71,6 +72,8 @@ export function Editor(props: Props) {
         <div className="dialog-body"><ErrorText error={q.error} /></div>
       ) : fetchRow && !q.data?.list.length ? (
         <div className="dialog-body"><p>항목이 없습니다.</p></div>
+      ) : props.screen.flow==='cms-content' && w.entity==='CmsContent' && (mode==='create'||mode==='update') ? (
+        <Writing {...props} row={{...row,...q.data?.list[0]}}/>
       ) : (
         <CmCrud
           {...props}

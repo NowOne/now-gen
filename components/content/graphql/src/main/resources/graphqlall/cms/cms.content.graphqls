@@ -126,7 +126,26 @@ type CmsPostPage {
     histories: [String!]!
 }
 
+type CmsWritingChoice {
+    oid: String!
+    name: String!
+    preferred: Boolean!
+}
+
+type CmsWritingOptions {
+    boards: [CmsWritingChoice!]!
+    taxons: [CmsWritingChoice!]!
+    boardOid: String
+    taxonOids: [String!]!
+    canSave: Boolean!
+    canPublish: Boolean!
+    canSubmit: Boolean!
+    canReview: Boolean!
+    canReadReviews: Boolean!
+}
+
 type CmsContentQuery {
+    editor(oid: String): CmsWritingOptions!
     posts(title: String!, board: String!, view: String!, kind: String!, page: Int!, size: Int!): CmsPostPage!
     publication(cntOid: String!): CmsPublication
     get(oid: String!): CmsContent
@@ -147,6 +166,7 @@ type CmsContentQuery {
 # 리뷰 이력은 insert-only 이다. 리뷰 이력의 직접 쓰기 경로(cmsContentReview Mutation)는 두지
 # 않으며, 아래 3개 operation 과 그 상태 전이 안에서만 이력이 만들어진다.
 type CmsContentMutation {
+    compose(input: CmsContentInput!, boardOid: String, taxonOids: [String!], intent: String!): CmsContent!
     publishImmediately(oid: String!, draftRevOid: String!): CmsContent
     stopPublication(oid: String!, liveRevOid: String!): CmsContent
     restore(oid: String!, revisionOid: String!, draftRevOid: String!): CmsContent

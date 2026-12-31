@@ -45,6 +45,8 @@ class A2uiDraftControllerTest {
         var write = new Command(TARGET, null, 0, Map.of("cntTitle", "text"), true);
         assertThrows(ResponseStatusException.class, () -> controller.apply(request, "save", write));
         request.addUserRole("ADMIN");
+        Command image = new Command(TARGET, null, 0, Map.of("cntBody", "<img src='data:image/png;base64,AA=='>"), true);
+        assertThrows(ResponseStatusException.class, () -> controller.apply(request, "save", image));
         var response = controller.apply(request, "save", write);
         assertEquals("no-store", response.getHeaders().getCacheControl());
         var draft = assertInstanceOf(Draft.class, response.getBody());

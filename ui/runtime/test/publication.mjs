@@ -14,6 +14,7 @@ export async function publication(server, browser) {
   page.on('pageerror', error => errors.push(error))
   await page.route('**/graphql', route => {
     const { operationName, variables } = route.request().postDataJSON()
+    if (operationName==='editorCmsContent') return route.fulfill({json:{data:{cmsContent:{item:{canSave:true,boards:[],taxons:[],taxonOids:[]}}}}})
     if (operationName==='getCmsContent') return route.fulfill({json:{data:{cmsContent:{item:state}}}})
     if (operationName==='listCmsBoard') return route.fulfill({json:{data:{cmsBoard:{list:[{oid:'board',boardName:'소식'}]}}}})
     if (operationName==='listCmsPosts') latest=variables

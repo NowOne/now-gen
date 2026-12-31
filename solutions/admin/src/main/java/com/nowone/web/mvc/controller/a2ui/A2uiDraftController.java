@@ -84,6 +84,11 @@ public class A2uiDraftController {
                 case "save" -> {
                     if (command.values() == null
                             || !fields.containsAll(command.values().keySet())) throw denied();
+                    if ("CmsContent".equals(target.model())
+                            && command.values().values().stream()
+                                    .anyMatch(v -> v != null
+                                            && v.toLowerCase(java.util.Locale.ROOT)
+                                                    .contains("data:image/"))) throw denied();
                     yield drafts.save(owner, target, command.id(), command.revision(), command.values());
                 }
                 case "restore" -> {

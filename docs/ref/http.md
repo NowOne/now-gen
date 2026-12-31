@@ -82,6 +82,7 @@ tags:
 
 [CmsPreviewController.java](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsPreviewController.java)
 - `RequestMapping "/adm/api/cms/preview"`
+- `PostMapping "/published"`
 - `PostMapping "/issue"`
 - `PostMapping "/render"`
 

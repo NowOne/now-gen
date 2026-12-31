@@ -18,6 +18,7 @@ export function useAttachment(allowed: boolean) {
       { method: 'DELETE', keepalive: true }).catch(() => undefined)
   }, [selected])
   return {
+    reference: enabled ? selected?.group : undefined,
     selected: enabled && Boolean(selected),
     async upload() {
       if (!enabled || !selected) throw Error(t('첨부 파일을 확인하세요.', 'Check the attachment.'))

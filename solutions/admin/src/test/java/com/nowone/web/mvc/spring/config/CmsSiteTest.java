@@ -138,10 +138,21 @@ class CmsSiteTest {
         }
     }
 
+    /** 기본 게시판에 키보드로 글을 작성하고 실제 공개 경로와 편집 복귀를 확인한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void writePost(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            data.jdbc().update("update now_cms_board set default_yn='Y' where oid='notice'");
+            browser(data, directory, "cms-writing");
+            assertEquals(3, data.jdbc().queryForObject("select count(*) from now_cms_cnt", Integer.class));
+        }
+    }
+
     static void browser(E2eData data, Path directory, String name) throws Exception {
         ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + name + ".cjs");
         runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
-        if (name.equals("cms-preview")) {
+        if (name.equals("cms-preview") || name.equals("cms-writing")) {
             Fixture fixture = new Fixture(data);
             runner.environment()
                     .put(

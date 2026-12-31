@@ -53,7 +53,10 @@ class CmsContentGqlControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new CmsContentMutationGqlController(cmsContentGqlService, loggedInfoService);
+        controller = new CmsContentMutationGqlController(
+                org.mockito.Mockito.mock(com.nowone.cms.graphql.service.CmsWritingService.class),
+                cmsContentGqlService,
+                loggedInfoService);
     }
 
     @Test
