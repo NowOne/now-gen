@@ -19,7 +19,7 @@ const openBoard = async (page, title) => {
   await page.locator('#list').waitFor()
 }
 
-async function adminBoards(page) {
+async function adminBoards(page, output = evidence) {
   const admin = new AdminPage(page, origin)
   await admin.loginAs(process.env.A2UI_TEST_LOGIN, process.env.A2UI_TEST_PASSWORD)
   await admin.openMenu('cms-board')
@@ -31,7 +31,11 @@ async function adminBoards(page) {
     await dialog.getByLabel('댓글·답글 허용').setChecked(comment)
     if (write && !comment) {
       await dialog.getByText('개발팀만 읽기 · 글쓰기 가능 · 댓글과 답글 불가', {exact:true}).waitFor()
-      await dialog.screenshot({path:path.join(evidence, 'team-settings.png')})
+      await dialog.screenshot({path:path.join(output, 'team-settings.png')})
+    }
+    if (!write && !comment) {
+      await dialog.getByText('개발팀만 읽기 · 글쓰기 불가 · 댓글과 답글 불가', {exact:true}).waitFor()
+      await dialog.screenshot({path:path.join(output, 'team-preview.png')})
     }
     await dialog.locator('[type=submit]').click()
     await dialog.waitFor({state:'hidden'})
@@ -241,7 +245,9 @@ async function run() {
   }
 }
 
-run().catch(error => {
+module.exports = {adminBoards, button, row, edit, cleanup, free, team}
+
+if (require.main === module) run().catch(error => {
   console.error(error.message.slice(0,600), error.stack.split('\n').filter(line => line.includes('accept-staff.cjs')))
   process.exitCode = 1
 })
