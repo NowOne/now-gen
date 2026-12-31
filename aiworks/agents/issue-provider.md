@@ -2,11 +2,9 @@
 
 ## 선택과 식별
 
-공식 Issue를 지정한 요청에 다음 절차를 적용한다.
-
-- 착수·재개 시 작업에 지정된 `provider`(`github` 또는 `gitlab`), `project`, 공식 `issue` 번호를 함께 확인한다. 저장소의 `origin` URL은 참고 정보로 사용한다. 플랫폼이 불명확하면 작업지시자에게 확인한다.
-- 작업 식별의 기준은 선택한 플랫폼·프로젝트의 공식 Issue다. `aiworks/scratch/`의 로컬 Issue·PRD는 초안·분석·진행 기록에 사용한다. 내용이 충돌하면 공식 Issue를 확인하고 수정은 승인 범위에서 수행한다.
-- GitHub 프로젝트 식별자는 `owner/repo`, GitLab은 `group[/subgroup]/project`이다.
+- 요청에 이슈 URL이나 프로젝트가 있으면 그 대상을 우선한다. “GitHub #2”처럼 번호만 주어지면 `git remote get-url origin`에서 GitHub 저장소를 확인한다. 포크 등으로 대상이 모호하면 저장소만 확인한다.
+- 착수·재개 시 공식 이슈의 URL, 상태, 본문, 관련 댓글과 선행 이슈를 조회한다. 예를 들어 `gh issue view 2 --repo NowOne/now-gen --json url,state,title,body,comments,blockedBy`로 확인한다. 조회할 수 없으면 로컬 초안으로 추정하지 말고 확인하지 못한 범위를 알린다.
+- [PRD와 이슈](issue-tracker.md)를 연결할 때 플랫폼·프로젝트·이슈 번호를 함께 사용한다. GitHub는 `owner/repo`, GitLab은 `group[/subgroup]/project`로 식별한다.
 - 자동으로 양쪽에 Issue를 복제하거나 상태를 동기화하지 않는다. 사용자가 명시적으로 요청한 범위에서만 수행한다.
 - 플랫폼을 전환할 때는 별도 변경 승인을 받고 이전 근거를 남긴다. 기존 승인과 상태는 Issue 번호만으로 이전하지 않는다.
 

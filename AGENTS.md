@@ -12,11 +12,11 @@
 
 ## 개발 시 이슈 처리 절차
 
-1. **이슈 확인** — 개발을 시작하거나 재개할 때 [로컬 이슈와 PRD](aiworks/agents/issue-tracker.md)에 따라 요청에 지정된 초안이나 이슈를 찾는다. 로컬 일련번호는 해당 기능 안에서만 사용한다.
-2. **공식 이슈 대조** — 공식 이슈가 지정되면 [GitHub·GitLab 운영 규칙](aiworks/agents/issue-provider.md)에 따라 플랫폼·프로젝트·이슈 번호를 함께 확인한다. 공식 이슈의 요구와 완료 조건을 기준으로 구현하고 검증한다.
-3. **작업 공간 준비** — [브랜치와 Git Worktree 운영 규칙](aiworks/agents/git-worktree.md)에 따라 개별 작업의 브랜치와 Worktree를 생성하거나 기존 작업 공간을 확인해 재사용한다.
-4. **완료 보고서 작성** — [완료 기준](docs/requirements/done.md)을 충족하면 공식 이슈와 로컬 이슈 모두 완료일 기준 `aiworks/report/yyyy-mm/`에 [이슈별 결과보고서](aiworks/report/README.md#issue-report)를 남긴다. 이슈와 완료일, 변경 내용, 수락 조건별 검증 결과와 근거, 남은 제약을 기록한다.
-5. **결과 반영** — 로컬 이슈를 사용하면 해당 파일에 상태와 보고서 링크를 기록한다. 공식 이슈 변경·종료와 브랜치 통합·정리는 각각 명시적으로 요청받은 범위에서만 수행한다.
+기능 개발에 필요한 명세는 **[PRD와 GitHub 이슈](aiworks/agents/issue-tracker.md)** 두 가지다. “GitHub #2 개발해줘”처럼 번호만 알려도 AI가 관련 PRD를 찾는다. 이슈 없는 명확한 요청도 그대로 처리한다.
+
+1. **범위 확인** — [공식 이슈](aiworks/agents/issue-provider.md)의 선행 조건과 수락 조건을 확인한다. PRD의 공통 규칙을 지키면서 요청한 이슈 범위만 구현한다.
+2. **구현과 검증** — 사용자가 지정한 작업 공간을 우선한다. 별도 지정이 없으면 [브랜치와 Worktree](aiworks/agents/git-worktree.md)를 준비하거나 재사용한다. 아래 구현 기준에 따라 수락 조건별로 검증한다.
+3. **완료** — [완료 기준](docs/requirements/done.md)을 충족하면 AI가 [이슈별 결과보고서](aiworks/report/README.md#issue-report)를 `aiworks/report/yyyy-mm/`에 작성한다. 공식 이슈 변경·종료와 브랜치 통합·정리는 각각 명시적으로 요청받은 범위에서만 수행한다.
 
 ## 설계 원칙
 

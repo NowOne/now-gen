@@ -1,6 +1,12 @@
+---
+type: Requirements
+title: "CMS V1.1.0 PRD"
+description: "콘텐츠 작성과 공개, 사내 게시판, 복구와 사용성 검증에 필요한 수락 조건과 이슈 순서를 정리한다."
+tags: [요구사항, 콘텐츠, CMS, V1.1.0]
+---
 # CMS V1.1.0 · 작성부터 방문자 공개와 복구까지
 
-[GitHub 마일스톤 V1.1.0](https://github.com/NowOne/now-gen/milestone/1) · [상위 이슈 #1](https://github.com/NowOne/now-gen/issues/1) · [기존 REQ-040](../../../docs/requirements/product-02.md#req-040--cms) · [출시 시나리오](../../../docs/requirements/release.md)
+[GitHub 마일스톤 V1.1.0](https://github.com/NowOne/now-gen/milestone/1) · [상위 이슈 #1](https://github.com/NowOne/now-gen/issues/1) · [기존 REQ-040](product-02.md#req-040--cms) · [출시 시나리오](release.md)
 
 ## 제품 목표
 
@@ -81,7 +87,7 @@
 
 ### 게시판별 권한과 화면
 
-[관리자 설정](issues/15-board-permissions.md)은 게시판 한 곳만 바꾼다. 담당 관리자가 게시판명과 유형을 선택하고 부서 게시판일 때만 부서명을 고른다. ‘글쓰기 허용’과 ‘댓글·답글 허용’을 따로 선택한다. 저장 전에는 ‘개발팀만 읽기 · 글쓰기 가능 · 댓글과 답글 가능’처럼 실제 적용 결과를 보여준다. 직원 화면에는 설정과 내부 식별자를 표시하지 않는다.
+[관리자 설정](https://github.com/NowOne/now-gen/issues/16)은 게시판 한 곳만 바꾼다. 담당 관리자가 게시판명과 유형을 선택하고 부서 게시판일 때만 부서명을 고른다. ‘글쓰기 허용’과 ‘댓글·답글 허용’을 따로 선택한다. 저장 전에는 ‘개발팀만 읽기 · 글쓰기 가능 · 댓글과 답글 가능’처럼 실제 적용 결과를 보여준다. 직원 화면에는 설정과 내부 식별자를 표시하지 않는다.
 
 | 로그인 상태와 소속 | 자유게시판 | 개발팀 게시판 |
 |---|---|---|
@@ -89,7 +95,7 @@
 | 같은 회사의 다른 부서 직원 | 읽기 가능 | 목록·건수·직접 주소·첨부 접근 불가 |
 | 비로그인·퇴직·다른 회사 계정 | 접근 불가 | 접근 불가 |
 
-읽을 수 있는 직원에게만 아래 규칙을 적용한다. 로그인한 작성자만 허용된 종류의 본인 항목을 수정·삭제한다. 관리 권한은 기존 AM 정책을 따른다. 전보·겸직 종료·퇴직 시 이미 열어 둔 화면에서도 다음 요청부터 [유효한 소속과 권한](../../../docs/requirements/product-01.md)을 재확인한다.
+읽을 수 있는 직원에게만 아래 규칙을 적용한다. 로그인한 작성자만 허용된 종류의 본인 항목을 수정·삭제한다. 관리 권한은 기존 AM 정책을 따른다. 전보·겸직 종료·퇴직 시 이미 열어 둔 화면에서도 다음 요청부터 [유효한 소속과 권한](product-01.md)을 재확인한다.
 
 | 글쓰기 | 댓글·답글 | 직원이 할 수 있는 일 |
 |---|---|---|
@@ -98,13 +104,13 @@
 | 차단 | 허용 | 글 읽기, 댓글·답글 작성과 본인 대화 관리 |
 | 차단 | 차단 | 기존 글과 대화 읽기 |
 
-[글 화면](issues/16-employee-boards.md)에서 ‘사내 전체’ 또는 ‘개발팀만’을 목록·작성·상세에 계속 표시한다. 글쓰기는 한 번의 조작으로 시작한다. 제목과 본문만 입력해 등록하면 같은 게시판의 해당 글이 열린다. 읽기만 허용된 경우 이유를 표시한다. 다른 게시판으로 자동 이동하거나 대신 등록하지 않는다.
+[글 화면](https://github.com/NowOne/now-gen/issues/17)에서 ‘사내 전체’ 또는 ‘개발팀만’을 목록·작성·상세에 계속 표시한다. 글쓰기는 한 번의 조작으로 시작한다. 제목과 본문만 입력해 등록하면 같은 게시판의 해당 글이 열린다. 읽기만 허용된 경우 이유를 표시한다. 다른 게시판으로 자동 이동하거나 대신 등록하지 않는다.
 
-[댓글과 답글](issues/17-comments-replies.md)은 본문 아래에 시간순으로 배치한다. 댓글의 ‘답글’을 누르면 대상 이름과 입력칸이 바로 아래에 열린다. 답글은 한 단계다. 답글이 달린 원댓글을 삭제하면 ‘삭제된 댓글입니다’와 기존 답글만 남긴다. 원글 접근을 잃으면 대화에도 접근할 수 없다.
+[댓글과 답글](https://github.com/NowOne/now-gen/issues/18)은 본문 아래에 시간순으로 배치한다. 댓글의 ‘답글’을 누르면 대상 이름과 입력칸이 바로 아래에 열린다. 답글은 한 단계다. 답글이 달린 원댓글을 삭제하면 ‘삭제된 댓글입니다’와 기존 답글만 남긴다. 원글 접근을 잃으면 대화에도 접근할 수 없다.
 
 ### 일반 직원 사용성 확인
 
-[직원 계정 시나리오](issues/10-acceptance.md)와 [사용성 시험](issues/11-usability.md)을 구분한다. 현재 관리자용 게시판 화면의 시험 결과를 직원용 화면의 통과 근거로 사용하지 않는다.
+[직원 계정 시나리오](https://github.com/NowOne/now-gen/issues/11)와 [사용성 시험](https://github.com/NowOne/now-gen/issues/12)을 구분한다. 현재 관리자용 게시판 화면의 시험 결과를 직원용 화면의 통과 근거로 사용하지 않는다.
 
 | 확인 과업 | 성공 기준 |
 |---|---|
@@ -117,27 +123,27 @@
 
 ## 요구사항과 구현 순서
 
-V1.1.0 기능 PRD에서 [기존 1.0 판정](../../../docs/requirements/coverage.md#req-040)을 유지하고 아래 수락 조건을 추가한다. 공식 이슈가 실행 기준이며 작업 명세는 대조용 사본이다. 공개 정책과 글 목록은 동시에 시작할 수 있다.
+V1.1.0 기능 PRD에서 [기존 1.0 판정](coverage.md#req-040)을 유지하고 아래 수락 조건을 추가한다. 작업 범위와 완료 조건, 진행 상태는 아래 GitHub 이슈에서 확인한다. 공개 정책과 글 목록은 동시에 시작할 수 있다.
 
-| 단계 | 신규 수락 조건 | 작업 명세 | GitHub | 선행 이슈 |
-|---|---|---|---|---|
-| 1 | REQ-040.6 | [발행·예약·공개 중단을 실제 공개 상태와 일치시키기](issues/01-publish.md) | [#2](https://github.com/NowOne/now-gen/issues/2) | 없음 |
-| 1 | REQ-040.7 | [방문자용 공지 목록·상세와 기본 페이지 제공하기](issues/02-public.md) | [#3](https://github.com/NowOne/now-gen/issues/3) | [#2](https://github.com/NowOne/now-gen/issues/2) |
-| 1 | REQ-040.5 | [편집 화면에서 실제 사이트 모양으로 미리보기](issues/03-preview.md) | [#4](https://github.com/NowOne/now-gen/issues/4) | [#3](https://github.com/NowOne/now-gen/issues/3) |
-| 2 | REQ-040.8 | [글 목록에서 공개 상태를 확인하고 바로 관리하기](issues/04-list.md) | [#5](https://github.com/NowOne/now-gen/issues/5) | 없음 |
-| 2 | REQ-040.3 | [제목과 본문에 집중하는 편집 화면과 초안 복원 제공하기](issues/05-editor.md) | [#6](https://github.com/NowOne/now-gen/issues/6) | [#5](https://github.com/NowOne/now-gen/issues/5) |
-| 2 | REQ-040.4 | [본문 이미지·대표 이미지·첨부를 편집기에서 선택하고 공개 범위 지키기](issues/06-media.md) | [#7](https://github.com/NowOne/now-gen/issues/7) | [#6](https://github.com/NowOne/now-gen/issues/6), [#3](https://github.com/NowOne/now-gen/issues/3) |
-| 3 | REQ-040.9 | [페이지와 게시판을 사이트 메뉴에 연결하고 주소 관리하기](issues/07-navigation.md) | [#8](https://github.com/NowOne/now-gen/issues/8) | [#3](https://github.com/NowOne/now-gen/issues/3), [#6](https://github.com/NowOne/now-gen/issues/6) |
-| 3 | REQ-040.10 | [방문자 검색과 검색·공유용 제목 및 이미지 적용하기](issues/08-search.md) | [#9](https://github.com/NowOne/now-gen/issues/9) | [#7](https://github.com/NowOne/now-gen/issues/7), [#8](https://github.com/NowOne/now-gen/issues/8) |
-| 3 | REQ-040.11 | [변경 내용 비교와 휴지통 복구를 글 화면에서 제공하기](issues/09-restore.md) | [#10](https://github.com/NowOne/now-gen/issues/10) | [#2](https://github.com/NowOne/now-gen/issues/2), [#6](https://github.com/NowOne/now-gen/issues/6) |
-| 3 | REQ-040.17 | [자유게시판과 부서 게시판의 읽기·쓰기·댓글 권한 설정하기](issues/15-board-permissions.md) | [#16](https://github.com/NowOne/now-gen/issues/16) | [#5](https://github.com/NowOne/now-gen/issues/5) |
-| 3 | REQ-040.18 | [일반 직원이 자유게시판과 소속 부서 게시판에서 글 읽고 쓰기](issues/16-employee-boards.md) | [#17](https://github.com/NowOne/now-gen/issues/17) | [#16](https://github.com/NowOne/now-gen/issues/16), [#7](https://github.com/NowOne/now-gen/issues/7) |
-| 3 | REQ-040.19 | [게시글 아래에서 댓글과 한 단계 답글 작성·수정·삭제하기](issues/17-comments-replies.md) | [#18](https://github.com/NowOne/now-gen/issues/18) | [#17](https://github.com/NowOne/now-gen/issues/17) |
-| 4 | REQ-040.12 | [독립 CMS에서 작성부터 공개·중단·복구까지 브라우저로 검증하기](issues/10-acceptance.md) | [#11](https://github.com/NowOne/now-gen/issues/11) | [#4](https://github.com/NowOne/now-gen/issues/4), [#9](https://github.com/NowOne/now-gen/issues/9), [#10](https://github.com/NowOne/now-gen/issues/10), [#18](https://github.com/NowOne/now-gen/issues/18) |
-| 4 | REQ-040.13 | [관리자 UI 디자인과 비개발자 사용성 검증하기](issues/11-usability.md) | [#12](https://github.com/NowOne/now-gen/issues/12) | [#11](https://github.com/NowOne/now-gen/issues/11) |
-| 4 | REQ-040.14 | [공개 정책 일관성과 발행·파일 장애 복구 검증하기](issues/12-resilience.md) | [#13](https://github.com/NowOne/now-gen/issues/13) | [#11](https://github.com/NowOne/now-gen/issues/11) |
-| 4 | REQ-040.15 | [대량 콘텐츠와 동시 사용자 환경에서 조회·검색 성능 측정하기](issues/13-performance.md) | [#14](https://github.com/NowOne/now-gen/issues/14) | [#11](https://github.com/NowOne/now-gen/issues/11) |
-| 4 | REQ-040.16 | [공통 코어 수정 없이 기업 홈페이지와 사내 지식 포털 조립 검증하기](issues/14-reuse.md) | [#15](https://github.com/NowOne/now-gen/issues/15) | [#11](https://github.com/NowOne/now-gen/issues/11) |
+| 단계 | 신규 수락 조건 | GitHub 이슈 | 선행 이슈 |
+|---|---|---|---|
+| 1 | REQ-040.6 | [#2 발행·예약·공개 중단을 실제 공개 상태와 일치시키기](https://github.com/NowOne/now-gen/issues/2) | 없음 |
+| 1 | REQ-040.7 | [#3 방문자용 공지 목록·상세와 기본 페이지 제공하기](https://github.com/NowOne/now-gen/issues/3) | [#2](https://github.com/NowOne/now-gen/issues/2) |
+| 1 | REQ-040.5 | [#4 편집 화면에서 실제 사이트 모양으로 미리보기](https://github.com/NowOne/now-gen/issues/4) | [#3](https://github.com/NowOne/now-gen/issues/3) |
+| 2 | REQ-040.8 | [#5 글 목록에서 공개 상태를 확인하고 바로 관리하기](https://github.com/NowOne/now-gen/issues/5) | 없음 |
+| 2 | REQ-040.3 | [#6 제목과 본문에 집중하는 편집 화면과 초안 복원 제공하기](https://github.com/NowOne/now-gen/issues/6) | [#5](https://github.com/NowOne/now-gen/issues/5) |
+| 2 | REQ-040.4 | [#7 본문 이미지·대표 이미지·첨부를 편집기에서 선택하고 공개 범위 지키기](https://github.com/NowOne/now-gen/issues/7) | [#6](https://github.com/NowOne/now-gen/issues/6), [#3](https://github.com/NowOne/now-gen/issues/3) |
+| 3 | REQ-040.9 | [#8 페이지와 게시판을 사이트 메뉴에 연결하고 주소 관리하기](https://github.com/NowOne/now-gen/issues/8) | [#3](https://github.com/NowOne/now-gen/issues/3), [#6](https://github.com/NowOne/now-gen/issues/6) |
+| 3 | REQ-040.10 | [#9 방문자 검색과 검색·공유용 제목 및 이미지 적용하기](https://github.com/NowOne/now-gen/issues/9) | [#7](https://github.com/NowOne/now-gen/issues/7), [#8](https://github.com/NowOne/now-gen/issues/8) |
+| 3 | REQ-040.11 | [#10 변경 내용 비교와 휴지통 복구를 글 화면에서 제공하기](https://github.com/NowOne/now-gen/issues/10) | [#2](https://github.com/NowOne/now-gen/issues/2), [#6](https://github.com/NowOne/now-gen/issues/6) |
+| 3 | REQ-040.17 | [#16 자유게시판과 부서 게시판의 읽기·쓰기·댓글 권한 설정하기](https://github.com/NowOne/now-gen/issues/16) | [#5](https://github.com/NowOne/now-gen/issues/5) |
+| 3 | REQ-040.18 | [#17 일반 직원이 자유게시판과 소속 부서 게시판에서 글 읽고 쓰기](https://github.com/NowOne/now-gen/issues/17) | [#16](https://github.com/NowOne/now-gen/issues/16), [#7](https://github.com/NowOne/now-gen/issues/7) |
+| 3 | REQ-040.19 | [#18 게시글 아래에서 댓글과 한 단계 답글 작성·수정·삭제하기](https://github.com/NowOne/now-gen/issues/18) | [#17](https://github.com/NowOne/now-gen/issues/17) |
+| 4 | REQ-040.12 | [#11 독립 CMS에서 작성부터 공개·중단·복구까지 브라우저로 검증하기](https://github.com/NowOne/now-gen/issues/11) | [#4](https://github.com/NowOne/now-gen/issues/4), [#9](https://github.com/NowOne/now-gen/issues/9), [#10](https://github.com/NowOne/now-gen/issues/10), [#18](https://github.com/NowOne/now-gen/issues/18) |
+| 4 | REQ-040.13 | [#12 관리자 UI 디자인과 비개발자 사용성 검증하기](https://github.com/NowOne/now-gen/issues/12) | [#11](https://github.com/NowOne/now-gen/issues/11) |
+| 4 | REQ-040.14 | [#13 공개 정책 일관성과 발행·파일 장애 복구 검증하기](https://github.com/NowOne/now-gen/issues/13) | [#11](https://github.com/NowOne/now-gen/issues/11) |
+| 4 | REQ-040.15 | [#14 대량 콘텐츠와 동시 사용자 환경에서 조회·검색 성능 측정하기](https://github.com/NowOne/now-gen/issues/14) | [#11](https://github.com/NowOne/now-gen/issues/11) |
+| 4 | REQ-040.16 | [#15 공통 코어 수정 없이 기업 홈페이지와 사내 지식 포털 조립 검증하기](https://github.com/NowOne/now-gen/issues/15) | [#11](https://github.com/NowOne/now-gen/issues/11) |
 
 ## 사용자가 보는 화면
 
@@ -151,7 +157,7 @@ V1.1.0 기능 PRD에서 [기존 1.0 판정](../../../docs/requirements/coverage.
 
 ## 재사용과 확장 범위
 
-- [기존 업무 규칙](../../../docs/design/business.md)과 [콘텐츠 계약](../../../components/content/GLOSSARY.md)의 검토·버전·게시판 정책을 유지한다. 공개 중단의 방문자 접근 차단을 이번 수락 조건에 추가한다. 발행 이력을 지우지 않는다.
-- [화면과 파일](../../../docs/requirements/product-03.md), [복합 폼과 임시 저장](../../../docs/requirements/product-06.md), [화면 이동과 세션](../../../docs/requirements/product-08.md)을 재사용한다. 관리 화면은 A2UI 선언과 Express 배치를 사용한다. 본문 편집과 이미지 선택은 공통 입력기로 확장한다.
+- [기존 업무 규칙](../design/business.md)과 [콘텐츠 계약](../../components/content/GLOSSARY.md)의 검토·버전·게시판 정책을 유지한다. 공개 중단의 방문자 접근 차단을 이번 수락 조건에 추가한다. 발행 이력을 지우지 않는다.
+- [화면과 파일](product-03.md), [복합 폼과 임시 저장](product-06.md), [화면 이동과 세션](product-08.md)을 재사용한다. 관리 화면은 A2UI 선언과 Express 배치를 사용한다. 본문 편집과 이미지 선택은 공통 입력기로 확장한다.
 - 방문자 화면은 솔루션에서 같은 공개 조회와 서식을 공유한다. 첫 구현 전에 진행 중인 공지 목록·상세 및 예약 설정의 통합 여부를 확인한다. 공지 전용 저장소나 별도의 발행 절차를 만들지 않는다.
-- AC-04, AC-07~10, AC-12를 기준으로 [실사용 시나리오](issues/10-acceptance.md)를 추가한다. 사용 시간은 미리 준비한 원고로 측정하며 실제 측정 전에는 목표로 관리한다.
+- AC-04, AC-07~10, AC-12를 기준으로 [실사용 시나리오](https://github.com/NowOne/now-gen/issues/11)를 추가한다. 사용 시간은 미리 준비한 원고로 측정하며 실제 측정 전에는 목표로 관리한다.

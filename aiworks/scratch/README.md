@@ -1,8 +1,8 @@
 # 기능별 이슈 초안
 
-[로컬 기록 규칙](../agents/issue-tracker.md) · [도메인 용어](../agents/domain.md) · [공식 이슈 기준](../agents/issue-provider.md)
+[PRD와 GitHub 이슈로 개발하기](../agents/issue-tracker.md) · [도메인 용어](../agents/domain.md) · [공식 이슈 기준](../agents/issue-provider.md)
 
-번호는 각 폴더 안의 초안 순번이다. 공식 이슈를 시작하거나 재개할 때는 플랫폼과 저장소, 공식 이슈 번호를 확인한다. 초안의 상태와 현재 완료 여부는 다를 수 있다.
+등록 전 초안이 필요할 때만 사용한다. 번호는 각 폴더 안의 초안 순번이다. 현재 요구는 [PRD](../../docs/requirements/README.md)에서, 작업 범위와 상태는 공식 이슈에서 확인한다.
 
 ## 플랫폼 안정화와 V1.1.0 등록 기록
 
