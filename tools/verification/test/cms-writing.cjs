@@ -25,7 +25,7 @@ async function run() {
     assert.equal(await title.evaluate(el=>el===document.activeElement),true)
     await title.fill('새 공지')
     await page.getByLabel('대표 주소 경로').waitFor()
-    await page.getByText(origin+'/site/notices/새-공지',{exact:true}).waitFor()
+    await page.locator('.writing span').filter({hasText:origin+'/site/notices/새-공지'}).first().waitFor()
     const path=page.getByLabel('대표 주소 경로')
     await path.fill('/e2e/notice')
     await page.getByText(/이미 사용 중인 주소/).waitFor()
@@ -68,6 +68,16 @@ async function run() {
     assert.equal(await path.inputValue(),'/새-공지')
     await path.fill('/새소식')
     await page.getByText(/이전 주소도 계속/).waitFor()
+    await page.getByText(/검색·공유 고급 설정/).click()
+    const card=page.getByRole('region',{name:'공유 미리보기'})
+    await card.getByText('변경한 공지').waitFor()
+    await page.getByLabel('SEO 제목').fill('공유 제목')
+    await page.getByLabel('SEO 설명').fill('요약 & 상세')
+    await page.getByLabel('정규 URL').fill('https://example.org/news')
+    await page.getByLabel('로봇 지시').fill('noindex,follow')
+    await card.getByText('공유 제목').waitFor()
+    await card.getByText('요약 & 상세').waitFor()
+    await card.getByText('https://example.org/news').waitFor()
     await publish.click()
     await page.getByText('게시했습니다.',{exact:true}).waitFor()
     await link.waitFor()
@@ -75,6 +85,10 @@ async function run() {
     for(const url of [old,await link.getAttribute('href')]){
       assert.equal((await visitor.goto(url)).status(),200)
       assert.equal(await visitor.locator('h1').innerText(),'변경한 공지')
+      assert.equal(await visitor.title(),'공유 제목')
+      assert.equal(await visitor.locator('meta[property="og:title"]').getAttribute('content'),'공유 제목')
+      assert.equal(await visitor.locator('meta[property="og:description"]').getAttribute('content'),'요약 & 상세')
+      assert.equal(await visitor.locator('link[rel="canonical"]').getAttribute('href'),'https://example.org/news')
     }
   } finally { await browser.close() }
 }

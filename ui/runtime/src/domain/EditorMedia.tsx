@@ -174,7 +174,12 @@ export function useEditorMedia(current:Row, get:()=>Row, change:(key:string,text
     <Button disabled={!!job} onClick={()=>open(index)}>{t('이미지 교체','Replace image')}</Button>
     <Button onClick={()=>edit(index,i=>i.remove())}>{t('이미지 제거','Remove image')}</Button>
   </div>)
-  return {controls,status,settings,details,reset,busy:!!job,receive:enabled && html?(files:File[])=>pick('body',files):undefined,
+  const sharing=enabled && <>
+    {cover && valid(cover) && current.publicFiles==='Y' && <img className="w-full rounded object-cover" src={thumb(cover)} alt={t('공유 이미지','Sharing image')}/>}
+    {cover && current.publicFiles!=='Y' && <small>{t('글 설정에서 공개를 허용해야 공유 이미지가 표시됩니다.','Allow public files in post settings to share this image.')}</small>}
+    <Button disabled={!!job} onClick={()=>open('cover')}>{t('공유용 대표 이미지 선택','Choose sharing cover')}</Button>
+  </>
+  return {controls,status,settings,details,sharing,reset,busy:!!job,receive:enabled && html?(files:File[])=>pick('body',files):undefined,
     held:(values:Record<string,string>)=>{
       for(const id of pending.current.keys()) if(values.attachmentOid===id || values.ogImageMediaOid===id ||
         values.bodyMediaOids?.includes(JSON.stringify(id))) pending.current.delete(id)

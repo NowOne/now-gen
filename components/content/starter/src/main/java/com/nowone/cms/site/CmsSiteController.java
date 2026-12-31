@@ -87,6 +87,15 @@ public class CmsSiteController {
             view.files = files;
             String id = request.getParameter("media");
             if (id != null && (path == null || path.isBlank())) return SiteFiles.missing();
+            String keyword = "search".equals(section) ? request.getParameter("q") : null;
+            String term = keyword == null ? "" : keyword.strip();
+            if (term.length() > 100) return SitePage.missing(root);
+            view.searchForm(term);
+            if ("search".equals(section) && path == null) {
+                CmsRoute.Results results = cmsRouteService.search(
+                        settings.section("pages"), term, (page - 1) * SitePage.SIZE, SitePage.SIZE);
+                return view.results(term, results, targets, page);
+            }
             if (section == null) {
                 for (String key : List.of("notices", "news", "pages")) {
                     CmsRoute.Site site = settings.section(key);
@@ -107,8 +116,29 @@ public class CmsSiteController {
                     return files.open(
                             row.getContent(), request.getParameter("revision"), id, request.getParameter("variant"));
                 }
-                view.assets = files.assets(row.getContent(), request.getRequestURI());
-                return view.detail(section, row.getContent(), page);
+                CmsRoute.DTO primary = "Y".equals(row.getRoute().getPrimaryYn())
+                        ? row.getRoute()
+                        : navigation.primary(row.getContent().getOid());
+                if (primary == null) return SitePage.missing(root);
+                String segment = "/pages";
+                if (site.board() != null) {
+                    String board = cmsRouteService.preferredBoard(
+                            site, row.getContent().getOid());
+                    SiteNavigation.Target target = targets.get("board:" + board);
+                    if (target == null) return SitePage.missing(root);
+                    segment = target.path();
+                }
+                String address = root
+                        + segment
+                        + org.springframework.web.util.UriUtils.encodePath(
+                                primary.getCntPath(), java.nio.charset.StandardCharsets.UTF_8);
+                view.assets = files.assets(row.getContent(), address);
+                String origin = org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromContextPath(
+                                request)
+                        .replacePath(null)
+                        .build()
+                        .toUriString();
+                return view.detail(section, row.getContent(), page, origin, address);
             }
             List<CmsRoute.ResolveResult> rows =
                     cmsRouteService.site(site, null, (page - 1) * SitePage.SIZE, SitePage.SIZE + 1);

@@ -18,6 +18,14 @@ type Options={boards:Choice[];taxons:Choice[];boardOid?:string;taxonOids:string[
   canRoute?:boolean;primaryPath?:string;canSave:boolean;canPublish:boolean;canSubmit:boolean;canReview:boolean;canReadReviews:boolean;attachmentOid?:string;publicFiles?:boolean}
 type Intent='SAVE'|'SUBMIT'|'PUBLISH'
 
+function validCanonical(text:string) {
+  if(!text) return true
+  try {
+    const url=new URL(text)
+    return /^https?:\/\/[^/]/i.test(text) && !/[\s\\#]/.test(text) && !url.username && !url.password
+  } catch {return false}
+}
+
 function ids(raw:unknown):string[] {
   try {
     const parsed=JSON.parse(value(raw))
@@ -116,6 +124,11 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
     },
     placeholderData:prev=>prev,
   })
+  const siteUrl=address.data?.section?location.origin+base+'/site'+address.data.section+proposed:''
+  const canonical=value(watch('canonicalUrl')).trim()
+  const canonicalValid=validCanonical(canonical)
+  const shareTitle=value(watch('seoTitle')).trim()||value(watch('cntTitle')).trim()
+  const shareDescription=value(watch('seoDescription')).trim()||value(watch('cntSummary')).trim()
   const invalidPath=!/^(\/[\p{L}\p{N}._~-]+)+$/u.test(proposed)||proposed.split('/').some(p=>p==='.'||p==='..')
   const warning=invalidPath?t('슬래시로 시작하는 주소를 입력하세요.','Enter a path starting with a slash.'):
     t('이미 사용 중인 주소입니다. 다른 주소를 입력하세요.','This address is in use. Enter another path.')
@@ -137,6 +150,7 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
   const save=useMutation({
     retry:false,gcTime:0,
     mutationFn:async({values,intent}:{values:Row;intent:Intent})=>{
+      if(!canonicalValid) throw Error(t('검색·공유 설정의 정규 URL을 확인하세요.','Check the canonical URL in sharing settings.'))
       const input=buildInput(screen,widget,values,row)
       if(row.oid && widget.operations.get) {
         const latest=(await load(widget.operations.get,{oid:row.oid})).list[0]
@@ -238,7 +252,7 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
               <input readOnly={locked} maxLength={300} value={proposed}
                 onChange={e=>setValue('sitePath',e.target.value,{shouldDirty:true})}/>
             </label>
-            <span className="break-all">{location.origin+base+'/site'+address.data.section+proposed}</span>
+            <span className="break-all">{siteUrl}</span>
             {changed && !address.isFetching && !address.data.available && <p role="alert">{warning}</p>}
             {options.primaryPath && <span>{t('제목을 바꿔도 주소는 유지됩니다. 새 주소로 저장하면 이전 주소도 계속 연결됩니다.',
               'Changing the title keeps the URL. Saving a new URL keeps the old link working.')}</span>}
@@ -277,8 +291,19 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
               {extra(['cntSummary'])}
             </fieldset>
           </details>
-          <details><summary>SEO</summary>
-            <fieldset disabled={locked}>{extra(['seoTitle','seoDescription','canonicalUrl','robots','metaJson'])}</fieldset>
+          <details><summary>{t('검색·공유 고급 설정 (SEO)','Advanced search and sharing (SEO)')}</summary>
+            <fieldset disabled={locked}>
+              <p>{t('비워 두면 글 제목, 요약과 대표 주소를 사용합니다.','Leave blank to use the title, summary and primary URL.')}</p>
+              {extra(['seoTitle','seoDescription','canonicalUrl','robots','metaJson'])}
+              {!canonicalValid && <p role="alert">{t('http 또는 https 전체 주소를 입력하세요.','Enter a full HTTP or HTTPS URL.')}</p>}
+              <section aria-label={t('공유 미리보기','Sharing preview')} className="grid gap-2 rounded border p-3 break-words">
+                <h4>{t('공유 미리보기','Sharing preview')}</h4>
+                {media.sharing}
+                <small className="break-all">{canonicalValid && canonical || siteUrl}</small>
+                <strong>{shareTitle}</strong>
+                <p>{shareDescription}</p>
+              </section>
+            </fieldset>
           </details>
           <details onToggle={e=>expand(e.currentTarget.open)}><summary>{t('변경 이력','History')}</summary>
             <fieldset disabled={locked}>{extra(['changeNote'])}</fieldset>

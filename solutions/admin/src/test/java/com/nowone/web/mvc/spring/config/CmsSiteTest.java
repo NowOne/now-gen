@@ -6,6 +6,7 @@ import java.net.URI;
 import java.net.http.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -41,7 +42,7 @@ class CmsSiteTest {
             db.update("update now_cms_board set item_status='ENABLED'");
             db.update(
                     "insert into now_cms_route(oid,cnt_locale,cnt_path,cnt_oid,primary_yn,item_status,insert_user,update_user,insert_time,update_time) values ('old','ko','/old','e2eNotice','N','ENABLED','sysuseroid','sysuseroid',1,1)");
-            get(list + "/old", 200);
+            assertTrue(get(list + "/old", 200).contains("rel=\"canonical\" href=\"" + detail + "\""));
             assertFalse(get(list, 200).contains("/old"));
             db.update("update now_cms_route set item_status='DISABLED' where primary_yn='Y'");
             get(list + "/old", 404);
@@ -57,6 +58,61 @@ class CmsSiteTest {
             assertFalse(get(list, 200).contains("공개 공지"));
             db.update("update now_cms_cnt set live_rev_oid=null");
             get(detail, 404);
+        }
+    }
+
+    /** 검색과 공유 정보가 공개 버전만 따르며 중단 즉시 사라지는지 확인한다. */
+    @Test
+    void searchAndShare(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            String root = "http://127.0.0.1:" + data.port() + "/site";
+            String search = root + "/search?q=";
+            String detail = root + "/notices/e2e/notice";
+            JdbcTemplate db = data.jdbc();
+            assertTrue(get(root + "/search", 200).contains("검색어를 입력하세요"));
+            assertTrue(get(search + "%25", 200).contains("검색 결과가 없습니다"));
+            assertTrue(get(search + "%EC%9A%94%EC%95%BD", 200).contains("공개 공지"));
+            assertTrue(get(detail, 200).contains("property=\"og:title\" content=\"공개 공지\""));
+            assertTrue(get(detail, 200).contains("content=\"공지 요약\""));
+            assertTrue(get(detail, 200).contains("href=\"" + detail + "\""));
+            assertFalse(get(detail, 200).contains("og:image"));
+            db.update("update now_cms_cnt set cnt_title='internal',cnt_summary='internal' where oid='e2eNotice'");
+            db.update("update now_cms_cnt_rev set cnt_title='internal',seo_title='internal' where oid<>'e2eLive'");
+            assertTrue(get(search + "internal", 200).contains("검색 결과 0건"));
+            assertFalse(get(detail, 200).contains("internal"));
+            db.update(
+                    "update now_cms_cnt_rev set cnt_title='Public A',cnt_summary='A+B',seo_title='Share',seo_description='Overview',canonical_url='https://example.org/story',robots='noindex,follow' where oid='e2eLive'");
+            assertTrue(get(search + "%EC%9A%94%EC%95%BD", 200).contains("검색 결과 0건"));
+            assertTrue(get(search + "a%2Bb", 200).contains("검색 결과 1건"));
+            assertTrue(get(search + "public", 200).contains("Public A"));
+            String changed = get(detail, 200);
+            for (String expected : List.of(
+                    "<title>Share</title>",
+                    "<h1>Public A</h1>",
+                    "name=\"description\" content=\"Overview\"",
+                    "property=\"og:description\" content=\"Overview\"",
+                    "property=\"og:url\" content=\"https://example.org/story\"",
+                    "name=\"robots\" content=\"noindex,follow\"")) assertTrue(changed.contains(expected), expected);
+            db.update("update now_cms_cnt_rev set canonical_url='javascript:alert(1)' where oid='e2eLive'");
+            assertFalse(get(detail, 200).contains("javascript:"));
+            db.update(
+                    "insert into now_cms_cnt_board(oid,cnt_oid,board_oid,sort_order,primary_yn,item_status,insert_user,update_user,insert_time,update_time) values ('extra','e2eNotice','news',2,'N','ENABLED','sysuseroid','sysuseroid',1,1)");
+            assertTrue(get(search + "public", 200).contains("검색 결과 1건"));
+            assertTrue(get(search + "public", 200).contains("href=\"/site/notices/e2e/notice\""));
+            db.update("update now_cms_cnt_rev set canonical_url=null where oid='e2eLive'");
+            assertTrue(get(root + "/news/e2e/notice", 200).contains("rel=\"canonical\" href=\"" + detail + "\""));
+            db.update("update now_cms_cnt_board set board_oid='other' where oid='extra'");
+            assertTrue(get(search + "public", 200).contains("검색 결과 0건"));
+            get(detail, 404);
+            db.update("update now_cms_cnt_board set item_status='DISABLED' where oid='extra'");
+            db.update("update now_cms_cnt set item_status='DELETED' where oid='e2eNotice'");
+            assertTrue(get(search + "public", 200).contains("검색 결과 0건"));
+            db.update("update now_cms_cnt set item_status='ENABLED' where oid='e2eNotice'");
+            assertTrue(get(search + "public", 200).contains("검색 결과 1건"));
+            get(detail, 200);
+            db.update("update now_cms_cnt_pub_evt set pub_status='UNPUBLISHED'");
+            assertTrue(get(search + "public", 200).contains("검색 결과 0건"));
+            assertFalse(get(detail, 404).contains("Share"));
         }
     }
 
@@ -82,6 +138,9 @@ class CmsSiteTest {
                         schema);
             }
             String list = "http://127.0.0.1:" + data.port() + "/site/notices";
+            String search = "http://127.0.0.1:" + data.port() + "/site/search?compOid=corpcompany0002&schema=SITE_B&q=";
+            assertTrue(get(search + "SITE_B", 200).contains("검색 결과 0건"));
+            assertTrue(get(search + "SITE_A", 200).contains("검색 결과 1건"));
             get(list + "/e2e/notice?compOid=corpcompany0002&schema=SITE_B&revision=e2eLive&media=other", 404);
             for (String path : new String[] {"", "/e2e/notice"}) {
                 String body = get(list + path + "?compOid=corpcompany0002&schema=SITE_B", 200);

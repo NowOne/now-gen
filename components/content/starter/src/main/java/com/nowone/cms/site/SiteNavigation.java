@@ -130,16 +130,20 @@ final class SiteNavigation {
         }
     }
 
+    CmsRoute.DTO primary(String oid) {
+        return cmsRouteService.getFirst(SearchParam.builder()
+                .addColumn("cntOid", oid)
+                .addColumn("primaryYn", "Y")
+                .addColumn("cntLocale", "ko")
+                .addColumn("itemStatus", "ENABLED")
+                .build());
+    }
+
     List<Link> visitor(Map<String, Target> targets) throws IOException {
         Menu menu = read();
         for (Item item : menu.items()) {
             if (!item.visible() || !item.target().startsWith("page:") || targets.containsKey(item.target())) continue;
-            CmsRoute.DTO route = cmsRouteService.getFirst(SearchParam.builder()
-                    .addColumn("cntOid", item.target().substring(5))
-                    .addColumn("primaryYn", "Y")
-                    .addColumn("cntLocale", "ko")
-                    .addColumn("itemStatus", "ENABLED")
-                    .build());
+            CmsRoute.DTO route = primary(item.target().substring(5));
             if (route != null)
                 cmsRouteService
                         .site(settings.section("pages"), route.getCntPath(), 0, 1)
