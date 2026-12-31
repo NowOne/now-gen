@@ -186,6 +186,8 @@ spring:
       path: /h2
 
 ---
+# local-db Profile
+# 보존할 PostgreSQL DB의 접속 정보는 이 프로필에만 지정한다.
 custapp:
   profiles:
     active: local-db
@@ -208,5 +210,14 @@ spring:
     password: "${NOW_DEV_PASSWORD}"
   jpa:
     open-in-view: false
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
