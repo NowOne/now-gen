@@ -26,6 +26,9 @@ import java.util.List;
  */
 public interface CmsContentMediaRefService extends CmService<CmsContentMediaRef.DTO, String> {
 
+    /** 편집기가 확인한 리비전별 공개 범위와 원본을 저장한다. */
+    void bindFile(String cntOid, String revOid, String fieldKey, String mediaOid);
+
     // 소스 생성후 추가된 메소드  =========================================================
 
     /**

@@ -34,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, String, FlmAttachRepository>
         implements FlmAttachService, AttachmentLink {
 
+    private final java.util.List<com.nowone.flm.service.AttachmentHold> holds;
+
     protected final FlmFileItemRepository itemRepository;
 
     protected final EventPublisher eventPublisher;
@@ -43,8 +45,19 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
             FlmAttachRepository flmAttachRepository,
             FlmFileItemRepository itemRepository,
             EventPublisher eventPublisher) {
+        this(idGenerator, flmAttachRepository, itemRepository, eventPublisher, java.util.List.of());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DefaultFlmAttachService(
+            IdGenerator idGenerator,
+            FlmAttachRepository flmAttachRepository,
+            FlmFileItemRepository itemRepository,
+            EventPublisher eventPublisher,
+            java.util.List<com.nowone.flm.service.AttachmentHold> holds) {
         super(idGenerator, flmAttachRepository);
 
+        this.holds = holds;
         this.itemRepository = itemRepository;
         this.eventPublisher = eventPublisher;
     }
@@ -92,7 +105,10 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
     @Override
     @Transactional
     public FlmAttach.DTO remove(FlmAttach.DTO dto) {
-        FlmAttach.DTO beforeDTO = get(dto.getOid());
+        FlmAttach.DTO beforeDTO = repository.getForUpdate(dto.getOid());
+        if (beforeDTO != null
+                && ("CMS".equals(beforeDTO.getBizType()) || holds.stream().anyMatch(h -> h.retained(beforeDTO))))
+            throw new IllegalArgumentException("글 또는 초안이 사용하는 파일은 삭제할 수 없습니다.");
 
         if (beforeDTO == null) {
             return null;
@@ -287,6 +303,9 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
                 || !ownsTemporaryAttachment(repository.getForUpdate(dto.getFileOid()), dto.getUpdateUser())) {
             throw new IllegalArgumentException("소유한 임시 첨부만 취소할 수 있습니다.");
         }
+        FlmAttach.DTO group = repository.getForUpdate(dto.getFileOid());
+        if (holds.stream().anyMatch(h -> h.retained(group)))
+            throw new IllegalArgumentException("초안이 사용하는 파일은 삭제할 수 없습니다.");
         FlmFileItem.DTO current = itemRepository.get(dto.getOid());
         if (current == null
                 || !dto.getFileOid().equals(current.getFileOid())

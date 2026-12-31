@@ -5,6 +5,7 @@ import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.AttachmentMedia;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cms.cmm.dto.CmsBoard;
@@ -25,6 +26,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +39,19 @@ import org.springframework.web.bind.annotation.RestController;
 @EnableConfigurationProperties(CmsSiteController.Settings.class)
 public class CmsPreviewController {
     private static final String SESSION_KEY = CmsPreviewController.class.getName();
+
+    private final AttachmentMedia media;
+
+    private static final String FILES = SESSION_KEY + ".files";
+
+    private record PreviewFiles(Grant grant, String handle, String token, java.util.Set<String> ids)
+            implements Serializable {
+        @Override
+        public String toString() {
+            return "PreviewFiles[redacted]";
+        }
+    }
+
     private final CmsSiteController.Settings settings;
     private final LoggedInfoService loggedInfoService;
     private final CmAccessChecker cmAccessChecker;
@@ -54,6 +70,30 @@ public class CmsPreviewController {
             CmsRouteService cmsRouteService,
             CmsContentService cmsContentService,
             CmsPreviewTokenService cmsPreviewTokenService) {
+        this(
+                settings,
+                loggedInfoService,
+                cmAccessChecker,
+                cmsBoardService,
+                cmsContentBoardService,
+                cmsRouteService,
+                cmsContentService,
+                cmsPreviewTokenService,
+                java.util.Optional.empty());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CmsPreviewController(
+            CmsSiteController.Settings settings,
+            LoggedInfoService loggedInfoService,
+            @Qualifier("gqlAmAccessChecker") CmAccessChecker cmAccessChecker,
+            CmsBoardService cmsBoardService,
+            CmsContentBoardService cmsContentBoardService,
+            CmsRouteService cmsRouteService,
+            CmsContentService cmsContentService,
+            CmsPreviewTokenService cmsPreviewTokenService,
+            java.util.Optional<AttachmentMedia> attachmentMedia) {
+        this.media = attachmentMedia.orElse(null);
         this.settings = settings;
         this.loggedInfoService = loggedInfoService;
         this.cmAccessChecker = cmAccessChecker;
@@ -73,7 +113,11 @@ public class CmsPreviewController {
         }
     }
 
-    public record Draft(Ticket ticket, String title, String body, String format) {
+    public record Draft(Ticket ticket, String title, String body, String format, String cover, String attachment) {
+        public Draft(Ticket ticket, String title, String body, String format) {
+            this(ticket, title, body, format, null, null);
+        }
+
         @Override
         public String toString() {
             return "Draft[redacted]";
@@ -173,6 +217,7 @@ public class CmsPreviewController {
                 : cmsPreviewTokenService
                         .issue(target.oid(), "ko", path, expires)
                         .getToken();
+        session.removeAttribute(FILES);
         session.setAttribute(SESSION_KEY, new Grant(editor, target, path, CmsPreviewTokenHash.hash(token), expires));
         return SitePage.previewResponse(HttpStatus.OK).body(new Ticket(token, path));
     }
@@ -211,6 +256,61 @@ public class CmsPreviewController {
                 .bodyFormat(grant.target().boardOid() == null ? draft.format() : "HTML")
                 .build();
         SitePage view = new SitePage(request.getContextPath() + "/site", settings);
+        java.util.List<SiteFiles.Asset> assets = new java.util.ArrayList<>();
+        String handle = java.util.UUID.randomUUID().toString();
+        String prefix = request.getContextPath() + "/adm/api/cms/preview/file/" + handle + "/";
+        if ("HTML".equals(content.getBodyFormat()))
+            for (String id : org.jsoup.Jsoup.parseBodyFragment(draft.body())
+                    .select("img[data-media-oid]")
+                    .eachAttr("data-media-oid")
+                    .stream()
+                    .distinct()
+                    .toList()) add(assets, "body", id, grant, prefix);
+        add(assets, "cover", draft.cover(), grant, prefix);
+        add(assets, "file", draft.attachment(), grant, prefix);
+        if (!assets.isEmpty()) {
+            view.assets = assets;
+            session.setAttribute(
+                    FILES,
+                    new PreviewFiles(
+                            grant,
+                            handle,
+                            ticket.token(),
+                            new java.util.HashSet<>(
+                                    assets.stream().map(SiteFiles.Asset::id).toList())));
+        }
         return view.preview(content);
+    }
+
+    private void add(java.util.List<SiteFiles.Asset> assets, String role, String id, Grant grant, String prefix) {
+        if (id == null || id.isBlank()) return;
+        if (media == null || assets.size() >= 64)
+            throw new CmException(com.nowone.cm.exception.CmErrorCode.ACCESS_DENIED);
+        AttachmentMedia.File file = media.editor(id, grant.editor().user());
+        if (!role.equals("file") && !file.image())
+            throw new CmException(com.nowone.cm.exception.CmErrorCode.ACCESS_DENIED);
+        assets.add(new SiteFiles.Asset(role, id, file.name(), prefix + id));
+    }
+
+    /** 매 파일 요청마다 세션, 권한, 경로와 토큰 폐기 여부를 다시 확인한다. */
+    @GetMapping("/file/{handle}/{id}")
+    public ResponseEntity<?> file(@PathVariable String handle, @PathVariable String id, HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null
+                || media == null
+                || !(session.getAttribute(FILES) instanceof PreviewFiles files)
+                || !files.handle().equals(handle)
+                || !files.ids().contains(id)) return denied();
+        Grant grant = files.grant();
+        if (grant.expires() <= System.currentTimeMillis()
+                || !grant.editor().equals(editor(grant.target()))
+                || !Objects.equals(grant.path(), path(grant.target()))) return denied();
+        if (grant.path() != null
+                && !grant.target()
+                        .oid()
+                        .equals(cmsPreviewTokenService
+                                .validate(files.token(), "ko", grant.path())
+                                .getCntOid())) return denied();
+        return SiteFiles.response(media.editor(id, grant.editor().user()), request.getParameter("variant"));
     }
 }

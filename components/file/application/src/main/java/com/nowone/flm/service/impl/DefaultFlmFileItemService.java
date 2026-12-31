@@ -26,10 +26,21 @@ public class DefaultFlmFileItemService extends AbstractCmService<FlmFileItem.DTO
     protected final EventPublisher eventPublisher;
 
     public DefaultFlmFileItemService(
-            IdGenerator idGenerator, FlmFileItemRepository flmFileItemRepository, EventPublisher eventPublisher) {
+            IdGenerator idGenerator,
+            FlmFileItemRepository flmFileItemRepository,
+            EventPublisher eventPublisher,
+            com.nowone.flm.persistence.FlmAttachRepository flmAttachRepository) {
         super(idGenerator, flmFileItemRepository);
 
+        this.flmAttachRepository = flmAttachRepository;
         this.eventPublisher = eventPublisher;
+    }
+
+    private final com.nowone.flm.persistence.FlmAttachRepository flmAttachRepository;
+
+    private void protect(FlmFileItem.DTO item) {
+        if (item != null && item.getFileOid() != null && flmAttachRepository.getForUpdate(item.getFileOid()) != null)
+            throw new IllegalArgumentException("글 또는 임시 첨부로 사용 중인 원본은 직접 변경하거나 삭제할 수 없습니다.");
     }
 
     @Override
@@ -42,6 +53,7 @@ public class DefaultFlmFileItemService extends AbstractCmService<FlmFileItem.DTO
         }
         */
 
+        protect(dto);
         FlmFileItem.DTO savedDTO = super.add(dto);
 
         // 이벤트 발행
@@ -57,6 +69,8 @@ public class DefaultFlmFileItemService extends AbstractCmService<FlmFileItem.DTO
     public FlmFileItem.DTO edit(FlmFileItem.DTO dto) {
         FlmFileItem.DTO preDTO = get(dto.getOid());
 
+        protect(preDTO);
+        protect(dto);
         FlmFileItem.DTO savedDTO = super.edit(dto);
 
         // 이벤트 발행
@@ -77,6 +91,7 @@ public class DefaultFlmFileItemService extends AbstractCmService<FlmFileItem.DTO
             return null;
         }
 
+        protect(beforeDTO);
         FlmFileItem.DTO removedDTO = super.remove(dto);
 
         // 이벤트 발행

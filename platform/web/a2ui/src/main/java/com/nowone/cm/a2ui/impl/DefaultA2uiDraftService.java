@@ -56,6 +56,11 @@ public final class DefaultA2uiDraftService implements A2uiDraftService {
     }
 
     @Override
+    public List<Draft> all(Owner owner) throws IOException {
+        return store.list(scope(owner)).stream().map(this::draft).toList();
+    }
+
+    @Override
     public List<Draft> list(Owner owner, Target target) throws IOException {
         check(target);
         return store.list(scope(owner)).stream()

@@ -42,19 +42,24 @@ public class CmsSiteController {
         }
     }
 
+    private final SiteFiles files;
     private final Settings settings;
     private final CorpModelInterService corpModelInterService;
     private final CmsRouteService cmsRouteService;
 
     public CmsSiteController(
-            Settings settings, CorpModelInterService corpModelInterService, CmsRouteService cmsRouteService) {
+            SiteFiles files,
+            Settings settings,
+            CorpModelInterService corpModelInterService,
+            CmsRouteService cmsRouteService) {
+        this.files = files;
         this.settings = settings;
         this.corpModelInterService = corpModelInterService;
         this.cmsRouteService = cmsRouteService;
     }
 
     @GetMapping({"/site", "/site/", "/site/{section}", "/site/{section}/{*path}"})
-    public ResponseEntity<String> visit(
+    public ResponseEntity<?> visit(
             HttpServletRequest request,
             @PathVariable(required = false) String section,
             @PathVariable(required = false) String path,
@@ -74,6 +79,9 @@ public class CmsSiteController {
         CmRequestContext context = new CmRequestContext("site", null, company, schema);
         return ScopedValue.where(CmScopedHelper.CTX, context).call(() -> {
             SitePage view = new SitePage(root, settings);
+            view.files = files;
+            String id = request.getParameter("media");
+            if (id != null && (path == null || path.isBlank())) return SiteFiles.missing();
             if (section == null) {
                 for (String key : List.of("notices", "news", "pages")) {
                     CmsRoute.Site site = settings.section(key);
@@ -86,7 +94,14 @@ public class CmsSiteController {
             if (path != null && !path.isBlank()) {
                 List<CmsRoute.ResolveResult> rows = cmsRouteService.site(site, path, 0, 1);
                 if (rows.isEmpty()) return SitePage.missing(root);
-                return view.detail(section, rows.getFirst().getContent(), page);
+                CmsRoute.ResolveResult row = rows.getFirst();
+                if (id != null) {
+                    if (!path.equals(row.getRoute().getCntPath())) return SiteFiles.missing();
+                    return files.open(
+                            row.getContent(), request.getParameter("revision"), id, request.getParameter("variant"));
+                }
+                view.assets = files.assets(row.getContent(), request.getRequestURI());
+                return view.detail(section, row.getContent(), page);
             }
             List<CmsRoute.ResolveResult> rows =
                     cmsRouteService.site(site, null, (page - 1) * SitePage.SIZE, SitePage.SIZE + 1);

@@ -80,6 +80,7 @@ public class DefaultCmsContentMediaRefService
     @Override
     @Transactional
     public CmsContentMediaRef.DTO add(CmsContentMediaRef.DTO dto) {
+        ordinary(dto.getFieldKey());
         return connectCommand(dto);
     }
 
@@ -96,6 +97,8 @@ public class DefaultCmsContentMediaRefService
         }
 
         String fieldKey = dto.getFieldKey() == null ? before.getFieldKey() : dto.getFieldKey();
+        ordinary(before.getFieldKey());
+        ordinary(fieldKey);
         String mediaOid = dto.getMediaOid() == null ? before.getMediaOid() : dto.getMediaOid();
         CmsContentMediaRefGuard.validateFieldKey(fieldKey);
         CmsContentMediaRefGuard.validateMediaOid(mediaOid);
@@ -127,6 +130,7 @@ public class DefaultCmsContentMediaRefService
     @Transactional
     public CmsContentMediaRef.DTO connect(
             String cntOid, String revOid, String fieldKey, String mediaOid, Long sortOrder) {
+        ordinary(fieldKey);
         return connectCommand(CmsContentMediaRef.DTO
                 .builder()
                 .cntOid(cntOid)
@@ -204,6 +208,25 @@ public class DefaultCmsContentMediaRefService
     }
 
     /** 연결 명령을 공통 규칙으로 처리한다. 신규 행에는 ADD, 복구에는 EDIT 이벤트를 사용한다. */
+    private void ordinary(String key) {
+        if (key != null && key.startsWith("editor_")) throw new CmException(CmErrorCode.ACCESS_DENIED);
+    }
+
+    @Override
+    @Transactional
+    public void bindFile(String cntOid, String revOid, String fieldKey, String mediaOid) {
+        if (!fieldKey.matches("editor_(public|private)_(body|cover|file)"))
+            throw new CmException(CmErrorCode.ACCESS_DENIED);
+        connectCommand(CmsContentMediaRef.DTO
+                .builder()
+                .cntOid(cntOid)
+                .revOid(revOid)
+                .fieldKey(fieldKey)
+                .mediaOid(mediaOid)
+                .sortOrder(0L)
+                .build());
+    }
+
     private CmsContentMediaRef.DTO connectCommand(CmsContentMediaRef.DTO command) {
         CmsContentMediaRefGuard.validateRequired(
                 command.getCntOid(), command.getRevOid(), command.getFieldKey(), command.getMediaOid());
