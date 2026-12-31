@@ -228,6 +228,30 @@ final class E2eData implements AutoCloseable {
     }
 
     private static E2eData open(Path directory, String url, List<String> init) throws SQLException {
+        return open(directory, url, init, !init.isEmpty());
+    }
+
+    /** 복구한 파일 DB는 원래 회사 키와 접근 정책까지 그대로 검증하므로 초기화와 계정 준비를 생략한다. */
+    static E2eData cmsSnapshot(Path directory, boolean restored) throws SQLException {
+        String url = "jdbc:h2:file:" + directory.resolve("cms") + ";NON_KEYWORDS=VALUE;DB_CLOSE_ON_EXIT=FALSE";
+        List<String> args = new ArrayList<>(List.of(
+                "--spring.profiles.group.test=test-db,http-upload",
+                "--file.upload.path=" + directory.resolve("uploads"),
+                "--now.cms.site.company=corpcompany0001",
+                "--now.cms.site.notices=notice"));
+        if (restored) {
+            args.add("--spring.sql.init.mode=never");
+            args.add("--spring.jpa.hibernate.ddl-auto=none");
+            args.add("--spring.jpa.properties.hibernate.hbm2ddl.auto=none");
+            url += ";IFEXISTS=TRUE";
+        } else {
+            args.add(
+                    "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER) + ",classpath:/e2e/cms/site.sql");
+        }
+        return open(directory, url, args, !restored);
+    }
+
+    private static E2eData open(Path directory, String url, List<String> init, boolean seed) throws SQLException {
         List<String> args = arguments(directory, url);
         args.addAll(init);
         E2eData data = new E2eData(DriverManager.getConnection(url, "sa", ""));
@@ -236,7 +260,7 @@ final class E2eData implements AutoCloseable {
             try (Connection connection = data.context.getBean(DataSource.class).getConnection()) {
                 assertEquals(url.split(";", 2)[0], connection.getMetaData().getURL());
             }
-            if (!init.isEmpty()) data.prepare();
+            if (seed) data.prepare();
             return data;
         } catch (SQLException | RuntimeException | Error failure) {
             try (data) {

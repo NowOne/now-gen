@@ -117,6 +117,8 @@ async function recovery({admin,page,visitor,dialog}) {
   await admin.openMenu('cms-content')
   await button(page,'새 글 쓰기').click()
   const address = await change(1)
+  const policy = process.argv[2]==='policy'
+    ? await require('./cms-policy.cjs')({page,visitor,origin,address,versions,files}) : null
   async function verify(n,stage) {
     const expected = n?'기록 '+n:''
     assert.equal((await visitor.goto(origin+'/site/notices')).status(),200)
@@ -127,6 +129,7 @@ async function recovery({admin,page,visitor,dialog}) {
     if(n) await visitor.getByText(expected,{exact:true}).first().waitFor()
     assert.equal((await visitor.goto(address)).status(),n?200:404)
     if(!n) {
+      if(policy) await policy(stage,n,versions.get(2))
       for(const url of versions.get(2)) assert.equal((await visitor.goto(url)).status(),404)
       log.push(stage+' 목록·검색 0건, 직접 주소·대표 이미지·첨부 404')
       return
@@ -144,6 +147,7 @@ async function recovery({admin,page,visitor,dialog}) {
     assert.ok(media.every(Boolean))
     if(versions.has(n)) assert.deepEqual(media,versions.get(n).map(url=>new URL(url).searchParams.get('media')))
     else versions.set(n,links)
+    if(policy) await policy(stage,n,links)
     log.push(stage+' 목록·검색 1건, 같은 주소에서 '+expected+' 및 이미지·PDF 일치')
   }
   await verify(1,'최초 게시')

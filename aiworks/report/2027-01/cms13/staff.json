@@ -1,0 +1,135 @@
+{
+  "requestIds": [
+    "staff13note",
+    "staff13reply"
+  ],
+  "results": [
+    {
+      "event": "transfer",
+      "start": "2026-12-31T16:43:34.092Z",
+      "revision": "NOW01MB6FRFD3EGJS60F0GJCQZ26G",
+      "comments": 2,
+      "status": {
+        "detail": 403,
+        "file": 404,
+        "conversation": 403,
+        "edit": 403,
+        "delete": 403,
+        "repeatComment": 403,
+        "repeatReply": 403,
+        "noteCreate": 403,
+        "noteEdit": 403,
+        "noteDelete": 403,
+        "replyCreate": 403,
+        "replyEdit": 403,
+        "replyDelete": 403,
+        "search": 403,
+        "postCreate": 403
+      },
+      "recovered": "2026-12-31T16:43:35.243Z",
+      "elapsedMs": 1151
+    },
+    {
+      "event": "expire",
+      "start": "2026-12-31T16:43:35.478Z",
+      "revision": "NOW01MB6FRFD3EGJS60F0GJCQZ26G",
+      "comments": 2,
+      "status": {
+        "detail": 403,
+        "file": 404,
+        "conversation": 403,
+        "edit": 403,
+        "delete": 403,
+        "repeatComment": 403,
+        "repeatReply": 403,
+        "noteCreate": 403,
+        "noteEdit": 403,
+        "noteDelete": 403,
+        "replyCreate": 403,
+        "replyEdit": 403,
+        "replyDelete": 403,
+        "search": 403,
+        "postCreate": 403
+      },
+      "recovered": "2026-12-31T16:43:36.367Z",
+      "elapsedMs": 889
+    },
+    {
+      "event": "retire",
+      "start": "2026-12-31T16:43:36.601Z",
+      "revision": "NOW01MB6FRFD3EGJS60F0GJCQZ26G",
+      "comments": 2,
+      "status": {
+        "detail": 403,
+        "file": 404,
+        "conversation": 403,
+        "edit": 403,
+        "delete": 403,
+        "repeatComment": 403,
+        "repeatReply": 403,
+        "noteCreate": 403,
+        "noteEdit": 403,
+        "noteDelete": 403,
+        "replyCreate": 403,
+        "replyEdit": 403,
+        "replyDelete": 403,
+        "allstaff": 403,
+        "search": 403,
+        "postCreate": 403,
+        "session": "퇴직 후 로그인 해제"
+      },
+      "recovered": "2026-12-31T16:43:37.959Z",
+      "elapsedMs": 1358
+    },
+    {
+      "event": "revoke",
+      "start": "2026-12-31T16:43:38.174Z",
+      "revision": "NOW01MB6FRFD3EGJS60F0GJCQZ26G",
+      "comments": 2,
+      "status": {
+        "detail": 403,
+        "file": 404,
+        "conversation": 403,
+        "edit": 403,
+        "delete": 403,
+        "repeatComment": 403,
+        "repeatReply": 403,
+        "noteCreate": 403,
+        "noteEdit": 403,
+        "noteDelete": 403,
+        "replyCreate": 403,
+        "replyEdit": 403,
+        "replyDelete": 403,
+        "search": 403,
+        "postCreate": 403
+      },
+      "recovered": "2026-12-31T16:43:39.301Z",
+      "elapsedMs": 1127
+    },
+    {
+      "event": "mix",
+      "start": "2026-12-31T16:43:39.518Z",
+      "revision": "NOW01MB6FRFD3EGJS60F0GJCQZ26G",
+      "comments": 2,
+      "status": {
+        "detail": 404,
+        "file": 404,
+        "conversation": 404,
+        "edit": 404,
+        "delete": 404,
+        "repeatComment": 404,
+        "repeatReply": 404,
+        "noteCreate": 404,
+        "noteEdit": 404,
+        "noteDelete": 404,
+        "replyCreate": 404,
+        "replyEdit": 404,
+        "replyDelete": 404,
+        "public": 404,
+        "media": 404,
+        "thumbnail": 404
+      },
+      "elapsedMs": 501
+    }
+  ]
+}

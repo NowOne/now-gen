@@ -108,6 +108,10 @@ class CmsInstallAcceptanceTest {
     }
 
     private void snapshot(Path source, Path target) throws Exception {
+        snapshot(source, target, evidence);
+    }
+
+    static void snapshot(Path source, Path target, Path evidence) throws Exception {
         List<Path> files = new ArrayList<>();
         files.add(source.resolve("cms.mv.db"));
         try (java.util.stream.Stream<Path> paths = Files.walk(source.resolve("uploads"))) {
