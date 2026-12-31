@@ -14,7 +14,7 @@ tags: [로컬배포, PostgreSQL, Docker, macOS, Windows]
 |---|---|
 | 관리자 화면과 업무 기능 확인 | [기존 실행 절차](run.md#ui와-서버)로 메모리 H2에서 실행한다. 종료하면 DB 내용은 사라진다. |
 | 실제 DB 환경 준비 | 이 문서의 Compose 예시로 PostgreSQL만 기동한다. 아래에서 만드는 두 DB는 처음에는 비어 있다. |
-| 관리자 JAR과 PostgreSQL 연동 | 5절의 드라이버, 프로필, 스키마와 초기 데이터 작업이 남아 있다. 현재 기본 프로필에 외부 DB 주소를 넣지 않는다. |
+| 관리자 JAR과 PostgreSQL 연동 | `local-db` 프로필로 연결하며, 기동하려면 Hibernate 검증을 통과하는 스키마가 필요하다. 기본 `test` 프로필은 메모리 H2를 사용한다. |
 
 ## 1. 두 PC의 개발 도구 맞추기
 
@@ -126,7 +126,7 @@ docker compose exec db psql -U now_dev -d now_restore_01 -c "SELECT current_data
 
 ## 5. 관리자 앱의 실제 배포 시험 계획
 
-**아래는 구현할 구성이다.** 현재 [서버 빌드](../../solutions/admin/build.gradle)는 H2를 포함하고 [기본 설정](../../solutions/admin/src/main/resources/application.yml)의 `test`는 `test-db`를 켠다. 이 프로필은 테이블을 다시 만드는 `ddl-auto=create`와 H2 초기 SQL을 사용한다. **보존할 DB에 연결하면 데이터가 손실될 수 있다.**
+[기본 설정](../../solutions/admin/src/main/resources/application.yml)의 `test`는 `test-db`를 켠다. `test-db`는 테이블을 다시 만드는 `ddl-auto=create`와 H2 초기 SQL을 사용한다. **보존할 DB의 접속 정보는 `local-db`에만 지정한다.** 아래 표는 PostgreSQL 배포 검증의 단계다.
 
 | 단계 | 구성 | 확인할 결과 |
 |---|---|---|
@@ -138,10 +138,12 @@ docker compose exec db psql -U now_dev -d now_restore_01 -c "SELECT current_data
 
 첫 단계에서 다음 항목을 준비한다.
 
-1. 관리자 런타임에 PostgreSQL JDBC 드라이버를 추가한다. [QueryDSL](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/QueryDslConfig.java)의 PostgreSQL 선택과 [DB별 SQL 로딩 설정](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/CommonSettingConfig.java)을 확인하고 [캐시 갱신](../../solutions/admin/src/main/resources/dbquery/db.query.mysql.xml) 등 실제 쿼리를 함께 검증한다.
-2. `local`은 `now_local`, `local-deploy`는 `now_deploy`에 연결한다. 두 프로필에서 `test-db`를 제외하고 `custapp.dbname`과 `custapp.querydsl.dbname`을 `postgresql`로 맞춘다. 접속 정보와 업로드·외부 설정 경로는 PC별로 주입한다.
-3. 빈 DB의 초기 스키마는 [DBML 기반 PostgreSQL DDL](../../database/postgres/schema.sql)로 준비한다. Flyway 연결과 필수 시험 데이터는 별도로 준비한다. Hibernate는 `ddl-auto=validate`, Spring SQL 초기화는 `spring.sql.init.mode=never`로 두고 빈 DB 설치와 두 번째 기동을 각각 검사한다.
+1. 관리자 실행 JAR에는 PostgreSQL JDBC 드라이버가 포함된다. `local-db`는 [QueryDSL](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/QueryDslConfig.java)의 PostgreSQL 방언을 선택한다. [DB별 SQL 로딩 설정](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/CommonSettingConfig.java)과 캐시 갱신 등 실제 업무 쿼리는 별도로 검증한다.
+2. `--spring.profiles.active=local-db`로 [프로필](../../solutions/admin/src/main/resources/application.yml)을 선택한다. 기본 접속은 `jdbc:postgresql://127.0.0.1:5432/now_deploy`, 사용자 `now_dev`다. `NOW_DEV_PASSWORD` 환경 변수에 3절에서 설정한 `now_dev` 비밀번호를 넣는다. 포트를 바꿨거나 `now_local`을 사용한다면 `NOW_LOCAL_DB_URL`에 전체 JDBC 주소를 지정한다. `NOW_LOCAL_DB_USER`와 `NOW_LOCAL_EXTERNAL_CONFIG`로 사용자와 외부 설정 파일 위치를 바꿀 수 있다.
+3. 빈 DB의 초기 스키마는 [DBML 기반 PostgreSQL DDL](../../database/postgres/schema.sql)로 준비한다. SQL 조회를 시험할 때는 빈 스키마에 [해온물류 합성 데이터](../../database/postgres/local-test-data.sql)를 `psql -X -v ON_ERROR_STOP=1 --single-transaction -f local-test-data.sql`로 한 번 적재한다. 이 데이터에는 로그인에 사용할 자격 증명이 없다. Flyway 연결과 앱 기동에 필요한 초기 데이터는 별도로 준비한다. Hibernate는 `ddl-auto=validate`, Spring SQL 초기화는 `spring.sql.init.mode=never`로 두고 빈 DB 설치와 두 번째 기동을 각각 검사한다.
 4. [관리자 JAR](run.md#배포-단위)을 빌드해 로컬에서 먼저 시험한다. 기존 기본 포트는 8021, 관리자 경로는 `/adm`이다. 이후 앱을 같은 Compose 네트워크로 옮기면 DB 주소는 `jdbc:postgresql://db:5432/now_deploy`를 쓴다. 컨테이너의 `127.0.0.1`은 해당 컨테이너 자신을 가리킨다.
+
+이전 `schema.sql`로 만든 로컬 DB에는 [스키마 보정 SQL](../../database/postgres/align-local-db-schema.sql)을 먼저 적용한다. 기존 데이터는 유지하며 인증 코드의 수정 감사 열과 회사 그룹의 깊이 타입을 JPA 매핑에 맞춘다. 새 DB에는 최신 `schema.sql`만 적용하면 된다.
 
 ## 문제 해결
 

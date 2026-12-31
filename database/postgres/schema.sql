@@ -432,7 +432,7 @@ CREATE TABLE "now_corp_group" (
   "parent_oid" VARCHAR(50),
   "full_path" VARCHAR(500),
   "sort_order" BIGINT DEFAULT 0,
-  "node_depth" BIGINT DEFAULT 0,
+  "node_depth" INTEGER DEFAULT 0,
   "group_type" VARCHAR(50) NOT NULL,
   "group_id" VARCHAR(50),
   "group_name" VARCHAR(100) NOT NULL,
@@ -1001,6 +1001,8 @@ CREATE TABLE "now_share_auth_code" (
   "expired_time" BIGINT DEFAULT 0,
   "insert_user" VARCHAR(50),
   "insert_time" BIGINT DEFAULT 0,
+  "update_user" VARCHAR(50),
+  "update_time" BIGINT DEFAULT 0,
   "delete_user" VARCHAR(50),
   "delete_time" BIGINT DEFAULT 0,
   "item_status" VARCHAR(20) NOT NULL DEFAULT 'ENABLED'

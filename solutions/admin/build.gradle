@@ -182,6 +182,7 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-h2console' // boot 4.0 추가해야 console 설정 가능
     sharedRuntimeOnly 'com.h2database:h2'
+    sharedRuntimeOnly 'org.postgresql:postgresql'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'

@@ -279,6 +279,8 @@ Table now_share_auth_code {
 
     insert_user VARCHAR(50) [note: '발급자(oid)']
     insert_time BIGINT [default: 0, note: '발급시간 (epoch millis)']
+    update_user VARCHAR(50) [note: '수정자(oid)']
+    update_time BIGINT [default: 0, note: '수정시간 (epoch millis)']
     delete_user VARCHAR(50) [note: '삭제자(oid)']
     delete_time BIGINT [default: 0, note: '삭제시간 (epoch millis)']
     item_status VARCHAR(20) [not null, default: 'ENABLED', note: '상태. ENABLED | DISABLED | TRASHED | DELETED']

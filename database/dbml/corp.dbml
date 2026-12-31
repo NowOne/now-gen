@@ -70,7 +70,7 @@ Table now_corp_group {
     parent_oid VARCHAR(50) [note: '부모 그룹 OID (self-ref, now_corp_group 참조)']
     full_path VARCHAR(500) [note: '전체 계층 경로']
     sort_order BIGINT [default: 0, note: '정렬 순서']
-    node_depth BIGINT [default: 0, note: '깊이 (0이면 root)']
+    node_depth INTEGER [default: 0, note: '깊이 (0이면 root)']
 
     // entity 자체 필드
     group_type VARCHAR(50) [not null, note: '그룹 타입']

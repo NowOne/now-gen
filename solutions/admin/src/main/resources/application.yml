@@ -115,7 +115,7 @@ custapp:
 spring:
   config:
     activate:
-      on-profile: test-db
+      on-profile: "test-db & !local-db"
   sql:
     init:
       mode: always
@@ -184,4 +184,29 @@ spring:
         web-allow-others: true
       enabled: true
       path: /h2
-            
+
+---
+custapp:
+  profiles:
+    active: local-db
+  dbname: postgresql
+  querydsl.dbname: postgresql
+  extprop:
+    path: "${NOW_LOCAL_EXTERNAL_CONFIG:file:./config/custom.cfg.properties}"
+
+spring:
+  config:
+    activate:
+      on-profile: local-db
+  sql:
+    init:
+      mode: never
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: "${NOW_LOCAL_DB_URL:jdbc:postgresql://127.0.0.1:5432/now_deploy}"
+    username: "${NOW_LOCAL_DB_USER:now_dev}"
+    password: "${NOW_DEV_PASSWORD}"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
