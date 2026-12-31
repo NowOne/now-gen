@@ -52,6 +52,7 @@ class CmsMenuAccessTest {
                 "CmsRouteMutation.add",
                 "CmsRouteMutation.edit",
                 "CmsBoardQuery.list",
+                "CmsBoardQuery.departments",
                 "CmsContentQuery.posts",
                 "CmsContentQuery.history",
                 "CmsContentMutation.restore",
@@ -174,6 +175,9 @@ class CmsMenuAccessTest {
                     urls.add(rows.getString(1));
                 }
             }
+            assertTrue(checker.check("useroid0001", "/staff/boards"));
+            assertFalse(checker.check("", "/staff/boards"));
+            assertFalse(checker.check("sysuseroid", "/staff/boards"));
             assertEquals(13, urls.size());
             for (String url : urls) {
                 assertTrue(checker.check("sysuseroid", url), url);

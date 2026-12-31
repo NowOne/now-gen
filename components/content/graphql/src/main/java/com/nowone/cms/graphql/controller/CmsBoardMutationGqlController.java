@@ -35,13 +35,27 @@ public class CmsBoardMutationGqlController
 
     @Override
     protected CmsBoard.DTO inputToDTO(CmsBoard.Input input) {
-        applyAuditUser(input);
-        return input.toDTO();
+        String user = com.nowone.cms.cmm.util.CmsBoardPath.isStaff(input.getBoardType())
+                ? CmsContentGraphQlInput.actor(loggedInfoService).user()
+                : loginUserOid();
+        return input.toDTO().toBuilder().insertUser(user).updateUser(user).build();
     }
 
     @Override
     protected CmsBoard.DTO idToDTO(String oid) {
-        return CmsBoard.DTO.builder().oid(oid).updateUser(loginUserOid()).build();
+        return CmsBoard.DTO
+                .builder()
+                .oid(oid)
+                .updateUser(CmsContentGraphQlInput.actor(loggedInfoService).user())
+                .build();
+    }
+
+    private void checkManager(String oid) {
+        CmsBoard.DTO board = cmsBoardGqlService.get(oid);
+        if (board != null
+                && com.nowone.cms.cmm.util.CmsBoardPath.isStaff(board.getBoardType())
+                && !CmsContentGraphQlInput.actor(loggedInfoService).user().equals(board.getOwnerUserOid()))
+            throw new com.nowone.cm.exception.CmException(com.nowone.cm.exception.CmErrorCode.ACCESS_DENIED);
     }
 
     /** 게시판 변경 네임스페이스 진입점을 반환한다. */
@@ -71,18 +85,21 @@ public class CmsBoardMutationGqlController
     @SchemaMapping(field = "changeUseYn")
     public CmsBoard.DTO changeUseYn(
             @Argument(name = "oid") String oid, @Argument(name = "useYn") String useYn, GraphQLContext context) {
+        checkManager(oid);
         return cmsBoardGqlService.changeUseYn(oid, useYn);
     }
 
     /** 게시판을 비활성화한다. */
     @SchemaMapping(field = "disable")
     public CmsBoard.DTO disable(@Argument(name = "oid") String oid) {
+        checkManager(oid);
         return cmsBoardGqlService.disable(oid);
     }
 
     /** 게시판을 활성화한다. */
     @SchemaMapping(field = "enable")
     public CmsBoard.DTO enable(@Argument(name = "oid") String oid) {
+        checkManager(oid);
         return cmsBoardGqlService.enable(oid);
     }
 

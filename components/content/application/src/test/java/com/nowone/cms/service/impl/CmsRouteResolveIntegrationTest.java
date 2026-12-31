@@ -13,6 +13,8 @@ import com.nowone.cms.persistence.CmsContentTaxonRepository;
 import com.nowone.cms.persistence.jpa.CmsContentJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentRevisionJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsRouteJPAdapterRepository;
+import com.nowone.cms.persistence.jpa.entity.CmsBoardEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsContentBoardEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentRevisionEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsRouteEntity;
@@ -46,6 +48,8 @@ class CmsRouteResolveIntegrationTest {
                 .addAnnotatedClass(CmsContentEntity.class)
                 .addAnnotatedClass(CmsContentRevisionEntity.class)
                 .addAnnotatedClass(CmsRouteEntity.class)
+                .addAnnotatedClass(CmsBoardEntity.class)
+                .addAnnotatedClass(CmsContentBoardEntity.class)
                 .buildSessionFactory();
         inTransaction(entityManager -> {
             CmsContentEntity content = new CmsContentEntity();
@@ -67,6 +71,31 @@ class CmsRouteResolveIntegrationTest {
     @AfterEach
     void 정리한다() {
         entityManagerFactory.close();
+    }
+
+    /** 직접 경로 역시 공개 리비전이 있는 사내 게시물을 반환하지 않는다. */
+    @Test
+    void 사내게시판은_공개경로로_해석하지_않는다() {
+        route("primary", "ko", "Y", "ENABLED", 1L);
+        assertNotNull(resolve("ko", "/a"));
+        inTransaction(entityManager -> {
+            CmsBoardEntity board = new CmsBoardEntity();
+            board.setOid("staff");
+            board.setBoardName("사내");
+            board.setBoardType("STAFF");
+            board.setItemStatus("ENABLED");
+            entityManager.persist(board);
+            CmsContentBoardEntity link = new CmsContentBoardEntity();
+            link.setOid("link");
+            link.setBoardOid("staff");
+            link.setCntOid("content");
+            link.setPrimaryYn("Y");
+            link.setSortOrder(1L);
+            link.setItemStatus("ENABLED");
+            entityManager.persist(link);
+            return null;
+        });
+        assertNull(resolve("ko", "/a"));
     }
 
     @Test

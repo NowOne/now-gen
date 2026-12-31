@@ -61,6 +61,32 @@ class CmsSiteTest {
         }
     }
 
+    /** 공개 설정에 사내 게시판이 있거나 글이 혼합 연결되어도 목록·상세·검색을 차단한다. */
+    @Test
+    void staffBoards(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsSite(directory)) {
+            String root = "http://127.0.0.1:" + data.port() + "/site";
+            String search = root + "/search?q=%EC%9A%94%EC%95%BD";
+            String detail = root + "/notices/e2e/notice";
+            JdbcTemplate db = data.jdbc();
+            assertTrue(get(search, 200).contains("공개 공지"));
+            get(detail, 200);
+            db.update("update now_cms_board set board_type='STAFF_DEPT' where oid='news'");
+            db.update(
+                    "insert into now_cms_cnt_board(oid,cnt_oid,board_oid,sort_order,primary_yn,item_status,insert_user,update_user,insert_time,update_time) values ('extra','e2eNotice','news',2,'N','ENABLED','sysuseroid','sysuseroid',1,1)");
+            assertFalse(get(root, 200).contains("공개 공지"));
+            assertFalse(get(root + "/notices", 200).contains("공개 공지"));
+            assertTrue(get(search, 200).contains("검색 결과 0건"));
+            get(root + "/news", 404);
+            get(root + "/news/e2e/notice", 404);
+            get(detail, 404);
+            db.update("update now_cms_cnt_board set item_status='DISABLED' where board_oid='notice'");
+            db.update("update now_cms_board set board_type='STAFF' where oid='news'");
+            assertTrue(get(search, 200).contains("검색 결과 0건"));
+            get(root + "/news/e2e/notice", 404);
+        }
+    }
+
     /** 검색과 공유 정보가 공개 버전만 따르며 중단 즉시 사라지는지 확인한다. */
     @Test
     void searchAndShare(@TempDir Path directory) throws Exception {
@@ -245,6 +271,23 @@ class CmsSiteTest {
             db.update("update now_cms_route set item_status='DISABLED' where cnt_oid='e2eNotice'");
             db.update("update now_cms_cnt_rev set og_image_media_oid='missing' where oid='e2ePending'");
             browser(data, directory, "cms-recovery");
+            // 다른 글에서 실제로 공유 중인 대표 이미지도 사내 게시판에 혼합 연결되면 즉시 회수한다.
+            String file = "http://127.0.0.1:" + data.port() + "/site/notices/" + db.queryForObject("""
+                    select c.oid || '?revision=' || v.oid || '&media=' || v.og_image_media_oid
+                    from now_cms_cnt c join now_cms_cnt_rev v on v.oid=c.live_rev_oid
+                    where v.cnt_title='공유 자료'
+                    """, String.class);
+            get(file, 200);
+            db.update("update now_cms_board set board_type='STAFF' where oid='news'");
+            db.update("""
+                    insert into now_cms_cnt_board(oid,cnt_oid,board_oid,sort_order,primary_yn,item_status,
+                        insert_user,update_user,insert_time,update_time)
+                    select 'extra',c.oid,'news',2,'N','ENABLED','sysuseroid','sysuseroid',1,1
+                    from now_cms_cnt c join now_cms_cnt_rev v on v.oid=c.live_rev_oid
+                    where v.cnt_title='공유 자료'
+                    """);
+            get(file, 404);
+            get(file + "&variant=thumb", 404);
             assertEquals(
                     2,
                     db.queryForObject(
@@ -273,7 +316,8 @@ class CmsSiteTest {
     static void browser(E2eData data, Path directory, String name) throws Exception {
         ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + name + ".cjs");
         runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
-        if (name.equals("cms-recovery")
+        if (name.equals("cms-staff-board")
+                || name.equals("cms-recovery")
                 || name.equals("cms-navigation")
                 || name.equals("cms-preview")
                 || name.equals("cms-writing")

@@ -36,3 +36,21 @@ INSERT INTO now_am_perm_hash_list (oid, hash_oid, perm_oid, insert_user, insert_
 ('hash_list_cms_screen', 'perm_hash_cms_screen', 'permoid_cms_screen', 'sysuseroid', 1734835200000);
 
 UPDATE now_am_resource SET client_oid = 'client0001', perm_hash_oid = 'perm_hash_cms_screen' WHERE oid BETWEEN 'res_menu_0060' AND 'res_menu_0073'AND res_id LIKE 'cms%';
+
+-- 직원용 자원은 관리자 화면 권한을 부여하지 않는다.
+INSERT INTO now_am_perm
+(oid, group_oid, client_oid, res_type, perm_action, perm_scope, perm_code, perm_name, perm_note, item_status, insert_user, insert_time, update_user, update_time) VALUES
+('permoid_cms_staff', 'sharegroup0006', 'client0001', 'CMS', 'READ', 'SELF', 'CMS:READ:SELF', '사내 게시판 이용', '게시판별 독자와 작성 권한은 요청마다 확인', 'ENABLED', 'sysuseroid', 1734835200000, 'sysuseroid', 1734835200000);
+
+INSERT INTO now_am_role_perm
+(oid, role_oid, perm_oid, insert_user, insert_time, update_user, update_time) VALUES
+('roleperm_cms_staff', 'roleoid0002', 'permoid_cms_staff', 'sysuseroid', 1734835200000, 'sysuseroid', 1734835200000);
+
+INSERT INTO now_am_perm_hash (oid, hash_code, hash_name, insert_user, insert_time) VALUES
+('perm_hash_cms_staff', 'SYrC7JtP1I4X2fgtqk7Mh4yioGKFUe98P1w2p8AbKRY', '사내 게시판 이용', 'sysuseroid', 1734835200000);
+
+INSERT INTO now_am_perm_hash_list (oid, hash_oid, perm_oid, insert_user, insert_time) VALUES
+('hash_list_cms_staff', 'perm_hash_cms_staff', 'permoid_cms_staff', 'sysuseroid', 1734835200000);
+
+INSERT INTO now_am_resource (oid, parent_oid, client_oid, res_type, res_id, res_name, res_url, perm_hash_oid, sort_order, node_depth, full_path, item_status, insert_user, insert_time, update_user, update_time) VALUES
+('res_cms_staff', NULL, 'client0001', 'API', 'cmsstaff', '사내 게시판', '/staff/boards', 'perm_hash_cms_staff', 1, 0, '/res_cms_staff', 'ENABLED', 'sysuseroid', 1734835200000, 'sysuseroid', 1734835200000);

@@ -1,3 +1,4 @@
+import { isPublicBoard } from './BoardAccess'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDownUp } from 'lucide-react'
@@ -43,7 +44,8 @@ export function Picker({
     queryKey: ['picker', entity, searchParam],
     queryFn: ({ signal }) => load('listWithPage' + entity, { searchParam }, signal),
   })
-  const rows = q.data?.list ?? []
+  const list = q.data?.list ?? []
+  const rows = entity === 'CmsBoard' ? list.filter(isPublicBoard) : list
   const total = q.data?.total ?? 0
   function pick(row: Row) {
     if (!multiple) return choose(row)

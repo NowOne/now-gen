@@ -307,6 +307,31 @@ class DefaultHrGroupInterServiceTest {
         verify(hrGroupService, times(4)).list(org.mockito.ArgumentMatchers.any(SearchParam.class));
     }
 
+    /** 같은 회사에서 활성 부서명만 제공하고 사용 중지 직후 기존 캐시 없이 재검사한다. */
+    @Test
+    void departmentsForAccess() {
+        HrGroup.DTO dept = HrGroup.DTO
+                .builder()
+                .oid("dev")
+                .groupName("개발")
+                .groupType("DEPT")
+                .itemStatus("ENABLED")
+                .build();
+        when(hrGroupService.list(org.mockito.ArgumentMatchers.any(SearchParam.class)))
+                .thenReturn(List.of(
+                        dept,
+                        dept.toBuilder().oid("vg").groupType("VG").build(),
+                        dept.toBuilder().oid("other").compOid("other").build()))
+                .thenReturn(List.of(dept.toBuilder().itemStatus("DISABLED").build()));
+        assertTrue(service.activeDepartments(null).isEmpty());
+        CmRequestContext context = new CmRequestContext("request", "session", "company", "schema");
+        ScopedValue.where(CmScopedHelper.CTX, context).run(() -> {
+            assertEquals(List.of(dept), service.activeDepartments(null));
+            assertTrue(service.activeDepartments("dev").isEmpty());
+        });
+        verify(stringSolidCache, never()).get(anyString());
+    }
+
     private record CachedList(String value, long expiresAt) {}
 
     private List<HrGroup.DTO> inCompany(String company, Supplier<List<HrGroup.DTO>> load) {

@@ -47,6 +47,67 @@ class DefaultCmsBoardServiceTest {
         support.close();
     }
 
+    /** 대상 부서와 작성 허용 설정 없이 이름만 보낸 부서 게시판은 등록되지 않아야 한다. */
+    @Test
+    void rejectsIncompleteStaffBoard() {
+        CmsBoard.DTO invalid =
+                CmsBoard.DTO.builder().boardName("개발").boardType("STAFF_DEPT").build();
+        assertThrows(CmException.class, () -> cmsBoardService.add(invalid));
+    }
+
+    /** 담당자만 범위를 변경하며 다른 게시판과 공개 기본 게시판은 유지되어야 한다. */
+    @Test
+    void limitsChangesToManagedBoard() {
+        add("news", null);
+        cmsBoardService.setDefault("news");
+        CmsBoard.DTO free = BoardTestSupport.command("all", null).toBuilder()
+                .boardType("STAFF")
+                .writeYn("N")
+                .commentYn("Y")
+                .insertUser("editor")
+                .ownerUserOid("forged")
+                .updateUser("editor")
+                .build();
+        cmsBoardService.add(free);
+        assertEquals("editor", get("all").getOwnerUserOid());
+        CmsBoard.DTO dev = free.toBuilder()
+                .oid("team")
+                .boardType("STAFF_DEPT")
+                .deptOid("dev")
+                .writeYn("Y")
+                .commentYn("N")
+                .build();
+        cmsBoardService.add(dev);
+        assertEquals("dev", get("team").getDeptOid());
+        assertThrows(
+                CmException.class,
+                () -> cmsBoardService.edit(dev.toBuilder().updateUser("other").build()));
+        assertThrows(
+                CmException.class,
+                () -> cmsBoardService.remove(dev.toBuilder().updateUser("other").build()));
+        assertThrows(
+                CmException.class,
+                () -> cmsBoardService.edit(dev.toBuilder().deptOid("foreign").build()));
+        assertThrows(
+                CmException.class,
+                () -> cmsBoardService.edit(dev.toBuilder().boardType("NOTICE").build()));
+        assertThrows(
+                CmException.class,
+                () -> cmsBoardService.edit(dev.toBuilder().oid("news").build()));
+        assertThrows(CmException.class, () -> cmsBoardService.setDefault("team"));
+        assertThrows(
+                CmException.class,
+                () -> cmsBoardService.add(
+                        free.toBuilder().oid("invalid").writeYn(null).build()));
+        assertEquals("dev", get("team").getDeptOid());
+        cmsBoardService.edit(free.toBuilder().oid("team").writeYn("Y").build());
+        assertNull(get("team").getDeptOid());
+        assertEquals("Y", get("team").getWriteYn());
+        assertEquals("N", get("all").getWriteYn());
+        assertEquals("Y", get("all").getCommentYn());
+        assertEquals("Y", get("news").getDefaultYn());
+    }
+
     @Test
     void 루트와_자식의_경로_깊이_형제순서를_계산한다() {
         CmsBoard.DTO root = add("root", null);
@@ -481,8 +542,10 @@ final class BoardTestSupport implements AutoCloseable {
                 "",
                 changeStatusSql(),
                 childrenPathSql());
-        DefaultCmsBoardService target =
-                new DefaultCmsBoardService(idGenerator, cmsBoardJPAdapterRepository, mock(EventPublisher.class));
+        com.nowone.cms.service.CmsStaffAccess cmsStaffAccess = mock(com.nowone.cms.service.CmsStaffAccess.class);
+        org.mockito.Mockito.when(cmsStaffAccess.isDepartment("dev")).thenReturn(true);
+        DefaultCmsBoardService target = new DefaultCmsBoardService(
+                idGenerator, cmsBoardJPAdapterRepository, mock(EventPublisher.class), cmsStaffAccess);
         ProxyFactory proxyFactory = new ProxyFactory(target);
         TransactionInterceptor transactionInterceptor = new TransactionInterceptor();
         transactionInterceptor.setTransactionManager(new JpaTransactionManager(entityManagerFactory));

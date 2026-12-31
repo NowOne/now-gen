@@ -18,6 +18,7 @@ import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.util.DateUtil;
 import com.nowone.cms.cmm.dto.CmsRoute;
+import com.nowone.cms.cmm.util.CmsBoardPath;
 import com.nowone.cms.persistence.CmsRouteRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsRouteEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsRouteJPARepository;
@@ -310,12 +311,29 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
                       > (coalesce(stop.publishedTime,stop.insertTime,0),stop.insertTime,stop.oid)))
             """;
 
+    // 사내 연결은 해제되었거나 게시판이 중단되어도 공개 전환의 근거가 되지 않는다.
+    private static final String STAFF_LINK = """
+        select s.oid from CmsContentBoardEntity s
+        where s.cmsBoard.boardType in :staffTypes and s.cntOid =
+        """;
+
+    @Override
+    public boolean hasStaffBoard(String cntOid) {
+        return !entityManager
+                .createQuery(STAFF_LINK + ":cntOid", String.class)
+                .setParameter("cntOid", cntOid)
+                .setParameter("staffTypes", CmsBoardPath.STAFF_TYPES)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
+    }
+
     private static final String SITE = """
          from CmsRouteEntity r
         join CmsContentEntity c on c.oid = r.cntOid
         join CmsContentRevisionEntity v on v.oid = c.liveRevOid and v.cntOid = c.oid
         where r.itemStatus='ENABLED' and r.cntLocale=:locale
-        """ + LIVE_CONTENT + """
+        """ + LIVE_CONTENT + " and not exists (" + STAFF_LINK + "c.oid)" + """
           and ((:pages=true and c.cntType='PAGE') or
               (c.cntType='POST' and exists (select m.oid from CmsContentBoardEntity m
                  where m.cntOid=c.oid and m.itemStatus='ENABLED' and m.boardOid in :boards
@@ -337,6 +355,7 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
                 .setParameter("locale", site.locale())
                 .setParameter("pages", search || site.board() == null)
                 .setParameter("boards", boards)
+                .setParameter("staffTypes", CmsBoardPath.STAFF_TYPES)
                 .setParameter("allowed", site.allowedBoards());
     }
 
@@ -394,7 +413,9 @@ public class CmsRouteJPAdapterRepository extends AbstractJPAAdapter<CmsRoute.DTO
                 select m.cntOid,m.boardOid from CmsContentBoardEntity m
                 where m.cntOid in :ids and m.boardOid in :boards
                   and m.itemStatus='ENABLED' and m.cmsBoard.itemStatus='ENABLED'
-                """, Object[].class)
+                and not exists (
+                """ + STAFF_LINK + "m.cntOid)", Object[].class)
+                .setParameter("staffTypes", CmsBoardPath.STAFF_TYPES)
                 .setParameter("ids", ids)
                 .setParameter("boards", order)
                 .getResultList()) {

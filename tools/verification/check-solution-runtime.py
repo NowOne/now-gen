@@ -39,7 +39,7 @@ def exercise(binary, content, database=None, previous=None, trace=False, aot=Non
                         "spring.jpa.hibernate.ddl-auto=validate"]
             if not previous:
                 defaults += ["spring.sql.init.mode=always",
-                             "spring.sql.init.schema-locations=classpath:db/h2/V001__content.sql"]
+                             "spring.sql.init.schema-locations=classpath:db/h2/V001__content.sql,classpath:db/h2/V002__staff_board.sql"]
             settings.write_text("\n".join(defaults) + "\n")
             command.append("--spring.config.additional-location=" + settings.as_uri())
         log = Path(tmp, "app.log")

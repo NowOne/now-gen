@@ -150,6 +150,36 @@ public class DefaultHrGroupInterService implements HrGroupInterService {
     }
 
     @Override
+    public List<HrGroup.DTO> activeDepartments(String oid) {
+        CmRequestContext context = CmScopedHelper.ctx();
+        if (context == null
+                || context.getCompOid() == null
+                || context.getCompOid().isBlank()
+                || context.getSchemaId() == null
+                || context.getSchemaId().isBlank()
+                || (oid != null && oid.isBlank())) return List.of();
+        // 목록 캐시의 만료를 기다리지 않고 현재 회사 스키마에서 대상 상태를 확인한다.
+        SearchParam.Builder query = SearchParam.builder()
+                .isAll(true)
+                .needPage(false)
+                .addColumn("groupType", GroupType.DEPT.name())
+                .addColumn("itemStatus", CmConst.ItemStatus.ENABLED);
+        if (oid != null) query.addColumn("oid", oid);
+        return hrGroupService.list(query.build()).stream()
+                .filter(group ->
+                        group != null && group.isUse() && GroupType.DEPT.name().equals(group.getGroupType()))
+                .filter(group -> group.getCompOid() == null
+                        || group.getCompOid().isBlank()
+                        || context.getCompOid().equals(group.getCompOid()))
+                .filter(group -> group.getOid() != null
+                        && !group.getOid().isBlank()
+                        && (oid == null || oid.equals(group.getOid())))
+                .filter(group ->
+                        group.getGroupName() != null && !group.getGroupName().isBlank())
+                .toList();
+    }
+
+    @Override
     public boolean hasActiveMembership(String userOid, List<String> groupOids, long at) {
         if (userOid == null || userOid.isBlank() || groupOids == null || groupOids.isEmpty()) return false;
         SearchParam memberships = SearchParam.builder()

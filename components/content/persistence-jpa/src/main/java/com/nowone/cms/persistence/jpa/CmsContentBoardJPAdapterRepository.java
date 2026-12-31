@@ -18,6 +18,7 @@ import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.util.DateUtil;
 import com.nowone.cms.cmm.dto.CmsContentBoard;
+import com.nowone.cms.cmm.util.CmsBoardPath;
 import com.nowone.cms.persistence.CmsContentBoardRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsContentBoardEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
@@ -224,6 +225,23 @@ public class CmsContentBoardJPAdapterRepository
     }
 
     // 소스 생성후 추가된 메소드  =========================================================
+
+    @Override
+    public boolean conflictsWithStaffBoard(String cntOid, String boardOid, boolean staff) {
+        return !entityManager
+                .createQuery("""
+                select m.oid from CmsContentBoardEntity m
+                where m.cntOid = :cntOid and m.boardOid <> :boardOid
+                    and (:staff = true or m.cmsBoard.boardType in :staffTypes)
+                """, String.class)
+                .setParameter("cntOid", cntOid)
+                .setParameter("boardOid", boardOid)
+                .setParameter("staff", staff)
+                .setParameter("staffTypes", CmsBoardPath.STAFF_TYPES)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
+    }
 
     /** 서비스 반환 전에 UNIQUE를 검증하고 중복만 공통 업무 코드로 변환한다. */
     @Override

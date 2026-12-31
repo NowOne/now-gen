@@ -15,7 +15,7 @@ tags:
 
 ## now_cms_board
 
-- [now-cms-persistence-jpa/CmsBoardEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/entity/CmsBoardEntity.java) · 스키마 미지정 · board_type:String(30) board_code:String(60) board_name!:String(250) board_slug:String(250) board_desc:String(1000) owner_user_oid:String(50) default_yn:String(1) #oid!:String(50) parent_oid:String(50) full_path:String(500) sort_order:Long node_depth:Integer item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long
+- [now-cms-persistence-jpa/CmsBoardEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/entity/CmsBoardEntity.java) · 스키마 미지정 · board_type:String(30) dept_oid:String(50) write_yn:String(1) comment_yn:String(1) board_code:String(60) board_name!:String(250) board_slug:String(250) board_desc:String(1000) owner_user_oid:String(50) default_yn:String(1) #oid!:String(50) parent_oid:String(50) full_path:String(500) sort_order:Long node_depth:Integer item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long
   - 상속 [AbstractTreeEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractTreeEntity.java) → [AbstractEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractEntity.java) → [AbstractEditEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractEditEntity.java)
   - `UniqueConstraint name = "uq_now_cms_board_type_slug", columnNames = {"board_type", "board_slug"}`
   - `Index name = "idx_now_cms_board_parent", columnList = "parent_oid"`

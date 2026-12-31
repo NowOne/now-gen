@@ -45,6 +45,11 @@ public interface HrGroupInterService {
      */
     List<String> listGroupUser(String groupOid);
 
+    /** 권한에 사용하는 활성 부서를 캐시 없이 조회한다. oid가 null이면 현재 회사의 활성 부서 전체를 조회한다. */
+    default List<HrGroup.DTO> activeDepartments(String oid) {
+        return List.of();
+    }
+
     /** 해당 시각에 활성 그룹에 유효한 소속이 있는지 확인한다. 기존 구현은 판정 근거가 없어 거절한다. */
     default boolean hasActiveMembership(String userOid, List<String> groupOids, long at) {
         return false;

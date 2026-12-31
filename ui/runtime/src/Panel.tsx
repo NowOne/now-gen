@@ -1,3 +1,4 @@
+import { isPublicBoard } from './domain/BoardAccess'
 import { Pagination } from './Pagination'
 import { batchValidation } from './domain/input'
 import { ValidationPreview } from './domain/ValidationPreview'
@@ -204,7 +205,8 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
     const last = Math.max(0, Math.ceil(result.data.total / size) - 1)
     if (page > last) setPage(last)
   }, [result.isSuccess, result.isFetching, result.data, page, size])
-  const rows = result.data?.list ?? [],
+  const rawRows = result.data?.list ?? []
+  const rows = w.entity === 'CmsBoard' && s.flow === 'cms-content-board' ? rawRows.filter(isPublicBoard) : rawRows,
     total = result.data?.total ?? 0
   const rights = result.data && 'rights' in result.data ? result.data.rights as Awaited<ReturnType<typeof posts>>['rights'] : undefined
   const trash = postList && filters.view==='TRASH'

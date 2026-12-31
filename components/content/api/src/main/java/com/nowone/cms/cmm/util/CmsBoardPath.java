@@ -24,6 +24,13 @@ import com.nowone.cms.cmm.constant.CmsConst;
  * <p>경로는 OID 기반이므로 slug를 변경해도 트리 구조는 영향을 받지 않는다.</p>
  */
 public final class CmsBoardPath {
+    public static final java.util.Set<String> STAFF_TYPES = java.util.Set.of("STAFF", "STAFF_DEPT");
+
+    /** 기존 공개 유형과 분리된 직원 전용 게시판인지 확인한다. */
+    public static boolean isStaff(String boardType) {
+        return boardType != null && STAFF_TYPES.contains(boardType);
+    }
+
     private static final CmsTreePath PATH =
             new CmsTreePath(CmsConst.BoardTree.PATH_SEPARATOR, CmsConst.BoardTree.MAX_FULL_PATH_LENGTH);
 

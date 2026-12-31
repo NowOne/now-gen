@@ -7,6 +7,9 @@ type CmsBoard{
 	oid: ID!
     compOid: String
     boardType: String
+    deptOid: String
+    writeYn: String
+    commentYn: String
     boardCode: String
     boardName: String
     boardSlug: String
@@ -30,6 +33,9 @@ input CmsBoardInput{
 	oid: String
     compOid: String
     boardType: String
+    deptOid: String
+    writeYn: String
+    commentYn: String
     boardCode: String
     boardName: String
     boardSlug: String
@@ -57,7 +63,13 @@ type CmsBoardResult {
 }
 
 # 네임스페이스 그룹 타입 (Query)
+type CmsBoardDepartment {
+    oid: String!
+    name: String!
+}
+
 type CmsBoardQuery {
+    departments: [CmsBoardDepartment!]!
     listByParent(parentOid: String): [CmsBoard]
     listTree(rootOid: String): [CmsBoard]
     get(oid: String!): CmsBoard

@@ -99,6 +99,12 @@ public class CmsBoard {
 
         private String boardType;
 
+        private String deptOid;
+
+        private String writeYn;
+
+        private String commentYn;
+
         private String boardCode;
 
         private String boardName;
@@ -127,6 +133,12 @@ public class CmsBoard {
 
         private String boardType;
 
+        private String deptOid;
+
+        private String writeYn;
+
+        private String commentYn;
+
         private String boardCode;
 
         private String boardName;
@@ -146,6 +158,9 @@ public class CmsBoard {
         public DTO toDTO() {
             return DTO.builder()
                     .boardType(boardType)
+                    .deptOid(deptOid)
+                    .writeYn(writeYn)
+                    .commentYn(commentYn)
                     .boardCode(boardCode)
                     .boardName(boardName)
                     .boardSlug(boardSlug)

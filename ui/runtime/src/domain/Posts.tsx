@@ -1,3 +1,4 @@
+import { isPublicBoard } from './BoardAccess'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CmGrid } from '../Grid'
@@ -55,7 +56,7 @@ export function PostFilters({draft,setDraft,apply,rights}:Props) {
       {rights?.canReadBoards && <label>{t('게시판','Board')}
         <select value={value(draft.board)} onChange={e=>filter({...draft,board:e.target.value})}>
           <option value="">{t('전체','All')}</option>
-          {boards.data?.list.map(b=><option key={value(b.oid)} value={value(b.oid)}>{value(b.boardName)}</option>)}
+          {boards.data?.list.filter(isPublicBoard).map(b=><option key={value(b.oid)} value={value(b.oid)}>{value(b.boardName)}</option>)}
         </select>
       </label>}
       <label>{t('종류','Type')}

@@ -17,4 +17,7 @@ import com.nowone.cms.cmm.dto.CmsContentBoard;
  * CmsContentBoardRepository
  *
  */
-public interface CmsContentBoardRepository extends CmRepository<CmsContentBoard.DTO, String> {}
+public interface CmsContentBoardRepository extends CmRepository<CmsContentBoard.DTO, String> {
+    /** 사내 글을 해제한 뒤 다른 게시판에 재연결하는 경우까지 검사한다. */
+    boolean conflictsWithStaffBoard(String cntOid, String boardOid, boolean staff);
+}

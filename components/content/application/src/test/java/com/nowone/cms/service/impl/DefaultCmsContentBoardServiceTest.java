@@ -520,6 +520,42 @@ class DefaultCmsContentBoardServiceTest {
         return (T) factory.getProxy();
     }
 
+    /** 사내 글의 원래 게시판을 유지하고 다른 게시판으로의 이전과 혼합 연결을 거절한다. */
+    @Test
+    void 사내글은_원래_게시판에만_속한다() {
+        staff("first", "STAFF");
+        CmsContentBoard.DTO linked = connect("first", "Y");
+        error(CmErrorCode.INVALID_STATUS, () -> connect("second", "Y"));
+        error(CmErrorCode.INVALID_STATUS, () -> cmsContentBoardService.unlink("content", "first"));
+        error(
+                CmErrorCode.INVALID_STATUS,
+                () -> cmsContentBoardService.edit(
+                        linked.toBuilder().itemStatus("DISABLED").primaryYn("N").build()));
+        staff("second", "STAFF_DEPT");
+        error(CmErrorCode.INVALID_STATUS, () -> connect("second", "N"));
+        assertEquals("ENABLED", mapping("first").getItemStatus());
+        assertEquals("Y", mapping("first").getPrimaryYn());
+        assertEquals(1, count());
+    }
+
+    /** 공개 글에 사내 게시판을 추가할 때도 대표 게시판을 바꾸지 않는다. */
+    @Test
+    void 공개글에_부서게시판을_연결할_수_없다() {
+        staff("second", "STAFF_DEPT");
+        connect("first", "Y");
+        error(CmErrorCode.INVALID_STATUS, () -> connect("second", "Y"));
+        assertEquals("Y", mapping("first").getPrimaryYn());
+        assertEquals(1, count());
+    }
+
+    /** 권한 설정과 무관한 매핑 제약을 시험하기 위해 저장된 게시판의 유형을 지정한다. */
+    private void staff(String oid, String type) {
+        transaction(entityManager -> {
+            entityManager.find(CmsBoardEntity.class, oid).setBoardType(type);
+            return null;
+        });
+    }
+
     /** 최소 유효 콘텐츠 행을 DB에 직접 준비한다. */
     private void content(String oid, String compOid) {
         transaction(entityManager -> {
