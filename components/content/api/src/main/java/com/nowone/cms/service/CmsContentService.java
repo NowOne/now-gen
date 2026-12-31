@@ -176,6 +176,12 @@ public interface CmsContentService extends CmService<CmsContent.DTO, String> {
      */
     List<CmsContentReview.DTO> listReviews(String cntOid);
 
+    /** 화면에서 본 작업본과 수정 시각이 유지된 경우에만 게시와 예약을 중단하고 휴지통에 넣는다. */
+    CmsContent.DTO trash(String oid, String draftRevOid, Long updateTime, String operatorOid);
+
+    /** 삭제 시점 이후 변경되지 않은 항목을 공개 포인터 없는 초안으로 되돌린다. */
+    CmsContent.DTO recover(String oid, String draftRevOid, Long updateTime, String operatorOid);
+
     /** 지정한 과거 버전을 새 초안으로 복원한다. 기존 공개본은 재승인 전까지 유지한다. */
     CmsContent.DTO restore(String oid, String revisionOid, String draftRevOid, String operatorOid);
 }

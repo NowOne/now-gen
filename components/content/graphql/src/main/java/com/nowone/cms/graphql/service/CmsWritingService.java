@@ -16,6 +16,8 @@ public interface CmsWritingService {
             boolean canSubmit,
             boolean canReview,
             boolean canReadReviews,
+            boolean canReadVersions,
+            boolean canRestore,
             String attachmentOid,
             boolean publicFiles,
             boolean canRoute,

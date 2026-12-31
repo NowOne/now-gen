@@ -35,7 +35,14 @@ export async function loadMessages(company: string) {
 }
 
 export function companyMessage(key: string) {
-  return changes.get(key) ?? ''
+  const custom=changes.get(key)
+  if(custom) return custom
+  switch(key) {
+    case 'error.draftRevisionConflict': return language==='ko'?'다른 사용자가 변경했습니다. 목록을 새로 고친 뒤 다시 확인하세요.':'The post changed. Refresh the list before trying again.'
+    case 'error.recoveryRouteConflict': return language==='ko'?'대표 주소를 사용할 수 없습니다. 콘텐츠 경로에서 중복되거나 비활성화된 주소를 확인하세요.':'Check for conflicting or disabled primary routes before recovery.'
+    case 'error.recoveryMediaUnavailable': return language==='ko'?'이미지나 첨부를 사용할 수 없습니다. 파일과 열람 권한을 확인한 뒤 다시 시도하세요.':'An image or attachment is unavailable. Check file access before trying again.'
+    default: return ''
+  }
 }
 
 export function changeMessage(key: string, value: string) {

@@ -43,6 +43,12 @@ public class CmsContentQueryGqlController extends AbstractBaseQueryGqlController
         this.cmsContentGqlService = cmsContentGqlService;
     }
 
+    @SchemaMapping(field = "history")
+    public List<CmsContentGqlService.Version> history(@Argument("cntOid") String cntOid) {
+        return cmsContentGqlService.history(
+                cntOid, CmsContentGraphQlInput.actor(loggedInfoService).user());
+    }
+
     @SchemaMapping(field = "editor")
     public CmsWritingService.Options editor(@Argument("oid") String oid) {
         return cmsWritingService.options(

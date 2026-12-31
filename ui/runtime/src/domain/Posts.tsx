@@ -15,6 +15,8 @@ type Page = {
   canEdit: boolean
   canGet: boolean
   canRemove: boolean
+  canReadTrash: boolean
+  canRecover: boolean
   canPublish: boolean
   canReadBoards: boolean
   histories: string[]
@@ -70,6 +72,7 @@ export function PostFilters({draft,setDraft,apply,rights}:Props) {
     <ErrorText error={boards.error}/>
     <div className="flex flex-wrap gap-2 p-3" role="group" aria-label={t('발행 상태','Publication status')}>
       {views.map(([key,ko,en])=>{
+        if (key==='TRASH' && !rights?.canReadTrash) return null
         if (!rights?.canPublish && ['PUBLISHED','SCHEDULED'].includes(key)) return null
         const active = value(draft.view)===key
         return <Button key={key} aria-pressed={active} variant={active?'default':'outline'}
@@ -109,7 +112,7 @@ type GridProps = {
   done:(message:string)=>void
 }
 export function PostGrid({rows,widget,route,edit,tools,trash,writable,rights,done}:GridProps) {
-  const [confirm,ask] = useState<{row:Row;stop:boolean}>()
+  const [confirm,ask] = useState<{row:Row;mode:'stop'|'trash'|'recover'}>()
   const action = useMutation({
     mutationFn:async ({name,vars,message}:{name:string;vars:Row;message:string})=>{
       if (!(await execute(name,vars)).item) throw Error(t('처리 결과를 확인하세요.','Check the result.'))
@@ -139,23 +142,28 @@ export function PostGrid({rows,widget,route,edit,tools,trash,writable,rights,don
                 message:t('예약 발행을 다시 요청했습니다.','Retry queued.')})}>{t('다시 시도','Retry')}</Button>}
               {state?.canCancel && <Button title={t('예약만 취소하고 현재 공개본은 유지합니다.','Keep the current publication.')} onClick={()=>action.mutate({name:'cancelCmsContentPubEvent',vars:{oid:state.event?.oid},
                 message:t('예약을 취소했습니다. 현재 공개본은 유지됩니다.','Schedule canceled. Publication unchanged.')})}>{t('예약 취소','Cancel schedule')}</Button>}
-              {state?.canStop && <Button onClick={()=>ask({row,stop:true})}>{t('게시 중단','Unpublish')}</Button>}
-              {rights?.canRemove && <Button onClick={()=>ask({row,stop:false})}>{t('휴지통으로 이동','Move to trash')}</Button>}
+              {state?.canStop && <Button onClick={()=>ask({row,mode:'stop'})}>{t('게시 중단','Unpublish')}</Button>}
+              {rights?.canRemove && <Button onClick={()=>ask({row,mode:'trash'})}>{t('휴지통으로 이동','Move to trash')}</Button>}
             </>}
-            {tools(row)}
+            {trash && writable && rights?.canRecover && <Button onClick={()=>ask({row,mode:'recover'})}>{t('비공개로 복구','Recover privately')}</Button>}
+            {!trash && tools(row)}
           </fieldset>
         ]}
       })}/>
-    {confirm && <Modal title={value(confirm.row.cntTitle)} close={()=>!action.isPending && ask(undefined)}>
-      <p>{confirm.stop ? t('공개 접근을 차단하고 작업본과 이력은 유지합니다.','Remove public access and keep drafts and history.')
-        : t('글을 목록에서 제외하고 공개 접근도 차단합니다.','Remove from the list and block public access.')}</p>
-      {confirm.stop && (confirm.row.publication as State).event &&
+    {confirm && <Modal title={value(confirm.row.cntTitle)} close={()=>{if(!action.isPending){action.reset();ask(undefined)}}}>
+      <p>{confirm.mode==='stop' ? t('공개 접근을 차단하고 작업본과 이력은 유지합니다.','Remove public access and keep drafts and history.')
+        : confirm.mode==='recover' ? t('비공개 초안으로 복구합니다. 이전 예약은 재개되지 않습니다. 방문자에게 보이려면 별도로 게시하거나 검토를 요청하세요.','Restore a private draft without resuming schedules. Publish or submit it for review separately.')
+        : t('게시가 중단되고 목록·검색·기존 주소에서 사라집니다. 발행 예약은 취소되며 이력은 휴지통에 보관됩니다.','Publication stops. The post leaves lists, search and direct URLs. Schedules are cancelled and history is kept.')}</p>
+      {confirm.mode==='stop' && (confirm.row.publication as State).event &&
         <p>{t('기존 예약은 유지됩니다. 다음 발행도 막으려면 예약을 별도로 취소하세요.', 'Cancel the next schedule separately.')}</p>}
       <ErrorText error={action.error}/>
-      <Button variant="danger" disabled={action.isPending} onClick={()=>action.mutate(confirm.stop
-        ? {name:'stopPublicationCmsContent',vars:{oid:confirm.row.oid,liveRevOid:(confirm.row.publication as State).liveRevOid},message:t('게시를 중단했습니다.','Unpublished.')}
-        : {name:'removeCmsContent',vars:{oid:confirm.row.oid},message:t('휴지통으로 이동했습니다.','Moved to trash.')})}>
-        {confirm.stop?t('중단 확정','Confirm'):t('이동 확정','Confirm')}
+      <Button variant={confirm.mode==='recover'?'default':'danger'} disabled={action.isPending} onClick={()=>{
+        const {oid,draftRevOid,updateTime}=confirm.row
+        if(confirm.mode==='stop') action.mutate({name:'stopPublicationCmsContent',vars:{oid,liveRevOid:(confirm.row.publication as State).liveRevOid},message:t('게시를 중단했습니다.','Unpublished.')})
+        else if(confirm.mode==='trash') action.mutate({name:'trashCmsContent',vars:{oid,draftRevOid,updateTime},message:t('휴지통으로 이동했습니다.','Moved to trash.')})
+        else action.mutate({name:'recoverCmsContent',vars:{oid,draftRevOid,updateTime},message:t('비공개 초안으로 복구했습니다. 작성 중에서 확인하세요.','Private draft restored. See Drafts.')})
+      }}>
+        {confirm.mode==='stop'?t('중단 확정','Confirm'):confirm.mode==='recover'?t('복구 확정','Confirm recovery'):t('이동 확정','Confirm')}
       </Button>
     </Modal>}
   </div>

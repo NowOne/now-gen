@@ -137,6 +137,7 @@ public class DefaultCmsWritingService implements CmsWritingService {
                 : references.listByRevision(oid, state.draftRevOid());
         boolean route = writable && can.test("CmsRouteQuery.list") && can.test("CmsRouteMutation.add");
         CmsRoute.DTO current = route && !creating ? primaryRoute(oid) : null;
+        boolean versions = !creating && can.test("CmsContentQuery.history") && can.test("CmsContentQuery.revisions");
         return new Options(
                 board
                         ? cmsBoardService.list(active(null)).stream()
@@ -155,6 +156,11 @@ public class DefaultCmsWritingService implements CmsWritingService {
                 writable && free && can.test("CmsContentMutation.submitReview"),
                 state != null && state.canReview(),
                 !creating && can.test("CmsContentQuery.reviews"),
+                versions,
+                versions
+                        && writable
+                        && can.test("CmsContentMutation.restore")
+                        && can.test("CmsContentPubEventMutation.cancel"),
                 refs.stream()
                         .filter(r -> r.getFieldKey().matches("editor_(public|private)_file"))
                         .map(CmsContentMediaRef.DTO::getMediaOid)

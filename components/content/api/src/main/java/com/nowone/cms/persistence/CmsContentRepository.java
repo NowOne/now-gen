@@ -28,6 +28,12 @@ public interface CmsContentRepository extends CmRepository<CmsContent.DTO, Strin
     /** 관리자 글 검색 조건을 페이지 제한 전에 적용하고 해당 페이지의 게시판 이름을 함께 읽는다. */
     ListPage posts(String title, String board, String view, String kind, int offset, int size);
 
+    /** 잠긴 삭제 행의 삭제 표시와 공개 포인터를 비우고 초안으로 되돌린다. */
+    CmsContent.DTO recoverDraft(String oid, String operatorOid);
+
+    /** 복구할 글의 대표 경로가 비활성 상태이거나 같은 언어에 중복되었는지 확인한다. */
+    boolean recoveryRouteConflict(String oid);
+
     /** 잠긴 콘텐츠의 공개 포인터를 비우고 작업본과 이력을 유지한다. */
     CmsContent.DTO withdraw(String oid);
 

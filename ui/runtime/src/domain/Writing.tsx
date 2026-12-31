@@ -10,12 +10,13 @@ import { draftPolicy, DraftBar } from './DraftBar'
 import { mayLeave, useEditGuard } from './lifecycle'
 import { buildInput, editable, label, value } from './policy'
 import { Preview } from './Preview'
+import { VersionHistory } from './VersionHistory'
 import { Publication } from './Publication'
 
 type Props={screen:Screen;widget:Widget;row:Row;close:()=>void;done:()=>void}
 type Choice={oid:string;name:string;preferred:boolean}
 type Options={boards:Choice[];taxons:Choice[];boardOid?:string;taxonOids:string[]
-  canRoute?:boolean;primaryPath?:string;canSave:boolean;canPublish:boolean;canSubmit:boolean;canReview:boolean;canReadReviews:boolean;attachmentOid?:string;publicFiles?:boolean}
+  canReadVersions?:boolean;canRestore?:boolean;canRoute?:boolean;primaryPath?:string;canSave:boolean;canPublish:boolean;canSubmit:boolean;canReview:boolean;canReadReviews:boolean;attachmentOid?:string;publicFiles?:boolean}
 type Intent='SAVE'|'SUBMIT'|'PUBLISH'
 
 function validCanonical(text:string) {
@@ -141,10 +142,6 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
     setValue('bodyMediaOids',JSON.stringify([...new Set(imageIds.filter(Boolean))]))
   },[body,format,policy?.schema,setValue])
   const [expanded,expand]=useState(false)
-  const versions=useQuery({
-    queryKey:['writing-versions',row.oid],enabled:expanded && !!row.oid,gcTime:0,
-    queryFn:async({signal})=>(await execute('revisionsCmsContent',{cntOid:row.oid},signal)).revisions as Row[],
-  })
   const composing=useRef(false)
   const primary=post?options.canPublish:options.canSubmit
   const save=useMutation({
@@ -305,13 +302,16 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
               </section>
             </fieldset>
           </details>
-          <details onToggle={e=>expand(e.currentTarget.open)}><summary>{t('변경 이력','History')}</summary>
-            <fieldset disabled={locked}>{extra(['changeNote'])}</fieldset>
-            <ErrorText error={versions.error??history.error}/>
-            {versions.data?.map(r=><p key={value(r.oid)}>v{value(r.versionNo)} · {value(r.cntTitle)} {value(r.changeNote)}</p>)}
-            {reviews.map(r=><p key={value(r.oid)}>{value(r.reviewType)} · {value(r.feedback)}</p>)}
-          </details>
         </div>
+        <details className="col-span-full min-w-0" onToggle={e=>expand(e.currentTarget.open)}>
+          <summary>{t('변경 이력','History')}</summary>
+          <fieldset disabled={locked}>{extra(['changeNote'])}</fieldset>
+          <ErrorText error={history.error}/>
+          {expanded && !!row.oid && options.canReadVersions &&
+            <VersionHistory row={row} canRestore={!!options.canRestore}
+              dirty={dirty} busy={save.isPending || media.busy} done={done}/>}
+          {reviews.map(r=><p key={value(r.oid)}>{value(r.reviewType)} · {value(r.feedback)}</p>)}
+        </details>
       </div>
       <div className="flex gap-2 mt-4">
         {dirty && <Button disabled={locked} onClick={()=>{reset();media.reset();save.reset()}}>{t('원래대로','Reset')}</Button>}
