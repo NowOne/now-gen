@@ -127,7 +127,7 @@ class ContentApplicationTest {
     void separatesPublicAgencyAndEnterprise(@TempDir Path root) throws Exception {
         String agency = "--spring.datasource.url=jdbc:h2:file:" + root.resolve("agency");
         String company = "--spring.datasource.url=jdbc:h2:file:" + root.resolve("company");
-        String baseline = "--spring.sql.init.schema-locations=classpath:db/h2/V001__content.sql";
+        String baseline = "--spring.sql.init.schema-locations=classpath:db/h2/V001__content.sql,classpath:db/h2/V002__staff_board.sql";
         String initialize = "--spring.sql.init.mode=always";
         String forms;
         String personnel;
@@ -142,9 +142,12 @@ class ContentApplicationTest {
         try (SolutionServer reopened = new SolutionServer(ContentApplication.class, agency);
                 Connection connection = reopened.bean(DataSource.class).getConnection();
                 java.sql.Statement statement = connection.createStatement();
-                ResultSet history = statement.executeQuery("select version,installed_at from content_schema_history")) {
+                ResultSet history = statement.executeQuery("select version,installed_at from content_schema_history order by version")) {
             assertThat(history.next()).isTrue();
             assertThat(history.getInt(1)).isEqualTo(1);
+            assertThat(history.getTimestamp(2)).isNotNull();
+            assertThat(history.next()).isTrue();
+            assertThat(history.getInt(1)).isEqualTo(2);
             assertThat(history.getTimestamp(2)).isNotNull();
             assertThat(history.next()).isFalse();
             assertThat(reopened.login("reader").get(forms).body()).contains("시민 민원 신청서 양식");

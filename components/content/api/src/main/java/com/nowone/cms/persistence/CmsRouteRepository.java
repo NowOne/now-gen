@@ -36,6 +36,9 @@ public interface CmsRouteRepository extends CmRepository<CmsRoute.DTO, String> {
      */
     List<CmsRoute.DTO> findByCntOidAndCntLocaleForUpdate(String cntOid, String cntLocale);
 
+    /** 사이트 설정 없이 직접 경로를 해석할 때 사내 글을 제외한다. */
+    boolean hasStaffBoard(String cntOid);
+
     /** 지정한 사이트의 게시판과 로케일에 속하는 활성 대표 경로 후보만 조회한다. */
     List<CmsRoute.DTO> siteRoutes(CmsRoute.Site site, String path, int offset, int size);
 

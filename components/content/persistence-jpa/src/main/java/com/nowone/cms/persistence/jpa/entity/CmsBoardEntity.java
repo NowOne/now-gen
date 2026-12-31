@@ -49,6 +49,15 @@ public class CmsBoardEntity extends AbstractTreeEntity {
     @Column(name = "board_type", length = 30, nullable = true)
     private String boardType;
 
+    @Column(name = "dept_oid", length = 50)
+    private String deptOid;
+
+    @Column(name = "write_yn", length = 1)
+    private String writeYn;
+
+    @Column(name = "comment_yn", length = 1)
+    private String commentYn;
+
     @Size(min = 0, max = 60)
     @Column(name = "board_code", length = 60, nullable = true)
     private String boardCode;

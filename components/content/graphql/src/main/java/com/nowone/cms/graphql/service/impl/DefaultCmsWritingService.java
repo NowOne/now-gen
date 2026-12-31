@@ -141,6 +141,8 @@ public class DefaultCmsWritingService implements CmsWritingService {
         return new Options(
                 board
                         ? cmsBoardService.list(active(null)).stream()
+                                .filter(boardRow ->
+                                        !com.nowone.cms.cmm.util.CmsBoardPath.isStaff(boardRow.getBoardType()))
                                 .map(b -> new Choice(b.getOid(), b.getBoardName(), "Y".equals(b.getDefaultYn())))
                                 .toList()
                         : List.of(),
@@ -252,6 +254,8 @@ public class DefaultCmsWritingService implements CmsWritingService {
         String oid = saved.getOid();
         if (boardOid != null) {
             require(post && boards(can));
+            com.nowone.cms.cmm.dto.CmsBoard.DTO board = cmsBoardService.get(boardOid);
+            require(board != null && !com.nowone.cms.cmm.util.CmsBoardPath.isStaff(board.getBoardType()));
             List<CmsContentBoard.DTO> links = cmsContentBoardService.list(active(oid));
             String prior = primary(links);
             if (!Objects.equals(prior, boardOid)) {

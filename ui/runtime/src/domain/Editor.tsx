@@ -1,3 +1,4 @@
+import { BoardAccess, boardInput, boardScope, useDepartments, accessSummary } from './BoardAccess'
 import { Writing } from './Writing'
 import { Preview } from './Preview'
 import { Picker } from './Picker'
@@ -92,6 +93,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   } catch { invalid=true }
   const [changes, change] = useState<Changes>({})
   const draft = draftPolicy(s.origin ?? s.route,w.entity,inputs)
+  const board = (s.origin ?? s.route) === 'cms-board' && w.entity === 'CmsBoard' && mode !== 'delete'
   const defaults: Row = {
     ...Object.fromEntries(
       inputs.map((f) => [f.name, f.default ?? f.choices?.[0]?.value ?? (f.type === 'Switch' ? 'N' : '')]),
@@ -100,6 +102,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     ...fixed(s, w),
     ...row,
     ...bind(w, parent, 'edit'),
+    ...(board ? { boardScope: boardScope(row.boardType) } : {}),
   }
   for (const f of inputs)
     if (f.type === 'DataPicker') defaults[f.name] = dateInput(defaults[f.name])
@@ -113,6 +116,11 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     handleSubmit,
     formState: { errors, isDirty },
   } = useForm<Row>({ defaultValues: defaults })
+  const scope = board ? watch('boardScope') : undefined
+  const staffBoard = board && scope !== 'PUBLIC'
+  const lookup = useDepartments(scope)
+  const departments = lookup.isSuccess && !lookup.isFetching ? lookup.data : []
+  const access = board ? { boardScope: scope, deptOid: watch('deptOid'), writeYn: watch('writeYn'), commentYn: watch('commentYn') } : {}
   const settings = useQuery({
     queryKey: ['settings', s.route, parent?.oid],
     enabled: w.entity === 'ShareConfig' && mode !== 'delete',
@@ -134,8 +142,9 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   const [committed, markCommitted] = useState<Row>()
   const save = useMutation({
     mutationFn: async (values: Row) => {
-      const input = mode === 'delete' ? row : buildInput(s, w, values, row, parent, changes)
+      const raw = mode === 'delete' ? row : buildInput(s, w, values, row, parent, changes)
 
+      const input = board ? boardInput(raw, row, values, departments) : raw
       const action = mutation(w, mode, input, parent)
       // 상세 조회 직후의 경쟁은 서버의 저장 시점 버전 검사로 막는다.
       const {lookup,oid}=recordSource(w,row)
@@ -196,6 +205,10 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
             <dd>{definition ? value(definition.owner) + ' · ' + value(definition.source) : w.entity + ' · DB'}</dd>
           </div>
         )}
+        {staffBoard && <div>
+          <dt>{t('접근 권한', 'Access')}</dt>
+          <dd>{accessSummary(access, departments) || t('부서 미확인', 'Department not verified')}</dd>
+        </div>}
         {fields[w.entity]
           .filter((f) => f.header || f.view)
           .map((f) => (
@@ -267,7 +280,10 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
               </details>
             </div>
           )}
+          {board && <BoardAccess values={access} editing={mode === 'update'} lookup={lookup} departments={departments}
+            set={(key, v) => setValue(key, v, { shouldDirty: true })} />}
           {inputs
+            .filter(f => !staffBoard || f.name === 'boardName')
             .filter(
               (f) =>
                 f.type !== 'Hidden' &&
@@ -339,7 +355,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
               return (
                 <div key={name} className={(setting ? setting.kind === 'textarea' : f.type === 'Textarea') ? 'span' : ''}>
                   <label htmlFor={'edit-' + name}>
-                    {label(f)} {f.required && <b aria-hidden className="text-red-500">*</b>}
+                    {board && name === 'boardType' ? t('공개 게시판 유형 코드', 'Public board type code') : label(f)} {f.required && <b aria-hidden className="text-red-500">*</b>}
                   </label>
                   {choices ? (
                     <select id={'edit-' + name} {...props}>
@@ -462,7 +478,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
         <Button disabled={save.isPending} onClick={() => mayLeave() && close()}>
           {message('action.cancel')}
         </Button>
-        <Button type="submit" variant={mode === 'delete' ? 'danger' : 'default'} disabled={save.isPending}>
+        <Button type="submit" variant={mode === 'delete' ? 'danger' : 'default'} disabled={save.isPending || (staffBoard && !accessSummary(access, departments))}>
           {committed ? t('분류 연결 재시도','Retry category link') : mode === 'delete' ? message('action.delete') : message('action.save')}
         </Button>
       </footer>

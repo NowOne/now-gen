@@ -21,8 +21,10 @@ import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.abst.AbstractTreeService;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsBoard;
+import com.nowone.cms.cmm.util.CmsBoardPath;
 import com.nowone.cms.persistence.CmsBoardRepository;
 import com.nowone.cms.service.CmsBoardService;
+import com.nowone.cms.service.CmsStaffAccess;
 import com.nowone.cms.service.util.CmsBoardGuard;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,11 +42,23 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
 
     protected final EventPublisher eventPublisher;
 
+    private final CmsStaffAccess cmsStaffAccess;
+
     public DefaultCmsBoardService(
             IdGenerator idGenerator, CmsBoardRepository cmsBoardRepository, EventPublisher eventPublisher) {
+        this(idGenerator, cmsBoardRepository, eventPublisher, null);
+    }
+
+    @Autowired
+    public DefaultCmsBoardService(
+            IdGenerator idGenerator,
+            CmsBoardRepository cmsBoardRepository,
+            EventPublisher eventPublisher,
+            CmsStaffAccess cmsStaffAccess) {
         super(idGenerator, cmsBoardRepository);
 
         this.eventPublisher = eventPublisher;
+        this.cmsStaffAccess = cmsStaffAccess;
     }
 
     @Override
@@ -52,6 +67,10 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
         // 경로·깊이·형제 정렬 계산은 상위 processAdd를 그대로 재사용한다.
         CmsBoardGuard.validateRequired(dto.getBoardName());
         validateAttributes(dto);
+        validateAudience(dto, null);
+        if (CmsBoardPath.isStaff(dto.getBoardType())) {
+            dto = dto.toBuilder().ownerUserOid(dto.getInsertUser()).build();
+        }
         String parentOid = parent(dto.getParentOid());
         validatedParent(parentOid);
         CmsBoard.DTO prepared = processAdd(dto.toBuilder().parentOid(parentOid).build()).toBuilder()
@@ -91,6 +110,12 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
                 .boardType(dto.getBoardType() == null ? before.getBoardType() : dto.getBoardType())
                 .boardSlug(dto.getBoardSlug() == null ? before.getBoardSlug() : dto.getBoardSlug())
                 .build();
+        validateAudience(duplicateCheck, before);
+        if (CmsBoardPath.isStaff(before.getBoardType())) {
+            prepared = duplicateCheck.toBuilder()
+                    .ownerUserOid(before.getOwnerUserOid())
+                    .build();
+        }
         validateSlug(duplicateCheck);
         CmsBoard.DTO saved = super.edit(prepared);
         if ("Y".equals(saved.getDefaultYn())) {
@@ -105,6 +130,7 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
     public CmsBoard.DTO remove(CmsBoard.DTO dto) {
         // 기존 자식 존재 규칙을 검증하고 DELETED로 마킹한다.
         CmsBoard.DTO beforeDTO = requiredBoard(dto.getOid());
+        requireManager(beforeDTO, dto.getUpdateUser());
 
         CmsBoard.DTO psDTO = processRemove(beforeDTO, true);
         // 삭제된 행은 목록에서 보이지 않으므로 기본 지정을 남겨 두면 보이지 않는 기본 슬롯을 차지한다.
@@ -135,6 +161,7 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
     @Transactional
     public CmsBoard.DTO changeParentOrder(String oid, String parentOid, String preOid) {
         CmsBoard.DTO before = repository.lockByOid(oid);
+        if (CmsBoardPath.isStaff(before.getBoardType())) throw new CmException(CmErrorCode.INVALID_STATUS);
         String normalizedParent = parent(parentOid);
         validatedParent(normalizedParent);
         if (Objects.equals(before.getParentOid(), normalizedParent)) {
@@ -223,7 +250,7 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
     @Override
     @Transactional
     public CmsBoard.DTO setDefault(String oid) {
-        requiredBoard(oid);
+        if (CmsBoardPath.isStaff(requiredBoard(oid).getBoardType())) throw new CmException(CmErrorCode.INVALID_STATUS);
         List<CmsBoard.DTO> previousDefaults = findDefaults();
         List<String> locks = new ArrayList<>();
         locks.add(oid);
@@ -381,6 +408,7 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
             return null;
         }
         CmsBoard.DTO found = requiredBoard(parentOid);
+        if (CmsBoardPath.isStaff(found.getBoardType())) throw new CmException(CmErrorCode.INVALID_STATUS);
         requireEnabled(found);
         return found;
     }
@@ -404,6 +432,36 @@ public class DefaultCmsBoardService extends AbstractTreeService<CmsBoard.DTO, Cm
     }
 
     /** 업무 속성 길이와 기본 여부를 공통 규칙 계층에서 검증한다. */
+    private void requireManager(CmsBoard.DTO board, String user) {
+        if (CmsBoardPath.isStaff(board.getBoardType()) && (blank(user) || !user.equals(board.getOwnerUserOid())))
+            throw new CmException(CmErrorCode.ACCESS_DENIED);
+    }
+
+    /** 기존 공개 연결을 둔 채 독자 범위를 바꾸거나 사내 글을 공개 유형으로 바꾸지 못하게 한다. */
+    private void validateAudience(CmsBoard.DTO dto, CmsBoard.DTO before) {
+        boolean staff = CmsBoardPath.isStaff(dto.getBoardType());
+        if (before != null) {
+            requireManager(before, dto.getUpdateUser());
+            if (staff != CmsBoardPath.isStaff(before.getBoardType())) throw new CmException(CmErrorCode.INVALID_STATUS);
+        }
+        if (!staff) {
+            if (!blank(dto.getDeptOid()) || !blank(dto.getWriteYn()) || !blank(dto.getCommentYn()))
+                throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR, new String[] {"boardType"});
+            return;
+        }
+        if (before == null && blank(dto.getInsertUser())) throw new CmException(CmErrorCode.ACCESS_DENIED);
+        if (!blank(dto.getParentOid())
+                || "Y".equals(dto.getDefaultYn())
+                || !CmsConst.BoardDefault.isValid(dto.getWriteYn())
+                || !CmsConst.BoardDefault.isValid(dto.getCommentYn()))
+            throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR, new String[] {"boardType"});
+        boolean department = "STAFF_DEPT".equals(dto.getBoardType());
+        if (department
+                ? blank(dto.getDeptOid()) || cmsStaffAccess == null || !cmsStaffAccess.isDepartment(dto.getDeptOid())
+                : !blank(dto.getDeptOid()))
+            throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR, new String[] {"deptOid"});
+    }
+
     private void validateAttributes(CmsBoard.DTO dto) {
         CmsBoardGuard.validateLengths(
                 dto.getBoardName(), dto.getBoardSlug(), dto.getBoardCode(), dto.getBoardType(), dto.getBoardDesc());

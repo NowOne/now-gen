@@ -8,6 +8,7 @@ import com.nowone.cm.a2ui.impl.FileA2uiPageRepository;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cms.cmm.dto.CmsBoard;
 import com.nowone.cms.cmm.dto.CmsRoute;
+import com.nowone.cms.cmm.util.CmsBoardPath;
 import com.nowone.cms.service.CmsBoardService;
 import com.nowone.cms.service.CmsRouteService;
 import java.io.IOException;
@@ -107,7 +108,8 @@ final class SiteNavigation {
                     .addColumn("oid", site.board())
                     .addColumn("itemStatus", "ENABLED")
                     .build());
-            if (board != null) result.putIfAbsent("board:" + site.board(), new Target(board.getBoardName(), "/" + key));
+            if (board != null && !CmsBoardPath.isStaff(board.getBoardType()))
+                result.putIfAbsent("board:" + site.board(), new Target(board.getBoardName(), "/" + key));
         }
         result.put("pages", new Target("일반 페이지 목록", "/pages"));
         return result;

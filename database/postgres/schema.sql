@@ -353,6 +353,9 @@ CREATE TABLE "now_cms_content_review" (
 CREATE TABLE "now_cms_board" (
   "oid" VARCHAR(50) PRIMARY KEY,
   "board_type" VARCHAR(30),
+  "dept_oid" VARCHAR(50),
+  "write_yn" VARCHAR(1),
+  "comment_yn" VARCHAR(1),
   "board_code" VARCHAR(60),
   "board_name" VARCHAR(250) NOT NULL,
   "board_slug" VARCHAR(250),
@@ -2090,7 +2093,13 @@ COMMENT ON TABLE "now_cms_board" IS '게시판 (Board) 트리. now_cms_taxon(분
 
 COMMENT ON COLUMN "now_cms_board"."oid" IS '게시판 OID (PK)';
 
-COMMENT ON COLUMN "now_cms_board"."board_type" IS '게시판 타입: DEPT / NOTICE / GENERAL / FAQ / GALLERY / ...';
+COMMENT ON COLUMN "now_cms_board"."dept_oid" IS '부서 게시판의 열람 부서';
+
+COMMENT ON COLUMN "now_cms_board"."write_yn" IS '직원 글쓰기 허용 여부';
+
+COMMENT ON COLUMN "now_cms_board"."comment_yn" IS '직원 댓글과 답글 허용 여부';
+
+COMMENT ON COLUMN "now_cms_board"."board_type" IS '게시판 타입: STAFF / STAFF_DEPT / DEPT / NOTICE / GENERAL / FAQ / GALLERY / ...';
 
 COMMENT ON COLUMN "now_cms_board"."board_code" IS '게시판 비즈니스 코드 (예: DEPT_HR_NOTICE)';
 

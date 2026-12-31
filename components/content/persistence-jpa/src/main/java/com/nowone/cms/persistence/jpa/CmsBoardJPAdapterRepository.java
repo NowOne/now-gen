@@ -77,6 +77,9 @@ public class CmsBoardJPAdapterRepository extends AbstractTreeJPAAdapter<CmsBoard
         CmsBoardEntity entity = new CmsBoardEntity();
         entity.setOid(dto.getOid());
         entity.setBoardType(dto.getBoardType());
+        entity.setDeptOid(dto.getDeptOid());
+        entity.setWriteYn(dto.getWriteYn());
+        entity.setCommentYn(dto.getCommentYn());
         entity.setBoardCode(dto.getBoardCode());
         entity.setBoardName(dto.getBoardName());
         entity.setBoardSlug(dto.getBoardSlug());
@@ -107,6 +110,9 @@ public class CmsBoardJPAdapterRepository extends AbstractTreeJPAAdapter<CmsBoard
                 .builder()
                 .oid(entity.getOid())
                 .boardType(entity.getBoardType())
+                .deptOid(entity.getDeptOid())
+                .writeYn(entity.getWriteYn())
+                .commentYn(entity.getCommentYn())
                 .boardCode(entity.getBoardCode())
                 .boardName(entity.getBoardName())
                 .boardSlug(entity.getBoardSlug())
@@ -137,6 +143,11 @@ public class CmsBoardJPAdapterRepository extends AbstractTreeJPAAdapter<CmsBoard
 
         if (dto.getBoardType() != null) {
             entity.setBoardType(dto.getBoardType());
+            if (com.nowone.cms.cmm.util.CmsBoardPath.isStaff(dto.getBoardType())) {
+                entity.setDeptOid(dto.getDeptOid());
+                entity.setWriteYn(dto.getWriteYn());
+                entity.setCommentYn(dto.getCommentYn());
+            }
         }
 
         if (dto.getBoardCode() != null) {

@@ -427,7 +427,10 @@ Table now_cms_content_review {
 // -----------------------------------------------------------------------------
 Table now_cms_board {
     oid VARCHAR(50) [pk, note: '게시판 OID (PK)']
-    board_type VARCHAR(30) [note: '게시판 타입: DEPT / NOTICE / GENERAL / FAQ / GALLERY / ...']
+    board_type VARCHAR(30) [note: '게시판 타입: STAFF / STAFF_DEPT / DEPT / NOTICE / GENERAL / FAQ / GALLERY / ...']
+    dept_oid VARCHAR(50) [note: '부서 게시판의 열람 부서']
+    write_yn VARCHAR(1) [note: '직원 글쓰기 허용 여부']
+    comment_yn VARCHAR(1) [note: '직원 댓글과 답글 허용 여부']
     board_code VARCHAR(60) [note: '게시판 비즈니스 코드 (예: DEPT_HR_NOTICE)']
     board_name VARCHAR(250) [not null, note: '게시판 표시명']
     board_slug VARCHAR(250) [note: '게시판 슬러그 (URL 식별자)']

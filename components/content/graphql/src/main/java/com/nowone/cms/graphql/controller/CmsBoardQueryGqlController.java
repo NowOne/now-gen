@@ -14,6 +14,7 @@ import com.nowone.cm.graphql.controller.AbstractBaseQueryGqlController;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cms.cmm.dto.CmsBoard;
 import com.nowone.cms.graphql.service.CmsBoardGqlService;
+import com.nowone.cms.service.CmsStaffAccess;
 import java.util.List;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -26,10 +27,21 @@ public class CmsBoardQueryGqlController extends AbstractBaseQueryGqlController<C
 
     protected final CmsBoardGqlService cmsBoardGqlService;
 
-    public CmsBoardQueryGqlController(CmsBoardGqlService cmsBoardGqlService, LoggedInfoService loggedInfoService) {
+    private final CmsStaffAccess cmsStaffAccess;
+
+    public CmsBoardQueryGqlController(
+            CmsBoardGqlService cmsBoardGqlService, LoggedInfoService loggedInfoService, CmsStaffAccess cmsStaffAccess) {
         super(cmsBoardGqlService, loggedInfoService);
 
         this.cmsBoardGqlService = cmsBoardGqlService;
+        this.cmsStaffAccess = cmsStaffAccess;
+    }
+
+    /** 로그인한 회사의 게시판 설정에서 선택 가능한 부서만 반환한다. */
+    @SchemaMapping(field = "departments")
+    public List<CmsStaffAccess.Department> departments() {
+        CmsContentGraphQlInput.actor(loggedInfoService);
+        return cmsStaffAccess.departments();
     }
 
     /** 게시판 조회 네임스페이스 진입점을 반환한다. */

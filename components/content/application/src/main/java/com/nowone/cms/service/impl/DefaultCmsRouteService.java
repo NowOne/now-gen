@@ -156,7 +156,7 @@ public class DefaultCmsRouteService extends AbstractCmService<CmsRoute.DTO, Stri
                     .findFirst()
                     .orElse(null);
         }
-        if (route == null) {
+        if (route == null || repository.hasStaffBoard(route.getCntOid())) {
             return null;
         }
         return live(route);

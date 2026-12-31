@@ -85,6 +85,8 @@ class CmsContentTransactionIntegrationTest {
         configuration.addAnnotatedClass(CmsContentTaxonEntity.class);
         configuration.addAnnotatedClass(CmsTaxonEntity.class);
         configuration.addAnnotatedClass(CmsRouteEntity.class);
+        configuration.addAnnotatedClass(com.nowone.cms.persistence.jpa.entity.CmsBoardEntity.class);
+        configuration.addAnnotatedClass(com.nowone.cms.persistence.jpa.entity.CmsContentBoardEntity.class);
 
         entityManagerFactory = configuration.buildSessionFactory();
         oidSequence = new AtomicInteger();

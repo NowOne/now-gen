@@ -113,7 +113,7 @@ done
 
 ### 독립 콘텐츠 앱의 H2 설치와 복구
 
-기본 앱은 `CONTENT_DATABASE_URL`의 스키마를 검증한다. 새로 만든 **빈 H2 파일**에만 최초 기동 인수로 `--spring.sql.init.mode=always --spring.sql.init.schema-locations=classpath:db/h2/V001__content.sql`을 추가한다. [초기 스크립트](../../solutions/sample/src/main/resources/db/h2/V001__content.sql)가 끝나면 `content_schema_history`에 버전 1과 실행 시각이 남는다. 재기동 때는 두 인수를 빼고 `ddl-auto=validate`를 유지한다. 기존 데이터의 업그레이드나 다른 DB로의 이관에는 이 스크립트를 사용하지 않는다.
+기본 앱은 `CONTENT_DATABASE_URL`의 스키마를 검증한다. 새로 만든 **빈 H2 파일**에만 최초 기동 인수로 `--spring.sql.init.mode=always --spring.sql.init.schema-locations=classpath:db/h2/V001__content.sql,classpath:db/h2/V002__staff_board.sql`을 추가한다. [초기 스크립트](../../solutions/sample/src/main/resources/db/h2/V001__content.sql)와 [게시판 열 추가](../../solutions/sample/src/main/resources/db/h2/V002__staff_board.sql)가 끝나면 `content_schema_history`에 버전 1·2와 실행 시각이 남는다. 재기동 때는 두 인수를 빼고 `ddl-auto=validate`를 유지한다. 기존 데이터의 업그레이드나 다른 DB로의 이관에는 이 스크립트를 사용하지 않는다.
 
 ```sh
 python -B tools/verification/check-solution-runtime.py "$candidate" --recover --trace --previous "$previous"

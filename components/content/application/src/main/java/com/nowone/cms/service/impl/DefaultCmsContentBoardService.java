@@ -25,6 +25,7 @@ import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsBoard;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentBoard;
+import com.nowone.cms.cmm.util.CmsBoardPath;
 import com.nowone.cms.persistence.CmsContentBoardRepository;
 import com.nowone.cms.persistence.CmsContentRepository;
 import com.nowone.cms.service.CmsBoardService;
@@ -78,7 +79,7 @@ public class DefaultCmsContentBoardService
     @Override
     @Transactional
     public CmsContentBoard.DTO edit(CmsContentBoard.DTO dto) {
-        validateTargets(dto.getCntOid(), dto.getBoardOid());
+        Targets targets = validateTargets(dto.getCntOid(), dto.getBoardOid());
         CmsContentBoard.DTO before = mapping(dto.getCntOid(), dto.getBoardOid());
         if (!Objects.equals(before.getOid(), dto.getOid())) {
             throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"oid"});
@@ -90,6 +91,7 @@ public class DefaultCmsContentBoardService
         if (!"ENABLED".equals(itemStatus) && !"DISABLED".equals(itemStatus)) {
             throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"itemStatus"});
         }
+        if (targets.staff()) requireEnabled(itemStatus);
         if ("Y".equals(primaryYn)) {
             requireEnabled(itemStatus);
             clearPrimary(dto.getCntOid(), before.getOid());
@@ -127,7 +129,8 @@ public class DefaultCmsContentBoardService
 
     /** 생성 기본 add의 정렬 입력도 수용하고, 명시 정렬이 없는 connect는 기존 정렬을 유지한다. */
     private CmsContentBoard.DTO connectCommand(CmsContentBoard.DTO command) {
-        CmsContent.DTO content = validateTargets(command.getCntOid(), command.getBoardOid());
+        CmsContent.DTO content =
+                validateTargets(command.getCntOid(), command.getBoardOid()).content();
         CmsBoardGuard.validatePrimaryYn(command.getPrimaryYn());
         validateSortOrder(command.getSortOrder(), false);
         CmsContentBoard.DTO before = existingMapping(command.getCntOid(), command.getBoardOid());
@@ -189,7 +192,9 @@ public class DefaultCmsContentBoardService
     @Override
     @Transactional
     public CmsContentBoard.DTO unlink(String cntOid, String boardOid) {
-        validateTargets(cntOid, boardOid);
+        if (validateTargets(cntOid, boardOid).staff()) {
+            throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"boardOid"});
+        }
         return disableMapping(mapping(cntOid, boardOid));
     }
 
@@ -285,7 +290,7 @@ public class DefaultCmsContentBoardService
     public CmsContentBoard.DTO updatePost(CmsContent.DTO content, String boardOid, String operatorOid) {
 
         requirePostContent(content);
-        CmsContent.DTO current = validateTargets(content.getOid(), boardOid);
+        CmsContent.DTO current = validateTargets(content.getOid(), boardOid).content();
 
         // 이 게시판에 연결된 글만 수정할 수 있다.
         mapping(content.getOid(), boardOid);
@@ -331,7 +336,7 @@ public class DefaultCmsContentBoardService
     @Transactional
     public CmsContentBoard.DTO deletePost(String cntOid, String boardOid, String operatorOid) {
 
-        CmsContent.DTO content = validateTargets(cntOid, boardOid);
+        CmsContent.DTO content = validateTargets(cntOid, boardOid).content();
         CmsContentBoard.DTO before = mapping(cntOid, boardOid);
 
         // 물리 삭제 없이 논리 삭제한다. 리비전 이력과 포인터는 보존된다.
@@ -372,7 +377,7 @@ public class DefaultCmsContentBoardService
      * <p>게시판에 붙일 수 있는 콘텐츠는 게시판 글({@code cnt_type=POST}) 뿐이다. 공식 콘텐츠는
      * 라우트 경로로 공개한다.</p>
      */
-    private CmsContent.DTO validateTargets(String cntOid, String boardOid) {
+    private Targets validateTargets(String cntOid, String boardOid) {
         required(cntOid, "cntOid");
         required(boardOid, "boardOid");
         CmsContent.DTO content = cmsContentRepository.getForUpdate(cntOid);
@@ -381,18 +386,25 @@ public class DefaultCmsContentBoardService
         }
         // 게시판 매핑은 게시판 글(POST) 만 허용한다.
         CmsContentGuard.assertPostContent(content);
-        validateBoard(boardOid);
-        return content;
+        boolean staff = CmsBoardPath.isStaff(validateBoard(boardOid).getBoardType());
+        // 콘텐츠 잠금 안에서 검사해 동시 최초 연결과 해제 후 이동도 차단한다.
+        if (repository.conflictsWithStaffBoard(cntOid, boardOid, staff)) {
+            throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"boardOid"});
+        }
+        return new Targets(content, staff);
     }
 
+    private record Targets(CmsContent.DTO content, boolean staff) {}
+
     /** 상위 get으로 게시판 존재를 확인하고 활성 상태만 검증한다. */
-    private void validateBoard(String boardOid) {
+    private CmsBoard.DTO validateBoard(String boardOid) {
         required(boardOid, "boardOid");
         CmsBoard.DTO board = cmsBoardService.get(boardOid);
         if (board == null) {
             throw new CmException(CmErrorCode.DATA_NOT_FOUND, new String[] {"boardOid"});
         }
         requireEnabled(board.getItemStatus());
+        return board;
     }
 
     /** 동일 콘텐츠 잠금이 유지된 트랜잭션에서 기존 대표를 해제한다. */

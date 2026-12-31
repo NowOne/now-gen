@@ -44,7 +44,8 @@ class CmsBoardGqlControllerTest {
     void 준비한다() {
         cmsBoardGqlService = mock(CmsBoardGqlService.class);
         mutation = new CmsBoardMutationGqlController(cmsBoardGqlService, mock(LoggedInfoService.class));
-        query = new CmsBoardQueryGqlController(cmsBoardGqlService, mock(LoggedInfoService.class));
+        query = new CmsBoardQueryGqlController(
+                cmsBoardGqlService, mock(LoggedInfoService.class), mock(com.nowone.cms.service.CmsStaffAccess.class));
     }
 
     /** 요청 컨텍스트 없이 반환 객체와 게시판 인자만 전달되는지 확인한다. */
