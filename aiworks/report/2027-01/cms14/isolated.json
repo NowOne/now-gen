@@ -1,0 +1,176 @@
+{
+  "detail": {
+    "operations": 20,
+    "seconds": 0.18328280001878738,
+    "db": {
+      "selectCalls": 420,
+      "hits": 1360,
+      "reads": 0,
+      "ioReadMs": 0.0,
+      "top": [
+        [
+          20,
+          2.16,
+          800,
+          0,
+          0.0,
+          "select cre1_0.oid,cre1_0.cnt_locale,cre1_0.cnt_oid,cre1_0.cnt_path,cre1_0.delete_time,cre1_0.delete_user,cre1_0.insert_time,cre1_0.insert_user,cre1_0.item_status,cre1_0.primary_yn,"
+        ],
+        [
+          60,
+          0.69,
+          80,
+          0,
+          0.0,
+          "select cbe1_0.oid,cbe1_0.board_code,cbe1_0.board_desc,cbe1_0.board_name,cbe1_0.board_slug,cbe1_0.board_type,cbe1_0.comment_yn,cbe1_0.default_yn,cbe1_0.delete_time,cbe1_0.delete_use"
+        ],
+        [
+          20,
+          0.55,
+          220,
+          0,
+          0.0,
+          "select ccbe1_0.cnt_oid,ccbe1_0.board_oid from now_cms_cnt_board ccbe1_0 join now_cms_board cb1_0 on cb1_0.oid=ccbe1_0.board_oid where ccbe1_0.cnt_oid in ($1) and ccbe1_0.board_oid "
+        ],
+        [
+          20,
+          0.52,
+          80,
+          0,
+          0.0,
+          "select ccpee1_0.oid,ccpee1_0.cnt_oid,ccpee1_0.delete_time,ccpee1_0.delete_user,ccpee1_0.error_code,ccpee1_0.error_message,ccpee1_0.failed_time,ccpee1_0.insert_time,ccpee1_0.insert_"
+        ],
+        [
+          240,
+          0.44,
+          0,
+          0,
+          0.0,
+          "select current_schema()"
+        ]
+      ]
+    }
+  },
+  "list20": {
+    "operations": 20,
+    "seconds": 2.4196657999418676,
+    "db": {
+      "selectCalls": 3480,
+      "hits": 805860,
+      "reads": 0,
+      "ioReadMs": 0.0,
+      "top": [
+        [
+          40,
+          1629.49,
+          799520,
+          0,
+          0.0,
+          "select cre1_0.oid,cre1_0.cnt_locale,cre1_0.cnt_oid,cre1_0.cnt_path,cre1_0.delete_time,cre1_0.delete_user,cre1_0.insert_time,cre1_0.insert_user,cre1_0.item_status,cre1_0.primary_yn,"
+        ],
+        [
+          520,
+          7.18,
+          1580,
+          0,
+          0.0,
+          "select ccpee1_0.oid,ccpee1_0.cnt_oid,ccpee1_0.delete_time,ccpee1_0.delete_user,ccpee1_0.error_code,ccpee1_0.error_message,ccpee1_0.failed_time,ccpee1_0.insert_time,ccpee1_0.insert_"
+        ],
+        [
+          520,
+          4.79,
+          2080,
+          0,
+          0.0,
+          "select ccre1_0.oid,ccre1_0.body_format,ccre1_0.canonical_url,ccre1_0.change_note,ccre1_0.cnt_body,ccre1_0.cnt_oid,ccre1_0.cnt_summary,ccre1_0.cnt_title,ccre1_0.delete_time,ccre1_0."
+        ],
+        [
+          520,
+          4.36,
+          1560,
+          0,
+          0.0,
+          "select cce1_0.oid,cce1_0.cnt_status,cce1_0.cnt_summary,cce1_0.cnt_title,cce1_0.cnt_type,cce1_0.delete_time,cce1_0.delete_user,cce1_0.draft_rev_oid,cce1_0.insert_time,cce1_0.insert_"
+        ],
+        [
+          480,
+          3.8,
+          960,
+          0,
+          0.0,
+          "select ccmre1_0.oid,ccmre1_0.cnt_oid,ccmre1_0.delete_time,ccmre1_0.delete_user,ccmre1_0.field_key,ccmre1_0.insert_time,ccmre1_0.insert_user,ccmre1_0.item_status,ccmre1_0.media_oid,"
+        ]
+      ]
+    },
+    "sampling": {
+      "samples": 9,
+      "javaCpuPct": 19.6,
+      "dbCpuPct": 88.1,
+      "javaPeakMiB": 808,
+      "activity": {
+        "executing": 6
+      }
+    }
+  },
+  "search": {
+    "operations": 20,
+    "seconds": 1.7258298000087962,
+    "db": {
+      "selectCalls": 280,
+      "hits": 741360,
+      "reads": 0,
+      "ioReadMs": 0.0,
+      "top": [
+        [
+          20,
+          779.19,
+          399780,
+          0,
+          0.0,
+          "select cre1_0.cnt_path,cce1_0.oid,ccre1_0.cnt_title,ccre1_0.cnt_summary from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 "
+        ],
+        [
+          20,
+          736.3,
+          339740,
+          0,
+          0.0,
+          "select count(cre1_0.oid) from now_cms_route cre1_0 join now_cms_cnt cce1_0 on cce1_0.oid=cre1_0.cnt_oid join now_cms_cnt_rev ccre1_0 on ccre1_0.oid=cce1_0.live_rev_oid and ccre1_0."
+        ],
+        [
+          20,
+          1.61,
+          1760,
+          0,
+          0.0,
+          "select ccbe1_0.cnt_oid,ccbe1_0.board_oid from now_cms_cnt_board ccbe1_0 join now_cms_board cb1_0 on cb1_0.oid=ccbe1_0.board_oid where ccbe1_0.cnt_oid in ($1,$2,$3,$4,$5,$6,$7,$8,$9"
+        ],
+        [
+          60,
+          0.61,
+          80,
+          0,
+          0.0,
+          "select cbe1_0.oid,cbe1_0.board_code,cbe1_0.board_desc,cbe1_0.board_name,cbe1_0.board_slug,cbe1_0.board_type,cbe1_0.comment_yn,cbe1_0.default_yn,cbe1_0.delete_time,cbe1_0.delete_use"
+        ],
+        [
+          160,
+          0.27,
+          0,
+          0,
+          0.0,
+          "select current_schema()"
+        ]
+      ]
+    },
+    "sampling": {
+      "samples": 6,
+      "javaCpuPct": 8.2,
+      "dbCpuPct": 103.1,
+      "javaPeakMiB": 809,
+      "activity": {
+        "executing": 4
+      }
+    }
+  }
+}

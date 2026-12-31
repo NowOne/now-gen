@@ -1,0 +1,105 @@
+{
+  "paths": {
+    "detail": [
+      "/site/notices/load14/000001"
+    ],
+    "list20": [
+      "/site/notices",
+      "/site/notices?page=2"
+    ],
+    "search": [
+      "/site/search?q=bench14"
+    ]
+  },
+  "timeoutSec": 30,
+  "samplesPerRoute": 1,
+  "warmupPerRoute": 0,
+  "metric": "정상 작업 최근접 순위 p95, 목록 12개씩 두 면 순차 조회",
+  "stages": [
+    {
+      "users": 1,
+      "utc": "2026-12-31T16:49:06.000334+00:00",
+      "seconds": 58.7646,
+      "requests": 4,
+      "operations": 3,
+      "operationsPerSec": 0.051,
+      "requestsPerSec": 0.068,
+      "warmup": [],
+      "write": null,
+      "routes": {
+        "detail": {
+          "count": 1,
+          "ok": 1,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 0.017,
+          "p95ms": 774.55,
+          "goalMs": 100,
+          "goal": "미측정",
+          "versions": {
+            "A": 1
+          },
+          "slow": [
+            {
+              "route": "detail",
+              "seq": "0-0",
+              "ms": 774.55,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            }
+          ]
+        },
+        "list20": {
+          "count": 1,
+          "ok": 1,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 0.017,
+          "p95ms": 28505.494,
+          "goalMs": 300,
+          "goal": "미측정",
+          "versions": {
+            "A": 1
+          },
+          "slow": [
+            {
+              "route": "list20",
+              "seq": "0-1",
+              "ms": 28505.494,
+              "calls": 2,
+              "version": "A",
+              "error": null
+            }
+          ]
+        },
+        "search": {
+          "count": 1,
+          "ok": 1,
+          "errors": {},
+          "timeout": 0,
+          "errorPct": 0.0,
+          "successPerSec": 0.017,
+          "p95ms": 29483.2,
+          "goalMs": 500,
+          "goal": "미측정",
+          "versions": {
+            "A": 1
+          },
+          "slow": [
+            {
+              "route": "search",
+              "seq": "0-2",
+              "ms": 29483.2,
+              "calls": 1,
+              "version": "A",
+              "error": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
