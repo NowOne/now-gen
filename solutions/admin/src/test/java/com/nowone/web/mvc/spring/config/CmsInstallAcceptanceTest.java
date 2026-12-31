@@ -1,0 +1,146 @@
+package com.nowone.web.mvc.spring.config;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.net.*;
+import java.nio.file.*;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.io.TempDir;
+
+/** 계정과 빈 작업 공간만 시험 코드로 준비하고 사용자 단계는 브라우저에서 수행한다. */
+class CmsInstallAcceptanceTest {
+    private final Path evidence =
+            Path.of("../../build/accept11/editor").toAbsolutePath().normalize();
+
+    /** 동일한 공개 주소를 유지하도록 두 설치의 포트를 고정해 백업 복구 후 새 브라우저로 다시 확인한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_ACCEPT", matches = "embedded|installed")
+    void installation(@TempDir Path directory) throws Exception {
+        Files.createDirectories(evidence);
+        if ("embedded".equals(System.getenv("NOW_CMS_ACCEPT"))) {
+            try (E2eData data = E2eData.cmsMedia(directory)) {
+                browse("http://127.0.0.1:" + data.port(), accounts(data), false);
+            }
+            return;
+        }
+        Path jar = Path.of(System.getenv("NOW_CMS_JAR")).toAbsolutePath();
+        Path initial = Files.createDirectory(directory.resolve("first"));
+        Map<String, String> accounts;
+        try (E2eData data = E2eData.cmsInstall(initial, url(initial))) {
+            accounts = accounts(data);
+        }
+        int port;
+        try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            port = socket.getLocalPort();
+        }
+        run(initial, jar, accounts, port, false);
+        Path backup = Files.createDirectory(directory.resolve("backup"));
+        snapshot(initial, backup);
+        Path restored = Files.createDirectory(directory.resolve("restored"));
+        snapshot(backup, restored);
+        run(restored, jar, accounts, port, true);
+    }
+
+    private String url(Path home) {
+        return "jdbc:h2:file:" + home.resolve("cms") + ";NON_KEYWORDS=VALUE;DB_CLOSE_ON_EXIT=FALSE";
+    }
+
+    private Map<String, String> accounts(E2eData data) {
+        Fixture fixture = new Fixture(data);
+        Fixture.User reviewer = fixture.user().role("SYS_ADMIN").build();
+        data.jdbc()
+                .update(
+                        "insert into now_cms_taxon(oid,taxon_type,taxon_code,taxon_name,taxon_slug,sort_order,node_depth,full_path,item_status,insert_user,update_user,insert_time,update_time) values('category11','CATEGORY','NEWS11','소식','news11',0,0,'/category11','ENABLED','sysuseroid','sysuseroid',1,1)");
+        return Map.of(
+                "A2UI_TEST_LOGIN",
+                fixture.account(Fixture.Account.ADMIN).login(),
+                "A2UI_TEST_PASSWORD",
+                fixture.password(Fixture.Account.ADMIN),
+                "A2UI_REVIEWER",
+                reviewer.login(),
+                "A2UI_REVIEWER_PASSWORD",
+                data.password(reviewer.company(), reviewer.oid()));
+    }
+
+    private void snapshot(Path source, Path target) throws Exception {
+        List<Path> files = new ArrayList<>();
+        files.add(source.resolve("cms.mv.db"));
+        try (java.util.stream.Stream<Path> paths = Files.walk(source.resolve("uploads"))) {
+            files.addAll(paths.filter(Files::isRegularFile).toList());
+        }
+        assertTrue(files.size() > 1, "업로드 원본이 없습니다");
+        for (Path file : files) {
+            Path destination = target.resolve(source.relativize(file));
+            Files.createDirectories(destination.getParent());
+            Files.copy(file, destination);
+            assertEquals(-1L, Files.mismatch(file, destination));
+        }
+        Files.writeString(
+                evidence.resolve(target.getFileName() + ".txt"), Instant.now() + " DB=1 uploads=" + (files.size() - 1));
+    }
+
+    private void run(Path home, Path jar, Map<String, String> accounts, int port, boolean restored) throws Exception {
+        Path app = Files.copy(jar, home.resolve("cms.jar"));
+        assertEquals(-1L, Files.mismatch(jar, app));
+        String origin = "http://127.0.0.1:" + port;
+        Path log = evidence.resolve(restored ? "restored.log" : "jar-server.log");
+        Process server = new ProcessBuilder(
+                        ProcessHandle.current().info().command().orElseThrow(),
+                        "-jar",
+                        app.toString(),
+                        "--spring.profiles.active=test",
+                        "--spring.profiles.group.test=test-db,http-upload",
+                        "--server.address=127.0.0.1",
+                        "--server.port=" + port,
+                        "--spring.datasource.url=" + url(home),
+                        "--spring.datasource.hikari.jdbc-url=" + url(home),
+                        "--spring.datasource.username=sa",
+                        "--spring.datasource.password=",
+                        "--spring.sql.init.mode=never",
+                        "--spring.jpa.hibernate.ddl-auto=validate",
+                        "--spring.jpa.properties.hibernate.hbm2ddl.auto=validate",
+                        "--spring.jpa.properties.hibernate.show_sql=false",
+                        "--logging.level.root=WARN",
+                        "--now.a2ui.directory=" + home,
+                        "--file.upload.path=" + home.resolve("uploads"),
+                        "--now.cms.site.company=corpcompany0001",
+                        "--now.cms.site.notices=notice",
+                        "--now.cms.site.news=news",
+                        "--now.cms.site.faq=faq")
+                .directory(home.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(log.toFile())
+                .start();
+        try {
+            NowJsViteJarTest.awaitServer(server, URI.create(origin + "/adm"));
+            browse(origin, accounts, restored);
+        } finally {
+            server.destroy();
+            if (!server.waitFor(20, TimeUnit.SECONDS)) {
+                server.destroyForcibly().waitFor();
+                fail("서버 종료 시간 초과");
+            }
+        }
+    }
+
+    private void browse(String origin, Map<String, String> accounts, boolean restored) throws Exception {
+        ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/accept-editor.cjs");
+        runner.environment().putAll(accounts);
+        runner.environment().put("A2UI_ORIGIN", origin);
+        runner.environment().put("ACCEPT_RESTORED", Boolean.toString(restored));
+        runner.environment().put("ACCEPT_EVIDENCE", evidence.toString());
+        Path log = evidence.resolve(restored ? "restored-browser.log" : "editor-browser.log");
+        Process browser =
+                runner.redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        try {
+            assertTrue(browser.waitFor(7, TimeUnit.MINUTES), "브라우저 시험 시간 초과");
+            assertEquals(0, browser.exitValue(), log.toString());
+        } finally {
+            if (browser.isAlive()) browser.destroyForcibly();
+        }
+    }
+}
