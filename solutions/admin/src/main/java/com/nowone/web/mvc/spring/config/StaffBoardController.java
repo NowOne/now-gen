@@ -4,6 +4,7 @@ import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cms.service.CmsStaffAccess;
+import com.nowone.cms.service.CmsStaffComments;
 import com.nowone.cms.service.CmsStaffPosts;
 import com.nowone.web.cm.http.action.HtmlAction;
 import com.nowone.web.mvc.cm.http.action.impl.DefaultHttpParam;
@@ -32,16 +33,19 @@ import org.springframework.web.util.WebUtils;
 @RequestMapping("/staff/boards")
 public class StaffBoardController {
     private final CmsStaffPosts cmsStaffPosts;
+    private final CmsStaffComments cmsStaffComments;
     private final CmsStaffAccess cmsStaffAccess;
     private final LoggedInfoService loggedInfoService;
     private final HtmlAction htmlAction;
 
     public StaffBoardController(
             CmsStaffPosts cmsStaffPosts,
+            CmsStaffComments cmsStaffComments,
             CmsStaffAccess cmsStaffAccess,
             LoggedInfoService loggedInfoService,
             @Qualifier("defaultAdminLoginHttpAction") HtmlAction htmlAction) {
         this.cmsStaffPosts = cmsStaffPosts;
+        this.cmsStaffComments = cmsStaffComments;
         this.cmsStaffAccess = cmsStaffAccess;
         this.loggedInfoService = loggedInfoService;
         this.htmlAction = htmlAction;
@@ -146,15 +150,63 @@ public class StaffBoardController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/comments")
+    @ResponseBody
+    public List<CmsStaffComments.Comment> comments(@RequestParam String board, @RequestParam String oid) {
+        return cmsStaffComments.list(board, oid);
+    }
+
+    public record CommentEdit(String board, String oid, String id, String parentId, String body, String requestId) {}
+
+    public record CommentDelete(String board, String oid, String id) {}
+
+    public record CommentSaved(String id) {}
+
+    @PostMapping("/comment")
+    @ResponseBody
+    public CommentSaved comment(@RequestBody CommentEdit input, HttpSession session) {
+        if (input.id() != null) {
+            return new CommentSaved(
+                    cmsStaffComments.save(input.board(), input.oid(), input.id(), input.parentId(), input.body()));
+        }
+        String user = cmsStaffAccess.requireCreate(
+                input.board(), input.parentId() == null ? CmsStaffAccess.Item.COMMENT : CmsStaffAccess.Item.REPLY);
+        return once(
+                session,
+                "comment:" + input.oid() + ":" + input.parentId(),
+                user,
+                input.board(),
+                input.requestId(),
+                () -> new CommentSaved(
+                        cmsStaffComments.save(input.board(), input.oid(), null, input.parentId(), input.body())),
+                CommentSaved::id,
+                id -> {
+                    // 같은 요청도 원글과 댓글을 여전히 읽을 수 있을 때만 성공으로 응답한다.
+                    if (cmsStaffComments.list(input.board(), input.oid()).stream()
+                            .noneMatch(row -> id.equals(row.id()) && row.mine() && !row.deleted()))
+                        throw new CmException(CmErrorCode.DATA_NOT_FOUND);
+                    return new CommentSaved(id);
+                });
+    }
+
+    @PostMapping("/remove-comment")
+    public ResponseEntity<Void> removeComment(@RequestBody CommentDelete input) {
+        cmsStaffComments.remove(input.board(), input.oid(), input.id());
+        return ResponseEntity.noContent().build();
+    }
+
     @ExceptionHandler(CmException.class)
-    public ResponseEntity<Map<String, String>> failure(CmException error) {
+    public ResponseEntity<Map<String, String>> failure(CmException error, HttpServletRequest request) {
+        if (request.getRequestURI().endsWith("comment")
+                && CmErrorCode.DATA_VALIDATE_ERROR.getErrorId().equals(error.getErrorId()))
+            return message(400, "답글 대상과 댓글 내용을 확인하세요. 공백을 제외한 내용이 필요하며 최대 2,000자입니다.");
         if ("draftRevisionConflict".equals(error.getMsgNameId()))
             return message(409, "다른 사람이 먼저 수정했습니다. 입력한 내용을 복사하고 최신 글을 다시 열어 주세요.");
         if (CmErrorCode.ACCESS_DENIED.getErrorId().equals(error.getErrorId())
                 || CmErrorCode.NOT_LOGIN.getErrorId().equals(error.getErrorId()))
             return message(403, "접근 권한이 없습니다. 로그인과 현재 소속을 확인하세요.");
         if (CmErrorCode.DATA_NOT_FOUND.getErrorId().equals(error.getErrorId()))
-            return message(404, "글을 찾을 수 없습니다. 목록에서 다시 확인하세요.");
+            return message(404, "글이나 댓글을 찾을 수 없습니다. 목록에서 다시 확인하세요.");
         return message(400, "제목과 본문, 첨부 파일을 확인한 뒤 다시 시도하세요.");
     }
 

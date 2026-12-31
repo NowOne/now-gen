@@ -76,6 +76,13 @@ tags:
   - `JoinColumn name = "rev_oid", referencedColumnName = "oid", insertable = false, updatable = false`
   - `JoinColumn name = "taxon_oid", referencedColumnName = "oid", insertable = false, updatable = false`
 
+## now_cms_comment
+
+- [now-cms-persistence-jpa/CmsCommentEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/entity/CmsCommentEntity.java) · 스키마 미지정 · #oid!:String(50) cnt_oid!:String(50) parent_oid:String(50) body!:String(2000) item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long
+  - 상속 [AbstractEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractEntity.java) → [AbstractEditEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractEditEntity.java)
+  - `UniqueConstraint name = "uq_now_cms_comment_cnt_oid", columnNames = {"cnt_oid", "oid"}`
+  - `Index name = "idx_now_cms_comment_cnt_time", columnList = "cnt_oid, insert_time, oid"`
+
 ## now_cms_content_review
 
 - [now-cms-persistence-jpa/CmsContentReviewEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/entity/CmsContentReviewEntity.java) · 스키마 미지정 · #oid!:String(50) cnt_oid!:String(50) review_type!:String(20) reviewer_oid:String(50) feedback:String(2000) from_status:String(20) to_status:String(20) item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long

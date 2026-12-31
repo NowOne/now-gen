@@ -67,6 +67,11 @@
           <button id="modify" hidden>수정</button>
           <button class="danger" id="remove" hidden>삭제</button>
         </div>
+        <section id="comments" class="sheet" aria-labelledby="commentsTitle" hidden>
+          <h2 id="commentsTitle" tabindex="-1">댓글</h2>
+          <p id="commentStatus" role="status"></p>
+          <ol id="threads"></ol>
+        </section>
       </article>
       <form id="editor" novalidate hidden>
         <fieldset class="sheet">
@@ -87,10 +92,21 @@
       </form>
     </main>
   </div>
+  <template id="commentForm">
+    <form novalidate>
+      <label></label>
+      <textarea rows="3" maxlength="2000" required></textarea>
+      <p role="alert" hidden></p>
+      <div class="actions">
+        <button type="button">취소</button>
+        <button class="primary" type="submit">등록</button>
+      </div>
+    </form>
+  </template>
   <dialog aria-labelledby="confirm">
     <h2 id="confirm">글을 삭제할까요?</h2>
     <p id="target"></p>
-    <p>이 게시판에서 본문과 첨부 파일을 더 이상 볼 수 없습니다.</p>
+    <p id="impact"></p>
     <div class="actions">
       <button id="keep" autofocus>취소</button>
       <button class="danger" id="confirmDelete">삭제 확인</button>

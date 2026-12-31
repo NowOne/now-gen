@@ -1,5 +1,5 @@
 // =============================================================================
-// now-cms 도메인 DBML 정의서 (현행화: 2026-11-07, v1.5)
+// now-cms 도메인 DBML 정의서 (현행화: 2027-01-01, v1.7)
 //
 // 도메인 책임:
 //   - 콘텐츠(CMS)의 메타+리비전+예약+라우팅+리뷰+웹훅+미디어참조+분류+게시판 관리.
@@ -10,7 +10,7 @@
 //   - Domain CONTEXT: now-cms/GLOSSARY.md
 //     · 01-Overview.md / 02-PRD.md / 03-Architecture.md / GLOSSARY.md / 04-Database-Design.md
 //
-// 13개 엔티티 (코드/Entity/DTO 매핑):
+// 14개 엔티티 (코드/Entity/DTO 매핑):
 //   1.  now_cms_cnt              ← CmsContentEntity             (콘텐츠 메타 + lifecycle anchor + tenant anchor)
 //   2.  now_cms_cnt_rev          ← CmsContentRevisionEntity     (콘텐츠 본문 리비전)
 //   3.  now_cms_cnt_pub_evt      ← CmsContentPubEventEntity     (예약 발행 이벤트, 단일축 pub_status)
@@ -24,6 +24,7 @@
 //   11. now_cms_content_review   ← CmsContentReviewEntity       (콘텐츠 리뷰 이력)
 //   12. now_cms_board            ← CmsBoardEntity               (게시판 / 트리형 그룹)
 //   13. now_cms_cnt_board        ← CmsContentBoardEntity        (콘텐츠-게시판 N:M 매핑)
+//   14. now_cms_comment          ← CmsCommentEntity             (직원 게시글 댓글과 답글)
 //
 // 컨벤션:
 //   - 상태 모델은 "행 lifecycle (item_status)" + "도메인 워크플로우" 의 2축으로 통일:
@@ -494,6 +495,30 @@ Table now_cms_cnt_board {
 
 
 // -----------------------------------------------------------------------------
+// 14. now_cms_comment - 직원 게시글의 댓글과 답글
+// -----------------------------------------------------------------------------
+Table now_cms_comment {
+    oid VARCHAR(50) [pk, note: '댓글 또는 답글 OID']
+    cnt_oid VARCHAR(50) [not null, note: '게시본 변경과 무관한 글 OID']
+    parent_oid VARCHAR(50) [note: '같은 글에 속한 원댓글 OID. 원댓글 자체는 비운다.']
+    body VARCHAR(2000) [not null, note: '일반 텍스트']
+    item_status VARCHAR(20) [not null, default: 'ENABLED', note: '활성 또는 삭제 상태']
+    delete_user VARCHAR(50) [note: '삭제자']
+    delete_time BIGINT [note: '삭제 시각']
+    insert_user VARCHAR(50) [not null, note: '로그인 작성자 OID']
+    update_user VARCHAR(50) [note: '수정자']
+    insert_time BIGINT [not null, note: '작성 시각']
+    update_time BIGINT [note: '수정 시각']
+
+    Indexes {
+        (cnt_oid, oid) [unique, name: 'uq_now_cms_comment_cnt_oid']
+        (cnt_oid, insert_time, oid) [name: 'idx_now_cms_comment_cnt_time']
+    }
+
+    Note: '직원용 댓글과 한 단계 답글. 삭제한 원댓글의 식별자는 기존 답글과의 연결을 보존한다.'
+}
+
+// -----------------------------------------------------------------------------
 // 외래 키 / 논리 연관 관계 정의 (Relationships)
 // v1.4 변경:
 //   - now_cms_cnt_head 제거. 모든 외부 참조의 cnt_oid → now_cms_cnt.oid 로 통합.
@@ -545,6 +570,10 @@ Ref: now_cms_board.parent_oid > now_cms_board.oid [update: no action, delete: no
 // 콘텐츠 메타 : 콘텐츠-게시판 매핑 1:N
 Ref: now_cms_cnt_board.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
 
+// 답글이 다른 글의 댓글을 참조하지 않도록 글 OID를 함께 검사한다.
+Ref: now_cms_comment.cnt_oid > now_cms_cnt.oid [update: no action, delete: no action]
+Ref: now_cms_comment.(cnt_oid, parent_oid) > now_cms_comment.(cnt_oid, oid) [update: no action, delete: no action]
+
 // 게시판 : 콘텐츠-게시판 매핑 1:N
 Ref: now_cms_cnt_board.board_oid > now_cms_board.oid [update: no action, delete: no action]
 
@@ -590,5 +619,6 @@ Ref: now_cms_cnt_board.board_oid > now_cms_board.oid [update: no action, delete:
 // |      |            |        | DBML 에 명시해 DBML↔엔티티 대응을 맞춘다.                    |
 // |      |            |        | 리뷰 이력은 불변이므로 값은 갱신하지 않는다(리비전과 동일).    |
 // |      |            |        | 13개 엔티티와 컬럼 수 변화 없음.                             |
-// |1.6   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    | 
+// |1.6   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    |
+// | 1.7  | 2027-01-01 | AI     | 직원 게시글의 댓글과 한 단계 답글 추가                           |
 // =============================================================================

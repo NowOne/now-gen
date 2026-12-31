@@ -221,6 +221,9 @@ tags:
 - `GetMapping "/post"`
 - `PostMapping "/save"`
 - `PostMapping "/remove"`
+- `GetMapping "/comments"`
+- `PostMapping "/comment"`
+- `PostMapping "/remove-comment"`
 
 ## SpaceController
 

@@ -87,7 +87,7 @@ small { display: block; margin-top: 7px }
 dialog { width: min(90%, 440px); color: inherit }
 dialog::backdrop { background: #14233066 }
 dialog p { margin-top: 12px }
-#target { font-weight: 600 }
+#target { font-weight: 600; max-height: 35vh; overflow-y: auto }
 @media (max-width: 820px) {
   .layout { grid-template-columns: 100%; gap: 24px; padding-top: 18px }
   aside { padding: 0 }
@@ -105,3 +105,21 @@ dialog p { margin-top: 12px }
   #posts li:first-child { border-top: none }
   #posts a { grid-column: 1 / -1; padding-block: 4px }
 }
+
+#comments { margin-top: 28px; overflow-wrap: anywhere }
+#comments ol { margin: 0; padding: 0; list-style: none }
+#comments ol ol { margin-left: clamp(12px, 3vw, 32px); border-left: 3px solid #dcefe8; padding-left: clamp(10px, 2vw, 20px) }
+#threads > li { border-bottom: 1px solid var(--line) }
+#threads > li:last-child { border: 0 }
+.comment { padding: 16px 0; scroll-margin-block: 20px }
+.comment .byline { margin: 0; gap: 4px 12px }
+.comment strong { color: #1d2c36; font-size: 1rem }
+.reply .byline::before { content: "↳"; color: var(--green); font-weight: 700 }
+.comment-body { white-space: pre-wrap; margin-top: 8px }
+.comment-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px }
+.comment-tools button { padding: 6px 12px; font-size: .9rem }
+.comment-tools button:first-child:not(.quiet) { color: var(--green); border-color: #97beb5 }
+#comments .actions { margin-top: 10px }
+#comments label { color: var(--green) }
+#comments [role=alert] { color: #a5292e; margin-top: 6px }
+#commentStatus:not(:empty), .removed { color: var(--muted); margin-top: 10px }

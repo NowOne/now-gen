@@ -22,6 +22,11 @@ tags:
 - ★ add, edit, remove, changeParentOrder, changeUseYn, disable, enable, setDefault, move, listByParent, listTree
 - 이름이 겹치는 검사 [CmsBoardPathTest](../../components/content/api/src/test/java/com/nowone/cms/cmm/util/CmsBoardPathTest.java) · [CmsBoardTreeIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsBoardTreeIntegrationTest.java) · [DefaultCmsBoardServiceTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/DefaultCmsBoardServiceTest.java) · [CmsBoardGuardTest](../../components/content/application/src/test/java/com/nowone/cms/service/util/CmsBoardGuardTest.java) · [CmsBoardGqlControllerTest](../../components/content/graphql/src/test/java/com/nowone/cms/graphql/controller/CmsBoardGqlControllerTest.java) · [DefaultCmsBoardGqlServiceTest](../../components/content/graphql/src/test/java/com/nowone/cms/graphql/service/impl/DefaultCmsBoardGqlServiceTest.java) · [CmsBoardConstraintTest](../../components/content/persistence-jpa/src/test/java/com/nowone/cms/persistence/jpa/CmsBoardConstraintTest.java)
 
+## CmsComment
+
+- 저장 [now_cms_comment](db-cms.md#now_cms_comment)
+- 구현 [CmsCommentRepository](../../components/content/api/src/main/java/com/nowone/cms/persistence/CmsCommentRepository.java) · [CmsCommentJPAdapterRepository](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsCommentJPAdapterRepository.java)
+
 ## CmsContent
 
 - 저장 [now_cms_cnt](db-cms.md#now_cms_cnt)

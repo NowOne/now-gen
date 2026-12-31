@@ -18,6 +18,13 @@ class StaffPostsBrowserTest {
         run(directory, "staff-posts");
     }
 
+    /** 같은 부서 두 직원이 PC와 모바일에서 대화를 주고받고 글·댓글 권한 네 조합을 바꿔 화면과 직접 요청이 일치하는지 확인한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void staffComments(@TempDir Path directory) throws Exception {
+        run(directory, "staff-comments");
+    }
+
     static void run(Path directory, String script) throws Exception {
         try (E2eData data = E2eData.cmsMedia(directory)) {
             JdbcTemplate db = data.jdbc();
@@ -48,9 +55,17 @@ class StaffPostsBrowserTest {
                     Path command = directory.resolve("change");
                     if (Files.isRegularFile(command)) {
                         String change = Files.readString(command);
-                        if (change.equals("leave"))
+                        if (change.equals("leave") || change.equals("return"))
                             db.update(
-                                    "update now_hr_group_user set item_status='DISABLED' where user_oid=(select oid from now_hr_user where user_name='AUTHOR') and group_oid='deptoid0003'");
+                                    "update now_hr_group_user set item_status=? where user_oid=(select oid from now_hr_user where user_name='AUTHOR') and group_oid='deptoid0003'",
+                                    change.equals("leave") ? "DISABLED" : "ENABLED");
+                        else if (change.matches("rights-[YN][YN]"))
+                            assertEquals(
+                                    1,
+                                    db.update(
+                                            "update now_cms_board set write_yn=?, comment_yn=? where oid='team'",
+                                            change.substring(7, 8),
+                                            change.substring(8)));
                         else throw new IllegalArgumentException("알 수 없는 시험 상태");
                         Files.delete(command);
                     }

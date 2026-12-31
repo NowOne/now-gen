@@ -106,6 +106,257 @@ async function list(board, q, page, url) {
   if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.querySelector('a')?.focus()
 }
 
+export function commentThreads(items) {
+  const threads = new Map()
+  for (const comment of items) {
+    if (!comment.parentId) threads.set(comment.id, {comment, replies:[]})
+  }
+  for (const reply of items) {
+    if (reply.parentId) threads.get(reply.parentId)?.replies.push(reply)
+  }
+  return [...threads.values()]
+}
+
+export function commentActions(board, item) {
+  if (!board.comment || item.deleted) return []
+  const actions = item.parentId ? [] : ['답글']
+  if (item.mine) actions.push('수정', '삭제')
+  return actions
+}
+
+export function saveShortcut(event) {
+  return !event.isComposing && event.keyCode !== 229 && event.key === 'Enter' && !!(event.metaKey || event.ctrlKey)
+}
+
+function confirmDelete(kind, target, impact, remove) {
+  const dialog = $('dialog')
+  $('#confirm').textContent = kind + '을 삭제할까요?'
+  $('#target').textContent = target
+  $('#impact').textContent = impact
+  $('#keep').onclick = () => dialog.close()
+  $('#confirmDelete').onclick = () => {
+    dialog.close()
+    void remove()
+  }
+  dialog.showModal()
+}
+
+function discussion(board, oid) {
+  const section = $('#comments')
+  const status = $('#commentStatus')
+  const threads = $('#threads')
+  const scope = {board:board.oid, oid}
+  let inline
+  let busy = false
+
+  function lock(saving) {
+    busy = saving
+    for (const control of section.querySelectorAll('button, textarea')) {
+      control.disabled = saving || !!inline && !inline.contains(control)
+    }
+  }
+
+  function focusItem(id) {
+    const target = document.getElementById('comment-' + id) || $('#commentsTitle')
+    target.focus({preventScroll:true})
+    target.scrollIntoView({block:'nearest'})
+  }
+
+  async function failure(error, alert) {
+    const message = error.status ? error.message : '저장하지 못했습니다. 네트워크를 확인하고 다시 시도하세요.'
+    if ([401,403,404].includes(error.status)) {
+      try {
+        await api('comments', scope)
+        const current = boardFor(await api('menu'), scope.board)
+        if (!current?.comment) {
+          board.comment = false
+          status.textContent = '댓글 작성이 중지됐습니다. 입력한 내용은 복사해 둘 수 있습니다.'
+          for (const tool of section.querySelectorAll('.comment-tools, [type=submit]')) tool.hidden = true
+          for (const field of section.querySelectorAll('textarea')) field.readOnly = true
+          if (!$('#newComment textarea').value) $('#newComment').hidden = true
+        }
+      } catch (check) {
+        if ([401,403,404].includes(check.status)) {
+          $('article').hidden = true
+          showError(check, '목록에서 글과 접근 권한을 확인하세요.')
+          return
+        }
+      }
+    }
+    alert.textContent = message
+    alert.hidden = false
+  }
+
+  function editorFor(item, trigger, editing) {
+    const form = $('#commentForm').content.firstElementChild.cloneNode(true)
+    const field = form.querySelector('textarea')
+    const alert = form.querySelector('[role=alert]')
+    const cancel = form.querySelector('[type=button]')
+    const kind = editing ? (item.parentId ? '답글 수정' : '댓글 수정') : item ? item.author + '님에게 답글' : '댓글 쓰기'
+    form.id = item ? 'inlineComment' : 'newComment'
+    form.querySelector('label').textContent = kind
+    field.id = form.id + 'Body'
+    form.querySelector('label').htmlFor = field.id
+    alert.id = form.id + 'Error'
+    field.setAttribute('aria-describedby', alert.id)
+    if (editing) {
+      field.value = item.body
+      form.querySelector('[type=submit]').textContent = '저장'
+    }
+    if (item) {
+      inline = form
+      trigger.closest('.comment').append(form)
+      lock(false)
+      field.focus()
+      cancel.onclick = () => {
+        form.remove()
+        inline = undefined
+        lock(false)
+        if (board.comment) trigger.focus()
+        else focusItem(item.id)
+      }
+    } else {
+      cancel.remove()
+      section.append(form)
+    }
+
+    let requestId = crypto.randomUUID()
+    field.oninput = () => {
+      requestId = crypto.randomUUID()
+      alert.hidden = true
+      field.removeAttribute('aria-invalid')
+    }
+    field.onkeydown = event => {
+      if (saveShortcut(event)) {
+        event.preventDefault()
+        form.requestSubmit()
+      }
+    }
+    const save = submitOnce(async () => {
+      if (!board.comment || busy || inline && inline !== form) return
+      const body = field.value.trim()
+      if (!body) {
+        alert.textContent = '내용을 입력하세요.'
+        alert.hidden = false
+        field.setAttribute('aria-invalid', 'true')
+        field.focus()
+        return
+      }
+      lock(true)
+      alert.hidden = true
+      try {
+        const saved = await api('comment', {}, {
+          ...scope, body, requestId, id:editing ? item.id : undefined, parentId:editing ? undefined : item?.id
+        })
+        await refresh()
+        if (!item) {
+          form.reset()
+          requestId = crypto.randomUUID()
+        }
+        inline = undefined
+        focusItem(saved.id)
+      } catch (error) {
+        await failure(error, alert)
+      } finally {
+        lock(false)
+        if (!alert.hidden) field.focus()
+      }
+    })
+    form.onsubmit = event => {
+      event.preventDefault()
+      void save()
+    }
+  }
+
+  function removeItem(item, row, hasReplies) {
+    const impact = hasReplies ? '작성자와 내용을 숨기고 기존 답글은 남깁니다.' : '삭제한 내용은 다시 볼 수 없습니다.'
+    confirmDelete(item.parentId ? '답글' : '댓글', item.body, impact, async () => {
+      lock(true)
+      try {
+        await api('remove-comment', {}, {...scope, id:item.id})
+        await refresh()
+        focusItem(item.parentId || item.id)
+      } catch (error) {
+        const alert = row.querySelector('[role=alert]') || document.createElement('p')
+        alert.setAttribute('role', 'alert')
+        row.append(alert)
+        await failure(error, alert)
+      } finally {
+        lock(false)
+      }
+    })
+  }
+
+  function render(item, hasReplies = false) {
+    const row = document.createElement('div')
+    row.id = 'comment-' + item.id
+    row.dataset.id = item.id
+    row.className = item.parentId ? 'comment reply' : 'comment'
+    row.tabIndex = -1
+    if (item.deleted) {
+      row.classList.add('removed')
+      row.textContent = '삭제된 댓글입니다'
+      return row
+    }
+    const byline = document.createElement('div')
+    byline.className = 'byline'
+    const author = document.createElement('strong')
+    author.textContent = item.author
+    byline.append(author, date(item.time, true))
+    const body = document.createElement('p')
+    body.className = 'comment-body'
+    body.textContent = item.body
+    row.append(byline, body)
+    const tools = document.createElement('div')
+    tools.className = 'comment-tools'
+    for (const action of commentActions(board, item)) {
+      const button = document.createElement('button')
+      button.textContent = action
+      if (action !== '답글') button.className = 'quiet'
+      button.onclick = () => action === '삭제' ? removeItem(item, row, hasReplies) : editorFor(item, button, action === '수정')
+      tools.append(button)
+    }
+    if (tools.childElementCount) row.append(tools)
+    return row
+  }
+
+  async function refresh() {
+    const items = await api('comments', scope)
+    const rows = document.createDocumentFragment()
+    for (const {comment, replies} of commentThreads(items)) {
+      const thread = document.createElement('li')
+      thread.append(render(comment, !!replies.length))
+      if (replies.length) {
+        const list = document.createElement('ol')
+        list.setAttribute('aria-label', comment.deleted ? '삭제된 댓글의 답글' : comment.author + '님의 댓글에 달린 답글')
+        for (const reply of replies) {
+          const child = document.createElement('li')
+          child.append(render(reply))
+          list.append(child)
+        }
+        thread.append(list)
+      }
+      rows.append(thread)
+    }
+    threads.replaceChildren(rows)
+    status.textContent = !board.comment ? '댓글과 답글은 읽기만 가능합니다.' : !items.length ? '첫 댓글을 남겨 보세요.' : ''
+  }
+
+  section.hidden = false
+  status.textContent = '댓글을 불러오고 있습니다.'
+  return refresh().then(() => {
+    if (board.comment) editorFor()
+  }).catch(error => {
+    if ([401,403,404].includes(error.status)) {
+      $('article').hidden = true
+      showError(error)
+    } else {
+      status.textContent = '댓글을 불러오지 못했습니다. '
+      status.append(link('다시 시도', location.href))
+    }
+  })
+}
+
 function detail(board, post, url) {
   const {oid, revision, title, author, time, body, fileOid, fileName} = post
   document.title = title + ' · ' + board.name
@@ -120,16 +371,11 @@ function detail(board, post, url) {
   }
   $('#back').onclick = () => location.assign(url + '#post-' + encodeURIComponent(oid))
   $('article').hidden = false
-  if (!board.write || !post.mine) return
+  const loaded = discussion(board, oid)
+  if (!board.write || !post.mine) return loaded
   $('#modify').hidden = $('#remove').hidden = false
   $('#modify').onclick = () => location.assign(url + '&oid=' + encodeURIComponent(oid) + '&edit=1')
-  $('#remove').onclick = () => {
-    $('#target').textContent = title
-    $('dialog').showModal()
-  }
-  $('#keep').onclick = () => $('dialog').close()
-  $('#confirmDelete').onclick = submitOnce(async () => {
-    $('dialog').close()
+  const remove = submitOnce(async () => {
     $('#remove').disabled = $('#modify').disabled = true
     try {
       await api('remove', {}, {board:board.oid, oid, revision})
@@ -140,6 +386,8 @@ function detail(board, post, url) {
       $('#remove').disabled = $('#modify').disabled = false
     }
   })
+  $('#remove').onclick = () => confirmDelete('글', title, '이 게시판에서 본문과 첨부 파일, 댓글과 답글을 더 이상 볼 수 없습니다.', remove)
+  return loaded
 }
 
 function editor(board, post, url) {
@@ -237,6 +485,7 @@ async function start() {
   $('h1').textContent = board.name
   document.title = board.name + ' · 사내 게시판'
   $('#audience').textContent = board.audience
+  $('#readonly').textContent = direct && board.comment ? '글 읽기 전용 · 댓글 가능' : '읽기 전용'
   $('#readonly').hidden = !!board.write
   $('#heading').hidden = false
   const q = params.get('q') ?? ''
@@ -251,7 +500,7 @@ async function start() {
       $('#error').hidden = false
       $('#error').append(link('목록', url))
     }
-  } else if (post) detail(board, post, url)
+  } else if (post) await detail(board, post, url)
   else await list(board, q, page, url)
 }
 

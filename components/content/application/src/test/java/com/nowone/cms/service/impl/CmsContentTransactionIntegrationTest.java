@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.*;
 
 import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.data.id.IdGenerator;
@@ -16,12 +17,14 @@ import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsRoute;
 import com.nowone.cms.persistence.CmsContentPubEventRepository;
+import com.nowone.cms.persistence.jpa.CmsCommentJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentReviewJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentRevisionJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsContentTaxonJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.CmsRouteJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsBoardEntity;
+import com.nowone.cms.persistence.jpa.entity.CmsCommentEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentBoardEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentEntity;
 import com.nowone.cms.persistence.jpa.entity.CmsContentPubEventEntity;
@@ -35,10 +38,13 @@ import com.nowone.cms.persistence.jpa.repository.CmsContentReviewJPARepository;
 import com.nowone.cms.persistence.jpa.repository.CmsContentRevisionJPARepository;
 import com.nowone.cms.persistence.jpa.repository.CmsContentTaxonJPARepository;
 import com.nowone.cms.persistence.jpa.repository.CmsRouteJPARepository;
+import com.nowone.cms.service.CmsStaffAccess;
+import com.nowone.cms.service.CmsStaffComments;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
@@ -83,6 +89,7 @@ class CmsContentTransactionIntegrationTest {
                 .setProperty("hibernate.hbm2ddl.auto", "create-drop");
 
         configuration.addAnnotatedClass(CmsContentEntity.class);
+        configuration.addAnnotatedClass(CmsCommentEntity.class);
         configuration.addAnnotatedClass(CmsContentRevisionEntity.class);
         configuration.addAnnotatedClass(CmsContentReviewEntity.class);
         configuration.addAnnotatedClass(CmsContentTaxonEntity.class);
@@ -99,6 +106,61 @@ class CmsContentTransactionIntegrationTest {
     @AfterEach
     void tearDown() {
         entityManagerFactory.close();
+    }
+
+    /** 서로 다른 글과 두 단계 답글을 시도해 부모 경계를 확인하고 삭제 후 답글만 보존되는지 검증한다. */
+    @Test
+    void staffComments() {
+        inTransaction(em -> {
+            DefaultCmsContentService service = service(em);
+            String oid = service.add(command(null)).getOid();
+            service.publishImmediately(oid, USER_OID);
+            linkBoard(em, oid, "team", "STAFF_DEPT");
+            CmsContentJPAdapterRepository posts = new CmsContentJPAdapterRepository(
+                    createRepository(em, CmsContentJPARepository.class), em, new ModelMapper(), () -> "unused");
+            CmsCommentJPAdapterRepository comments =
+                    new CmsCommentJPAdapterRepository(em, () -> "c-" + oidSequence.incrementAndGet());
+            CmsStaffAccess access = mock(CmsStaffAccess.class);
+            when(access.rights("team")).thenReturn(new CmsStaffAccess.Rights(true, false, true));
+            when(access.requireCreate(eq("team"), any())).thenReturn(USER_OID);
+            when(access.requireOwner(eq("team"), any(), eq(USER_OID))).thenReturn(USER_OID);
+            CmsStaffComments chat =
+                    new DefaultCmsStaffComments(access, posts, comments, Optional.empty(), Optional.empty());
+            for (String blank : List.of("   ", "\u00a0\u3000", "x".repeat(2001))) {
+                assertThrows(CmException.class, () -> chat.save("team", oid, null, null, blank));
+            }
+            String parent = chat.save("team", oid, null, null, "처음");
+            assertNull(comments.find("other", parent));
+            String reply = chat.save("team", oid, null, parent, "답글");
+            assertThrows(CmException.class, () -> chat.save("team", oid, null, reply, "두 단계"));
+            assertThrows(CmException.class, () -> chat.save("team", oid, reply, parent, "부모 변경"));
+            chat.save("team", oid, reply, null, "수정");
+            chat.remove("team", oid, parent);
+            em.flush();
+            em.clear();
+            assertThrows(CmException.class, () -> chat.save("team", oid, null, parent, "삭제 후"));
+            List<CmsStaffComments.Comment> rows = chat.list("team", oid);
+            assertEquals(2, rows.size());
+            CmsStaffComments.Comment hidden = rows.stream()
+                    .filter(row -> row.id().equals(parent))
+                    .findFirst()
+                    .orElseThrow();
+            assertTrue(hidden.deleted());
+            assertNull(hidden.author());
+            assertNull(hidden.body());
+            assertEquals(
+                    "수정",
+                    rows.stream()
+                            .filter(row -> parent.equals(row.parentId()))
+                            .findFirst()
+                            .orElseThrow()
+                            .body());
+            chat.remove("team", oid, reply);
+            assertTrue(chat.list("team", oid).isEmpty());
+            when(access.rights("team")).thenReturn(new CmsStaffAccess.Rights(false, false, false));
+            assertThrows(CmException.class, () -> chat.list("team", oid));
+            return null;
+        });
     }
 
     /** 사내 글 검색과 건수·상세는 모두 현재 게시본만 읽고 혼합 연결을 제외한다. */

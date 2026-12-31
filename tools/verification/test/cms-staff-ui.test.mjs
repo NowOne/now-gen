@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { boardFor, listUrl, changed, submitOnce } from '../../../components/content/starter/src/main/resources/staff/boards.js'
+import { boardFor, listUrl, changed, submitOnce, commentThreads, commentActions, saveShortcut } from '../../../components/content/starter/src/main/resources/staff/boards.js'
 
 test('메뉴에서 지정한 게시판을 찾지 못하면 다른 게시판에 연결하지 않는다', () => {
   const menu = [{oid: 'a'}, {oid: 'b'}]
@@ -38,4 +38,34 @@ test('저장 중 연속 호출을 막고 실패하면 다시 시도한다', asyn
   assert.equal(count, 1)
   await save()
   assert.equal(count, 2)
+})
+
+test('댓글 시간순과 삭제된 원댓글 자리를 유지하고 답글은 한 단계만 연결한다', () => {
+  const removed = {id:'a', deleted:true}
+  const other = {id:'b'}
+  const first = {id:'r', parentId:'a'}
+  const last = {id:'s', parentId:'a'}
+  assert.deepEqual(commentThreads([removed, other, first, {id:'nested', parentId:'r'}, last, {id:'lost', parentId:'none'}]), [
+    {comment:removed, replies:[first,last]}, {comment:other, replies:[]}
+  ])
+})
+
+test('글쓰기와 독립적으로 댓글 허용 여부와 작성자에 따라 답글과 관리 동작을 구분한다', () => {
+  const own = {mine:true}
+  assert.deepEqual(commentActions({write:true, comment:false}, own), [])
+  const board = {write:false, comment:true}
+  assert.deepEqual(commentActions(board, own), ['답글','수정','삭제'])
+  assert.deepEqual(commentActions(board, {parentId:'a', mine:true}), ['수정','삭제'])
+  assert.deepEqual(commentActions(board, {deleted:true, mine:true}), [])
+  assert.deepEqual(commentActions(board, {}), ['답글'])
+  assert.deepEqual(commentActions(board, {parentId:'a'}), [])
+})
+
+test('조합 중인 한글과 줄바꿈은 전송하지 않고 Ctrl 또는 Command와 Enter로 등록한다', () => {
+  const key = {key:'Enter', ctrlKey:true}
+  assert.equal(saveShortcut({...key,isComposing:true}),false)
+  assert.equal(saveShortcut({...key,keyCode:229}),false)
+  assert.equal(saveShortcut({key:'Enter'}),false)
+  assert.equal(saveShortcut(key),true)
+  assert.equal(saveShortcut({key:'Enter', metaKey:true}),true)
 })

@@ -333,6 +333,21 @@ CREATE TABLE "now_cms_webhook_event" (
   "update_time" BIGINT DEFAULT 0
 );
 
+CREATE TABLE "now_cms_comment" (
+  "oid" VARCHAR(50) PRIMARY KEY,
+  "cnt_oid" VARCHAR(50) NOT NULL,
+  "parent_oid" VARCHAR(50),
+  "body" VARCHAR(2000) NOT NULL,
+  "item_status" VARCHAR(20) NOT NULL DEFAULT 'ENABLED',
+  "delete_user" VARCHAR(50),
+  "delete_time" BIGINT,
+  "insert_user" VARCHAR(50) NOT NULL,
+  "update_user" VARCHAR(50),
+  "insert_time" BIGINT NOT NULL,
+  "update_time" BIGINT,
+  CONSTRAINT "uq_now_cms_comment_cnt_oid" UNIQUE ("cnt_oid", "oid")
+);
+
 CREATE TABLE "now_cms_content_review" (
   "oid" VARCHAR(50) PRIMARY KEY,
   "cnt_oid" VARCHAR(50) NOT NULL,
@@ -1251,6 +1266,8 @@ CREATE INDEX "idx_now_cms_webhook_event_delivery" ON "now_cms_webhook_event" ("w
 
 CREATE INDEX "idx_now_cms_webhook_event_pending" ON "now_cms_webhook_event" ("status", "scheduled_time");
 
+CREATE INDEX "idx_now_cms_comment_cnt_time" ON "now_cms_comment" ("cnt_oid", "insert_time", "oid");
+
 CREATE INDEX "idx_now_cms_content_review_comp_cnt_time" ON "now_cms_content_review" ("cnt_oid", "insert_time");
 
 CREATE UNIQUE INDEX "uq_now_cms_board_type_slug" ON "now_cms_board" ("board_type", "board_slug");
@@ -2058,6 +2075,14 @@ COMMENT ON COLUMN "now_cms_webhook_event"."update_user" IS '수정자';
 COMMENT ON COLUMN "now_cms_webhook_event"."insert_time" IS '입력시간';
 
 COMMENT ON COLUMN "now_cms_webhook_event"."update_time" IS '수정시간';
+
+COMMENT ON TABLE "now_cms_comment" IS '직원 게시글의 댓글과 한 단계 답글';
+
+COMMENT ON COLUMN "now_cms_comment"."cnt_oid" IS '게시본 변경과 무관한 글 OID';
+
+COMMENT ON COLUMN "now_cms_comment"."parent_oid" IS '같은 글에 속한 원댓글 OID';
+
+COMMENT ON COLUMN "now_cms_comment"."insert_user" IS '로그인 작성자 OID';
 
 COMMENT ON TABLE "now_cms_content_review" IS '콘텐츠 리뷰 이력 (submit/approve/reject). insert 만 하고 update 하지 않음. content_oid → cnt_oid 명명 통일.';
 
@@ -3680,6 +3705,10 @@ ALTER TABLE "now_cms_cnt_taxon" ADD FOREIGN KEY ("rev_oid") REFERENCES "now_cms_
 ALTER TABLE "now_cms_cnt_taxon" ADD FOREIGN KEY ("taxon_oid") REFERENCES "now_cms_taxon" ("oid") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "now_cms_webhook_event" ADD FOREIGN KEY ("webhook_oid") REFERENCES "now_cms_webhook" ("oid") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "now_cms_comment" ADD FOREIGN KEY ("cnt_oid") REFERENCES "now_cms_cnt" ("oid") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "now_cms_comment" ADD FOREIGN KEY ("cnt_oid", "parent_oid") REFERENCES "now_cms_comment" ("cnt_oid", "oid") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "now_cms_content_review" ADD FOREIGN KEY ("cnt_oid") REFERENCES "now_cms_cnt" ("oid") ON DELETE NO ACTION ON UPDATE NO ACTION DEFERRABLE INITIALLY IMMEDIATE;
 
