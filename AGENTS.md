@@ -23,6 +23,7 @@
 1. **범위 확인** — 새 컴퓨터에서는 [최초 준비](aiworks/agents/git-worktree.md#first-setup)에 따라 `origin/devel` 기준의 `local/devel`과 PRD를 확인한다. [공식 이슈](aiworks/agents/issue-provider.md)의 선행 조건과 수락 조건을 확인한다. PRD의 공통 규칙을 지키면서 요청한 이슈 범위만 구현한다.
 2. **구현과 검증** — 사용자가 지정한 작업 공간을 우선한다. 별도 지정이 없으면 [브랜치와 Worktree](aiworks/agents/git-worktree.md)를 준비하거나 재사용한다. 이번 이슈의 수락 조건을 검증하고 후속 이슈가 맡은 시험은 해당 번호로 연결한다.
 3. **완료** — [완료 기준](docs/requirements/done.md)을 충족하면 AI가 [이슈별 결과보고서](aiworks/report/README.md#issue-report)를 `aiworks/report/yyyy-mm/`에 작성한다. 공식 이슈 변경·종료와 브랜치 통합·정리는 각각 명시적으로 요청받은 범위에서만 수행한다.
+4. **이슈 종료** — 사용자가 공식 이슈 종료를 요청하면 해당 이슈에 [요약 코멘트](aiworks/agents/issue-provider.md#close-summary)를 함께 남긴다. 코멘트 생략을 요청하면 종료만 한다.
 
 ## 설계 원칙
 
