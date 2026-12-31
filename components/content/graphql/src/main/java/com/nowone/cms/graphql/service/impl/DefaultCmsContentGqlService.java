@@ -10,7 +10,10 @@
 
 package com.nowone.cms.graphql.service.impl;
 
+import com.nowone.cm.data.search.OpType;
 import com.nowone.cm.data.search.PageResult;
+import com.nowone.cm.data.search.SearchColumn;
+import com.nowone.cm.data.search.SearchGroup;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
@@ -18,11 +21,13 @@ import com.nowone.cm.graphql.service.abst.AbstractGqlService;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.dto.CmsContentMediaRef;
 import com.nowone.cms.cmm.dto.CmsContentPubEvent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
 import com.nowone.cms.graphql.service.CmsContentGqlService;
 import com.nowone.cms.persistence.CmsContentRepository;
+import com.nowone.cms.service.CmsContentMediaRefService;
 import com.nowone.cms.service.CmsContentPubEventService;
 import com.nowone.cms.service.CmsContentRevisionService;
 import com.nowone.cms.service.CmsContentService;
@@ -49,6 +54,7 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
     private final CmsContentRevisionService cmsContentRevisionService;
     private final Optional<HrUserInfoInterService> hrUserInfoInterService;
     private final CmAccessChecker gqlAmAccessChecker;
+    private final CmsContentMediaRefService cmsContentMediaRefService;
 
     public DefaultCmsContentGqlService(
             CmsContentService cmsContentService,
@@ -56,8 +62,10 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
             CmsContentPubEventService cmsContentPubEventService,
             CmsContentRevisionService cmsContentRevisionService,
             @Qualifier("gqlAmAccessChecker") CmAccessChecker gqlAmAccessChecker,
-            Optional<HrUserInfoInterService> hrUserInfoInterService) {
+            Optional<HrUserInfoInterService> hrUserInfoInterService,
+            CmsContentMediaRefService cmsContentMediaRefService) {
         super(cmsContentService);
+        this.cmsContentMediaRefService = cmsContentMediaRefService;
 
         this.cmsContentService = cmsContentService;
 
@@ -71,9 +79,11 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
     @Override
     public Page posts(String title, String board, String view, String kind, int page, int size, String user) {
         Predicate<String> allowed = op -> allowed(user, op);
+        boolean trash = allowed.test("CmsContentQuery.get") && allowed.test("CmsContentMutation.remove");
         boolean boards = allowed.test("CmsBoardQuery.list");
         boolean publish = allowed.test("CmsContentQuery.publication");
         if (!allowed.test("CmsContentQuery.listWithPage")
+                || ("TRASH".equals(view) && !trash)
                 || (!boards && !board.isEmpty())
                 || (!publish && List.of("PUBLISHED", "SCHEDULED").contains(view))) {
             throw new CmException(CmErrorCode.ACCESS_DENIED);
@@ -106,6 +116,7 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
                         row.getCntTitle(),
                         row.getCntType(),
                         row.getOwnerUserOid() == null ? null : names.get(row.getOwnerUserOid()),
+                        row.getDraftRevOid(),
                         row.getUpdateTime(),
                         boards ? result.boards().getOrDefault(row.getOid(), List.of()) : List.of(),
                         publish && !"TRASH".equals(view) ? publication(row, user, false) : null))
@@ -120,16 +131,61 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
                 allowed.test("CmsContentMutation.add"),
                 get && allowed.test("CmsContentMutation.edit"),
                 get,
-                allowed.test("CmsContentMutation.remove"),
+                trash
+                        && allowed.test("CmsContentMutation.trash")
+                        && allowed.test("CmsContentMutation.stopPublication")
+                        && allowed.test("CmsContentPubEventMutation.cancel"),
+                trash,
+                trash
+                        && allowed.test("CmsContentMutation.recover")
+                        && allowed.test("CmsContentMutation.edit")
+                        && allowed.test("CmsContentPubEventMutation.cancel"),
                 publish,
                 boards,
                 histories);
     }
 
+    private static final List<String> TRASH_STATES = List.of("DELETED", "TRASHED");
+
+    @Override
+    public CmsContent.DTO get(String oid) {
+        CmsContent.DTO row = super.get(oid);
+        return row != null && row.getItemStatus() != null && TRASH_STATES.contains(row.getItemStatus()) ? null : row;
+    }
+
+    /** 일반 조회는 요청자가 OR 검색을 사용해도 휴지통 상태를 제외한다. */
+    private SearchParam outsideTrash(SearchParam param, String field) {
+        SearchParam input = param == null ? SearchParam.builder().build() : param;
+        SearchColumn visible = new SearchColumn(field, TRASH_STATES, OpType.NOT_IN);
+        SearchGroup group = new SearchGroup(
+                false, List.of(visible), input.getGroup() == null ? List.of() : List.of(input.getGroup()));
+        return input.toBuilder().group(group).build();
+    }
+
+    @Override
+    public List<CmsContent.DTO> list(SearchParam param) {
+        return super.list(outsideTrash(param, "itemStatus"));
+    }
+
+    @Override
+    public PageResult<CmsContent.DTO> listWithPage(SearchParam param) {
+        return super.listWithPage(outsideTrash(param, "itemStatus"));
+    }
+
+    @Override
+    public Long count(SearchParam param) {
+        return super.count(outsideTrash(param, "itemStatus"));
+    }
+
+    @Override
+    public Long countAll() {
+        return count(null);
+    }
+
     @Override
     public Publication publication(String cntOid, String operatorOid) {
         CmsContent.DTO content = cmsContentService.getContent(cntOid);
-        if (content == null) {
+        if (content == null || !"ENABLED".equals(content.getItemStatus())) {
             return null;
         }
 
@@ -243,7 +299,7 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
      */
     @Override
     public List<CmsContentRevision.DTO> listRevisions(String cntOid) {
-        return cmsContentService.listRevisions(cntOid);
+        return get(cntOid) == null ? List.of() : cmsContentService.listRevisions(cntOid);
     }
 
     /**
@@ -254,7 +310,7 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
      */
     @Override
     public List<CmsContentReview.DTO> listReviews(String cntOid) {
-        return cmsContentService.listReviews(cntOid);
+        return get(cntOid) == null ? List.of() : cmsContentService.listReviews(cntOid);
     }
 
     /**
@@ -297,11 +353,130 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
 
     @Override
     public PageResult<CmsContent.DTO> listWithPageByTaxon(SearchParam searchParam) {
-        return cmsContentTaxonService.listContentByTaxon(searchParam);
+        return cmsContentTaxonService.listContentByTaxon(outsideTrash(searchParam, "cmsContent.itemStatus"));
     }
 
     @Override
     public CmsContent.DTO restore(String oid, String revisionOid, String draftRevOid, String operatorOid) {
-        return cmsContentService.restore(oid, revisionOid, draftRevOid, operatorOid);
+        require(
+                operatorOid,
+                "CmsContentQuery.get",
+                "CmsContentQuery.revisions",
+                "CmsContentMutation.edit",
+                "CmsContentMutation.restore");
+        require(operatorOid, "CmsContentPubEventMutation.cancel");
+        return recovery(() -> cmsContentService.restore(oid, revisionOid, draftRevOid, operatorOid));
+    }
+
+    private void require(String user, String... operations) {
+        for (String operation : operations)
+            if (!allowed(user, operation)) throw new CmException(CmErrorCode.ACCESS_DENIED);
+    }
+
+    private CmsContent.DTO recovery(java.util.function.Supplier<CmsContent.DTO> command) {
+        try {
+            return command.get();
+        } catch (CmException failure) {
+            String key = failure.getMsgNameId();
+            if (key != null
+                    && List.of("draftRevisionConflict", "recoveryRouteConflict", "recoveryMediaUnavailable")
+                            .contains(key))
+                throw failure.toBuilder()
+                        .errorId(key)
+                        .msgId("error.public.fallback")
+                        .build();
+            throw failure;
+        }
+    }
+
+    @Override
+    public CmsContent.DTO remove(CmsContent.DTO dto) {
+        require(
+                dto.getUpdateUser(),
+                "CmsContentMutation.trash",
+                "CmsContentQuery.get",
+                "CmsContentMutation.remove",
+                "CmsContentMutation.stopPublication",
+                "CmsContentPubEventMutation.cancel");
+        return super.remove(dto);
+    }
+
+    @Override
+    public CmsContent.DTO trash(String oid, String draftRevOid, Long updateTime, String user) {
+        require(
+                user,
+                "CmsContentQuery.get",
+                "CmsContentMutation.trash",
+                "CmsContentMutation.remove",
+                "CmsContentMutation.stopPublication",
+                "CmsContentPubEventMutation.cancel");
+        return recovery(() -> cmsContentService.trash(oid, draftRevOid, updateTime, user));
+    }
+
+    @Override
+    public CmsContent.DTO recover(String oid, String draftRevOid, Long updateTime, String user) {
+        require(
+                user,
+                "CmsContentQuery.get",
+                "CmsContentMutation.recover",
+                "CmsContentMutation.edit",
+                "CmsContentMutation.remove",
+                "CmsContentPubEventMutation.cancel");
+        return recovery(() -> cmsContentService.recover(oid, draftRevOid, updateTime, user));
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<Version> history(String oid, String user) {
+        require(user, "CmsContentQuery.get", "CmsContentQuery.revisions", "CmsContentQuery.history");
+        CmsContent.DTO current = cmsContentService.getContent(oid);
+        if (current == null || !"ENABLED".equals(current.getItemStatus()))
+            throw new CmException(CmErrorCode.DATA_NOT_FOUND);
+        List<CmsContentRevision.DTO> versions = cmsContentService.listRevisions(oid).stream()
+                .filter(v -> oid.equals(v.getCntOid()) && "ENABLED".equals(v.getItemStatus()))
+                .toList();
+        List<String> authors = versions.stream()
+                .map(CmsContentRevision.DTO::getInsertUser)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<String, String> names = authors.isEmpty()
+                ? Map.of()
+                : hrUserInfoInterService.map(hr -> hr.listNames(authors)).orElse(Map.of());
+        Map<String, List<CmsContentMediaRef.DTO>> refs = allowed(user, "CmsContentMediaRefQuery.listByRevision")
+                ? cmsContentMediaRefService.listByContent(oid).stream()
+                        .filter(ref -> ref.getRevOid() != null && "ENABLED".equals(ref.getItemStatus()))
+                        .collect(java.util.stream.Collectors.groupingBy(CmsContentMediaRef.DTO::getRevOid))
+                : Map.of();
+        return versions.stream()
+                .map(v -> {
+                    List<CmsContentMediaRef.DTO> media = refs.getOrDefault(v.getOid(), List.of());
+                    String file = media.stream()
+                            .filter(r -> r.getFieldKey().matches("editor_(public|private)_file"))
+                            .map(CmsContentMediaRef.DTO::getMediaOid)
+                            .findFirst()
+                            .orElse(null);
+                    List<String> images = media.stream()
+                            .filter(r -> r.getFieldKey().matches("editor_(public|private)_body"))
+                            .map(CmsContentMediaRef.DTO::getMediaOid)
+                            .toList();
+                    return new Version(
+                            v.getOid(),
+                            oid,
+                            v.getItemStatus(),
+                            v.getVersionNo(),
+                            v.getCntTitle(),
+                            v.getCntSummary(),
+                            v.getCntBody(),
+                            v.getBodyFormat(),
+                            v.getOgImageMediaOid(),
+                            v.getChangeNote(),
+                            v.getInsertTime(),
+                            v.getInsertUser(),
+                            v.getInsertUser() == null ? null : names.get(v.getInsertUser()),
+                            file,
+                            images);
+                })
+                .toList();
     }
 }

@@ -1,4 +1,5 @@
 dependencies {
+    implementation 'org.jsoup:jsoup:1.23.1'
     api project(":now-cm-event")
     api project(":now-cms-api")
 

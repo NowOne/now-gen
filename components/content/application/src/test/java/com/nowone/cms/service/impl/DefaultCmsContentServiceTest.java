@@ -19,8 +19,11 @@ import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.AttachmentMedia;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.dto.CmsContentMediaRef;
+import com.nowone.cms.cmm.dto.CmsContentPubEvent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
 import com.nowone.cms.persistence.CmsContentPubEventRepository;
@@ -28,16 +31,19 @@ import com.nowone.cms.persistence.CmsContentRepository;
 import com.nowone.cms.persistence.CmsContentReviewRepository;
 import com.nowone.cms.persistence.CmsContentRevisionRepository;
 import com.nowone.cms.persistence.CmsContentTaxonRepository;
+import com.nowone.cms.service.CmsContentMediaRefService;
 import com.nowone.cms.service.CmsContentReviewService;
 import com.nowone.cms.service.CmsContentRevisionService;
 import com.nowone.cms.service.util.CmsContentGuard;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * {@link DefaultCmsContentService} 의 도메인 규칙 검증.
@@ -81,6 +87,15 @@ class DefaultCmsContentServiceTest {
     @Mock
     private CmsContentTaxonRepository contentTaxonRepository;
 
+    @Mock
+    private CmsContentPubEventRepository reservations;
+
+    @Mock
+    private CmsContentMediaRefService mediaRefs;
+
+    @Mock
+    private ObjectProvider<AttachmentMedia> files;
+
     private DefaultCmsContentService service;
 
     private int oidSequence;
@@ -96,7 +111,11 @@ class DefaultCmsContentServiceTest {
                 reviewService,
                 eventPublisher,
                 contentTaxonRepository,
-                mock(CmsContentPubEventRepository.class));
+                reservations,
+                Optional.empty(),
+                Optional.empty(),
+                mediaRefs,
+                files);
 
         oidSequence = 0;
     }
@@ -466,9 +485,129 @@ class DefaultCmsContentServiceTest {
         verify(revisionRepository, never()).get("live-1");
     }
 
+    /** 서로 다른 공개 범위의 파일이 있는 이전 리비전을 선택하면 원본의 참조만 복사하고 공개본은 유지한다. */
+    @Test
+    void restoreSelectedMediaAndCancelSchedule() {
+        CmsContent.DTO current = existingContent(CmsConst.ContentStatus.DRAFT);
+        when(repository.getForUpdate(CONTENT_OID)).thenReturn(current);
+        CmsContentRevision.DTO old = CmsContentRevision.DTO
+                .builder()
+                .oid("older")
+                .cntOid(CONTENT_OID)
+                .cntTitle("이전 글")
+                .cntBody("이전 본문")
+                .ogImageMediaOid("picture")
+                .itemStatus("ENABLED")
+                .build();
+        when(revisionRepository.get("older")).thenReturn(old);
+        when(mediaRefs.listByRevision(CONTENT_OID, "older"))
+                .thenReturn(List.of(
+                        CmsContentMediaRef.DTO
+                                .builder()
+                                .fieldKey("editor_public_cover")
+                                .mediaOid("picture")
+                                .build(),
+                        CmsContentMediaRef.DTO
+                                .builder()
+                                .fieldKey("editor_private_file")
+                                .mediaOid("pdf")
+                                .build()));
+        AttachmentMedia storage = mock(AttachmentMedia.class);
+        when(files.getIfAvailable()).thenReturn(storage);
+        when(storage.editor("picture", USER_OID))
+                .thenReturn(new AttachmentMedia.File("picture", "봄", 2, "image/png", null, null, false));
+        when(storage.editor("pdf", USER_OID))
+                .thenReturn(new AttachmentMedia.File("pdf", "계약서", 5, "application/pdf", null, null, false));
+        CmsContentPubEvent.DTO schedule = CmsContentPubEvent.DTO
+                .builder()
+                .oid("waiting")
+                .pubStatus("SCHEDULED")
+                .build();
+        when(reservations.active(CONTENT_OID)).thenReturn(schedule).thenReturn(null);
+        when(reservations.edit(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(idGenerator.id()).thenReturn("new");
+        when(revisionRepository.add(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(repository.edit(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        CmsContent.DTO saved = service.restore(CONTENT_OID, "older", "draft-1", USER_OID);
+        assertEquals("이전 글", saved.getCntTitle());
+        assertEquals("이전 본문", saved.getCntBody());
+        assertEquals("picture", saved.getOgImageMediaOid());
+        assertEquals("live-1", saved.getLiveRevOid());
+        assertEquals("new", saved.getDraftRevOid());
+        verify(mediaRefs).bindFile(CONTENT_OID, "new", "editor_public_cover", "picture");
+        verify(mediaRefs).bindFile(CONTENT_OID, "new", "editor_private_file", "pdf");
+        ArgumentCaptor<CmsContentPubEvent.DTO> changed = ArgumentCaptor.forClass(CmsContentPubEvent.DTO.class);
+        verify(reservations).edit(changed.capture());
+        assertEquals("CANCELED", changed.getValue().getPubStatus());
+    }
+
+    /** 다른 글의 버전과 이미 회수된 첨부가 있는 버전을 각각 선택해도 이력과 예약은 변경되지 않는다. */
+    @Test
+    void restoreRejectsForeignRevisionAndRevokedFiles() {
+        when(repository.getForUpdate(CONTENT_OID)).thenReturn(existingContent(CmsConst.ContentStatus.PUBLISHED));
+        CmsContentRevision.DTO foreign = CmsContentRevision.DTO
+                .builder()
+                .oid("old")
+                .cntOid("other")
+                .itemStatus("ENABLED")
+                .build();
+        when(revisionRepository.get("old"))
+                .thenReturn(foreign, foreign.toBuilder().cntOid(CONTENT_OID).build());
+        assertThrows(CmException.class, () -> service.restore(CONTENT_OID, "old", "draft-1", USER_OID));
+        when(mediaRefs.list(any()))
+                .thenReturn(List.of(CmsContentMediaRef.DTO
+                        .builder()
+                        .fieldKey("editor_public_file")
+                        .build()));
+        assertEquals(
+                "recoveryMediaUnavailable",
+                assertThrows(CmException.class, () -> service.restore(CONTENT_OID, "old", "draft-1", USER_OID))
+                        .getMsgNameId());
+        verify(revisionRepository, never()).add(any());
+        verify(reservations, never()).edit(any());
+        verify(repository, never()).edit(any());
+    }
+
+    /** 대표 이미지나 본문 참조가 없거나 다른 회사의 파일이라 읽을 수 없으면 복원 저장 전 거절한다. */
+    @Test
+    void restoreRequiresEveryImageAndFileAccess() {
+        when(repository.getForUpdate(CONTENT_OID)).thenReturn(existingContent(CmsConst.ContentStatus.PUBLISHED));
+        CmsContentRevision.DTO old = CmsContentRevision.DTO
+                .builder()
+                .oid("old")
+                .cntOid(CONTENT_OID)
+                .cntTitle("사진")
+                .bodyFormat("HTML")
+                .cntBody("<img data-media-oid='outside'>")
+                .itemStatus("ENABLED")
+                .build();
+        when(revisionRepository.get("old"))
+                .thenReturn(
+                        old.toBuilder().cntBody("글").ogImageMediaOid("missing").build(), old, old);
+        for (int i = 0; i < 2; i++)
+            assertEquals(
+                    "recoveryMediaUnavailable",
+                    assertThrows(CmException.class, () -> service.restore(CONTENT_OID, "old", "draft-1", USER_OID))
+                            .getMsgNameId());
+        when(mediaRefs.listByRevision(CONTENT_OID, "old"))
+                .thenReturn(List.of(CmsContentMediaRef.DTO
+                        .builder()
+                        .fieldKey("editor_private_body")
+                        .mediaOid("outside")
+                        .build()));
+        AttachmentMedia storage = mock(AttachmentMedia.class);
+        when(files.getIfAvailable()).thenReturn(storage);
+        when(storage.editor("outside", USER_OID)).thenThrow(new CmException(CmErrorCode.ACCESS_DENIED));
+        assertEquals(
+                "recoveryMediaUnavailable",
+                assertThrows(CmException.class, () -> service.restore(CONTENT_OID, "old", "draft-1", USER_OID))
+                        .getMsgNameId());
+        verify(revisionRepository, never()).add(any());
+    }
+
     @Test
     void 삭제는_논리_삭제로_처리하고_삭제_이벤트를_발행한다() {
-        when(repository.get(CONTENT_OID)).thenReturn(existingContent(CmsConst.ContentStatus.DRAFT));
+        when(repository.getForUpdate(CONTENT_OID)).thenReturn(existingContent(CmsConst.ContentStatus.DRAFT));
         when(repository.remove(any()))
                 .thenReturn(CmsContent.DTO
                         .builder()

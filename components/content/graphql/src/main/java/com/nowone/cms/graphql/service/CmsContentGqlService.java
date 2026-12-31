@@ -31,6 +31,7 @@ public interface CmsContentGqlService extends GqlService<CmsContent.DTO, String>
             String cntTitle,
             String cntType,
             String authorName,
+            String draftRevOid,
             Long updateTime,
             List<String> boardNames,
             CmsContentGqlService.Publication publication) {}
@@ -42,9 +43,37 @@ public interface CmsContentGqlService extends GqlService<CmsContent.DTO, String>
             boolean canEdit,
             boolean canGet,
             boolean canRemove,
+            boolean canReadTrash,
+            boolean canRecover,
             boolean canPublish,
             boolean canReadBoards,
             List<String> histories) {}
+
+    record Version(
+            String oid,
+            String cntOid,
+            String itemStatus,
+            Integer versionNo,
+            String cntTitle,
+            String cntSummary,
+            String cntBody,
+            String bodyFormat,
+            String ogImageMediaOid,
+            String changeNote,
+            Long insertTime,
+            String insertUser,
+            String authorName,
+            String attachmentOid,
+            List<String> imageOids) {}
+
+    /** 글 편집기에서 비교할 버전별 작성자와 미디어 참조를 함께 조회한다. */
+    List<Version> history(String oid, String user);
+
+    /** 목록에서 확인한 작업본과 수정 시각이 일치할 때만 휴지통으로 이동한다. */
+    CmsContent.DTO trash(String oid, String draftRevOid, Long updateTime, String user);
+
+    /** 휴지통의 글을 비공개 작업본으로 되돌린다. */
+    CmsContent.DTO recover(String oid, String draftRevOid, Long updateTime, String user);
 
     /** 글 한 페이지에 작성자 이름과 현재 사용자에게 허용된 관리 동작을 결합한다. */
     Page posts(String title, String board, String view, String kind, int page, int size, String user);

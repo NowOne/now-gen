@@ -89,6 +89,18 @@ class CmsContentGqlControllerTest {
         assertEquals(CmErrorCode.ACCESS_DENIED.getErrorId(), exception.getErrorId());
     }
 
+    /** 다른 회사의 요청으로는 이력을 복원하거나 휴지통 상태를 바꾸지 못한다. */
+    @Test
+    void rejectsRecoveryAcrossCompanies() {
+        when(loggedInfoService.isLogin()).thenReturn(true);
+        when(loggedInfoService.loginUser()).thenReturn(userInfo("company-other"));
+
+        assertThrows(CmException.class, () -> inScope(() -> controller.restore("post", "rev", "draft")));
+        assertThrows(CmException.class, () -> inScope(() -> controller.trash("post", "draft", 1L)));
+        assertThrows(CmException.class, () -> inScope(() -> controller.recover("post", "draft", 1L)));
+        org.mockito.Mockito.verifyNoInteractions(cmsContentGqlService);
+    }
+
     @Test
     void 위조한_회사_값을_보내면_거부한다() {
         when(loggedInfoService.isLogin()).thenReturn(true);

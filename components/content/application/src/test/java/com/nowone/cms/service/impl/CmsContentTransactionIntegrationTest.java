@@ -689,6 +689,41 @@ class CmsContentTransactionIntegrationTest {
                         .toList()));
     }
 
+    /** 발행 후 휴지통에 넣은 글을 두 번 복구해도 공개 포인터나 이전 삭제 요청이 살아나면 안 된다. */
+    @Test
+    void recoverPrivateDraft() {
+        CmsContent.DTO first = inTransaction(em -> service(em).add(command(null)));
+        String oid = first.getOid();
+        CmsContent.DTO published = inTransaction(em -> service(em).publishImmediately(oid, USER_OID));
+        String draft = published.getDraftRevOid();
+        assertThrows(
+                CmException.class,
+                () -> inTransaction(em -> service(em).trash(oid, "wrong", published.getUpdateTime(), USER_OID)));
+        CmsContent.DTO deleted =
+                inTransaction(em -> service(em).trash(oid, draft, published.getUpdateTime(), USER_OID));
+        assertNull(inTransaction(em -> service(em).getLiveContent(oid)));
+        CmsContent.DTO recovered =
+                inTransaction(em -> service(em).recover(oid, draft, deleted.getUpdateTime(), USER_OID));
+        assertNull(recovered.getDeleteTime());
+        assertNull(recovered.getLiveRevOid());
+        assertEquals("DRAFT", recovered.getCntStatus());
+        assertEquals("ENABLED", recovered.getItemStatus());
+        assertEquals(draft, recovered.getDraftRevOid());
+        CmsContent.DTO again = inTransaction(em -> service(em).trash(oid, draft, recovered.getUpdateTime(), USER_OID));
+        assertThrows(
+                CmException.class,
+                () -> inTransaction(em -> service(em).recover(oid, draft, deleted.getUpdateTime(), USER_OID)));
+        라우트_행을_연결한다(oid);
+        inTransaction(em -> {
+            em.find(CmsRouteEntity.class, "route-scene-1").setItemStatus("DISABLED");
+            return null;
+        });
+        assertThrows(
+                CmException.class,
+                () -> inTransaction(em -> service(em).recover(oid, draft, again.getUpdateTime(), USER_OID)));
+        assertNull(inTransaction(em -> service(em).getLiveContent(oid)));
+    }
+
     private void compareRoute(String editor, String visitor) {
         inTransaction(em -> {
             DefaultCmsContentService content = service(em);

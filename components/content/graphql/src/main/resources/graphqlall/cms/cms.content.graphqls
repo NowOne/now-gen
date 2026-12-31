@@ -104,7 +104,26 @@ type CmsPublication {
     canStop: Boolean!
 }
 
+type CmsEditorVersion {
+    oid: String!
+    cntOid: String!
+    itemStatus: String!
+    versionNo: Int!
+    cntTitle: String
+    cntSummary: String
+    cntBody: String
+    bodyFormat: String
+    ogImageMediaOid: String
+    changeNote: String
+    insertTime: Long
+    insertUser: String
+    authorName: String
+    attachmentOid: String
+    imageOids: [String!]!
+}
+
 type CmsPostRow {
+    draftRevOid: String
     oid: String!
     cntTitle: String
     cntType: String
@@ -121,6 +140,8 @@ type CmsPostPage {
     canEdit: Boolean!
     canGet: Boolean!
     canRemove: Boolean!
+    canReadTrash: Boolean!
+    canRecover: Boolean!
     canPublish: Boolean!
     canReadBoards: Boolean!
     histories: [String!]!
@@ -142,6 +163,8 @@ type CmsWritingOptions {
     canSubmit: Boolean!
     canReview: Boolean!
     canReadReviews: Boolean!
+    canReadVersions: Boolean!
+    canRestore: Boolean!
     attachmentOid: String
     publicFiles: Boolean!
     canRoute: Boolean!
@@ -149,6 +172,7 @@ type CmsWritingOptions {
 }
 
 type CmsContentQuery {
+    history(cntOid: String!): [CmsEditorVersion!]!
     editor(oid: String): CmsWritingOptions!
     posts(title: String!, board: String!, view: String!, kind: String!, page: Int!, size: Int!): CmsPostPage!
     publication(cntOid: String!): CmsPublication
@@ -170,6 +194,8 @@ type CmsContentQuery {
 # 리뷰 이력은 insert-only 이다. 리뷰 이력의 직접 쓰기 경로(cmsContentReview Mutation)는 두지
 # 않으며, 아래 3개 operation 과 그 상태 전이 안에서만 이력이 만들어진다.
 type CmsContentMutation {
+    trash(oid: String!, draftRevOid: String!, updateTime: Long!): CmsContent!
+    recover(oid: String!, draftRevOid: String!, updateTime: Long!): CmsContent!
     compose(input: CmsContentInput!, boardOid: String, taxonOids: [String!], intent: String!, publicFiles: Boolean, path: String): CmsContent!
     publishImmediately(oid: String!, draftRevOid: String!): CmsContent
     stopPublication(oid: String!, liveRevOid: String!): CmsContent

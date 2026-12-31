@@ -201,7 +201,7 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
             entity.setCntTitle(dto.getCntTitle());
         }
 
-        if (dto.getCntSummary() != null) {
+        if (dto.getCntSummary() != null || dto.getDraftRevOid() != null && dto.getCntTitle() != null) {
             entity.setCntSummary(dto.getCntSummary());
         }
 
@@ -289,7 +289,9 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
         entity.setItemStatus(CmConst.ItemStatus.DELETED);
         entity.setDeleteUser(deleteUser);
         entity.setDeleteTime(currentTime);
-        entity.setUpdateTime(currentTime);
+        entity.setUpdateUser(deleteUser);
+        // 공통 PreUpdate가 정한 실제 시각을 다음 복구 명령의 충돌 검사에 사용한다.
+        entityManager.flush();
 
         return convertToDTO(entity);
     }
@@ -338,6 +340,35 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
     }
 
     @Override
+    public boolean recoveryRouteConflict(String oid) {
+        return !entityManager
+                .createQuery("""
+            select r.cntLocale from CmsRouteEntity r
+            where r.cntOid=:oid and r.primaryYn='Y'
+            group by r.cntLocale
+            having count(r)>1 or sum(case when r.itemStatus='ENABLED' then 0 else 1 end)>0
+            """, String.class)
+                .setParameter("oid", oid)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
+    }
+
+    @Override
+    @Transactional
+    public CmsContent.DTO recoverDraft(String oid, String operatorOid) {
+        CmsContentEntity entity = entityManager.find(CmsContentEntity.class, oid);
+        entity.setLiveRevOid(null);
+        entity.setCntStatus(CmsConst.ContentStatus.DRAFT);
+        entity.setItemStatus(CmConst.ItemStatus.ENABLED);
+        entity.setDeleteTime(null);
+        entity.setDeleteUser(null);
+        entity.setUpdateUser(operatorOid);
+        entityManager.flush();
+        return convertToDTO(entity);
+    }
+
+    @Override
     @Transactional
     public CmsContent.DTO withdraw(String oid) {
         CmsContentEntity entity = getEntity(oid);
@@ -371,7 +402,7 @@ public class CmsContentJPAdapterRepository extends AbstractJPAAdapter<CmsContent
             entity.setCntStatus(CmsConst.ContentStatus.PUBLISHED);
         }
         entity.setUpdateTime(DateUtil.currentTime());
-
+        entityManager.flush();
         return convertToDTO(entity);
     }
 }

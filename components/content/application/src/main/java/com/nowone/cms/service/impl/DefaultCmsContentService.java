@@ -12,10 +12,12 @@ package com.nowone.cms.service.impl;
 
 import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.AttachmentLink;
+import com.nowone.cm.service.AttachmentMedia;
 import com.nowone.cm.service.AttachmentReadAccess;
 import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.service.abst.AbstractCmService;
@@ -23,6 +25,7 @@ import com.nowone.cm.util.DateUtil;
 import com.nowone.cm.util.StringCheck;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsContent;
+import com.nowone.cms.cmm.dto.CmsContentMediaRef;
 import com.nowone.cms.cmm.dto.CmsContentPubEvent;
 import com.nowone.cms.cmm.dto.CmsContentReview;
 import com.nowone.cms.cmm.dto.CmsContentRevision;
@@ -37,9 +40,12 @@ import com.nowone.cms.service.CmsContentRevisionService;
 import com.nowone.cms.service.CmsContentService;
 import com.nowone.cms.service.util.CmsContentGuard;
 import com.nowone.cms.service.util.CmsPubEventGuard;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import org.jsoup.Jsoup;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -543,28 +549,76 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         return review(oid, operatorOid, IMMEDIATE_PUBLISH_FEEDBACK, CmsConst.ReviewType.APPROVE, true);
     }
 
-    /**
-     * 콘텐츠를 논리 삭제한다.
-     *
-     * <p>리비전 이력과 작업중·서비스중 리비전 포인터는 보존한다.</p>
-     *
-     * @param dto 삭제할 콘텐츠
-     * @return 삭제 처리된 콘텐츠
-     */
+    /** 기존 단건 삭제도 같은 잠금과 게시 중단을 거친다. */
     @Override
     @Transactional
     public CmsContent.DTO remove(CmsContent.DTO dto) {
-        CmsContent.DTO before = get(dto.getOid());
+        CmsContent.DTO before = repository.getForUpdate(dto.getOid());
+        if (before == null) return null;
+        return deleteLocked(before, dto.getUpdateUser());
+    }
 
-        if (before == null) {
-            return null;
+    private CmsContent.DTO checked(String oid, String draftRevOid, Long updateTime) {
+        CmsContent.DTO before = repository.getForUpdate(oid);
+        CmsContentGuard.assertOwned(before);
+        CmsContentGuard.assertDraftUnchanged(draftRevOid, before.getDraftRevOid());
+        if (updateTime == null || !updateTime.equals(before.getUpdateTime()))
+            throw new CmException("draftRevisionConflict", CmErrorCode.DATA_VALIDATE_ERROR);
+        return before;
+    }
+
+    @Override
+    @Transactional
+    public CmsContent.DTO trash(String oid, String draftRevOid, Long updateTime, String operatorOid) {
+        return deleteLocked(checked(oid, draftRevOid, updateTime), operatorOid);
+    }
+
+    private CmsContent.DTO deleteLocked(CmsContent.DTO before, String operatorOid) {
+        if (!CmConst.ItemStatus.ENABLED.equals(before.getItemStatus()))
+            throw new CmException(CmErrorCode.INVALID_STATUS);
+        String oid = before.getOid();
+        cancelReservation(oid);
+        if (before.getLiveRevOid() != null) {
+            CmsContentPubEvent.DTO event = cmsContentPubEventRepository.latestPublication(oid, before.getLiveRevOid());
+            if (event != null && CmsConst.PubStatus.PUBLISHED.equals(event.getPubStatus()))
+                closeEvent(event, CmsConst.PubStatus.UNPUBLISHED);
+            repository.withdraw(oid);
         }
-
-        CmsContent.DTO removed = super.remove(dto);
-
+        CmsContent.DTO removed = repository.remove(
+                CmsContent.DTO.builder().oid(oid).updateUser(operatorOid).build());
         eventPublisher.publish(new CmsContent.Event(CmsContent.Event.REMOVE, removed, before));
-
         return removed;
+    }
+
+    private void cancelReservation(String oid) {
+        CmsContentPubEvent.DTO active = cmsContentPubEventRepository.active(oid);
+        if (active != null) closeEvent(active, CmsConst.PubStatus.CANCELED);
+    }
+
+    /** 콘텐츠 잠금 후 예약을 닫되 워커가 이미 실행 중이면 기존 전이 규칙에 따라 전체 작업을 거절한다. */
+    private void closeEvent(CmsContentPubEvent.DTO event, String target) {
+        CmsPubEventGuard.assertTransition(event.getPubStatus(), target);
+        CmsContentPubEvent.DTO after = cmsContentPubEventRepository.edit(
+                event.toBuilder().pubStatus(target).build());
+        eventPublisher.publish(new CmsContentPubEvent.Event(CmsContentPubEvent.Event.EDIT, after, event));
+    }
+
+    @Override
+    @Transactional
+    public CmsContent.DTO recover(String oid, String draftRevOid, Long updateTime, String operatorOid) {
+        CmsContent.DTO before = checked(oid, draftRevOid, updateTime);
+        if (!CmConst.ItemStatus.DELETED.equals(before.getItemStatus())
+                && !CmConst.ItemStatus.TRASHED.equals(before.getItemStatus()))
+            throw new CmException(CmErrorCode.INVALID_STATUS);
+        CmsContentRevision.DTO revision = usableRevision(oid, draftRevOid);
+        if (repository.recoveryRouteConflict(oid))
+            throw new CmException("recoveryRouteConflict", CmErrorCode.ALREADY_REGISTERED_VALUE);
+        cancelReservation(oid);
+        CmsContent.DTO recovered = repository.recoverDraft(oid, operatorOid);
+        // 첨부 접근 검사는 활성 콘텐츠를 요구한다. 확인 실패 시 초안 전환까지 롤백한다.
+        checkedMedia(revision, operatorOid);
+        eventPublisher.publish(new CmsContent.Event(CmsContent.Event.EDIT, recovered, before));
+        return applyRevision(recovered, revision, true);
     }
 
     /**
@@ -952,12 +1006,77 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         CmsContentGuard.assertOwned(current);
         CmsContentGuard.assertEditable(current);
         CmsContentGuard.assertDraftUnchanged(draftRevOid, current.getDraftRevOid());
-        CmsContentRevision.DTO revision = revisionRepository.get(revisionOid);
-        CmsContentGuard.assertRevisionBelongsTo(revision, oid);
+        CmsContentRevision.DTO revision = usableRevision(oid, revisionOid);
+        List<CmsContentMediaRef.DTO> references = checkedMedia(revision, operatorOid);
+        cancelReservation(oid);
         CmsContent.DTO restored = applyRevision(current, revision, true).toBuilder()
                 .ownerUserOid(operatorOid)
                 .changeNote("RESTORE " + revision.getOid())
                 .build();
-        return save(restored, false);
+        CmsContent.DTO saved = save(restored, false);
+        for (CmsContentMediaRef.DTO ref : references) {
+            if (ref.getFieldKey().startsWith("editor_"))
+                mediaRefs.bindFile(oid, saved.getDraftRevOid(), ref.getFieldKey(), ref.getMediaOid());
+            else
+                mediaRefs.connect(
+                        oid, saved.getDraftRevOid(), ref.getFieldKey(), ref.getMediaOid(), ref.getSortOrder());
+        }
+        return saved;
+    }
+
+    private CmsContentRevision.DTO usableRevision(String oid, String revisionOid) {
+        CmsContentRevision.DTO revision = revisionRepository.get(revisionOid);
+        CmsContentGuard.assertRevisionBelongsTo(revision, oid);
+        if (!CmConst.ItemStatus.ENABLED.equals(revision.getItemStatus()))
+            throw new CmException(CmErrorCode.INVALID_STATUS);
+        return revision;
+    }
+
+    /** 해제된 원본 참조를 다시 활성화하거나 다른 버전의 파일로 대체하지 않는다. */
+    private List<CmsContentMediaRef.DTO> checkedMedia(CmsContentRevision.DTO revision, String operatorOid) {
+        List<CmsContentMediaRef.DTO> refs =
+                mediaRefs == null ? List.of() : mediaRefs.listByRevision(revision.getCntOid(), revision.getOid());
+        Set<String> covers = new HashSet<>();
+        Set<String> body = new HashSet<>();
+        for (CmsContentMediaRef.DTO ref : refs) {
+            switch (ref.getFieldKey()) {
+                case "editor_public_cover", "editor_private_cover", CmsConst.MediaRef.OG_IMAGE_FIELD_KEY ->
+                    covers.add(ref.getMediaOid());
+                case "editor_public_body", "editor_private_body" -> body.add(ref.getMediaOid());
+                default -> {}
+            }
+        }
+        String image = revision.getOgImageMediaOid();
+        Set<String> expectedCover = image == null || image.isBlank() ? Set.of() : Set.of(image);
+        if (!covers.equals(expectedCover)
+                || ("HTML".equals(revision.getBodyFormat())
+                        && revision.getCntBody() != null
+                        && !body.containsAll(Jsoup.parseBodyFragment(revision.getCntBody())
+                                .select("img[data-media-oid]")
+                                .eachAttr("data-media-oid"))))
+            throw new CmException("recoveryMediaUnavailable", CmErrorCode.DATA_VALIDATE_ERROR);
+        if (mediaRefs == null) return List.of();
+        List<CmsContentMediaRef.DTO> disabled = mediaRefs.list(SearchParam.builder()
+                .addColumn("cntOid", revision.getCntOid())
+                .addColumn("revOid", revision.getOid())
+                .addColumn("itemStatus", CmConst.ItemStatus.DISABLED)
+                .build());
+        if (disabled.stream().anyMatch(ref -> ref.getFieldKey().startsWith("editor_")))
+            throw new CmException("recoveryMediaUnavailable", CmErrorCode.DATA_VALIDATE_ERROR);
+        for (CmsContentMediaRef.DTO ref : refs) {
+            if (!ref.getFieldKey().startsWith("editor_")) continue;
+            AttachmentMedia files = attachmentMedia.getIfAvailable();
+            if (files == null) throw new CmException("recoveryMediaUnavailable", CmErrorCode.DATA_VALIDATE_ERROR);
+            try {
+                AttachmentMedia.File file = files.editor(ref.getMediaOid(), operatorOid);
+                if (file.temporary() || (!ref.getFieldKey().endsWith("_file") && !file.image()))
+                    throw new CmException(CmErrorCode.INVALID_STATUS);
+            } catch (RuntimeException unavailable) {
+                CmException error = new CmException("recoveryMediaUnavailable", CmErrorCode.DATA_VALIDATE_ERROR);
+                error.initCause(unavailable);
+                throw error;
+            }
+        }
+        return refs;
     }
 }

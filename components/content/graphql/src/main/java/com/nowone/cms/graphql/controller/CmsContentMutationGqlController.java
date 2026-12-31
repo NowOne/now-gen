@@ -46,6 +46,30 @@ public class CmsContentMutationGqlController {
         this.loggedInfoService = loggedInfoService;
     }
 
+    @SchemaMapping(field = "trash")
+    public CmsContent.DTO trash(
+            @Argument("oid") String oid,
+            @Argument("draftRevOid") String draftRevOid,
+            @Argument("updateTime") Long updateTime) {
+        return cmsContentGqlService.trash(
+                oid,
+                draftRevOid,
+                updateTime,
+                CmsContentGraphQlInput.actor(loggedInfoService).user());
+    }
+
+    @SchemaMapping(field = "recover")
+    public CmsContent.DTO recover(
+            @Argument("oid") String oid,
+            @Argument("draftRevOid") String draftRevOid,
+            @Argument("updateTime") Long updateTime) {
+        return cmsContentGqlService.recover(
+                oid,
+                draftRevOid,
+                updateTime,
+                CmsContentGraphQlInput.actor(loggedInfoService).user());
+    }
+
     @SchemaMapping(field = "compose")
     public CmsContent.DTO compose(
             @Argument("input") CmsContent.Input input,

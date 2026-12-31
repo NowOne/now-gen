@@ -233,6 +233,26 @@ class CmsSiteTest {
         }
     }
 
+    /** 두 발행본의 이미지와 파일을 비교하고 버전 복원, 휴지통과 접근 회수를 검증한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void recovery(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsMedia(directory)) {
+            data.jdbc().update("update now_cms_board set default_yn='Y' where oid='notice'");
+            JdbcTemplate db = data.jdbc();
+            db.update(
+                    "update now_cms_cnt set item_status='DELETED',live_rev_oid=null where oid in ('e2eNotice','e2eReview')");
+            db.update("update now_cms_route set item_status='DISABLED' where cnt_oid='e2eNotice'");
+            db.update("update now_cms_cnt_rev set og_image_media_oid='missing' where oid='e2ePending'");
+            browser(data, directory, "cms-recovery");
+            assertEquals(
+                    2,
+                    db.queryForObject(
+                            "select count(*) from now_cms_cnt where oid in ('e2eNotice','e2eReview') and item_status='DELETED'",
+                            Integer.class));
+        }
+    }
+
     /** 방문 메뉴를 공개하고 숨긴 뒤 게시 중단과 메뉴 숨김의 접근 차이를 확인한다. */
     @Test
     @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
@@ -253,7 +273,8 @@ class CmsSiteTest {
     static void browser(E2eData data, Path directory, String name) throws Exception {
         ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + name + ".cjs");
         runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
-        if (name.equals("cms-navigation")
+        if (name.equals("cms-recovery")
+                || name.equals("cms-navigation")
                 || name.equals("cms-preview")
                 || name.equals("cms-writing")
                 || name.equals("cms-media")) {

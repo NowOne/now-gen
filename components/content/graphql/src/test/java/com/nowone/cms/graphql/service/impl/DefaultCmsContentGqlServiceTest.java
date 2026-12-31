@@ -21,7 +21,13 @@ class DefaultCmsContentGqlServiceTest {
     private final CmsContentRevisionService revisions = mock(CmsContentRevisionService.class);
     private final CmAccessChecker access = mock(CmAccessChecker.class);
     private final DefaultCmsContentGqlService service = new DefaultCmsContentGqlService(
-            content, mock(CmsContentTaxonService.class), events, revisions, access, java.util.Optional.empty());
+            content,
+            mock(CmsContentTaxonService.class),
+            events,
+            revisions,
+            access,
+            java.util.Optional.empty(),
+            mock(com.nowone.cms.service.CmsContentMediaRefService.class));
 
     /** 목록 권한만 있는 사용자는 쓰기 명령과 공개본을 받지 않고 게시판과 발행 상태로도 탐색할 수 없다. */
     @Test
@@ -43,6 +49,30 @@ class DefaultCmsContentGqlServiceTest {
                 com.nowone.cm.exception.CmException.class,
                 () -> service.posts("", "", "PUBLISHED", "", 0, 10, "reader"));
         assertThrows(com.nowone.cm.exception.CmException.class, () -> service.posts("", "", "", "", 0, 10, "other"));
+    }
+
+    /** 일반 목록 조회 권한만으로 휴지통의 제목이나 건수를 알 수 없다. */
+    @Test
+    void deniesTrashToReaders() {
+        when(access.check("reader", "GQL:CmsContentQuery.listWithPage")).thenReturn(true);
+        assertThrows(
+                com.nowone.cm.exception.CmException.class, () -> service.posts("", "", "TRASH", "", 0, 10, "reader"));
+        verifyNoInteractions(content);
+    }
+
+    /** 글 조회와 편집이 허용돼도 복원·삭제·예약 취소 권한을 각각 검사한다. */
+    @Test
+    void checksRecoveryPermissions() {
+        when(access.check(anyString(), anyString())).thenReturn(true);
+        when(access.check("reader", "GQL:CmsContentMutation.recover")).thenReturn(false);
+        when(access.check("reader", "GQL:CmsContentQuery.revisions")).thenReturn(false);
+        when(access.check("reader", "GQL:CmsContentPubEventMutation.cancel")).thenReturn(false);
+        assertThrows(com.nowone.cm.exception.CmException.class, () -> service.history("post", "reader"));
+        assertThrows(
+                com.nowone.cm.exception.CmException.class, () -> service.restore("post", "old", "draft", "reader"));
+        assertThrows(com.nowone.cm.exception.CmException.class, () -> service.trash("post", "draft", 1L, "reader"));
+        assertThrows(com.nowone.cm.exception.CmException.class, () -> service.recover("post", "draft", 1L, "reader"));
+        verifyNoInteractions(content);
     }
 
     private void draft(String type, String status) {

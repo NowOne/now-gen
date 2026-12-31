@@ -79,6 +79,9 @@ class CmsContentGraphQlContractTest {
                         "add",
                         "edit",
                         "remove",
+                        "compose",
+                        "trash",
+                        "recover",
                         "restore",
                         "submitReview",
                         "approveReview",
@@ -88,6 +91,21 @@ class CmsContentGraphQlContractTest {
                 fields);
         assertFalse(fields.contains("addWithRevision"), "구형 결합 저장 operation 이 남아 있다");
         assertFalse(fields.contains("editWithRevision"), "구형 결합 저장 operation 이 남아 있다");
+    }
+
+    /** 휴지통 이동과 복구에는 화면을 열었을 때의 작업본과 수정 시각이 모두 필요하다. */
+    @Test
+    void requiresTrashConcurrencyChecks() {
+        for (String name : List.of("trash", "recover")) {
+            GraphQLFieldDefinition command =
+                    schema.getObjectType("CmsContentMutation").getFieldDefinition(name);
+            assertEquals(
+                    List.of("oid:String!", "draftRevOid:String!", "updateTime:Long!"),
+                    command.getArguments().stream()
+                            .map(arg -> arg.getName() + ":" + graphql.schema.GraphQLTypeUtil.simplePrint(arg.getType()))
+                            .toList());
+        }
+        assertTrue(fieldNames(schema.getObjectType("CmsContentQuery")).contains("history"));
     }
 
     @Test
