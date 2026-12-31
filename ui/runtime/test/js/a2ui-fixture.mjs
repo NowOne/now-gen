@@ -7,6 +7,22 @@ import { fileURLToPath } from 'node:url'
 import routes from '../routes.json' with { type: 'json' }
 import screens from '../../src/data/screens.json' with { type: 'json' }
 import workflows from './a2ui-workflows.cjs'
+
+// H2의 department.sql과 같은 표본으로 접두 검색과 중간 일치를 구분한다.
+const users = [
+  { oid: 'e2eLee1', userId: 'leeone', userName: '이서준' },
+  { oid: 'e2eLee2', userId: 'leetwo', userName: '이하늘' },
+  { oid: 'e2eKim', userId: 'kimlee', userName: '김이안' },
+]
+
+function userPage({ columnList = [], size }) {
+  const prefix = columnList.find(
+    (c) => c.opType === 'LIKE_LAST' && ['userName', 'userId'].includes(c.column),
+  )
+  const matches = prefix ? users.filter((user) => user[prefix.column].startsWith(prefix.keyword)) : users
+  return { list: matches.slice(0, size), totalCount: matches.length }
+}
+
 const relations = {
   InputGrid_HrUserMeta: ['사용자 속성', 'userOid'],
   InputGrid_HrGroupMeta: ['그룹 속성', 'groupOid'],
@@ -40,9 +56,9 @@ async function relatedDialogs(page, result) {
     ])
     const cols = request.postDataJSON().variables.searchParam.columnList
     assert.ok(cols.some((c) => c.column === field && c.keyword === parentId))
-    await page
-      .getByRole('dialog')
-      .locator('[data-widget="' + id + '"] tbody tr')
+    const panel = page.getByRole('dialog').locator('[data-widget="' + id + '"]')
+    await panel
+      .locator('[data-grid-engine=datatables] tbody tr[data-oid], [data-grid-engine=tabulator] .tabulator-row')
       .first()
       .waitFor()
     await page.keyboard.press('Escape')
@@ -89,9 +105,12 @@ try {
       boardName: '게시판' + i,
       itemStatus: 'ENABLED',
     }))
+    const result = operationName === 'listWithPageHrUser'
+      ? userPage(variables.searchParam)
+      : { list, totalCount: list.length }
     const record = operationName.startsWith('get')
       ? { item: list[0] }
-      : { result: { list, totalCount: list.length } }
+      : { result }
     return route.fulfill({ json: { data: { records: record } } })
   })
   const results = []

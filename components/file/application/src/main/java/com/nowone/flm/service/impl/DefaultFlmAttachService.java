@@ -14,6 +14,7 @@ import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.event.EventPublisher;
+import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.AttachmentLink;
 import com.nowone.cm.service.abst.AbstractCmService;
 import com.nowone.cm.util.StringCheck;
@@ -173,6 +174,13 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
                         && itemDTO.getFileHash().equals(previous.getFileHash())
                         && CmConst.ItemStatus.ENABLED.equals(previous.getItemStatus())) {
                     return previous;
+                }
+                if (sameOwner && !cancellation && CmConst.ItemStatus.DISABLED.equals(previous.getItemStatus())) {
+                    throw CmException.builder()
+                            .errorId("TEMPORARY_UPLOAD_CANCELLED")
+                            .statusCode(409)
+                            .message("취소된 임시 첨부는 다시 업로드할 수 없습니다.")
+                            .build();
                 }
                 throw new IllegalArgumentException("이미 사용된 임시 파일 식별자입니다.");
             }

@@ -12,8 +12,6 @@
 
 ### 2026-11
 
-- [Batch 모드(사전 일괄 승인 무인 실행) 도입 수행계획서](../plans/2026_11/task_m100_batch_mode.md)
-- [Batch 모드 도입 Stage 1·2 완료보고서](../working/2026_11/task_m100_batch_mode_stage1.md)
 - [멀티테넌트 처리 원칙 재정립 수행계획서 (기본값 = 단일 스키마)](../plans/2026_11/task_m100_multitenant_policy.md)
 - [발행 이벤트 조회 JPQL 전환 수행·구현계획서 (통합 1부)](../plans/2026_11/task_m100_pubevent_jpql.md)
 - [Stage 1 완료보고서 — 발행 이벤트 조회 JPQL 전환](../working/2026_11/task_m100_pubevent_jpql_stage1.md)
@@ -27,7 +25,6 @@
 
 ### 2026-11
 
-- [Batch 모드(사전 일괄 승인 무인 실행) 도입 최종 결과보고서](../report/2026_11/task_m100_batch_mode_report.md)
 - [멀티테넌트 처리 원칙 재정립 최종 결과보고서](../report/2026_11/task_m100_multitenant_policy_report.md)
 - [최종 결과보고서 — 발행 이벤트 조회 JPQL 전환](../report/2026_11/task_m100_pubevent_jpql_report.md)
 
@@ -45,8 +42,6 @@
 - [HTTP 파라미터의 세션 저장 중복 제거](../report/2026_12/task_http_param_session_write_report.md)
 - [JPA 목록 조회의 잘못된 페이지 입력 처리](../report/2026_12/task_jpa_invalid_page_report.md)
 - [불리언 검색의 중복 문자열 비교 제거](../report/2026_12/task_local_boolean_search_report.md)
-- [Hyper-Waterfall 운영 문서 이동과 스킬 확인](../report/2026_12/task_local_hyper_waterfall_paths_report.md)
-- [Hyper-Waterfall 독립 검증 단계 편입 · LOW](../report/2026_12/task_local_hyper_waterfall_verify_report.md)
 - [로컬 IN·NOT_IN 검색 후보 목록의 반복 변환 제거](../report/2026_12/task_local_in_candidates_report.md)
 - [로컬 IN·NOT_IN 포함 판정 공통화](../report/2026_12/task_local_in_membership_report.md)
 - [로컬 LIKE 검색의 정방향 패턴 탐색 정리](../report/2026_12/task_local_like_forward_report.md)
@@ -57,9 +52,8 @@
 - [로컬 검색 결과의 중간 목록 제거](../report/2026_12/task_local_search_collection_report.md)
 - [로컬 검색 조건 판정 공통화](../report/2026_12/task_local_search_filter_report.md)
 - [now-test 기반 구축 결과](../report/2026_12/task_m0_202612161936_report.md)
-- [이슈 처리 흐름과 단계별 스킬 안내 · Light LOW](../report/2026_12/task_m0_202612171118_report.md)
-- [project-test 이름 변경 · Light LOW](../report/2026_12/task_m0_202612171127_report.md)
-- [개발자와 AI를 위한 프로젝트 위키 정리 · Light LOW](../report/2026_12/task_m0_202612171137_report.md)
+- [project-test 이름 변경](../report/2026_12/task_m0_202612171127_report.md)
+- [개발자와 AI를 위한 프로젝트 위키 정리](../report/2026_12/task_m0_202612171137_report.md)
 - [로컬 맵 중복 ID 처리 변경](../report/2026_12/task_map_duplicate_id_report.md)
 - [뒤 N자리 마스킹의 문자 반복 공통화](../report/2026_12/task_mask_last_repeat_report.md)
 - [now-misc 독립 프로젝트 분리와 생성기 경로 수정](../report/2026_12/task_now_misc_generator_report.md)

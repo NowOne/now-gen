@@ -24,8 +24,8 @@
 | `GLOSSARY-MAP.md`, `docs/specs/now-*/GLOSSARY.md`, `now-cms/GLOSSARY.md` | 도메인별 용어집 7종과 CMS 상태·경계 계약을 확인했다. CT는 DBML, 공통 기반과 관리 서버는 아키텍처 및 빌드 설정을 참조한다. |
 | `docs/db/dbml/`, `docs/adr/` | DBML 9종(am, cms, corp, ct, flm, hr, login, share, sync). ADR은 HR의 조직·사용자 규칙과 Login의 인증·이벤트 경계를 다룬다. |
 | `docs/manual/{multi-tenant,webui-architecture,source-generation-workflow}.md` | 단일 스키마 기본값과 테넌트별 전환, 화면 템플릿·스크립트 위치, DBML 기반 단일 엔티티 생성 절차를 확인했다. |
-| `docs/manual/gradle.md`, `.agents/skills/hyper-waterfall/references/git-worktree.md` | 모듈별 빌드·테스트 명령 및 기본 체크아웃과 작업 브랜치의 역할을 확인했다. 운영 배포 절차의 실증 자료는 F-01-003에 기록했다. |
-| `aiworks/agents/{domain,issue-tracker,issue-template,triage-labels}.md`, `aiworks/manual/document-policy.md` | 도메인 용어, 이슈 기록·분류, 문서 언어·보관 기준의 위치를 확인했다. |
+| `docs/manual/gradle.md`, `aiworks/agents/git-worktree.md` | 모듈별 빌드·테스트 명령 및 기본 체크아웃과 작업 브랜치의 역할을 확인했다. 운영 배포 절차의 실증 자료는 F-01-003에 기록했다. |
+| `aiworks/agents/{domain,issue-tracker}.md`, `aiworks/manual/document-policy.md` | 도메인 용어, 이슈 기록·분류, 문서 언어·보관 기준의 위치를 확인했다. |
 
 ## 논리적 도메인과 배포 단위
 

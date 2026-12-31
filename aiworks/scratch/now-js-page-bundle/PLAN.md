@@ -88,7 +88,7 @@ API·DB·권한·저장 문서·GraphQL 작업·SDK 버전과 [카탈로그 파�
 
 ## 6. 구현 승인 후 검증과 복구
 
-전용 작업 트리에서 [빌드 매뉴얼](../../../docs/manual/gradle.md)과 [품질 절차](../../agents/hyper-waterfall/quality.md)를 따른다. 기준·단계·최종 검사는 각각 `python -B scripts/worktree.py waterfall`의 해당 단계에 동일한 기준 SHA와 `--domain all --risk HIGH`를 적용한다. 소스 생성 작업은 포함하지 않는다. 다음은 구현 후 실행할 주요 검사다.
+전용 작업 트리에서 [빌드 매뉴얼](../../../docs/guide/run.md)과 [품질 절차](../../../docs/guide/tools.md#quality)를 따른다. 기준·단계·최종 검사는 각각 `python -B tools/verification/worktree.py regression`의 해당 단계에 동일한 기준 SHA와 `--domain all --risk HIGH`를 적용한다. 소스 생성 작업은 포함하지 않는다. 다음은 구현 후 실행할 주요 검사다.
 
 ```powershell
 pnpm --dir now-ui/now-js catalog:check

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.dto.CmUserInfo;
+import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.flm.cmm.dto.FlmAttach;
@@ -180,13 +181,16 @@ class AdminFileAccessCheckerTest {
         ArgumentCaptor<FlmAttach.DTO> group = ArgumentCaptor.forClass(FlmAttach.DTO.class);
         verify(repository).add(group.capture());
         assertThat(group.getValue().getFileCount()).isZero();
+        when(repository.getForUpdate("temp-group")).thenReturn(group.getValue());
         when(itemRepository.get("pending-item")).thenReturn(result);
         assertThatThrownBy(() -> service.saveItem(marker.toBuilder()
                         .itemStatus(CmConst.ItemStatus.ENABLED)
                         .uploadStatus("READY")
                         .fileHash("hash")
                         .build()))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOfSatisfying(
+                        CmException.class,
+                        error -> assertThat(error.getStatusCode()).isEqualTo(409));
     }
 
     /** 응답 유실로 동일한 임시 항목을 재전송하면 기존 동일 항목만 반환하고 다른 소유자·그룹은 거부한다. */

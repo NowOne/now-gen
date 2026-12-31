@@ -8,8 +8,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-START = "<!-- waterfall:checks "
-END = "<!-- /waterfall:checks -->"
+START = "<!-- quality:checks "
+END = "<!-- /quality:checks -->"
 
 
 def digest(data):
@@ -70,10 +70,10 @@ class Change:
 
 
 def generated_block(text):
-    if text.count("waterfall:checks") != 2:
+    if text.count("quality:checks") != 2:
         return None
-    match = re.search(r"(?m)^<!-- waterfall:checks ([0-9a-f]{64}) -->(\r?\n)"
-                      r"([\s\S]*?)^<!-- /waterfall:checks -->(?=\r?$)", text)
+    match = re.search(r"(?m)^<!-- quality:checks ([0-9a-f]{64}) -->(\r?\n)"
+                      r"([\s\S]*?)^<!-- /quality:checks -->(?=\r?$)", text)
     if not match or re.search(r"(?m)^## 검증 ", text[:match.start()]):
         return None
     old = match[3].replace("\r\n", "\n")

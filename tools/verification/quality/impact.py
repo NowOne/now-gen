@@ -1,4 +1,4 @@
-"""검사 영향 분류와 재사용 전제, 시간 집계. 판정은 waterfall에서 수행한다."""
+"""검사 영향 분류와 재사용 전제, 시간 집계. 판정은 regression에서 수행한다."""
 import hashlib
 import json
 import os
@@ -138,7 +138,7 @@ def auto_digest(root, home):
 @contextmanager
 def isolated(root, commit):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    with tempfile.TemporaryDirectory(prefix="wf-") as directory:
+    with tempfile.TemporaryDirectory(prefix="regression-") as directory:
         checkout = Path(directory) / "now-msa"
         subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(root), str(checkout)],
                        check=True, env=env)

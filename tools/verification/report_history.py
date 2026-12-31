@@ -1,15 +1,19 @@
 """첫 부모 이력에 추가된 이슈 보고서를 조회한다. 승인이나 측정을 기록하지 않는다."""
+import argparse
 import re
 import subprocess
 from statistics import median
 
 from report_baseline import measure
 from quality.verification_report import final_attempt, latest_final, verification_sections
-from report_evidence import git
 from report_update import generated_block
 
 
 REPORT = re.compile(r"aiworks/report/(\d{4}_\d{2})/task_(m\d+)_([1-9]\d*)_report\.md")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], encoding="utf-8").strip()
 
 
 def reports(base):
@@ -39,7 +43,7 @@ def chars(commit, path, plan):
     block = generated_block(raw)
     text = raw[:block.start()] + raw[block.end():] if block else raw
     pc, rc, _ = measure(source, text)
-    if "waterfall:checks" in raw and not block:
+    if "quality:checks" in raw and not block:
         rc = None
     return raw, pc or None, rc or None
 
@@ -105,3 +109,9 @@ def summary(base):
     for label, values in (("검증→보고", checks), ("보고→통합", merges)):
         title += f"\n{label} 중앙값 {display(median(values) if values else None, '초')} ({len(values)}건)"
     return "\n".join([title, *lines])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", required=True)
+    print(summary(parser.parse_args().base))

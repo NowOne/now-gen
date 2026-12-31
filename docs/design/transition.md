@@ -76,21 +76,23 @@ $env:NOW_TEST_MODE = 'tenant'
 .\gradlew.bat --offline :now-admin-mvc-server:test --tests '*CompanyBrowserTest' --rerun
 ```
 
+파일 관리까지 확인할 때는 위 환경에서 다음 명령을 실행한다. `files`는 기본 관리자 검사에 [파일 관리 화면](../../tools/verification/test/admin-files.cjs)과 [임시 첨부 검사](../../ui/runtime/test/js/a2ui-files.cjs)를 추가한다. 전체판 JAR 경로와 브라우저 환경은 기본 검사와 같다.
+
+```powershell
+$env:NOWJS_TEST_VARIANT = 'files'
+$env:NOWJS_TEST_EVIDENCE = "$PWD/build/isolated-jar-files"
+.\gradlew.bat --offline -I tools/verification/quality/jar-check.gradle :now-admin-mvc-server:bootJar :now-admin-mvc-server:test --tests '*NowJsViteJarTest' --rerun
+```
+
 | 기대 결과 | 관찰 방법 |
 |---|---|
 | 부서 조회 6명, 직무 필터 1명, 이전 링크로 다시 열어도 트리 1개 | [HR 검사](../../tools/verification/test/browser.cjs)에서 이전 북마크 2개의 GET과 현재 메뉴 전환 시 POST의 `path` 확인 |
 | 전체판 JAR에서 화면 3종 로드, 번들·폰트·스타일 검사 성공 | [JAR 검사](../../tools/verification/test/nowjs-vite.cjs)와 `build/isolated-jar/jar.json`의 `result` 확인 |
+| 파일 관리에서 업로드 후 다시 연 목록에 파일이 남고 취소한 첨부의 지연 전송은 409로 거절됨 | `build/isolated-jar-files/jar.json`의 `files`와 [JAR 시험](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/NowJsViteJarTest.java)의 H2·저장 폴더 단언 확인 |
 | 회사별 조회에서 다른 회사 자료가 노출되지 않음 | [회사 검사](../../tools/verification/test/company.cjs)와 `build/isolated-browser/tenant/trace.json`의 마지막 단계 확인 |
 
 ## 성능 측정
 
-위와 같은 환경에서 `$env:NOW_TEST_MODE = 'perf'`로 바꾸고 `.\gradlew.bat --offline :now-admin-mvc-server:test --tests '*NowBrowserTest' --rerun`을 실행한다. 결과는 `$env:NOW_EVIDENCE` 아래 `perf/performance.json`에 있다. [측정 구현](../../tools/verification/test/browser.cjs)이 조회한 사용자 수와 필터 결과를 확인하고, 응답 시간은 정렬된 표본 100개 중 95번째 값으로 대조한다.
+[단일 서버 조회 측정](../requirements/release.md#단일-서버-조회-측정)에서 최소 서버 JAR과 격리 H2로 단건·목록 조회를 검증한다. `./project-test req REQ-179.2 --offline`은 트리 조립 시험과 서버 부하 측정을 함께 실행한다.
 
-구문서 삭제 후 Windows 개발 환경에서 임시 H2, 사용자 20명, 동시 요청 1개로 각 5회 예열 후 100회 측정했다. 캐시 적중률은 수집하지 않았다.
-
-| GraphQL 조회 | 목표 p95 | 관측 p95 | 최댓값 |
-|---|---:|---:|---:|
-| 단건 | 100 ms | 8.716 ms | 20.126 ms |
-| 목록 20행 | 300 ms | 6.971 ms | 22.633 ms |
-
-운영 DB·동시 부하에서의 목표 충족 여부는 별도 측정이 필요하다. 개발 속도는 [전체 작업 시간 비교](../review/analysis.md)를 사용한다.
+개발 속도는 [전체 작업 시간 비교](../review/analysis.md)를 사용한다.

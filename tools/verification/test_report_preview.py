@@ -23,40 +23,40 @@ class SessionTest(unittest.TestCase):
     def setUp(self):
         import report_preview as preview
         self.preview = preview
-        self.wf = wf = preview.wf
+        self.regression = regression = preview.regression
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
         self.session = self.root / ".git" / "session"
-        self.enterContext(patch.object(wf, "ROOT", self.root))
+        self.enterContext(patch.object(regression, "ROOT", self.root))
         for key in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"):
             if key in os.environ:
                 self.addCleanup(os.environ.__setitem__, key, os.environ.pop(key))
-        wf.git("init", "-q")
+        regression.git("init", "-q")
         self.commit()
-        self.base, self.base_tree = wf.git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+        self.base, self.base_tree = regression.git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
         self.plan = "aiworks/plans/2026_12/task_m1_1.md"
         self.path = self.root / self.plan
         self.path.parent.mkdir(parents=True)
-        self.path.write_text("---\nmode: INTERACTIVE\n---\n", encoding="utf-8")
+        self.path.write_text("# 작업 계획\n", encoding="utf-8")
         self.commit()
-        self.blob = wf.git("rev-parse", "HEAD:" + self.plan)
+        self.blob = regression.git("rev-parse", "HEAD:" + self.plan)
         self.keys = {p: str(i)*32 for i, p in enumerate(("baseline", "stage", "final"), 1)}
         self.build()
 
     def commit(self):
-        self.wf.git("add", ".")
-        self.wf.git("-c", "user.name=sample", "-c", "user.email=sample@example.org",
+        self.regression.git("add", ".")
+        self.regression.git("-c", "user.name=sample", "-c", "user.email=sample@example.org",
                     "commit", "-qm", "sample", "--allow-empty", "--no-gpg-sign")
 
     def build(self):
-        wf = self.wf
+        regression = self.regression
         self.records = {}
-        head = wf.git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+        head = regression.git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
         for phase, key in self.keys.items():
             commit, tree = (self.base, self.base_tree) if phase == "baseline" else head
             record = dict(phase=phase, base=self.base, commit=commit, tree=tree,
-                          risk="MEDIUM", tier="STANDARD", status="PASS", domains=["now-hr"],
+                          risk="MEDIUM", status="PASS", domains=["now-hr"],
                           environment=dict(os="Windows", jdk="25", gradle="9.1.0"),
                           options=[], before="input", after="input", runs={})
             if phase != "baseline":
@@ -64,9 +64,9 @@ class SessionTest(unittest.TestCase):
             if phase == "final":
                 record["stage"] = self.keys["stage"]
             else:
-                for name, command in wf.commands(phase, ["now-hr"], "MEDIUM").items():
+                for name, command in regression.commands(phase, ["now-hr"], "MEDIUM").items():
                     modules = ({"quality.DomainArchitectureTest/now-hr": ":now-quality"} if name == "boundaries"
-                               else {cls + "/test": m for m, classes in wf.domains.bindings(["now-hr"], "gate").items()
+                               else {cls + "/test": m for m, classes in regression.domains.bindings(["now-hr"], "gate").items()
                                      for cls in classes})
                     record["runs"][name] = dict(command=command, cases=dict.fromkeys(modules, "PASS"),
                                                 modules=modules, failures={}, failed_tasks=[], exit_code=0, status="PASS")
@@ -86,15 +86,15 @@ class SessionTest(unittest.TestCase):
         report = self.root / "aiworks/report/2026_12/task_m1_1_report.md"
         report.parent.mkdir(parents=True)
         report.write_text("## 검증 1회차 · FINAL\n- 판정 FAIL", encoding="utf-8")
-        before = self.wf.git("status", "--porcelain")
-        with patch.object(self.wf, "git", wraps=self.wf.git) as git:
+        before = self.regression.git("status", "--porcelain")
+        with patch.object(self.regression, "git", wraps=self.regression.git) as git:
             result = self.run_preview()
         lookups = [call.args for call in git.call_args_list if call.args[0] == "rev-parse"]
         self.assertEqual(sum("HEAD" in args or "HEAD^{tree}" in args for args in lookups), 1)
         self.assertIn("| stage | gate | 실행 | 0 |", result)
         self.assertIn("| stage | boundaries | 실행 | 0 | 1 |", result)
         self.assertNotIn("- 판정", result)
-        self.assertEqual(before, self.wf.git("status", "--porcelain"))
+        self.assertEqual(before, self.regression.git("status", "--porcelain"))
         self.assertIn("FAIL", report.read_text(encoding="utf-8"))
 
     def test_reuse_excludes_private_paths(self):
@@ -106,7 +106,7 @@ class SessionTest(unittest.TestCase):
     def test_invalid_inputs(self):
         for phase, field, bad in [("stage", "runs", {}), ("final", "stage", "obsolete"),
                                   ("final", "tree", "0"*40), ("final", "commit", self.base),
-                                  ("final", "status", "FAIL"), ("baseline", "tier", "LIGHT"),
+                                  ("final", "status", "FAIL"), ("baseline", "risk", "LOW"),
                                   ("final", "baseline", "wrong"), ("final", "reused_from", "bad")]:
             with self.subTest(field=field), self.assertRaises((KeyError, ValueError)):
                 with patch.dict(self.records[phase], {field: bad}):
@@ -114,7 +114,7 @@ class SessionTest(unittest.TestCase):
                         self.run_preview()
                     else:
                         self.write_records()
-                        records = [self.wf.latest(self.session, p) for p in self.keys]
+                        records = [self.regression.latest(self.session, p) for p in self.keys]
                         self.preview.validate(self.session, self.base, records[0], records[1], records[2][1])
 
     def test_plan_and_worktree_drift(self):
@@ -122,10 +122,10 @@ class SessionTest(unittest.TestCase):
         extra.write_text("extra", encoding="utf-8")
         with self.assertRaises(ValueError):
             self.run_preview()
-        self.wf.git("add", "extra.txt")
+        self.regression.git("add", "extra.txt")
         with self.assertRaises(ValueError):
             self.run_preview()
-        self.wf.git("restore", "--staged", "extra.txt")
+        self.regression.git("restore", "--staged", "extra.txt")
         extra.unlink()
         self.path.write_text("changed", encoding="utf-8")
         with self.assertRaises(ValueError):
@@ -135,29 +135,25 @@ class SessionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_preview()
 
-    def test_wrong_mode_and_multiple_plans(self):
-        for text in ("---\nmode: AUTO\n---", "---\nmode: BATCH\nmode: BATCH\n---", "---\nmode: BATCH\n---"):
-            self.path.write_text(text, encoding="utf-8")
-            if text.count("mode: BATCH") == 1:
-                self.path.with_name("task_m1_2.md").write_text(text, encoding="utf-8")
-            self.commit()
-            self.build()
-            self.blob = self.wf.git("rev-parse", "HEAD:" + self.plan)
-            with self.assertRaises(ValueError):
-                self.run_preview()
+    def test_multiple_plans(self):
+        self.path.with_name("task_m1_2.md").write_text("# 추가 계획", encoding="utf-8")
+        self.commit()
+        self.build()
+        with self.assertRaises(ValueError):
+            self.run_preview()
 
     def test_full_candidate(self):
-        wf = self.wf
+        regression = self.regression
         selected = ["now-hr"]
         for record in self.records.values():
-            record.update(tier="FULL", risk="HIGH")
+            record.update(risk="HIGH")
         first, step, final = self.records.values()
-        modules = {cls + "/test": m for m, classes in wf.domains.bindings(selected, "full").items()
+        modules = {cls + "/test": m for m, classes in regression.domains.bindings(selected, "full").items()
                    for cls in classes}
         full = dict(modules=modules, cases=dict.fromkeys(modules, "PASS"), failures={}, failed_tasks=[],
-                    exit_code=0, status="PASS", command=wf.commands("baseline", selected, "HIGH")["baseline"])
+                    exit_code=0, status="PASS", command=regression.commands("baseline", selected, "HIGH")["baseline"])
         first["runs"]["baseline"] = full
-        probe = wf.domains.REGISTRY["now-hr"]["probe"]
+        probe = regression.domains.REGISTRY["now-hr"]["probe"]
         case = probe["test"] + "/sample"
         probes = dict(full, modules={case: probe["module"]}, cases={case: "PASS"}, measurements={"now-hr": {}})
         final.update(python=0, trend="SINGLE", runs={"full1": dict(full), "probes": probes})
@@ -199,7 +195,7 @@ class SessionTest(unittest.TestCase):
         self.assertFalse(self.report.exists())
         self.assertEqual(self.cli("--apply", token)[0], 0)
         content = self.report.read_bytes()
-        self.assertIn(b"<!-- waterfall:checks", content)
+        self.assertIn(b"<!-- quality:checks", content)
         self.assertNotIn(b"- PASS", content)
         self.assertIn("변경 없음", self.cli()[1])
         self.assertEqual(self.report.read_bytes(), content)
@@ -250,7 +246,7 @@ class SessionTest(unittest.TestCase):
         identity = dict(commit=self.records["final"]["commit"], tree=self.records["final"]["tree"],
                         kind=kind, command=["private-command"], cwd="private-folder", inputs=None, environment="env")
         record = dict(**identity, identity=identity, status="PASS", exit_code=0, elapsed_ms=213,
-                      count=self.wf.checks.validate(kind, text), sha256=self.wf.checks.digest(log))
+                      count=self.regression.checks.validate(kind, text), sha256=self.regression.checks.digest(log))
         path.write_text(json.dumps(record), encoding="utf-8")
         return path
 
@@ -274,7 +270,7 @@ class SessionTest(unittest.TestCase):
         folder.parent.mkdir(parents=True)
         (self.root / ".git/info/exclude").write_text("aiworks/.scratch/\n", encoding="utf-8")
         self.ui_run().parent.parent.rename(folder)
-        with patch.object(self.preview.wf, "ROOT", self.root):
+        with patch.object(self.preview.regression, "ROOT", self.root):
             args = ["preview", "--base", self.base, "--plan-blob", self.blob, "--require-ui", "vitest"]
             with patch.object(sys, "argv", args), patch("sys.stdout") as out:
                 self.assertEqual(self.preview.main(), 0)
@@ -292,7 +288,7 @@ class SessionTest(unittest.TestCase):
         folder = path.parent.parent
         record = self.records["final"]
         def collect(*required):
-            return report_ui.collect(self.wf, folder, record["commit"], record["tree"], required)
+            return report_ui.collect(self.regression, folder, record["commit"], record["tree"], required)
         with self.assertRaises(ValueError):
             collect("browser")
         latest = self.ui_run(number=2)
@@ -321,7 +317,7 @@ class SessionTest(unittest.TestCase):
             del data[key]
         latest.write_text(json.dumps(data), encoding="utf-8")
         def collect():
-            return report_ui.collect(self.wf, path.parent.parent, source["commit"], source["tree"], ["vitest"])
+            return report_ui.collect(self.regression, path.parent.parent, source["commit"], source["tree"], ["vitest"])
         self.assertIn("| vitest | 재사용 | 7 | 0 |", collect())
         path.with_suffix(".log").write_text("changed", encoding="utf-8")
         with self.assertRaises(ValueError):

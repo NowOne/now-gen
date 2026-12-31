@@ -102,7 +102,7 @@ node scripts/export-a2ui-catalog.mjs --format context --page hr-dept-user
 
 ## 7. 검증과 복구
 
-- 구현 시 [빌드 명령 기준](../../../docs/manual/gradle.md)과 [A2UI 검증 안내](../../../docs/manual/a2ui/testing.md)를 따른다. `pnpm --dir now-ui/now-js test`, `pnpm --dir now-ui/now-js test:browser all a2ui ui25d`, `./scripts/test-a2ui.ps1`, `./scripts/test-a2ui.ps1 -CoreOnly`, `python -B scripts/check-docs.py` 및 관리자 서버 통합 검사를 실행한다. 비동기 편집·저장 경로는 두 번 확인한다.
-- 공통 모듈과 빌드가 포함되므로 구현의 기준·단계·최종 검사는 [품질 절차](../../agents/hyper-waterfall/quality.md)에 따라 `--domain all --risk HIGH`로 수행한다. 결과보고서에 후보 커밋·트리, 검사 원본, 수락 조건별 결과, 이전 근거의 재사용 범위와 독립 검증 판정을 기록한다.
+- 구현 시 [빌드 명령 기준](../../../docs/guide/run.md)과 [A2UI 검증 안내](../../../docs/manual/a2ui/testing.md)를 따른다. `pnpm --dir now-ui/now-js test`, `pnpm --dir now-ui/now-js test:browser all a2ui ui25d`, `./scripts/test-a2ui.ps1`, `./scripts/test-a2ui.ps1 -CoreOnly`, `python -B scripts/check-docs.py` 및 관리자 서버 통합 검사를 실행한다. 비동기 편집·저장 경로는 두 번 확인한다.
+- 공통 모듈과 빌드가 포함되므로 구현의 기준·단계·최종 검사는 [품질 절차](../../../docs/guide/tools.md#quality)에 따라 `--domain all --risk HIGH`로 수행한다. 결과보고서에 후보 커밋·트리, 검사 원본, 수락 조건별 결과, 이전 근거의 재사용 범위와 독립 검증 판정을 기록한다.
 - 복구 시 마지막 승인 버전의 생성기, 등록부, 관련 빌드 설정, 잠금 파일, 업무 JSON 두 사본과 배포 번들을 한 세트로 복원한다. 신규 출력과 참조만 제거하고 기존 저장 문서는 그대로 둔다. 기존 카탈로그 검사와 대표 화면 조회, 저장 문서 복원을 확인한다.
 - 이번 계획 작성에서는 기존 `--check`와 메모리 내 SDK 복원·컴파일 비교만 수행했다. 제품 소스와 카탈로그 파일은 변경하지 않았다. 문서 작업이므로 Graphify 갱신은 생략한다.

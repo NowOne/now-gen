@@ -12,7 +12,7 @@ V1.1.0을 진행한다면 [요구별 우선순위와 범위](../docs/requirement
 |---|---|---|
 | 작업을 맡거나 이어받기 | [실행 범위](../docs/guide/workflow.md#entry) · [이전 작업 재개](#resume) | [기존 기록](records/README.md) · [오늘 할 일](todos/) |
 | 결과 확인 | [완료 기준](../docs/requirements/done.md) | [검사 선택](../docs/guide/tools.md#quality) · [과거 결과](report/README.md) |
-| 이슈를 제안하거나 의견 반영 | [로컬 초안](scratch/README.md) · [이슈 작성](agents/issue-template.md) | [피드백](feedback/README.md) · [외부 PR 검토](pr/README.md) · [공식 이슈 운영](agents/hyper-waterfall/issue-provider.md) |
+| 이슈를 제안하거나 의견 반영 | [로컬 초안](scratch/README.md) | [피드백](feedback/README.md) · [외부 PR 검토](pr/README.md) · [공식 이슈 운영](agents/issue-provider.md) |
 | 코드 품질과 설계 근거 조사 | [평가 방법과 회차별 결과](agents/evaluation/reports/README.md) | [도메인 분석](analysis/README.md) · [기술 조사](tech/README.md) · [실험과 초안](draft/README.md) |
 | AI 개발 환경 준비 | [개발 도구와 검사](../docs/guide/tools.md) | [저장소 스킬 등록표](../docs/guide/tools.md#skills) |
 | AI에 요청할 내용 준비 | [프롬프트와 요구사항 예시](prompt/README.md) | [개발 환경 예시](coding-agent/README.md) · [이전 자료와 경로 변경](archive/README.md) |
@@ -21,14 +21,11 @@ V1.1.0을 진행한다면 [요구별 우선순위와 범위](../docs/requirement
 
 ## 개발자와 AI가 작업을 이어받을 때
 
-`now_gen`에서 원래 요청과 현재 변경을 대조한다. 기존 코드와 검사 결과로 확인되는 내용은 그대로 활용하고 달라진 조건과 남은 작업만 확인한다. 원격 반영이나 운영 변경 권한은 이전 기록의 예시에서 추론하지 않는다.
-
-과거 계획·단계 보고서와 [Hyper-Waterfall 가이드](manual/hyper-waterfall/README.md)는 해당 절차를 명시적으로 요청하거나 이전 기록을 해석할 때만 참조한다.
+해당 Worktree에서 원래 요청과 현재 변경을 대조한다. 기존 코드와 검사 결과로 확인되는 내용은 그대로 활용하고 달라진 조건과 남은 작업만 확인한다. 원격 반영이나 운영 변경 권한은 이전 기록의 예시에서 추론하지 않는다.
 
 | 비슷한 경로 | 구분 |
 |---|---|
 | [`scratch/`](scratch/README.md) | 팀이 공유하는 기능별 PRD와 이슈 초안. 폴더 안의 순번은 기능별로 다시 시작한다. |
-| `.scratch/workflow/state/` | Git에서 제외하는 개인 재개 상태. 다른 환경에서는 [승인과 작업 기록](agents/hyper-waterfall/workflow-state-manager.md#resume)으로 대조한다. |
 | [`quiality/`](quiality/README.md) | 도구가 쓰는 실제 경로다. 날짜별 실행 결과는 로컬에 남고 공유할 판정과 근거는 보고서에 적는다. |
 
 [구체적인 작업 사례](records/README.md#example) · [과거 소스 복원 없이 읽기](archive/sources.md)

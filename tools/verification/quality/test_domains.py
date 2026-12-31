@@ -7,7 +7,7 @@ from unittest.mock import patch
 import dashboard
 import domains
 import observe
-import waterfall as wf
+import regression
 from collect_am import MODULES, ROOT, module_path
 
 
@@ -114,19 +114,19 @@ class DomainTests(unittest.TestCase):
 
     def test_hr_stage_and_final_use_hr_only(self):
         report = dict(domains=["now-hr"], runs={})
-        with patch.object(wf.observe, "execute", return_value={"cases": {"a": "PASS"}}) as execute, \
-                patch.object(wf.observe, "python_tests", return_value=0):
-            wf.measure("stage", [], report)
+        with patch.object(regression.observe, "execute", return_value={"cases": {"a": "PASS"}}) as execute, \
+                patch.object(regression.observe, "python_tests", return_value=0):
+            regression.measure("stage", [], report)
             self.assertEqual(list(report["runs"]), ["gate", "boundaries"])
             report["runs"] = {}
-            wf.measure("final", [], report)
+            regression.measure("final", [], report)
             self.assertEqual(list(report["runs"]), ["full1", "probes"])
             for call in execute.call_args_list:
                 self.assertIn("-Pdomain=now-hr", call.args[1])
 
     def test_incomplete_profile_cannot_be_accepted(self):
         report = dict(phase="baseline", domains=["now-hr"], runs={"baseline": dict(cases={"one": "PASS"})})
-        self.assertEqual(wf.assess(report, None), "BLOCKED")
+        self.assertEqual(regression.assess(report, None), "BLOCKED")
 
     def test_measurement_requires_fresh_xml_from_the_registered_target(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(observe, "ROOT", Path(tmp)):
@@ -167,12 +167,12 @@ class DomainTests(unittest.TestCase):
                       environment=dict(os="local", jdk="25", gradle="9.1.0"), runs={"quick": run})
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
-            attempt = wf.publish(root, report)
-            checks = wf.metrics.read_run(attempt / "quick.json")["checks"]
+            attempt = regression.publish(root, report)
+            checks = regression.metrics.read_run(attempt / "quick.json")["checks"]
             paths = {attempt / item["evidence"]["path"] for item in checks}
             self.assertEqual(len(paths), len(set(by_case.values())))
             for path in paths:
-                evidence = wf.metrics.read_run(path)
+                evidence = regression.metrics.read_run(path)
                 self.assertEqual(len(evidence["cases"]), 1)
                 self.assertEqual(evidence["module"], by_case[next(iter(evidence["cases"]))])
             self.assertNotIn("원문 미확인", (root / "index.html").read_text(encoding="utf-8"))
@@ -189,9 +189,9 @@ class DomainTests(unittest.TestCase):
         rules = {"quality.DomainArchitectureTest/" + domain: ":now-quality" for domain in selected}
         report = dict(phase="stage", domains=selected, runs={
             "gate": passed(cases), "boundaries": passed(rules)})
-        self.assertEqual(wf.assess(report, passed(cases)), "PASS")
+        self.assertEqual(regression.assess(report, passed(cases)), "PASS")
         report["runs"]["boundaries"] = passed(dict.fromkeys(rules, ":now-cm"))
-        self.assertEqual(wf.assess(report, passed(cases)), "BLOCKED")
+        self.assertEqual(regression.assess(report, passed(cases)), "BLOCKED")
         rules.popitem()
         report["runs"]["boundaries"] = passed(rules)
-        self.assertEqual(wf.assess(report, passed(cases)), "BLOCKED")
+        self.assertEqual(regression.assess(report, passed(cases)), "BLOCKED")

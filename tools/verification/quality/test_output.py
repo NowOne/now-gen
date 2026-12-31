@@ -12,7 +12,7 @@ from unittest.mock import patch
 import domains
 import observe
 import results
-import waterfall as wf
+import regression
 from collect_am import ROOT
 
 
@@ -23,7 +23,7 @@ class OutputTests(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         self.output = self.root / "aiworks/quiality"
         for target, field, value in ((results, "OUTPUT", self.output), (results, "ROOT", self.root),
-                                    (wf, "OUTPUT", self.output)):
+                                    (regression, "OUTPUT", self.output)):
             patcher = patch.object(target, field, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -48,23 +48,23 @@ class OutputTests(unittest.TestCase):
     def test_workflow_resumes_across_midnight_with_exact_base_and_scope(self):
         base, scope = "c"*40, ["now-hr"]
         with patch.object(results, "now", return_value=datetime(2026, 12, 15, 23, 59, 59, tzinfo=results.KST)):
-            first = wf.workflow_folder(base, scope, True)
+            first = regression.workflow_folder(base, scope, True)
         with patch.object(results, "now", return_value=datetime(2026, 12, 16, tzinfo=results.KST)):
-            self.assertEqual(wf.workflow_folder(base, scope, False), first)
+            self.assertEqual(regression.workflow_folder(base, scope, False), first)
             folder = results.phase_folder(first, "stage")
             self.assertEqual(folder.name, "2026-12-16_00-00-00_stage")
-            wf.save(folder / "evidence.json", {"phase": "stage"})
+            regression.save(folder / "evidence.json", {"phase": "stage"})
             (first / "stage.txt").write_text(folder.name, encoding="ascii")
-            self.assertEqual(wf.latest(first, "stage")[0], folder.name)
+            self.assertEqual(regression.latest(first, "stage")[0], folder.name)
             with self.assertRaises(ValueError):
-                wf.workflow_folder("d"*40, scope, False)
+                regression.workflow_folder("d"*40, scope, False)
             with self.assertRaises(ValueError):
-                wf.workflow_folder(base, ["now-am"], False)
-            retry = wf.workflow_folder(base, scope, True)
+                regression.workflow_folder(base, ["now-am"], False)
+            retry = regression.workflow_folder(base, scope, True)
             (retry / "baseline.txt").write_text("PENDING", encoding="ascii")
-            self.assertEqual(wf.workflow_folder(base, scope, False), retry)
+            self.assertEqual(regression.workflow_folder(base, scope, False), retry)
             with self.assertRaises(ValueError):
-                wf.latest(retry, "baseline")
+                regression.latest(retry, "baseline")
 
     def test_local_observation_preserves_dated_evidence_on_failure_without_changing_candidate(self):
         # 검사 중단 시에도 실행기가 날짜별 요약과 근거를 남기고 두 파일 모두 Git에서 제외한다.

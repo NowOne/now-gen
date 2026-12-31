@@ -82,7 +82,7 @@ I·M의 3은 루트 Java 플러그인·모듈별 태스크와 정적 검증 경�
 |---|---|---|
 | 도구 | 루트 build.gradle 55–120·306–310행 Java 25, JUnit Platform, Mockito, Spotless 설정. Wrapper 9.1.0 | mavenLocal·의존 캐시 영향. 빈 환경의 해석·잠금·아티팩트 추적과 OS별 재현은 미확인 |
 | 태스크 | service-default/build.gradle 36–43행에 HR 계약·공통·Share 의존. now-cm-gen/build.gradle 36–60행 일반 테스트의 생성 태그 제외 및 별도 태스크 | HR 테스트에서 생성 호출을 찾지 못했다. 실제 태스크 그래프·설정 시 쓰기는 실행 전 재확인 |
-| 작업 공간 | [Worktree 규칙](../../../../../hyper-waterfall/git-worktree.md)상 별도 체크아웃·승인 후 정리. 모듈 build와 프로젝트 캐시는 작업 경로별 관리 | Gradle User Home 공유와 DB·포트 충돌은 별도. 격리 임시 DB·출력 경로 확인, 기존 미커밋 보존 |
+| 작업 공간 | [Worktree 규칙](../../../../../git-worktree.md)상 별도 체크아웃·승인 후 정리. 모듈 build와 프로젝트 캐시는 작업 경로별 관리 | Gradle User Home 공유와 DB·포트 충돌은 별도. 격리 임시 DB·출력 경로 확인, 기존 미커밋 보존 |
 | CI·운영 | [공통 05](../../shared/05-test-operation.md) F-01-003·F-05-002. [AsyncConfig 14–32](../../../../../../../now-mvc-server/now-admin-mvc-server/src/main/java/com/nowone/web/mvc/spring/config/AsyncConfig.java#L14) 실행기 상한·큐·종료 대기 | HR 필수 차단·실서버 프로필·헬스·경보·백업 복원 증거 부족. 배포 커밋과 결과·복구 기록 연결 필요 |
 
 ## 5. 실행 기록과 전달

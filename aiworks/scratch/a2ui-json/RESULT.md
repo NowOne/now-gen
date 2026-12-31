@@ -27,12 +27,12 @@ pnpm.cmd --dir now-ui/now-js test:browser all a2ui page-bundle pagejs page-scope
 $env:A2UI_E2E='true'
 python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -I scripts/a2ui-domains.gradle :now-mvc-server:now-admin-mvc-server:test --tests '*A2uiBrowserTest' --tests '*A2uiAdminViewTest' --rerun
 Remove-Item Env:A2UI_E2E
-python -B scripts/worktree.py waterfall stage --base $(git rev-parse 2f09c045f) --domain all --risk HIGH --offline
-python -B scripts/worktree.py waterfall final --base $(git rev-parse 2f09c045f) --domain all --risk HIGH --offline
+stage --base $(git rev-parse 2f09c045f) --domain all --risk HIGH --offline
+final --base $(git rev-parse 2f09c045f) --domain all --risk HIGH --offline
 python -B scripts/check-docs.py
 ```
 
-시험용 Playwright 모듈을 `NODE_PATH`, Chrome을 `CHROME_PATH`로 지정했다. 관리자 서버 시험 8건과 H2·Chrome 시나리오 1건을 통과했다. 브라우저 검사는 56개 관리자 화면과 서버 재시작 뒤 권한 회수까지 포함한다. 타입 검사와 Node 279건이 통과했다. Vite 개발 모드에서 20건, 배포 미리보기에서 21건이 통과했다. 배포 청크의 지연·실패 시험은 미리보기 전용이다. 원본은 `build/green.log`, `now-mvc-server/now-admin-mvc-server/build/a2ui-browser.log`, `build/node.log`, `build/vite-browser.log`에 있다. 전체 도메인 실행 원본은 `aiworks/quiality/2026-12-25/hyper-waterfall/13-32-13_all`의 각 evidence.json이다.
+시험용 Playwright 모듈을 `NODE_PATH`, Chrome을 `CHROME_PATH`로 지정했다. 관리자 서버 시험 8건과 H2·Chrome 시나리오 1건을 통과했다. 브라우저 검사는 56개 관리자 화면과 서버 재시작 뒤 권한 회수까지 포함한다. 타입 검사와 Node 279건이 통과했다. Vite 개발 모드에서 20건, 배포 미리보기에서 21건이 통과했다. 배포 청크의 지연·실패 시험은 미리보기 전용이다. 원본은 `build/green.log`, `now-mvc-server/now-admin-mvc-server/build/a2ui-browser.log`, `build/node.log`, `build/vite-browser.log`에 있다. 전체 도메인 실행 원본은 `2026-12-25 실행 13-32-13_all`의 각 evidence.json이다.
 
 공통 양식이 없는 화면에서 처음 접속하면 HTML 조각 방식이 유지된다. 나머지 관리자 화면을 JSON으로 확대하거나 처리 속도를 측정하지 않았다. 서버와 화면 파일은 같은 빌드로 함께 배포한다. 배포 전에 열었던 탭은 새로고침한다. 기존 로더는 새 HTML 조각에 없는 경로 표식을 찾으므로 서로 다른 버전을 섞어 사용하는 경우의 동작을 보장하지 않는다. 이전 방식으로 복구할 때는 서버와 WebJar를 함께 이전 빌드로 되돌린다. 통합 후 Graphify로 코드 그래프를 갱신했다.
 

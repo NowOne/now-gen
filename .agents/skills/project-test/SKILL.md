@@ -1,6 +1,6 @@
 ---
 name: project-test
-description: now-msa에서 변경 경로, 도메인, API, 브라우저, PRD 수락 조건에 맞춰 로컬 테스트를 선택하고 실패와 미실행을 구분한다.
+description: now-gen에서 변경 경로, 도메인, API, 브라우저, PRD 수락 조건에 맞춰 로컬 테스트를 선택하고 실패와 미실행을 구분한다.
 ---
 
 # project-test 실행

@@ -23,19 +23,19 @@ mode: INTERACTIVE
 중간 구현 이후 사용자 지시에 따라 일반 템플릿 컨트롤러를 복원하고 메뉴 응답과 브라우저 요청을 pageinfo로 통일했다. 새 결과를 기준으로 검사했다. 저장 화면 데이터는 실제 HTTP 직렬화 후 대조했고, 일반 화면의 모의 DOM은 A2UI가 없을 때 실제처럼 해당 선택자에 null을 반환하도록 바로잡았다.
 
 ```powershell
-python -B scripts/worktree.py waterfall baseline --base cd4b9331ea18776c88cc927938fe034cbb88de7a --domain all --risk HIGH --gate-baseline --offline
+baseline --base cd4b9331ea18776c88cc927938fe034cbb88de7a --domain all --risk HIGH --gate-baseline --offline
 pnpm.cmd --dir now-ui/now-js typecheck
 pnpm.cmd --dir now-ui/now-js test
 pnpm.cmd --dir now-ui/now-js test:browser all a2ui page-bundle pagejs page-scope membership layout
 $env:A2UI_E2E='true'
 python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -I scripts/a2ui-domains.gradle :now-mvc-server:now-admin-mvc-server:test --tests '*A2uiBrowserTest' --tests '*A2uiPageControllerTest' --tests '*A2uiPageStoreTest' --rerun :now-mvc-server:now-admin-mvc-server:spotlessCheck :now-inter:web-admin-impl:spotlessCheck
 Remove-Item Env:A2UI_E2E
-python -B scripts/worktree.py waterfall stage --base $(git rev-parse cd4b9331e) --domain all --risk HIGH --offline
-python -B scripts/worktree.py waterfall final --base $(git rev-parse cd4b9331e) --domain all --risk HIGH --offline
+stage --base $(git rev-parse cd4b9331e) --domain all --risk HIGH --offline
+final --base $(git rev-parse cd4b9331e) --domain all --risk HIGH --offline
 python -B scripts/check-docs.py
 ```
 
-실행 원본은 작업 폴더의 `build/green-pageinfo.log`, `build/node-pageinfo.log`, `build/vite-browser.log`, 관리자 서버의 `build/a2ui-browser.log`와 `build/a2ui-reopened.log`, `aiworks/quiality/2026-12-25/hyper-waterfall/14-38-51_all`에 있다. 생성 작업과 배포는 수행하지 않았다.
+실행 원본은 작업 폴더의 `build/green-pageinfo.log`, `build/node-pageinfo.log`, `build/vite-browser.log`, 관리자 서버의 `build/a2ui-browser.log`와 `build/a2ui-reopened.log`, `2026-12-25 실행 14-38-51_all`에 있다. 생성 작업과 배포는 수행하지 않았다.
 
 ## 검증 1회차 · FINAL
 

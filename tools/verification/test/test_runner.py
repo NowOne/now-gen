@@ -34,6 +34,14 @@ class CommandTests(unittest.TestCase):
             self.assertEqual([], plan["unmapped"])
             self.assertEqual(1, plan["steps"].count({"browser": "tenant"}))
 
+    def test_performance_requirement_uses_server_measurement(self):
+        run = self.run_plan("req", "REQ-179.2")
+        self.assertEqual(0, run.returncode, run.stderr)
+        steps = json.loads(run.stdout)["steps"]
+        self.assertIn({"check": "hr-load"}, steps)
+        self.assertFalse(any("browser" in step for step in steps))
+        self.assertNotEqual(0, self.run_plan("perf").returncode)
+
     def test_requirement_gaps_are_visible(self):
         run = self.run_plan("req", "REQ-094")
         self.assertEqual(0, run.returncode, run.stderr)
@@ -102,6 +110,27 @@ class CommandTests(unittest.TestCase):
                                                       type("Options", (), {"offline":True, "update_baseline":False}))
             self.assertEqual("MISSING", project_test.verdict(code, cases, missing))
             self.assertEqual(["hr-1280.png", "hr-390.png"], missing)
+
+    def test_admin_screen_evidence_requires_complete_coverage_and_reopened_session(self):
+        from unittest.mock import patch
+        import project_test
+        with tempfile.TemporaryDirectory() as folder, patch.object(project_test, "ROOT", Path(folder)):
+            out = Path(folder)
+            build = out / "solutions/admin/build"
+            build.mkdir(parents=True)
+            log = build / "a2ui-browser.log"
+            reopened = build / "a2ui-reopened.log"
+            passed = 'PASS hr-user 2 open,Grid_HrUser/refresh EMPTY []\n'
+            summary = 'COVERAGE {"screens":1,"failed":0,"empty":0,"counts":{"open":1}}\n'
+            reopened.write_text("PASS 로그인\nPASS 권한 회수\n")
+            for partial in (passed, summary, passed + summary.replace('"failed":0', '"failed":1')):
+                log.write_text(partial)
+                self.assertTrue(project_test.browser_evidence(out, "a2ui", 0))
+            log.write_text(passed + summary)
+            reopened.write_text("PASS 로그인\n")
+            self.assertTrue(project_test.browser_evidence(out, "a2ui", 0))
+            reopened.write_text("PASS 로그인\nPASS 권한 회수\n")
+            self.assertEqual([], project_test.browser_evidence(out, "a2ui", 0))
 
     def test_browser_needs_completed_trace(self):
         from project_test import browser_evidence

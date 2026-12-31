@@ -16,7 +16,7 @@ git ls-files --cached --others --exclude-standard -- aiworks/plans aiworks/worki
 rg -n "(#|/issues/|task_m[0-9]+_)0*${issue}([^0-9]|$)" aiworks/todos aiworks/feedback
 ```
 
-결과가 없으면 [이름으로 남긴 작업](topics.md), [로컬 초안](../scratch/README.md), 대상 Worktree 순으로 대조한다. `_v2` 등 버전은 해당 문서의 개정 순서를 뜻한다. 승인된 범위는 [재개 절차](../agents/hyper-waterfall/workflow-state-manager.md#resume)에 따라 확인한다.
+결과가 없으면 [이름으로 남긴 작업](topics.md), [로컬 초안](../scratch/README.md), 대상 Worktree 순으로 대조한다. `_v2` 등 버전은 해당 문서의 개정 순서를 뜻한다.
 
 <a id="example"></a>
 

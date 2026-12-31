@@ -119,7 +119,7 @@ if (Test-Path build/docs-tools) { $env:PYTHONPATH = (Resolve-Path build/docs-too
 python -B scripts/check-docs.py
 ```
 
-현재 전체 검사는 명시적 A2UI 주소를 사용한다. 기본 주소·최소 배포본·복구 검사를 추가해야 AC-01과 AC-05를 판정할 수 있다. 구현 시 [위험도별 검사](../../agents/hyper-waterfall/quality.md)에 따라 누적 변경과 소비자, 최종 Full 회귀를 확인한다. 구현에 참여하지 않은 검증자가 전체 결과를 확인한 뒤 최종 승인을 요청한다.
+현재 전체 검사는 명시적 A2UI 주소를 사용한다. 기본 주소·최소 배포본·복구 검사를 추가해야 AC-01과 AC-05를 판정할 수 있다. 구현 시 [위험도별 검사](../../../docs/guide/tools.md#quality)에 따라 누적 변경과 소비자, 최종 Full 회귀를 확인한다. 구현에 참여하지 않은 검증자가 전체 결과를 확인한 뒤 최종 승인을 요청한다.
 
 ### 장애 시 조치
 

@@ -97,8 +97,8 @@ python -B scripts/check-docs.py
 
 - 원본 지시 “계획 승인. now-js 전체 페이지 소스 역할별 분리 및 화면별 JS 자동 번들 작업 진행해줘.” 대화형 Full · HIGH, 별도 외부 Issue 없음.
 - 기준 `local/devel`의 `2c8b2bbe45ee9d224fd937a6e45c5ffbb00bd935`, 전용 브랜치 `local/task-now-js-page-bundle`, 작업 트리 `D:/nowworks/wt/task-now-js-page-bundle/now-msa`.
-- `python -B scripts/worktree.py waterfall <단계> --base 2c8b2bbe45ee9d224fd937a6e45c5ffbb00bd935 --domain all --risk HIGH --offline`을 baseline, stage, final 순서로 실행했다. baseline에는 `--isolated --gate-baseline`을 추가했다. 원본은 `aiworks/quiality/2026-12-25/hyper-waterfall/11-26-00_all` 아래의 각 `evidence.json`이다.
-- 격리 기준선 583건, 단계 검사 583건·경계 11건·아키텍처 3건, 최종 검사 1,131건·계약 11건·추가 표본 71건, 품질 도구 125건이 통과했다. 단계(`12-11-08_stage`)와 최종(`12-15-29_final`)의 후보 커밋·트리·검사 전후 입력 지문이 같다. 번호가 없는 작업이므로 `waterfall.validate_verification`으로 아래 회차와 최종 원본을 대조했다.
+- `<단계> --base 2c8b2bbe45ee9d224fd937a6e45c5ffbb00bd935 --domain all --risk HIGH --offline`을 baseline, stage, final 순서로 실행했다. baseline에는 `--isolated --gate-baseline`을 추가했다. 원본은 `2026-12-25 실행 11-26-00_all` 아래의 각 `evidence.json`이다.
+- 격리 기준선 583건, 단계 검사 583건·경계 11건·아키텍처 3건, 최종 검사 1,131건·계약 11건·추가 표본 71건, 품질 도구 125건이 통과했다. 단계(`12-11-08_stage`)와 최종(`12-15-29_final`)의 후보 커밋·트리·검사 전후 입력 지문이 같다. 번호가 없는 작업이므로 `validate_verification`으로 아래 회차와 최종 원본을 대조했다.
 - 배포 시 부트스트랩과 해시 파일을 같은 버전으로 배포한다. 문제가 생기면 직전 승인 버전의 로더·빌드 설정·WebJar를 함께 복원하고 저장 문서는 유지한다. 원격 배포는 수행하지 않았다. 그래프 갱신은 최종 승인 후 통합 시 진행한다.
 
 ## 검증 1회차 · FINAL

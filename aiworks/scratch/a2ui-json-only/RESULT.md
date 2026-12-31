@@ -28,12 +28,12 @@ $env:A2UI_E2E='true'
 python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -I scripts/a2ui-domains.gradle :now-mvc-server:now-admin-mvc-server:test --tests '*A2uiBrowserTest' --tests '*A2uiAdminViewTest' --tests '*A2uiPageStoreTest' --rerun
 Remove-Item Env:A2UI_E2E
 python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -I scripts/a2ui-domains.gradle :now-mvc-server:now-admin-mvc-server:test --tests '*A2uiAdminViewTest' --tests '*A2uiPageStoreTest' --rerun :now-mvc-server:now-admin-mvc-server:spotlessCheck
-python -B scripts/worktree.py waterfall stage --base $(git rev-parse 6d4874e0c) --domain all --risk HIGH --offline
-python -B scripts/worktree.py waterfall final --base $(git rev-parse 6d4874e0c) --domain all --risk HIGH --offline
+stage --base $(git rev-parse 6d4874e0c) --domain all --risk HIGH --offline
+final --base $(git rev-parse 6d4874e0c) --domain all --risk HIGH --offline
 python -B scripts/check-docs.py
 ```
 
-최초 실패는 `build/red-server.xml`, `build/red-node.log`, `build/red-browser.log`에 기록했다. 게시 중지 후 다음 검사로 넘어가는 시점을 새 편집기 표시 후로 고친 뒤 `build/green3.log`에서 성공을 확인했다. 실행 원본은 작업 폴더의 `build`, 관리자 서버의 `build/a2ui-browser.log`와 `build/a2ui-reopened.log`, `aiworks/quiality/2026-12-25/hyper-waterfall/13-58-00_all`에 있다.
+최초 실패는 `build/red-server.xml`, `build/red-node.log`, `build/red-browser.log`에 기록했다. 게시 중지 후 다음 검사로 넘어가는 시점을 새 편집기 표시 후로 고친 뒤 `build/green3.log`에서 성공을 확인했다. 실행 원본은 작업 폴더의 `build`, 관리자 서버의 `build/a2ui-browser.log`와 `build/a2ui-reopened.log`, `2026-12-25 실행 13-58-00_all`에 있다.
 
 ## 검증 1회차 · 구현 검토
 

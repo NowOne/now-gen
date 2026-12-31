@@ -9,7 +9,7 @@
 | 기준 브랜치 | `local/devel` |
 | 기준 커밋 | `ef23da5e5ee357f74dd2afdd50b27d3b98798499` (소스는 Stage 01 기준 `7aa7e4eb`와 동일) |
 | 작업 트리 상태 | 평가 범위 밖 외부 미커밋 변경 존재(`project-eval.md`, `docs/evaluation/` — 보존 중, 평가 소스와 무관) |
-| 검토 수준 | 전수(var 선언·파생 쿼리·정적분석 도구·state 파일 21개·문서 명명 112계획/21todo/working·report 전체) + 상세(생성 템플릿 9종·java-coding-standards skill·hyper-waterfall references 6종·todaytodo/todaygit·계획서·보고서 표본) + 표본(생성자 파라미터 901개 파서 스캔·인터페이스 92개). 빌드·테스트·GenTest 미실행 |
+| 검토 수준 | 전수(var 선언·파생 쿼리·정적분석 도구·state 파일 21개·문서 명명 112계획/21todo/working·report 전체) + 상세(생성 템플릿 9종·java-coding-standards skill·당시 작업 지침 6종·todaytodo/todaygit·계획서·보고서 표본) + 표본(생성자 파라미터 901개 파서 스캔·인터페이스 92개). 빌드·테스트·GenTest 미실행 |
 | 평가 상태 | COMPLETED (정적 확인 범위 — 일부 수치는 파서 근사치로 표기) |
 | 주요 발견 ID | F-06-001 ~ F-06-007 (신규), F-05-012 state 파일 수 정정(23→21) |
 
@@ -28,7 +28,7 @@
 ## 2. 평가 대상 및 검증 범위
 
 - Stage 01(문서 인벤토리·F-01-002)·02(대표 구현·생성 체계·권장/제한 패턴)·04(사용 제한 구현 목록)·05(GenTest·SSOT·hook 부재·승인 게이트 전달) 결과를 재사용했다. 전체 코드 품질·보안 평가는 반복하지 않았다(EVAL-06 §1).
-- 신규 조사: 코딩 규칙 준수 실태 전수, 생성 템플릿 규칙 준수, GLOSSARY 진입 경로 실효성, 기준 모호성(캐시·DTO 변환 패턴), 상태 파일 21개 전수, 문서 명명 규칙 전수, 15개 위반 유형 검출 매트릭스, 하이퍼워터폴 문서 정합.
+- 신규 조사: 코딩 규칙 준수 실태 전수, 생성 템플릿 규칙 준수, GLOSSARY 진입 경로 실효성, 기준 모호성(캐시·DTO 변환 패턴), 상태 파일 21개 전수, 문서 명명 규칙 전수, 15개 위반 유형 검출 매트릭스.
 - Stage 03(개별 프로젝트 품질) 미수행 — EVAL-06 §2.4 변경 시나리오는 공통 수준에서 추적하고 프로젝트별 상세은 Stage 03 수행 시 보강한다(§5 각주).
 
 ## 3. 확인된 강점
@@ -38,7 +38,7 @@
 3. **생성 템플릿의 안전 축.** Java `var` 0건, 도메인 문자열 하드코딩 0건(전부 플레이스홀더), `SearchableJpaRepository` 상속·`toSearchParam()` 생성으로 규칙 7을 산출물에 내장.
 4. **이벤트 발행 패턴 단일.** `eventPublisher.publish(...)` 105회 vs 구현체 내부 1회 — 모호성 없음.
 5. **절차 문서의 결정성.** `todaytodo.md`(73줄)은 인자 검증·모드 분기·승인 정지 지점·Batch 승인 문구 강제를 결정적으로 서술 — 다른 AI가 그대로 재현 가능(§7 인수인계와 정합).
-6. **규칙 체계의 자기 인식 정직.** `workflow-state-manager.md`·SKILL.md가 "Markdown은 강제 차단 장치가 아니다"라고 한계를 스스로 명시, batch-mode.md가 결정성 전제를 선언 — 정직하며 개선 지점을 명확히 한다.
+6. **규칙 체계의 자기 인식 정직.** `당시 상태 관리 지침`·SKILL.md가 "Markdown은 강제 차단 장치가 아니다"라고 한계를 스스로 명시, 당시 일괄 실행 규칙가 결정성 전제를 선언 — 정직하며 개선 지점을 명확히 한다.
 7. **Batch 모드 자율 준수 실증.** `task_github_130.md`가 허용 범위 밖 변경(dist 5개)을 감지해 `hold: BLOCKED`로 중단 — 규칙이 문서만으로도 작동한 사례(기계 강제는 아니나 운영 실효의 증거).
 8. **상태 파일의 상세도.** 정식 front matter 17/21이 승인 범위·커밋 해시·blob·시각을 기록, `#129`는 승인 문장 인용+시각(사후 검증 최상급 형식).
 
@@ -96,7 +96,7 @@
 - 관련 파일: `GLOSSARY-MAP.md:33-44` 지시 경로 중 `now-{cm,inter,corp,hr,share,ct,login,am}/GLOSSARY.md` 전부 부재(실존은 `now-cms/GLOSSARY.md` 1,307줄 + `docs/specs/{am,cms,corp,hr,inter,login,share}/GLOSSARY.md` 7종). `docs/specs/*`(예: now-hr Overview+PRD+Architecture+GLOSSARY 합계 약 3,480줄)는 AGENTS.md §2·GLOSSARY-MAP 어디에도 미안내. `docs/specs/now-{hr,share}/GLOSSARY.md:6`이 출처로 부재하는 루트 GLOSSARY를 지목(순환 참조). cms GLOSSARY 2원화 — root(컬럼 제거 서술)↔specs(`comp_oid` 소유·정합 서술) 충돌. AGENTS §2 필수 목록에 `persistence-jpa-guide.md`·`multi-tenant.md`·`docs/specs/*` 부재, GLOSSARY-MAP이 다른 읽기 순서(§2 vs AGENTS §2) 제시.
 - 기대 동작: 진입 문서 체계가 실제 문서 위치와 1:1이어야 한다(Stage 01 지시서 정신).
 - 실제 동작: 필수 문서 약 2,912~4,792줄을 읽어도 실제 도메인 지식에 도달하지 못하는 경로 결함 — 문맥 규모보다 경로·우선순위 정합이 더 심각.
-- 반대 근거 및 보완 장치: hyper-waterfall SKILL이 도메인 GLOSSARY 확인을 지시(간접 연결), cms 경로만 유효.
+- 반대 근거 및 보완 장치: 당시 작업 지침이 도메인 GLOSSARY 확인을 지시(간접 연결), cms 경로만 유효.
 - 최소 개선안: ① GLOSSARY-MAP 경로를 `docs/specs/{domain}/GLOSSARY.md`로 정정, ② AGENTS §2에 docs/specs·persistence-jpa-guide·multi-tenant 편입, ③ cms GLOSSARY 이원화·comp_oid 서술 단일화, ④ 읽기 순서 단일화.
 - 완료 검증: 진입 문서의 모든 경로가 실존 파일을 가리키는 전수 검사.
 
@@ -160,7 +160,7 @@
 |---|---|
 | 관련 평가 영역 | O |
 | 발견 유형 | 프로젝트 규칙 위반(기록 실태) |
-| 원인 프로젝트 | `.scratch/workflow/state`(21개), `aiworks/{todos,plans,working,report}` |
+| 원인 프로젝트 | `당시 상태 자료`(21개), `aiworks/{todos,plans,working,report}` |
 | 심각도 | Medium |
 | 확신도 | 높음(전수) |
 | 확인 상태 | 정적 확인 |
@@ -177,14 +177,14 @@
 |---|---|
 | 관련 평가 영역 | O |
 | 발견 유형 | 검증 공백(정책-메커니즘 괴리) |
-| 원인 프로젝트 | `references/batch-mode.md` |
+| 원인 프로젝트 | `당시 일괄 실행 규칙` |
 | 심각도 | Medium |
 | 확신도 | 높음 |
 | 확인 상태 | 정적 확인 |
 | AI 복제 위험도 | R2 |
 | 개선 우선순위 | P2 |
 
-- 근거: batch-mode.md §5의 강제 중단 7조건("판단 없이 즉시 중단")이 정책 서술만 있고 감지 절차·명령 미기재(예: "허용 범위 밖 파일 변경"의 `git diff --name-only` 대조 부재, 예산 초과의 측정·차단 메커니즘 부재). 실제 `task_github_130`의 BLOCKED는 에이전트 자율 판단의 산물 — 동일 신뢰도가 모든 세션·모델에 보장되지 않는다. batch-mode.md §8의 "결정적·검증 가능" 전제와 자기 충돌.
+- 근거: 당시 일괄 실행 규칙 §5의 강제 중단 7조건("판단 없이 즉시 중단")이 정책 서술만 있고 감지 절차·명령 미기재(예: "허용 범위 밖 파일 변경"의 `git diff --name-only` 대조 부재, 예산 초과의 측정·차단 메커니즘 부재). 실제 `task_github_130`의 BLOCKED는 에이전트 자율 판단의 산물 — 동일 신뢰도가 모든 세션·모델에 보장되지 않는다. 당시 일괄 실행 규칙 §8의 "결정적·검증 가능" 전제와 자기 충돌.
 - 최소 개선안: Stage 종료 시점의 `git diff --name-only` 허용 목록 대조·커밋 수 카운트를 절차에 명시적 명령으로 포함(자동화는 F-06-005 게이트와 통합).
 - 완료 검증: 중단 조건 절차에 실행 가능한 검사 명령 명시.
 
@@ -219,7 +219,7 @@
 | now-hr 이벤트 | `HrGroupEventListener.java:41-48` | AFTER_COMMIT+@Async | 이벤트 리스너 표준 | 감사 이력 보강(F-04-016 해소) 전까지 조건부 |
 | now-cm-gen | `template/gql_controller.txt:32-34` | `${varEntityName}GqlService` | 올바른 템플릿 네이밍 사례 | — |
 | 문서 | `aiworks/report/2026_11/task_m100_94_report.md` | 구현/검증/미해결 구분 | 인수인계 보고서 기준 형식 | — |
-| 상태 | `.scratch/workflow/state/task_github_129.md` | 승인 문장 인용+시각 | 승인 기록 최상급 형식 | 모든 Batch 작업에 적용 |
+| 상태 | `당시 상태 자료/task_github_129.md` | 승인 문장 인용+시각 | 승인 기록 최상급 형식 | 모든 Batch 작업에 적용 |
 
 ## 9. 참고 제한 구현 (§6.4)
 

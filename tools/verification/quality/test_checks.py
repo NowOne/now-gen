@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import checks
-import waterfall as wf
+import regression
 
 
 class ExternalChecksTest(unittest.TestCase):
@@ -23,8 +23,8 @@ class ExternalChecksTest(unittest.TestCase):
 
     def run_cli(self, *args):
         with patch.object(sys, "argv", ["checks", str(self.folder), *args]), \
-                patch.object(wf, "candidate", return_value=dict(commit="head", tree="tree")), \
-                patch.object(wf, "git", return_value="base"), patch.object(wf, "changes", return_value=set()), \
+                patch.object(regression, "candidate", return_value=dict(commit="head", tree="tree")), \
+                patch.object(regression, "git", return_value="base"), patch.object(regression, "changes", return_value=set()), \
                 patch.object(checks.os, "getenv", return_value=""):
             checks.main()
 
@@ -39,7 +39,7 @@ class ExternalChecksTest(unittest.TestCase):
         self.run_cli(*args)
         checks.latest(self.folder, "vitest").with_suffix(".log").write_text("FAIL")
         self.run_cli(*args)
-        with patch.object(wf, "ui_risk", return_value=True):
+        with patch.object(regression, "ui_risk", return_value=True):
             self.run_cli(*args)
         stats = json.loads((self.folder / "statistics.json").read_text())["vitest"]
         self.assertEqual((stats["reused"], stats["executed"]), (1, 5))
@@ -76,7 +76,8 @@ class ExternalChecksTest(unittest.TestCase):
 
     def test_jar_reuse_never_skips_test(self):
         for hit in (True, False):
-            command = checks.jar_command("packagedViteSampleUsesExistingDepartmentQueries", "app", hit)
+            command = checks.jar_command("packagedViteSampleUsesExistingDepartmentQueries", "admin", hit)
+            self.assertFalse(any(option.startswith("-PnowJs") for option in command))
             self.assertLess(command.index(checks.ADMIN + ":bootJar"), command.index(checks.ADMIN + ":test"))
             self.assertEqual(command.count("--rerun"), 1 if hit else 2)
             self.assertIn("--rerun", command[command.index(checks.ADMIN + ":test"):])
@@ -84,6 +85,12 @@ class ExternalChecksTest(unittest.TestCase):
         self.assertEqual(checks.validate("jar", data), 1)
         with self.assertRaises(ValueError):
             checks.validate("jar", data.replace(":test", ":test UP-TO-DATE"))
+
+    def test_file_extension_uses_admin_jar_and_rejects_removed_app(self):
+        method = "packagedViteSampleUsesExistingDepartmentQueries"
+        self.assertEqual(checks.jar_command(method, "admin", False), checks.jar_command(method, "files", False))
+        with self.assertRaises(ValueError):
+            checks.jar_command(method, "app", False)
 
     def test_skipped_xml_is_not_a_success(self):
         with patch.object(checks, "ROOT", self.folder):

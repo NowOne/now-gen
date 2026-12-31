@@ -23,7 +23,7 @@ class UpdateTest(unittest.TestCase):
 
     def test_preserve_attempts_approval_and_crlf(self):
         text = self.existing().decode()
-        block = text[text.index("<!-- waterfall:checks"):].replace("\n", "\r\n")
+        block = text[text.index("<!-- quality:checks"):].replace("\n", "\r\n")
         prefix = "\ufeff# 변경 효과\r\n\r\n개발자 메모\r\n".encode()
         suffix = "\r\n## 검증 1회차 · FINAL\r\n- 판정 FAIL\r\n## 검증 2회차 · FINAL\r\n- 판정 PASS\r\n승인 대기".encode()
         self.path.write_bytes(prefix + block.encode() + suffix)

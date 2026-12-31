@@ -122,10 +122,10 @@ def main(args):
     if args and args[0] == "ui":
         return ui(args[1:])
     tools = {"gradle": [str(ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew"))],
-             "waterfall": [sys.executable, "-B", "tools/verification/quality/waterfall.py"],
+             "regression": [sys.executable, "-B", "tools/verification/quality/regression.py"],
              "checks": [sys.executable, "-B", "tools/verification/quality/checks.py"]}
     if not args or args[0] not in tools:
-        print("사용법 · python -B tools/verification/worktree.py gradle|waterfall|checks|ui <인자>", file=sys.stderr)
+        print("사용법 · python -B tools/verification/worktree.py gradle|regression|checks|ui <인자>", file=sys.stderr)
         return 2
     command = [*tools[args[0]], *args[1:]]
     env = tool_env(ROOT, os.environ)

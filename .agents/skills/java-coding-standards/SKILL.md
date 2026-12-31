@@ -1,11 +1,11 @@
 ---
 name: java-coding-standards
-description: now-msa의 Java 소스와 테스트를 작성하거나 검토할 때 타입, 주입 이름, 주석, 포맷 및 Spring Boot 4 기준을 적용한다.
+description: now-gen의 Java 소스와 테스트를 작성하거나 검토할 때 타입, 주입 이름, 주석, 포맷 및 Spring Boot 4 기준을 적용한다.
 metadata:
   origin: ECC
 ---
 
-# now-msa Java 코딩 규칙
+# now-gen Java 코딩 규칙
 
 - Java 코드와 테스트의 import·의존성·테스트 범위는 [Spring Boot 4 선택 기준](../../../docs/design/architecture.md)을 따른다.
 - 변수 타입을 명시한다. 지역 변수와 람다 매개변수에 `var`를 쓰지 않는다.

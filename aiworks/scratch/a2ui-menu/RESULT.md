@@ -31,7 +31,7 @@ mode: INTERACTIVE
 - 구현 커밋은 공통 원본 `30a527bef`, 서버 계약 `5b4f803bf`, 메뉴 전환 `423ee98b7`, 양식·모달 보완 `3d2472efb`다.
 - Kotlin·Java 업무 소스 생성 없이 오프라인 Gradle과 루프백 H2, Chrome을 사용했다. 단계별 최초 실패와 수정 결과는 작업 폴더 `build/red1.log`~`red3.log`, `green1.log`~`green3.log`에 기록했다.
 - now-js 타입 검사, Node 277건, 개발 모드 브라우저 20건, 배포 미리보기 21건을 통과했다. 해시 청크 지연·실패 시험은 미리보기에서만 실행한다. 브라우저 원본은 `build/vite-browser3.log`다. 관리자 서버에서 56개 화면과 재시작 뒤 권한 회수도 검사했다. 문서 링크 확인은 `python -B scripts/check-docs.py`로 진행했다.
-- 전 도메인 격리 기준선 583건이 통과했다. 첫 단계 검사에서 E2eData.java의 줄바꿈 오류를 발견해 Spotless로 수정했다. 보완한 최종 소스에서 Gate 583건, 경계 11건, 아키텍처 3건을 통과했다. 원본은 `aiworks/quiality/2026-12-25/hyper-waterfall/12-30-39_all`의 단계별 evidence.json이다.
+- 전 도메인 격리 기준선 583건이 통과했다. 첫 단계 검사에서 E2eData.java의 줄바꿈 오류를 발견해 Spotless로 수정했다. 보완한 최종 소스에서 Gate 583건, 경계 11건, 아키텍처 3건을 통과했다. 원본은 `2026-12-25 실행 12-30-39_all`의 단계별 evidence.json이다.
 - 설정을 빼고 재시작하면 기존 A2UI HTML 응답으로 복구한다. 공통 양식 자체를 되돌릴 때는 서버와 WebJar를 이전 빌드로 함께 복구한다. 설정을 바꾸지 않은 배포에서는 JSON이 기본 비활성이다. 원본 없는 문서와 비대상 화면은 기존 HTML 경로를 유지한다.
 - 재전송 여부와 요청 수를 확인했다. 실제 전송량·체감 속도 개선 수치를 측정하지 않았으며, 다른 메뉴로 확대하지 않았다. 통합 후 Graphify로 소스 그래프를 갱신했다.
 
@@ -55,8 +55,8 @@ pnpm.cmd --dir now-ui/now-js typecheck
 pnpm.cmd --dir now-ui/now-js test
 pnpm.cmd --dir now-ui/now-js test:browser all a2ui page-bundle pagejs page-scope membership layout
 python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -I scripts/a2ui-domains.gradle :now-mvc-server:now-admin-mvc-server:test --tests '*A2uiBrowserTest' --tests '*A2uiAdminViewTest' --rerun
-python -B scripts/worktree.py waterfall stage --base $(git rev-parse 12ae1df90) --domain all --risk HIGH --offline
-python -B scripts/worktree.py waterfall final --base $(git rev-parse 12ae1df90) --domain all --risk HIGH --offline
+stage --base $(git rev-parse 12ae1df90) --domain all --risk HIGH --offline
+final --base $(git rev-parse 12ae1df90) --domain all --risk HIGH --offline
 ```
 
 관리자 서버 시험과 동시에 실행한 Vite 재검사에서 부서 사용자 시험 2건이 시간 초과됐다. 변경 전 코드로 돌던 해당 검사를 종료한 다음 같은 검사 그룹을 최신 소스에서 별도로 재실행했다. 최종 근거는 `build/node6.log`, `build/green6.log`, `build/vite-browser3.log`, `build/stage3.log`, `build/final2.log`에서 확인할 수 있다.

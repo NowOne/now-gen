@@ -303,7 +303,7 @@ fi
 
 # -----------------------------------------------------------------------------
 section "5. CMS 메뉴와 화면·필드·회사 숨김 계약"
-if node --test --test-name-pattern="CMS 화면 매핑|콘텐츠 저장은" tools/verification/test-cms-page.cjs; then
+if node --test tools/verification/test/cms-screen.test.mjs; then
     pass "CMS 화면 등록과 조회·변경 계약 확인"
 else
     fail "CMS 화면 등록 또는 조회·변경 계약 불일치"

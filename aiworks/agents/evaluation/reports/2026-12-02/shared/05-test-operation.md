@@ -38,7 +38,7 @@
 3. **GraphQL 구조가 N+1을 구조적으로 억제한다.** DTO 평면 반환 + 부모 목록 루프 리졸버 부재 + 배치 헬퍼 `GqlBatchLoadHelper`(IN 절 1회·CHUNK 500) — 전형적 리졸버 N+1 경로가 없다(DataLoader 사용은 hr 2개 파일뿐이나 그 외에는 평면 구조가 방어).
 4. **트리 조회가 재귀 쿼리가 아니다.** `listTree`는 루트별 `fullPath LIKE` 1회 + 메모리 DFS 조립(`DefaultCmsBoardService.java:316-349`) — 깊이 비례 쿼리 없음.
 5. **대량 처리·배치 설정이 갖춰져 있다.** `addAll` 100건 청크 flush+clear(`AbstractJPAAdapter.java:653-676`), `jdbc.batch_size: 100` + `order_inserts/updates: true`(`application.yml:137-142`), 업로드 전역 상한 100MB/150MB.
-6. **AI 절차 문서의 재현성이 우수하다.** `.opencode/commands/todaytodo.md`(인자·모드 분기·산출물 위치·중단 조건 결정적 서술), `.scratch/workflow/state/` front matter(구조화 승인·상태), `.agents` 3스킬 전부 추적·경로 유효(AGENTS.md 참조 누락 0건).
+6. **AI 절차 문서의 재현성이 우수하다.** `.opencode/commands/todaytodo.md`(인자·모드 분기·산출물 위치·중단 조건 결정적 서술), `당시 상태 자료/` front matter(구조화 승인·상태), `.agents` 3스킬 전부 추적·경로 유효(AGENTS.md 참조 누락 0건).
 7. **로그 설정이 log4j2로 존재한다(Stage 04 서술 정정).** `log4j2-spring.xml`(`now-mvc-server/.../src/main/resources`, MDC 패턴 `%X{REQUEST_ID}`·`%X{USER_ID}` 등 + Console + RollingFile) — Stage 04 F-04-008의 "기본 콘솔 패턴" 서술은 정정한다. 다만 **민감값 마스킹 패턴은 여전히 부재**하므로 F-04-008의 핵심은 유지된다. 롤오버 `LOGBACK_ROLLINGPOLICY_*` sys 프로퍼티가 미설정(`DefaultRolloverStrategy` 주석)이라 총량 상한은 미적용이다.
 8. **산출물·캐시 추리는 표준적이다.** `build/`, `.gradle`, `bin/`, `logs/`, `graphify-out/` 전부 `.gitignore` 커버(추적 0건), IDE 파일 미커밋, 인코딩 UTF-8 3중 고정.
 
@@ -341,7 +341,7 @@
 | AI 복제 위험도 | R2 |
 | 개선 우선순위 | P2 |
 
-- 근거: ① `../wt/`에 task133·task134 디렉터리 잔여(등록 worktree는 원본 1개뿐 — AGENTS.md §8 절차와 실제 불일치), ② `local/task117`에 `origin` upstream 설정(§8 "원격 push 금지"가 문서 규율에만 의존), ③ hook 0건(pre-commit/pre-push 부재 — 미커밋 변경·GenTest 사고에 기술적 보호 없음), ④ `.scratch/workflow/state` 파일 21개(Stage 06 전수 확인 — 본 보고서 초안의 23개는 `.`·`..` 포함 집계 오류)가 전부 무시 대상(새 AI 세션은 진행 이력 상실), ⑤ 이슈 소스 3중(AGENTS.md: GitHub/GitLab 공식 vs issue-tracker.md: aiworks/scratch vs 실제 .scratch state).
+- 근거: ① `../wt/`에 task133·task134 디렉터리 잔여(등록 worktree는 원본 1개뿐 — AGENTS.md §8 절차와 실제 불일치), ② `local/task117`에 `origin` upstream 설정(§8 "원격 push 금지"가 문서 규율에만 의존), ③ hook 0건(pre-commit/pre-push 부재 — 미커밋 변경·GenTest 사고에 기술적 보호 없음), ④ `당시 상태 자료` 파일 21개(Stage 06 전수 확인 — 본 보고서 초안의 23개는 `.`·`..` 포함 집계 오류)가 전부 무시 대상(새 AI 세션은 진행 이력 상실), ⑤ 이슈 소스 3중(AGENTS.md: GitHub/GitLab 공식 vs issue-tracker.md: aiworks/scratch vs 실제 .scratch state).
 - 최소 개선안: ① wt 잔여물 정리 승인, ② upstream 해제 스크립트/가이드, ③ pre-commit(금지 명령·보호 경로), ④ state 요약의 docs 동기화, ⑤ 이슈 소스를 AGENTS.md 기준으로 하위 문서 정정.
 - 완료 검증: 문서 절차와 실제 상태 일치 검사(스크립트 가능).
 

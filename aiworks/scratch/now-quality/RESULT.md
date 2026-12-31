@@ -12,7 +12,7 @@ mode: INTERACTIVE
 |---|---|
 | AC1 | `:now-cm:spotlessJava`의 프로젝트 외부 경로 오류를 재현했다. 이동 후 원래 명령과 두 프로젝트의 spotlessCheck, 전체 spotlessCheck가 통과했다. |
 | AC2 | 기본 now-am 1개, 새 모듈 test로 now-hr 1개, now-am과 now-hr 2개, all 11개가 통과했다. |
-| AC3 | [결과 수집](../../../scripts/quality/observe.py)과 [판정](../../../scripts/quality/waterfall.py)이 새 프로젝트의 XML을 사용한다. 이전 모듈과 누락된 결과를 거부한다. [변경 경로 선택](../../../scripts/quality/domains.py)은 공통 검사 변경 시 전체를 선택한다. |
+| AC3 | [결과 수집](../../../scripts/quality/observe.py)과 [판정](../../../tools/verification/quality/regression.py)이 새 프로젝트의 XML을 사용한다. 이전 모듈과 누락된 결과를 거부한다. [변경 경로 선택](../../../scripts/quality/domains.py)은 공통 검사 변경 시 전체를 선택한다. |
 
 ## 범위와 검증 근거
 
@@ -29,8 +29,8 @@ python -B scripts/check_workflow.py --base be672bfaa2e672d3106cbc8068ccb67a6acb3
 
 - 최초 실패는 `build/red-spotless.log`에 남겼다. 첫 기준선 `17-40-13_all`에서 [관리자 컨트롤러](../../../now-mvc-server/now-admin-mvc-server/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiPageController.java)의 별도 서식 오류를 확인했다. `9542707c0`은 공백을 제외한 원문이 동일하다. 이 커밋에서 기준선 583건을 다시 수집했다.
 - 회귀 시험은 변경 전 실패 4건과 오류 1건을 재현했다. 오프라인 캐시에서 문서 검사 의존성을 복원한 뒤 필수 검사인 문서 236개, 품질 도구 127건, 보고서 58건이 통과했다. 원본은 `build/red-quality.log`, `build/workflow-final.log`다.
-- 별도로 실행한 `python -B scripts/test_hyper_waterfall.py` 중 2건은 최초 커밋에도 없는 `now-ui/now-js/AGENTS.md`를 참조해 실패했다. 변경 경로별 필수 검사 목록에는 포함되지 않는다. 원본은 `build/workflow-policy.log`다.
-- 품질 검사 기록은 `aiworks/quiality/2026-12-25/hyper-waterfall/17-45-02_all`에 있다. `python -B scripts/worktree.py waterfall`로 baseline, stage, final에 `--base 9542707c0888235a28c5a780881ce4eb7655ad0c --domain all --risk MEDIUM --offline`을 적용했다. MEDIUM의 최종 검사는 단계 결과와 커밋 트리를 대조한다.
+- 별도로 실행한 당시 작업 지침 검사 중 2건은 최초 커밋에도 없는 `now-ui/now-js/AGENTS.md`를 참조해 실패했다. 변경 경로별 필수 검사 목록에는 포함되지 않는다. 원본은 `build/workflow-policy.log`다.
+- 품질 검사 기록은 `2026-12-25 실행 17-45-02_all`에 있다. 당시 회귀 검사 명령으로 baseline, stage, final에 `--base 9542707c0888235a28c5a780881ce4eb7655ad0c --domain all --risk MEDIUM --offline`을 적용했다. MEDIUM의 최종 검사는 단계 결과와 커밋 트리를 대조한다.
 - 소스 생성과 배포는 실행하지 않았다. 프로덕션 변경은 공백과 import 순서뿐이며 구조 변경이 없어 통합 전 Graphify 갱신은 생략했다. 복구할 때는 검사 프로젝트 이동과 결과 수집 변경을 함께 되돌린다.
 
 ## 검증 1회차 · FINAL

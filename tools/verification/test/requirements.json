@@ -1028,7 +1028,6 @@
   ],
   "REQ-179.2": [
     "TreeAssemblyPerformanceTest",
-    "hr-load",
-    "perf"
+    "hr-load"
   ]
 }

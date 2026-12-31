@@ -9,7 +9,7 @@ DBML 생성 규칙은 [현재 실행 스킬](../../.opencode/skills/dbml-gen/SKI
 | 구분 | 참고 파일 |
 |---|---|
 | 런타임 메모 | [설치 기록](install.md) · [OpenCode 설정 예시](opencode/oh-my-opencode-slim.json) |
-| 이전 명령 | [todaytodo](opencode/commands/todaytodo.md) · [todaytodo2](opencode/commands/todaytodo2.md) · [todaygit](opencode/commands/todaygit.md) |
+| 이전 명령 | [todaygit](opencode/commands/todaygit.md) |
 | DBML 배포 예시 | [설명](opencode/skills/dbml-gen/SKILL.md) · [배포 파일](../prompt/dbml-gen-opencode-skill-ko.zip) · [동기화 스크립트](opencode/skills/dbml-gen/scripts/dbml-sync.mjs) |
 | 이전 생성기 참조 | [입력 규칙](opencode/skills/dbml-gen/references/dbml-mapping.md) · [GenTest](opencode/skills/dbml-gen/references/gentest-pattern.md) · [실행 순서](opencode/skills/dbml-gen/references/execution-workflow.md) · [동기화](opencode/skills/dbml-gen/references/sync-procedure.md) · [예시](opencode/skills/dbml-gen/references/example.md) |
 

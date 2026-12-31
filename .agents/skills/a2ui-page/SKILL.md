@@ -1,6 +1,6 @@
 ---
 name: a2ui-page
-description: now-msa 관리자 업무 화면을 추가·수정하거나 기존 화면을 A2UI로 옮길 때 사용한다. Express 배치, 페이지 등록, 업무 어댑터, 공용 설정과 검증을 연결한다.
+description: now-gen 관리자 업무 화면을 추가·수정하거나 기존 화면을 A2UI로 옮길 때 사용한다. Express 배치, 페이지 등록, 업무 어댑터, 공용 설정과 검증을 연결한다.
 ---
 
 # A2UI 관리자 화면 작성

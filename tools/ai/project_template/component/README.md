@@ -1,6 +1,6 @@
 # [component] 업무 컴포넌트
 
-Java 25와 now-msa 루트 빌드를 사용한다. DBML 이름과 Java 패키지에는 `[projectName]`을 사용한다.
+Java 25와 now-gen 루트 빌드를 사용한다. DBML 이름과 Java 패키지에는 `[projectName]`을 사용한다.
 
 1. 임시 출력 폴더의 `components/[component]`에서 계약, 업무 규칙, JPA 저장소, GraphQL, 스타터를 검토한다.
 2. 신규 업무라면 컴포넌트 폴더를 옮기고 임시 출력의 `gradle/modules.json`에 있는 다섯 항목을 플랫폼 등록부에 병합한다. 기존 등록부와 업무 코드는 덮어쓰지 않는다.

@@ -75,11 +75,6 @@ class AdminPage {
     }
 }
 
-function p95(samples) {
-    assert.ok(samples.length);
-    return [...samples].sort((a,b) => a - b)[Math.ceil(samples.length * 0.95) - 1];
-}
-
 // 브라우저와 Node 단위 시험에서 같은 RGBA 차이 계산을 쓴다.
 function pixelRatio([a, b]) {
     let changed = 0;
@@ -94,4 +89,4 @@ function pixelRatio([a, b]) {
     return changed * 4 / a.length;
 }
 
-module.exports = {graphql, AdminPage, checkDepartmentUsers, p95, pixelRatio};
+module.exports = {graphql, AdminPage, checkDepartmentUsers, pixelRatio};

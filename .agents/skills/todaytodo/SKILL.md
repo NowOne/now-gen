@@ -1,14 +1,12 @@
 ---
 name: todaytodo
-description: now-msa Issue를 Hyper-Waterfall로 착수하거나 재개할 때 사용한다.
+description: 공식 이슈 하나에 대한 개발을 시작하거나 재개할 때 사용한다.
 ---
 
-# Hyper-Waterfall 작업 실행
+# 이슈 개발
 
-호출 형식은 `todaytodo <issue> [batch]`이다.
+`todaytodo <issue>`에 공식 이슈 번호(예: `123`, `#123`)나 이슈 URL을 전달한다.
 
-공식 Issue 번호(`1000` 또는 `#1000`)와 선택 인자 `batch`를 받는다. 잘못된 인자만 다시 묻는다. [착수·재개 표](../../../aiworks/agents/hyper-waterfall/workflow.md#entry)에서 작업과 승인 범위를 대조하고 [Hyper-Waterfall](../hyper-waterfall/SKILL.md)로 이어간다.
-
-<a id="handoff" name="handoff"></a>
-
-다른 AI에게 넘길 때만 [인계 절차](../../../aiworks/agents/hyper-waterfall/workflow-state-manager.md#handoff)를 읽는다.
+1. [이슈 처리 절차](../../../AGENTS.md)에 따라 공식 이슈의 프로젝트와 번호, 요청 범위를 확인한다.
+2. 작업 브랜치와 Worktree를 확인하고 기존 변경과 검증 결과를 대조한다. 남은 요구만 구현하고 영향받는 경로를 검증한다.
+3. [완료 기준](../../../docs/requirements/done.md)에 따라 결과와 남은 제약을 전달한다. 커밋·통합·원격 반영·이슈 종료는 각각 명시적으로 요청받은 경우에만 수행한다.

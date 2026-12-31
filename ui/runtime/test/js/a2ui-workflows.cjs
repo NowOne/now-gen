@@ -1,5 +1,6 @@
 'use strict'
 const assert = require('node:assert/strict')
+const { attachment } = require('./a2ui-files.cjs')
 const { writeFileSync } = require('node:fs')
 const screens = require('../../src/data/screens.json')
 const click = (locator) => locator.evaluate((button) => button.click(), undefined, { timeout: 2500 })
@@ -167,35 +168,6 @@ async function exercise(page, result, operation) {
       test('actions')
     }
   }
-}
-
-async function attachment(page, origin) {
-  const headers = await page.evaluate(() => ({
-    [document.querySelector('meta[name=_csrf_header]').content]:
-      document.querySelector('meta[name=_csrf]').content,
-    'X-Requested-With': 'XMLHttpRequest',
-  }))
-  const multipart = {
-    fileOid: 'e2e-temp-group',
-    tempId: 'e2e-temp-item',
-    file: { name: 'temp.txt', mimeType: 'text/plain', buffer: Buffer.from('E2E attachment') },
-  }
-  for (let i = 0; i < 2; i++) {
-    const response = await page.request.post(origin + '/api/attach', { headers, multipart })
-    assert.equal(response.status(), 201)
-    assert.deepEqual(await response.json(), { fileOid: multipart.fileOid, itemOid: multipart.tempId })
-  }
-  const download = origin + '/api/attach/download/' + multipart.tempId
-  const body = await page.request.get(download)
-  assert.equal(body.status(), 200)
-  assert.deepEqual(await body.body(), multipart.file.buffer)
-  const cancel = await page.request.delete(
-    origin + '/api/upload/' + multipart.tempId + '?fileOid=' + multipart.fileOid,
-    { headers },
-  )
-  assert.equal(cancel.status(), 200)
-  assert.equal((await page.request.get(download)).status(), 403)
-  console.log('PASS 임시 첨부 재시도, 원본 조회, 취소, 취소 후 접근 거부')
 }
 
 function report(results, file = 'build/a2ui-coverage.json') {

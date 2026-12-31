@@ -366,7 +366,7 @@
 | F-06-004 | todaygit 명령 | 승인 게이트 정면 충돌(squash·무승인 merge) | **High** | 정적 | R3 | P1 |
 | F-06-005 | 저장소 전체 | 자동 검증 전무(15종 자동 0) | **High(검증 공백)** | 정적 | R3 | P1 |
 | F-06-006 | state·docs 4종 | 상태-승인 모순 6건·명명 위반 39건·tier 필드 부재 | Medium | 정적 | R2 | P2 |
-| F-06-007 | batch-mode.md | 강제 중단 감지 메커니즘 부재 | Medium | 정적 | R2 | P2 |
+| F-06-007 | 당시 일괄 실행 규칙 | 강제 중단 감지 메커니즘 부재 | Medium | 정적 | R2 | P2 |
 
 **동일 원인 통합(작업 단위)**: 시크릿 3계열(F-01-001+F-04-007+F-05-009 → 회전·외부화 1건), prod 프로필(F-04-011+F-05-007 → 1건), GenTest 통제(F-02-009+F-05-001 → 1건), 문서 일치(F-01-002+F-06-002 → 1건). 상세 근거는 각 보고서 참조.
 
@@ -379,7 +379,7 @@
 | now-cm-data-jpa | `AbstractJPAAdapter`·SearchParam | Criteria 파라미터화·청크 배치 | 파생 쿼리 금지와 세트 |
 | now-hr 이벤트 | `HrGroupEventListener.java:41-48` | AFTER_COMMIT+@Async | 감사 이력 보강(F-04-016) 전 조건부 |
 | 보고서 형식 | `aiworks/report/2026_11/task_m100_94_report.md`·`task_m100_135_report.md` | 구현/검증/NOT_RUN/미해결 구분 | 모든 작업 보고서 |
-| 승인 기록 | `.scratch/workflow/state/task_github_129.md` | 승인 문장 인용+시각 | 모든 Batch 작업 |
+| 승인 기록 | `당시 상태 자료/task_github_129.md` | 승인 문장 인용+시각 | 모든 Batch 작업 |
 | now-inter:security-impl(구조만) | `AbstractSecurityConfig` lambda DSL | SecurityFilterChain 구성 방식 | 취약점 수정(F-04-003 등) 이후 통째 참조는 제한 |
 
 ## 10. AI 참고 제한 목록 (§7.11)

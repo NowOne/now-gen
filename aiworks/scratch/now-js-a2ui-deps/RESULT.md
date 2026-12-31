@@ -41,7 +41,7 @@ python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -
 
 - 기준은 `local/devel`의 `b4294532f`다. JS 검사 후 구현 커밋 `119b34ce8`에서 `50bec0c72`까지의 변경은 계획의 Full 등급 표기와 표 서식뿐이다. 서버 및 품질 검사 후보는 `50bec0c72`다.
 - Node 26.15.0과 pnpm 10.34.10, Chrome을 사용했다. `build/deps-*.log`와 `build/deps-server1-xml`, `build/deps-server2-xml`은 전용 작업 트리의 로컬 결과다.
-- `python -B scripts/worktree.py waterfall`로 `baseline`, `stage`, `final`을 실행했다. 공통 옵션은 `--base b4294532f --domain all --risk HIGH --offline`이며 기준선에는 `--isolated --gate-baseline`을 추가했다. 원본은 `aiworks/quiality/2026-12-25/hyper-waterfall/00-46-41_all`에 있다.
+- 당시 회귀 검사 명령으로 `baseline`, `stage`, `final`을 실행했다. 공통 옵션은 `--base b4294532f --domain all --risk HIGH --offline`이며 기준선에는 `--isolated --gate-baseline`을 추가했다. 원본은 `2026-12-25 실행 00-46-41_all`에 있다.
 - 번호가 없는 작업이므로 [계획](PLAN.md) 옆에 자체 결과와 독립 판정을 합쳤다. 번호가 필요한 대시보드의 독립 보고서 연결은 생략했다. 그래프 갱신은 통합 시 수행한다. 이 보고서는 작업 브랜치의 결과이며 통합과 운영 배포는 포함하지 않는다.
 
 ## 검증 1회차 · FINAL

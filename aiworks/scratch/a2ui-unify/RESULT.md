@@ -36,7 +36,7 @@ python -B scripts/check_workflow.py --base $base
 - `build/a2ui-evidence`의 서버·H2·Chrome 검사 49건은 실패·오류·생략이 없다. `build/e2e.log`의 합산 명령에서는 CMS 테스트의 줄바꿈 규칙만 실패해 수정했고 두 모듈의 포맷 검사를 다시 통과했다. 원본은 `build/spotless.log`다.
 - `build/workflow.log`에서 기존 UI 도구가 다른 패키지의 빌드 명령을 요구하고 모듈 지침 파일이 없어서 실패했다. `build/ui-runner-red.log`에서 재현하고 지침과 검사 경로를 바로잡았다. `build/workflow2.log`에 도구 검사 238건과 문서 검사 통과 결과를 남겼다.
 
-품질 검사 원본은 `aiworks/quiality/2026-12-25/hyper-waterfall/18-08-29_all`의 각 실행 폴더에 있는 `evidence.json`이다. `python -B scripts/quality/waterfall.py`의 `baseline`에는 `--gate-baseline`을 주고 `baseline`, `stage`, `final`에 동일한 `--base $base --domain all --risk HIGH`를 사용했다. 최초 단계 시도에서 기준선과 다른 오프라인 옵션을 제거한 뒤 같은 조건으로 다시 실행했다.
+품질 검사 원본은 `2026-12-25 실행 18-08-29_all`의 각 실행 폴더에 있는 `evidence.json`이다. 당시 회귀 검사의 `baseline`에는 `--gate-baseline`을 주고 `baseline`, `stage`, `final`에 동일한 `--base $base --domain all --risk HIGH`를 사용했다. 최초 단계 시도에서 기준선과 다른 오프라인 옵션을 제거한 뒤 같은 조건으로 다시 실행했다.
 
 | 실행 시각 | 구분 | 결과 |
 |---|---|---|

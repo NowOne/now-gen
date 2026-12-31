@@ -202,7 +202,14 @@ tasks.named('test') {
     // 모델 실행과 측정은 이전 결과를 재사용할 수 없다.
     outputs.upToDateWhen { !System.getenv('A2UI_COMPARE_ROUNDS') && !System.getenv('A2UI_MODEL_BUILD') }
     // 브라우저 시나리오를 켰을 때 기본 실행의 건너뛴 결과를 재사용하지 않는다.
-    ['A2UI_E2E', 'NOWJS_GOOGLE_DISCOVERY', 'NOW_TEST_MODE', 'NOWJS_TEST_JAR'].each { key ->
+    if (System.getenv('NOWJS_TEST_JAR')) {
+        inputs.file(file(System.getenv('NOWJS_TEST_JAR')))
+        inputs.file(rootProject.file('tools/verification/test/nowjs-vite.cjs'))
+        inputs.file(rootProject.file('tools/verification/test/admin-files.cjs'))
+    }
+    ['A2UI_E2E', 'NOWJS_GOOGLE_DISCOVERY', 'NOW_TEST_MODE', 'NOWJS_TEST_JAR',
+     'NOWJS_TEST_VARIANT', 'NOWJS_TEST_CONTEXT_PATH', 'NOWJS_M9_FLM',
+     'NOWJS_M9_FILE_MANAGER', 'NOWJS_M9_CANCEL_RECOVERY'].each { key ->
         inputs.property(key, providers.environmentVariable(key).orElse(''))
     }
 }

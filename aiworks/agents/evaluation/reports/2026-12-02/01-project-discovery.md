@@ -38,7 +38,7 @@
 
 | 문서 | 존재 | 주요 내용 | 확인 상태 |
 |---|---|---|---|
-| `AGENTS.md` (루트) | O | 승인 게이트, Task Tiering, Hyper-Waterfall, Git/Worktree, 문서 정책, 도메인 표 | 상세 확인 |
+| `AGENTS.md` (루트) | O | Git/Worktree, 문서 정책, 도메인 표 | 상세 확인 |
 | `now-cm/AGENTS.md` | O | 3줄 수준의 역할 기술 | 확인 |
 | `now-inter/AGENTS.md` | O | 존재 확인, 본문 세부는 Stage 02에서 반영 예정 | 부분 확인 |
 | 그 외 하위 AGENTS.md | X | 없음 (위 3개가 전부) | 전수 검색 |
@@ -54,7 +54,7 @@
 | 도메인별 GLOSSARY.md | 부분 | 실제: `docs/specs/{am,cms,corp,hr,inter,login,share}/GLOSSARY.md` + `now-cms/GLOSSARY.md`. GLOSSARY-MAP이 지시하는 `now-{domain}/GLOSSARY.md` 다수 부재 | 전수 검색 |
 | `docs/db/dbml/*.dbml` | O | 9파일, 테이블 62개 (am 10, cms 13, corp 3, ct 3, flm 11, hr 5, login 5, share 9, sync 3) + `dbml-gen-baseline.json` | 확인 |
 | ADR (`docs/adr/`) | O | 13건 (hr 7건, login 6건, 도메인별 번호 중복 존재) | 존재 확인 |
-| `aiworks/agents/` 운영 문서 | O | domain.md, issue-tracker.md, issue-template.md, triage-labels.md, evaluation/* | 존재 확인 |
+| `aiworks/agents/` 운영 문서 | O | domain.md, issue-tracker.md, triage-labels.md, evaluation/* | 존재 확인 |
 | 빌드·배포 문서 | X | 전용 문서 없음. 빌드 명령은 `AGENTS.md §11`뿐. 루트 `README.md`는 1줄 | 확인 (F-01-003) |
 | Git/Worktree 가이드 | O | `AGENTS.md §8` 내장 (브랜치 표, `../wt/task{issue}/now-msa`) | 상세 확인 |
 | CI 설정 | X | `.github/workflows` 부재 (ISSUE_TEMPLATE만 존재) | 확인 (F-01-003) |

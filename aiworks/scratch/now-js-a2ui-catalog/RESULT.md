@@ -69,18 +69,18 @@ python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -
 
 - 전용 브랜치 `local/task-now-js-a2ui-catalog`에서 사용자의 계획 승인에 따라 Full HIGH INTERACTIVE로 진행했다. 기준 커밋은 `e13f42bfab16160b17661fe3f4e6ae07502192b1`이다.
 - 계획 `890ed7c09`, 공통 등록 검사 `e33cde7c3`, 생성기와 산출물 `24d9c0ce7`, 빌드·문서 연결 `7eaa01779` 순으로 커밋했다. 이전 전환의 검사 결과를 이번 품질 판정에 재사용하지 않았다.
-- 저장소의 실행 원본은 `aiworks/quiality/2026-12-25/hyper-waterfall/10-22-04_all`에 있다. 아래 명령에서 기준 검사만 별도 격리본을 사용했다.
+- 저장소의 실행 원본은 `2026-12-25 실행 10-22-04_all`에 있다. 아래 실행 옵션 중 기준 검사만 별도 격리본을 사용했다.
 
 ```powershell
 $base='e13f42bfab16160b17661fe3f4e6ae07502192b1'
-python -B scripts/worktree.py waterfall baseline --base $base --domain all --risk HIGH --offline --isolated --gate-baseline
-python -B scripts/worktree.py waterfall stage --base $base --domain all --risk HIGH --offline
-python -B scripts/worktree.py waterfall final --base $base --domain all --risk HIGH --offline
+baseline --base $base --domain all --risk HIGH --offline --isolated --gate-baseline
+stage --base $base --domain all --risk HIGH --offline
+final --base $base --domain all --risk HIGH --offline
 ```
 
 격리 기준선 583건이 통과했다. 단계 검사에서 회귀 583건, 경계 11건, 아키텍처 3건이 통과했다. 최종 검사에서는 전체 1,131건, 계약 11건, 추가 표본 71건이 통과했다. `10-45-28_stage`와 `10-49-29_final`의 검사 대상 커밋·트리와 실행 전후 소스 지문이 일치했다.
 
-이 작업은 Issue 번호 없이 승인받아 계획과 결과를 같은 작업 폴더에 둔다. 번호가 지정된 작업 경로만 받는 `waterfall report --verify`의 대시보드 등록은 수행하지 않는다. 동일 도구의 `validate_verification`으로 최종 검사 원본과 아래 검증 회차의 커밋·트리·판정을 대조한다.
+이 작업은 Issue 번호 없이 승인받아 계획과 결과를 같은 작업 폴더에 둔다. 번호가 지정된 작업 경로만 받는 보고서 검증 명령의 대시보드 등록은 수행하지 않는다. 동일 도구의 `validate_verification`으로 최종 검사 원본과 아래 검증 회차의 커밋·트리·판정을 대조한다.
 
 ## 검증 1회차 · FINAL
 

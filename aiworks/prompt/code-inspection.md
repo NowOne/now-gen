@@ -3,7 +3,7 @@
 다음 저장소를 “AI 개발 시 가이드와 모범 구현으로 사용하는 기준 코드베이스”라는 목적에서 종합 평가하라.  
   
 평가 저장소:  
-`now-msa`  
+`now-gen`
   
 ## 1. 평가 목적  
   
@@ -46,17 +46,17 @@
 다음 문서의 존재와 내용을 확인하고, 대상 하위 경로에 별도 AGENTS.md가  
 있으면 함께 적용하라.  
   
-- `now-msa/AGENTS.md`  
-- `now-msa/docs/manual/architecture.md`  
-- `now-msa/docs/architecture/module-structure.md`  
-- `now-msa/docs/manual/source-generation-workflow.md`  
-- `now-msa/docs/architecture/multi-tenant.md`  
-- `now-msa/docs/architecture/webui.md`  
-- `now-msa/GLOSSARY-MAP.md`  
+- `now-gen/AGENTS.md`
+- `now-gen/docs/manual/architecture.md`
+- `now-gen/docs/architecture/module-structure.md`
+- `now-gen/docs/manual/source-generation-workflow.md`
+- `now-gen/docs/architecture/multi-tenant.md`
+- `now-gen/docs/architecture/webui.md`
+- `now-gen/GLOSSARY-MAP.md`
 - 위 지도에서 연결되는 도메인별 GLOSSARY.md  
-- `now-msa/docs/db/` 아래 관련 데이터 설계와 DBML  
+- `now-gen/docs/db/` 아래 관련 데이터 설계와 DBML
 - 관련 ADR, 빌드·테스트·배포 문서  
-- `now-msa/aiworks/agents/` 아래 운영 문서가 존재하면 해당 문서  
+- `now-gen/aiworks/agents/` 아래 운영 문서가 존재하면 해당 문서
   
 누락되거나 읽을 수 없는 문서는 명시하라.  
 문서에 적힌 기술 스택·모듈 목록·완료 상태는 실제 파일과 설정으로 검증하라.  

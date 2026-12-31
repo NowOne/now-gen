@@ -1,5 +1,6 @@
 'use strict'
 const assert = require('node:assert/strict')
+const { uploadManagedFile } = require('./a2ui-files.cjs')
 const screens = require('../../src/data/screens.json')
 
 function controls(page, origin, results, failures) {
@@ -107,27 +108,8 @@ async function media(ui, origin) {
   async function files() {
     return open('flm-file-manager', 'f_user_test')
   }
-  async function upload() {
-    const grid = await files()
-    const [response] = await Promise.all([
-      page.waitForResponse((r) => r.url() === origin + '/api/upload'),
-      grid.locator('[type=file]').setInputFiles({
-        name: 'crud.txt',
-        mimeType: 'text/plain',
-        buffer: Buffer.from('now-js CRUD'),
-      }),
-    ])
-    assert.equal(response.status(), 201)
-    const { fileOid, itemOid } = await response.json()
-    assert.ok(fileOid && itemOid)
-    await row(fileOid).getByText('crud.txt', { exact: true }).waitFor()
-    const file = await page.request.get(origin + '/api/files/download/' + fileOid)
-    assert.equal(file.status(), 200)
-    assert.equal((await file.body()).toString(), 'now-js CRUD')
-    return fileOid
-  }
 
-  const fileOid = await upload()
+  const fileOid = await uploadManagedFile(page, origin, await files())
   await attempt('cms-content', () => require('./crud-cms.cjs')({ ...ui, fileOid }))
   await files()
   await edit(row(fileOid), { fileName: 'edited.txt' })

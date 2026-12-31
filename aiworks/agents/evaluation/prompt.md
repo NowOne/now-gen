@@ -1,4 +1,4 @@
-# now-msa 평가 실행 프롬프트
+# now-gen 평가 실행 프롬프트
 
 - 버전: v3.1
 - 기준 문서: `aiworks/agents/evaluation/README.md`

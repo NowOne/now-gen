@@ -15,8 +15,8 @@ class SelectionTest(unittest.TestCase):
     def test_report_and_quality_consumers(self):
         self.assertEqual(checks.select(["tools/verification/report_ui.py", "tools/verification/test_report_preview.py"]), ["reports"])
         self.assertEqual(checks.select(["tools/verification/quality/report_paths.py"]), ["quality", "reports"])
-        self.assertEqual(checks.select(["tools/verification/quality/waterfall.py", "tools/verification/report_preview.py",
-                                        "platform/AGENTS.md"]), ["workflow", "docs", "quality", "reports"])
+        self.assertEqual(checks.select(["tools/verification/quality/regression.py", "tools/verification/report_preview.py",
+                                        "platform/AGENTS.md"]), ["instructions", "docs", "quality", "reports"])
 
     def test_runner_changes_use_targeted_tests(self):
         for path in ("tools/verification/test/project_test.py", "tools/verification/test/test_worktree.py", "project-test"):
@@ -98,7 +98,7 @@ class RepositoryTest(unittest.TestCase):
         self.code.write_text("value = 2\n", encoding="utf-8")
         selected = self.cli("--list", "--planned", "AGENTS.md", "--planned", "AGENTS.md")
         self.assertIn("[reports]", selected)
-        self.assertEqual(selected.count("[workflow]"), 1)
+        self.assertEqual(selected.count("[instructions]"), 1)
         self.cli("--planned", "AGENTS.md", status=2)
         self.cli("--list", "--planned", "../other", status=2)
 
@@ -106,9 +106,9 @@ class RepositoryTest(unittest.TestCase):
         self.assertIn("NOT_APPLICABLE", self.cli("--list"))
         manual = self.root / "AGENTS.md"
         manual.write_text("test", encoding="utf-8")
-        self.assertIn("[workflow]", self.cli("--list"))
+        self.assertIn("[instructions]", self.cli("--list"))
         self.git("add", "AGENTS.md")
-        self.assertIn("[workflow]", self.cli("--list"))
+        self.assertIn("[instructions]", self.cli("--list"))
         self.git("mv", "tools/verification/report_sample.py", "archived.py")
         self.assertIn("[reports]", self.cli("--list"))
         self.git("mv", "archived.py", "tools/verification/report_sample.py")

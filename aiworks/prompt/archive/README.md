@@ -4,7 +4,7 @@
 
 | 당시 자료 | 확인할 내용 |
 |---|---|
-| [todaytodo 초안](todaytodo.md) · [명령 정의](commands/todaytodo.md) · [todaygit](commands/todaygit.md) | [현재 이슈 처리 절차](../../../docs/manual/issue-workflow.md)와의 차이 |
+| [명령 정의](commands/todaytodo.md) · [todaygit](commands/todaygit.md) | [현재 이슈 처리 절차](../../../AGENTS.md)와의 차이 |
 | [평가안 v2.0](codebase-evaluation.md) · [모듈 검토](agent_promt.txt) | [평가 단계별 지침](../../agents/evaluation/README.md) 도입 전의 평가 항목 |
 | [구조 예시](ai_prompt.md) · [CMS 예시](ai_prompt_cms_exam.md) · [문서 구조](prompt_20260401.txt) | 초기 환경과 개발 흐름 |
 | [스킬 선택](matt-pocock-skill.md) · [사용 메모](mattpocock.md) | 예전 스킬 이름과 조합 |

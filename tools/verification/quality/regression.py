@@ -1,4 +1,4 @@
-"""Hyper-Waterfall 단계에서 도메인별 검사를 실행하고 원본과 판정을 함께 보관한다."""
+"""변경 전후에 도메인별 검사를 실행하고 원본과 판정을 함께 보관한다."""
 import argparse
 import hashlib
 import json
@@ -286,7 +286,7 @@ def metric(report, name, item, folder):
 
 def refresh(root, folder, report, verify=()):
     paths = [p for p in root.glob("*/*.json") if p.name != "evidence.json"]
-    title = f"Hyper-Waterfall · {report.get('risk', 'HIGH')} · {report['phase']} · {report['status']} · {report['tree'][:12]}"
+    title = f"회귀 검사 · {report.get('risk', 'HIGH')} · {report['phase']} · {report['status']} · {report['tree'][:12]}"
     if report.get("reused_from"):
         title += " · 기존 검사 원본 재사용"
     if report.get("stage"):
@@ -349,41 +349,21 @@ def validate_verification(path, final):
     validate_report(path.read_text(encoding="utf-8"), None, final["commit"], final["tree"])
 
 
-def task_tier(risk, tier=None):
-    if risk not in ("MEDIUM", "HIGH", "CRITICAL"):
-        raise ValueError("검사 위험도 확인 필요")
-    if tier is None:
-        return "STANDARD" if risk == "MEDIUM" else "FULL"
-    if ((risk == "MEDIUM" and tier in ("STANDARD", "LIGHT"))
-            or (risk in ("HIGH", "CRITICAL") and tier == "FULL")):
-        return tier
-    raise ValueError("위험도와 작업 규모 불일치")
-
-
 def check_report(root, base, baseline, verify):
     key, final = latest(root, "final")
     expected = combined_report(git, base, final["tree"])
-    tier = task_tier(final.get("risk", "HIGH"), final.get("tier"))
-    if expected and tier == "LIGHT":
-        raise ValueError("통합계획을 Light로 처리할 수 없습니다")
-    required = tier != "LIGHT" or final.get("require_verify") or (root / "require-verify").exists()
-    if len(verify) > 1 or (required and not verify):
-        raise ValueError("통합 최종 결과보고서 한 건이 필요합니다")
-    allowed = set()
-    for path in verify:
-        relative = path.resolve().relative_to(ROOT).as_posix()
-        if expected:
-            if relative != expected:
-                raise ValueError("통합 시작 문서와 최종 결과보고서 불일치")
-        elif tier == "LIGHT":
-            if not re.fullmatch(r"aiworks/report/\d{4}_\d{2}/task_m\d+_\d+_report\.md", relative):
-                raise ValueError("Light 결과보고서 경로 확인 필요")
-        elif not re.fullmatch(r"aiworks/working/\d{4}_\d{2}/task_m\d+_\d+_verify\.md", relative):
-            raise ValueError("독립 검증 보고서 경로 확인 필요")
-        validate_verification(path, final)
-        allowed.add(relative)
+    if len(verify) != 1:
+        raise ValueError("최종 검증 보고서 한 건이 필요합니다")
+    path = verify[0]
+    relative = path.resolve().relative_to(ROOT).as_posix()
+    if expected and relative != expected:
+        raise ValueError("계획과 최종 결과보고서 불일치")
+    if not expected and not re.fullmatch(
+            r"aiworks/working/\d{4}_\d{2}/task_m\d+_\d+_verify\.md", relative):
+        raise ValueError("검증 보고서 경로 확인 필요")
+    validate_verification(path, final)
     if (final["commit"] != git("rev-parse", "HEAD") or final["base"] != base
-            or final["baseline"] != baseline or changes(final["tree"]) - allowed):
+            or final["baseline"] != baseline or changes(final["tree"]) - {relative}):
         raise ValueError("최종 검사 대상이 변경되었습니다")
     return root / key, final
 
@@ -394,10 +374,10 @@ def workflow_folder(base, selected, start, risk="HIGH"):
     if risk != "HIGH":
         identity["risk"] = risk
     if start:
-        root = results.run_folder("hyper-waterfall", selected, output=OUTPUT)
+        root = results.run_folder("regression", selected, output=OUTPUT)
         save(root / "session.json", identity)
         return root
-    for path in sorted(OUTPUT.glob("*/hyper-waterfall/*/session.json"), reverse=True):
+    for path in sorted(OUTPUT.glob("*/regression/*/session.json"), reverse=True):
         if path.resolve() == path and metrics.read_run(path) == identity:
             return path.parent
     raise ValueError("같은 기준 커밋과 검사 범위로 수집한 기준선이 없습니다")
@@ -515,10 +495,10 @@ def isolated_baseline(base):
             elif arg.startswith("--base="):
                 args[i] = "--base=" + base
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        result = subprocess.run([sys.executable, "-B", "tools/verification/quality/waterfall.py", *args],
+        result = subprocess.run([sys.executable, "-B", "tools/verification/quality/regression.py", *args],
                                 cwd=checkout, env=env)
         output = checkout / "aiworks/quiality"
-        sessions = list(output.glob("*/hyper-waterfall/*/session.json"))
+        sessions = list(output.glob("*/regression/*/session.json"))
         if len(sessions) != 1:
             raise ValueError("격리 기준선 세션 확인 필요")
         source = sessions[0].parent
@@ -585,8 +565,6 @@ def main():
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--domain", help="도메인 이름, 쉼표로 연결한 목록 또는 all")
     scope.add_argument("--am", action="store_true", help="계획 또는 호출자 영향으로 AM 검사 지정")
-    parser.add_argument("--require-verify", action="store_true", help="Light 독립 검증 요청을 baseline 또는 report에서 등록")
-    parser.add_argument("--tier", choices=("LIGHT", "STANDARD", "FULL"), help="기준선 수집 시 작업 규모 고정")
     parser.add_argument("--inputs", type=Path, help="재사용용 의존성·환경·데이터·산출물 파일 목록")
     parser.add_argument("--reuse-baseline", type=Path, help="다른 작업의 검사 세션 폴더")
     parser.add_argument("--reuse-stage", action="store_true", help="동일 후보의 최신 단계 PASS 원본 대조")
@@ -615,11 +593,6 @@ def main():
         parser.error("--retry-ui와 --repeat는 새 stage 전용입니다")
     if args.inputs == Path("auto") and not args.offline:
         parser.error("자동 입력은 --offline 검사 전용입니다")
-    if args.require_verify and not (args.phase == "report" or
-                                    (args.phase == "baseline" and args.tier == "LIGHT")):
-        parser.error("--require-verify는 LIGHT baseline 또는 report 전용입니다")
-    if args.tier and args.phase != "baseline":
-        parser.error("--tier는 baseline에서 고정합니다")
     if args.reuse_baseline and (args.phase != "baseline" or not args.inputs or args.risk == "CRITICAL"):
         parser.error("기준선 재사용에는 MEDIUM/HIGH baseline과 --inputs가 필요합니다")
     if args.inputs and args.phase not in ("baseline", "stage", "final"):
@@ -668,15 +641,7 @@ def main():
     if args.phase == "report":
         root = workflow_folder(base, selected, False, args.risk)
         baseline, first = latest(root, "baseline")
-        if args.require_verify:
-            if task_tier(args.risk, first.get("tier")) != "LIGHT":
-                raise ValueError("--require-verify는 LIGHT 기준선에서만 추가할 수 있습니다")
-            # 보고가 보류되거나 다시 실행돼도 이 세션에서 추가한 요청을 유지한다.
-            (root / "require-verify").touch()
         path, final = check_report(root, base, baseline, args.verify)
-        if (task_tier(args.risk, final.get("tier")) != task_tier(args.risk, first.get("tier"))
-                or final.get("require_verify", False) != first.get("require_verify", False)):
-            raise ValueError("기준선과 최종 작업 규모 불일치")
         if final.get("domains") != selected or final.get("risk", "HIGH") != args.risk:
             raise ValueError("최종 검사 도메인 불일치")
         key, stage = latest(root, "stage")
@@ -725,8 +690,6 @@ def main():
         (root / (name + ".txt")).write_text("PENDING", encoding="ascii")
     report = dict(current, domains=selected, risk=args.risk, options=observe.options_for(args.offline),
                   base=base, phase=args.phase, status="BLOCKED", runs={})
-    report["tier"] = task_tier(args.risk, args.tier)
-    report["require_verify"] = args.require_verify
     if args.gate_baseline:
         report["gate_baseline"] = True
     report["environment"] = environment(subprocess.check_output(native(["./gradlew", "--version"]),
@@ -734,8 +697,6 @@ def main():
     baseline = stage = None
     if args.phase != "baseline":
         report["baseline"], first = latest(root, "baseline")
-        report["tier"] = task_tier(args.risk, first.get("tier"))
-        report["require_verify"] = first.get("require_verify", False)
         baseline = checked_baseline(first, report)
         if args.phase == "final" or args.reuse_stage:
             report["stage"] = check_stage(root, base, report["baseline"], current["tree"])

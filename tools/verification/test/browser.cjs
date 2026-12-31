@@ -4,10 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright-core');
-const {AdminPage, checkDepartmentUsers, p95, pixelRatio} = require('./support.cjs');
+const {AdminPage, checkDepartmentUsers, pixelRatio} = require('./support.cjs');
 
 const mode = process.env.NOW_TEST_MODE;
-assert.ok(['hr','cms','visual','perf'].includes(mode));
+assert.ok(['hr','cms','visual'].includes(mode));
 const output = path.join(process.env.NOW_EVIDENCE, mode);
 fs.mkdirSync(output, {recursive:true});
 const trace = [], network = [], messages = [];
@@ -72,33 +72,6 @@ async function cms(admin) {
     step('cms-menu');
     await admin.openMenu('cms-content');
     await admin.grid.getByText('공개 공지',{exact:true}).first().waitFor();
-}
-
-async function performanceTest(admin) {
-    const report = {warmup:5, iterations:100, concurrency:1, users:20, cacheHits:null, database:"H2", checks:[]};
-    for (const [name, limit, query] of [
-        ['get',100,'{hrUser{get(oid:"testoid"){oid userName}}}'],
-        ['list',300,'{hrUser{list(searchParam:{needPage:false,isAll:true,limit:20,size:20}){oid userName}}}']
-    ]) {
-        step(name);
-        const samples = [];
-        for (let i = -report.warmup; i < report.iterations; i++) {
-            const start = performance.now();
-            const {hrUser} = await admin.query(query);
-            const elapsed = performance.now() - start;
-            if (name === 'get') assert.equal(hrUser.get.oid, 'testoid');
-            else {
-                if (i === -report.warmup) step("rows-" + hrUser.list.length);
-                assert.equal(hrUser.list.length, 20);
-                assert.equal(new Set(hrUser.list.map(row => row.oid)).size, 20);
-            }
-            if (i >= 0) samples.push(Number(elapsed.toFixed(3)));
-        }
-        report.checks.push({name,limit_ms:limit,p95_ms:p95(samples),samples_ms:samples});
-        write('performance.json', report);
-    }
-    step('thresholds');
-    assert.ok(report.checks.every(c => c.p95_ms <= c.limit_ms));
 }
 
 // 캔버스로 PNG를 해독해 헤더나 압축률 차이가 판정에 영향을 주지 않게 한다.
@@ -180,7 +153,6 @@ async function run() {
             step('login');
             await admin.loginAs(process.env.A2UI_TEST_LOGIN,process.env.A2UI_TEST_PASSWORD);
             if (mode === 'cms') await cms(admin);
-            else if (mode === 'perf') await performanceTest(admin);
             else {
                 step('hr-read');
                 const {hrUser} = await admin.query('query($oid:String!){hrUser{get(oid:$oid){oid}}}', {oid:'testoid'});

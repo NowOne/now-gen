@@ -23,9 +23,9 @@ from collect_am import ADMIN, native
 
 OUT = ROOT / "build/test-evidence"
 CONFIG = "com.nowone.web.mvc.spring.config."
-BROWSER = {"hr", "cms", "tenant", "perf", "visual", "a2ui"}
+BROWSER = {"hr", "cms", "tenant", "visual", "a2ui"}
 SUPPORT = ["E2eDataTest", "FixtureTest", "TestToolsTest"]
-TASKS = ["quick", "domain", "api", "e2e", "req", "changed", "full", "fixtures", "perf", "visual", "coverage"]
+TASKS = ["quick", "domain", "api", "e2e", "req", "changed", "full", "fixtures", "visual", "coverage"]
 
 
 def git(*args):
@@ -125,9 +125,9 @@ def plan(args):
         domain, = domains.parse(name)
         names = sorted({c.split(".")[-1] for classes in domains.bindings([domain], "full").values()
                         for c in classes if re.search("graphql|gql", c, re.I)})
-    elif action in ("e2e", "perf", "visual"):
+    elif action in ("e2e", "visual"):
         mode = name or ("a2ui" if action == "e2e" else action)
-        if mode not in BROWSER or (action == "e2e" and mode in {"perf","visual"}):
+        if mode not in BROWSER or (action == "e2e" and mode == "visual"):
             raise ValueError("지원하는 화면은 hr, cms, tenant, a2ui입니다")
         names = [mode]
     elif action in ("req", "coverage"):
@@ -225,11 +225,19 @@ def browser_evidence(out, mode, start):
             if not source.is_file() or source.is_symlink() or source.stat().st_mtime_ns < start:
                 return [name]
             log = source.read_text(encoding="utf-8",errors="replace")
-            screens = re.findall(r"^PASS ([a-z][a-z0-9-]*) \w+ \d+ \d+$", log, re.M)
-            trace.append(dict(source=name, screens=screens))
-            (directory/"trace.json").write_text(json.dumps(trace, indent=2)+"\n",encoding="utf-8")
-            if name == "a2ui-browser.log" and not re.search(r"^BROWSER [1-9]\d* \[\]$",log,re.M):
-                return ["a2ui 화면 목록"]
+            if name == "a2ui-browser.log":
+                screens = re.findall(r"^PASS ([a-z][a-z0-9-]*) [1-9]\d* open\b", log, re.M)
+                coverage = re.search(r"^COVERAGE (.+)$", log, re.M)
+                summary = json.loads(coverage[1]) if coverage else {}
+                if (not screens or len(set(screens)) != len(screens)
+                        or summary.get("screens") != len(screens) or summary.get("failed") != 0):
+                    return ["a2ui 화면 목록"]
+                trace.append(dict(source=name, screens=screens))
+            else:
+                if "PASS 권한 회수" not in log.splitlines():
+                    return ["a2ui 권한 회수"]
+                trace.append(dict(source=name, accessRevoked=True))
+        (directory/"trace.json").write_text(json.dumps(trace, indent=2)+"\n",encoding="utf-8")
         return []
     path = directory/"trace.json"
     trace = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []

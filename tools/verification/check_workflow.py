@@ -13,7 +13,7 @@ DISCOVER = ("-m", "unittest", "discover", "-s")
 CHECKS = {
     "selector": (*DISCOVER, "tools/verification", "-p", "test_check_workflow.py"),
     "runner": (*DISCOVER, "tools/verification/test", "-p", "test_*.py"),
-    "workflow": ("tools/verification/test_hyper_waterfall.py",),
+    "instructions": ("tools/verification/test_instructions.py",),
     "contracts": (*DISCOVER, "tools/verification", "-p", "test_docs_contracts.py"),
     "docs": ("tools/verification/check-docs.py",),
     "quality": (*DISCOVER, "tools/verification/quality"),
@@ -51,15 +51,15 @@ def select(paths):
             checks.update(("quality", "reports"))
         elif path.startswith("tools/verification/contracts/") or path in ("tools/verification/check-docs.py", "tools/verification/docs_contracts.py", "tools/verification/test_docs_contracts.py"):
             checks.update(("contracts", "docs"))
-        elif path in ("tools/verification/test_hyper_waterfall.py", "tools/verification/docs-requirements.txt"):
-            checks.update(("workflow", "contracts", "docs"))
+        elif path in ("tools/verification/test_instructions.py", "tools/verification/docs-requirements.txt"):
+            checks.update(("instructions", "contracts", "docs"))
         elif path in ("project-test", "tools/verification/test/conditions.json", "tools/verification/test/requirements.json", "tools/verification/test/project_test.py", "tools/verification/test/test_runner.py",
                        "tools/verification/test/test_worktree.py", ".gitattributes"):
             checks.add("runner")
         elif path.startswith("tools/verification/"):
             checks.update(CHECKS)
         elif Path(path).name == "AGENTS.md" or path.startswith(POLICY_PATHS):
-            checks.update(("workflow", "docs"))
+            checks.update(("instructions", "docs"))
         elif path.startswith("docs/") or path == "README.md":
             checks.add("docs")
     return [name for name in CHECKS if name in checks]

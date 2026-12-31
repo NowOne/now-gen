@@ -72,11 +72,12 @@ pnpm --dir ui/runtime test
 ```sh
 ./gradlew -Pdomain=all --continue build :now-admin-mvc-server:minimalBootJar
 ./gradlew -Pdomain=all qualityFull qualityArchitecture
-node --test tools/verification/test-cms-page.cjs tools/verification/test/*.test.mjs
+node --test tools/verification/test/*.test.mjs
 pnpm --dir ui/runtime run test
 bash tools/verification/verify-cms-webui.sh
 ```
 
+- [CMS 화면 계약](../../tools/verification/test/cms-screen.test.mjs)은 현재 메뉴·위젯과 회사 필드 숨김, 콘텐츠 저장과 리비전 조회를 확인한다.
 - [화면과 템플릿 연결](../../tools/verification/test/nowjs-templates.test.mjs)은 각 화면의 기본 위젯과 대화상자, 번들 종류·중복을 검사한다. [화면 동작](../../ui/runtime/test/templates.test.ts)은 오류 문구 이스케이프, 로그인 양식, 읽기 전용 상태의 변경 요청 차단을 검사한다.
 - 기본 Java 시험에서 조건부로 제외되는 브라우저·회사 환경·Google 공개 설정 검사는 별도로 실행한다. [화면과 SSO 검증](../design/web.md)을 참고한다. 실제 사용자의 외부 계정으로 인증하는 시험은 포함하지 않는다.
 - [자료실 예제](../../solutions/README.md)의 DB는 단일 회사용이다. 회사별 격리는 관리자 앱에서 확인한다. 외부 소비자는 [파일 저장소로 의존성 확인](../design/architecture.md#solution-assembly) 후 앱을 별도 폴더에서 빌드한다.
@@ -93,7 +94,7 @@ python -B tools/verification/quality/gate.py qualityGate --domain all --offline
 
 ### 조건부 시험과 검증표 대조
 
-관리자 브라우저 시험은 [웹 검증 환경](../design/web.md)을 먼저 준비한다. `A2UI_E2E=true`, `NOW_DRAFT_BROWSER=true`, `NOW_CODE_BROWSER=true`, `NOW_CMS_ATTACHMENT_BROWSER=true`, `NOW_NOTICE_BROWSER=true`가 각각 화면, 초안, 공통 코드, 첨부, 알림을 켠다. `NOW_TEST_MODE`는 `hr`, `cms`, `perf`, `tenant`를 따로 실행한다. 환경만 바꿨을 때는 `:now-admin-mvc-server:test --rerun`을 지정하고 매번 `solutions/admin/build/test-results/test`의 XML을 별도 빈 디렉터리에 보관한다.
+관리자 브라우저 시험은 [웹 검증 환경](../design/web.md)을 먼저 준비한다. `A2UI_E2E=true`, `NOW_DRAFT_BROWSER=true`, `NOW_CODE_BROWSER=true`, `NOW_CMS_ATTACHMENT_BROWSER=true`, `NOW_NOTICE_BROWSER=true`가 각각 화면, 초안, 공통 코드, 첨부, 알림을 켠다. `NOW_TEST_MODE`는 `hr`, `cms`, `tenant`를 따로 실행한다. 환경만 바꿨을 때는 `:now-admin-mvc-server:test --rerun`을 지정하고 매번 `solutions/admin/build/test-results/test`의 XML을 별도 빈 디렉터리에 보관한다.
 
 실제 NAS 시험은 쓰기가 허용된 시험 전용 마운트를 `NOW_TEST_NAS_ROOT`로 명시한다. 지정하지 않으면 로컬 파일 왕복만 실행된다. `python -B tools/verification/acceptance.py --results`에 같은 후보의 별도 XML 디렉터리마다 `--reports 경로`를 추가한다. 미실행 시험의 연결은 성공으로 집계하지 않는다.
 

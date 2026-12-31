@@ -163,7 +163,7 @@ Stage 01 완료 후 실제 Gradle 프로젝트 목록을 작성한다.
 | F-06-004 | .opencode/commands/todaygit.md | /todaygit 명령이 승인 게이트와 정면 충돌 (squash 강제 + 무승인 local/devel merge 지시) | High | R3 | P1 | OPEN | `shared/06-ai-reference.md` |
 | F-06-005 | 저장소 전체 (빌드·인프라) | 자동 검증 전무 — 15개 위반 유형 자동 검출 0/부분 3/불가 12 (hook·CI·정적분석·ArchUnit 전무) | High (검증 공백) | R3 | P1 | OPEN | `shared/06-ai-reference.md` |
 | F-06-006 | .scratch state, docs 4종 | 상태·문서 규칙 준수 실태 (상태-승인 모순 6건, 비정형 front matter 4건, 명명 위반 39건, tier 필드 부재) | Medium | R2 | P2 | OPEN | `shared/06-ai-reference.md` |
-| F-06-007 | references/batch-mode.md | Batch 강제 중단 7조건의 기계적 감지 부재 (정책 서술만, #130은 자율 준수 실증) | Medium | R2 | P2 | OPEN | `shared/06-ai-reference.md` |
+| F-06-007 | 당시 일괄 실행 규칙 | Batch 강제 중단 7조건의 기계적 감지 부재 (정책 서술만, #130은 자율 준수 실증) | Medium | R2 | P2 | OPEN | `shared/06-ai-reference.md` |
 
 상세 발견 근거는 각 평가 보고서에서 관리한다.
 

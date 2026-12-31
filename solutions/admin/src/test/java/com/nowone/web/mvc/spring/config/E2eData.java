@@ -152,10 +152,7 @@ final class E2eData implements AutoCloseable {
 
     /** 실행 JAR가 별도 JVM에서 열 수 있도록 임시 파일 H2에 HR 데이터를 준비한다. */
     static E2eData openJarFixture(Path directory, String url) throws SQLException {
-        String data = "true".equals(System.getenv("NOWJS_M8_CMS"))
-                ? locations(Scenario.HR, Scenario.DRAFT)
-                : locations(Scenario.HR);
-        return open(directory, url, List.of("--spring.sql.init.data-locations=" + data));
+        return open(directory, url, List.of("--spring.sql.init.data-locations=" + locations(Scenario.HR)));
     }
 
     private static E2eData open(Path directory, String url, List<String> init) throws SQLException {

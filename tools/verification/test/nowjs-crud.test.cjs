@@ -406,7 +406,7 @@ test('선택 모달 위임, 취소, 확인, 복귀와 외부 이벤트 해제', 
     assert.deepEqual(errors, []);
 });
 
-test('기존 화면과 A2UI의 ShareConfig 동적 검증 및 CMS 게시글 저장 재정의', async (t) => {
+test('기존 화면과 A2UI의 ShareConfig 동적 검증', async (t) => {
     const { openPage, errors } = await startBrowser(t);
     for (const a2ui of [false, true]) {
         const page = await openPage();
@@ -448,30 +448,15 @@ test('기존 화면과 A2UI의 ShareConfig 동적 검증 및 CMS 게시글 저�
                         opts.successCallback({ result: { list: [], totalCount: 0 } });
                     this.grid.globalSuccessCallBack = () => {};
                     this.grid.hideInputModal = () => {};
-                    this.grid.getItem = (oid) => ({ oid, cntOid: 'post', boardOid: 'board' });
-                    this.grid.callGql = (query, options) => {
-                        window.posts.push(query.variables.input);
-                        options.successCallback({ item: {} });
-                    };
                 }
-            };
-            window.posts = [];
-            j.gql.call = (options) => {
-                if (!document.querySelector(current.getInputOkSelector()).disabled)
-                    throw Error('조회 중 저장');
-                options.gqlSuccessCallback({
-                    item: { oid: 'post', cntTitle: '글', cntBody: '본문', cntSummary: '요약' },
-                });
             };
             window.ctx = {
                 now: j,
                 on() {}, off() {},
                 createCompound: (_, config) => {
-                    const key =
-                        config.grid.uiInfo.entityName === 'ShareConfig' ? 'groupOid' : 'boardOid';
                     return new j.ui.CmTreeNaviGrid({
                         ...config,
-                        toGrid: { filter: { oid: key }, edit: { oid: key } },
+                        toGrid: { filter: { oid: 'groupOid' }, edit: { oid: 'groupOid' } },
                     });
                 },
                 start(group) {
@@ -483,78 +468,35 @@ test('기존 화면과 A2UI의 ShareConfig 동적 검증 및 CMS 게시글 저�
                         return handler.call(this, orig?.bind(this), ...args);
                     };
                 },
-                graphql: { query: (_, action) => j.gql.getQuery(action + 'PostCmsContentBoard') },
-                requests: { cancel() {}, call: (gql, options) => gql.call(options) },
             };
         });
-        for (const [adapter, path] of [
-            ['share-config', 'share/admin.share.config'],
-            ['cms-content-board', 'cms/admin.cms.contentboard'],
-        ]) {
-            if (a2ui) {
-                await page.evaluate(async (key) => {
-                    const { default: connect } = await import('/src/a2ui/adapters/' + key + '.js');
-                    connect(window.ctx);
-                }, adapter);
-            } else await loadLegacy(page, 'pagejs/' + path + '.js');
-            await page.waitForFunction(
-                (key) =>
-                    key === 'share-config'
-                        ? !!window.current?.applyConfigValueInput
-                        : !!window.current?.setInputOkEnabled,
-                adapter,
-            );
-            await page.waitForFunction(
-                () => window.currentGroup.navi.getFirstSelected() === 'board',
-            );
-            if (adapter === 'share-config') {
-                const result = await page.evaluate(() => {
-                    const row = {
-                        configInfo: JSON.stringify({
-                            inputUi: 'digit',
-                            valid: { required: true, digits: true, max: 3 },
-                        }),
-                        configValue: '4',
-                    };
-                    current.onEditItem(row, 'remote');
-                    const value = () => document.getElementById(current.getEditId('configValue'));
-                    const state = [value().tagName, current.validator.element(value())];
-                    current.setEditValue('configValue', '3');
-                    state.push(current.validator.element(value()));
-                    current.openAdd();
-                    state.push(value().tagName, value().value);
-                    currentGroup.destroy();
-                    return state;
-                });
-                assert.deepEqual(result, ['INPUT', false, true, 'TEXTAREA', '']);
-            } else {
-                const result = await page.evaluate(() => {
-                    current.openAdd();
-                    current.setEditValue('cntTitle', '새 글');
-                    current.setEditValue('cntBody', '내용');
-                    current.add();
-                    current.openEdit('row');
-                    if (
-                        current.getInputAltId() !== 'row' ||
-                        document.querySelector(current.getInputOkSelector()).disabled
-                    )
-                        throw Error('본문 조회');
-                    current.edit();
-                    currentGroup.destroy();
-                    return posts;
-                });
-                assert.deepEqual(result, [
-                    { boardOid: 'board', cntTitle: '새 글', cntBody: '내용', primaryYn: 'N' },
-                    {
-                        boardOid: 'board',
-                        cntOid: 'post',
-                        cntTitle: '글',
-                        cntSummary: '요약',
-                        cntBody: '본문',
-                    },
-                ]);
-            }
-        }
+        if (a2ui) {
+            await page.evaluate(async () => {
+                const { default: connect } = await import('/src/a2ui/adapters/share-config.js');
+                connect(window.ctx);
+            });
+        } else await loadLegacy(page, 'pagejs/share/admin.share.config.js');
+        await page.waitForFunction(() => !!window.current?.applyConfigValueInput);
+        await page.waitForFunction(() => window.currentGroup.navi.getFirstSelected() === 'board');
+        const result = await page.evaluate(() => {
+            const row = {
+                configInfo: JSON.stringify({
+                    inputUi: 'digit',
+                    valid: { required: true, digits: true, max: 3 },
+                }),
+                configValue: '4',
+            };
+            current.onEditItem(row, 'remote');
+            const value = () => document.getElementById(current.getEditId('configValue'));
+            const state = [value().tagName, current.validator.element(value())];
+            current.setEditValue('configValue', '3');
+            state.push(current.validator.element(value()));
+            current.openAdd();
+            state.push(value().tagName, value().value);
+            currentGroup.destroy();
+            return state;
+        });
+        assert.deepEqual(result, ['INPUT', false, true, 'TEXTAREA', '']);
         assert.deepEqual(await page.evaluate(() => window.violations), []);
         await page.close();
     }

@@ -10,7 +10,7 @@ import report_update
 import report_ui
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "quality"))
-import waterfall as wf
+import regression
 
 
 def require(condition):
@@ -20,14 +20,14 @@ def require(condition):
 
 def candidate(base, blob, final=None):
     # 이번 요청에서만 한 번 읽고, 적용 요청이 들어오면 다시 대조한다.
-    commit, tree = wf.git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+    commit, tree = regression.git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
     if final is not None:
         require((final["base"], final["commit"], final["tree"]) == (base, commit, tree))
-    require(wf.git("merge-base", base, commit) == base)
-    path = wf.combined_report(wf.git, base, tree)
-    require(path and wf.changes(tree) <= {path})
+    require(regression.git("merge-base", base, commit) == base)
+    path = regression.combined_report(regression.git, base, tree)
+    require(path and regression.changes(tree) <= {path})
     plan = path.replace("/report/", "/plans/").removesuffix("_report.md") + ".md"
-    require(wf.git("rev-parse", f"{tree}:{plan}") == blob)
+    require(regression.git("rev-parse", f"{tree}:{plan}") == blob)
     return path, commit, tree
 
 
@@ -36,14 +36,13 @@ def validate(root, base, first, stage, final):
     stage_key, step = stage
     require(final["baseline"] == baseline_key and final["stage"] == stage_key)
     require(re.fullmatch("[0-9a-f]{40}", step["tree"]))
-    require(wf.check_stage(root, base, baseline_key, final["tree"]) == stage_key)
-    require(wf.domains.parse(",".join(final["domains"])) == final["domains"])
-    tier = wf.task_tier(final["risk"], final["tier"])
-    require(tier in ("STANDARD", "FULL") and all(r["tier"] == tier for r in (initial, step)))
+    require(regression.check_stage(root, base, baseline_key, final["tree"]) == stage_key)
+    require(regression.domains.parse(",".join(final["domains"])) == final["domains"])
+    require(final["risk"] in ("MEDIUM", "HIGH", "CRITICAL"))
     require(initial["risk"] == step["risk"] == final["risk"])
     require(all(r["before"] == r["after"] for r in (initial, step, final)))
-    baseline = wf.checked_baseline(initial, final)
-    require(wf.assess(final, baseline, step) == final["status"] in ("PASS", "KNOWN"))
+    baseline = regression.checked_baseline(initial, final)
+    require(regression.assess(final, baseline, step) == final["status"] in ("PASS", "KNOWN"))
     for record in (initial, step, final):
         if "reused_from" in record:
             require(isinstance(record["reused_from"], str) and record["reused_from"].strip())
@@ -51,10 +50,9 @@ def validate(root, base, first, stage, final):
         origin = step["retry_final"]
         require(re.fullmatch(r"[0-9a-f]{32}|\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d_final(?:_\d+)?", origin))
         require(origin == final["reused_from"] and "reused_from" in step)
-        require(wf.file_digest(root / origin / "evidence.json") == step["retry_digest"])
-        old = wf.metrics.read_run(root / origin / "evidence.json")
+        require(regression.file_digest(root / origin / "evidence.json") == step["retry_digest"])
+        old = regression.metrics.read_run(root / origin / "evidence.json")
         require(old["phase"] == "final" and old["runs"] == final["runs"])
-    return tier
 
 
 def render(path, records):
@@ -62,7 +60,7 @@ def render(path, records):
     env = final["environment"]
     versions = [env[k] for k in ("os", "jdk", "gradle")]
     require(all(re.fullmatch(r"[\w.-]{1,128}", v) for v in versions))
-    lines = ["## 검사 요약", "", f"자체 검사 **{final['status']}** · {final['tier']} / {final['risk']}", "",
+    lines = ["## 검사 요약", "", f"자체 검사 **{final['status']}** · {final['risk']}", "",
              "| 단계 | 검사 | 출처 | 종료 | 통과 | 실패 | 건너뜀 |",
              "|---|---|---|---:|---:|---:|---:|"]
     refs = ["<details>", "<summary>실행 환경과 원본</summary>", "",
@@ -84,8 +82,8 @@ def render(path, records):
 
 def checked_summary(root, revision, blob):
     require(re.fullmatch(r"[0-9a-f]{7,40}|HEAD", revision) and re.fullmatch("[0-9a-f]{40}", blob))
-    base = wf.git("rev-parse", "--verify", revision + "^{commit}")
-    records = [wf.latest(root, phase) for phase in ("baseline", "stage", "final")]
+    base = regression.git("rev-parse", "--verify", revision + "^{commit}")
+    records = [regression.latest(root, phase) for phase in ("baseline", "stage", "final")]
     first, stage, (_, final) = records
     path, commit, tree = candidate(base, blob, final)
     validate(root, base, first, stage, final)
@@ -104,22 +102,22 @@ def with_ui(args):
         path, summary, commit, tree = checked_summary(args.session, args.base, args.plan_blob)
     else:
         require(re.fullmatch(r"[0-9a-f]{7,40}", args.base))
-        base = wf.git("rev-parse", "--verify", args.base + "^{commit}")
+        base = regression.git("rev-parse", "--verify", args.base + "^{commit}")
         path, commit, tree = candidate(base, args.plan_blob)
-        changes = wf.changes(base)
-        require(not wf.domains.affected(changes) and any(p.startswith("ui/") for p in changes))
+        changes = regression.changes(base)
+        require(not regression.domains.affected(changes) and any(p.startswith("ui/") for p in changes))
         require(all(p.startswith(("ui/", "aiworks/", "docs/")) for p in changes))
         summary = f"## 검사 요약\n\nUI 외부 검사만 수집했다.\n\n후보 `{commit}` · 트리 `{tree}`"
     task = path.split("/")[-1].removesuffix("_report.md")
-    folder = args.ui or wf.ROOT / "aiworks/.scratch" / task / "external"
+    folder = args.ui or regression.ROOT / "aiworks/.scratch" / task / "external"
     if args.ui or folder.exists() or not args.session or args.require_ui:
-        summary += "\n\n" + report_ui.collect(wf, folder, commit, tree, args.require_ui)
+        summary += "\n\n" + report_ui.collect(regression, folder, commit, tree, args.require_ui)
     return path, summary
 
 
 def update(args):
     path, summary = with_ui(args)
-    change = report_update.prepare(wf.ROOT, path, summary)
+    change = report_update.prepare(regression.ROOT, path, summary)
     if change is None:
         require(args.apply is None)
         return summary + "\n\n미리보기 전용 — 기존 보고서의 표식 위치와 수동 편집을 확인하세요."

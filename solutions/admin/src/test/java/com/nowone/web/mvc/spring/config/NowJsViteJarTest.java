@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 @EnabledIfEnvironmentVariable(named = "NOWJS_TEST_JAR", matches = ".+")
 class NowJsViteJarTest {
-    /** 격리 HR 데이터로 부서 6명·직무 1명과 실행 JAR의 Vite 자산 요청을 확인한다. */
+    /** 격리된 H2에서 관리자 번들·부서 조회를 검증하고 파일 확장 시 업로드와 취소 후 저장 상태를 대조한다. */
     @Test
     void packagedViteSampleUsesExistingDepartmentQueries(@TempDir Path directory) throws Exception {
         runJar(directory);
@@ -45,11 +45,12 @@ class NowJsViteJarTest {
         String url = "jdbc:h2:file:" + directory.resolve("fixture") + ";NON_KEYWORDS=VALUE;DB_CLOSE_ON_EXIT=FALSE";
         String login;
         String password;
-        boolean flm = "true".equals(System.getenv("NOWJS_M9_FLM"));
-        String roleTestLogin = null;
-        String roleTestPassword = null;
-        String regularLogin = null;
-        String regularPassword = null;
+        String variant = System.getenv().getOrDefault("NOWJS_TEST_VARIANT", "admin");
+        boolean fileSuite = "files".equals(variant);
+        boolean fileManager = fileSuite || Boolean.parseBoolean(System.getenv("NOWJS_M9_FILE_MANAGER"));
+        boolean recovery = fileSuite || Boolean.parseBoolean(System.getenv("NOWJS_M9_CANCEL_RECOVERY"));
+        boolean flm = fileManager || recovery || Boolean.parseBoolean(System.getenv("NOWJS_M9_FLM"));
+        if (flm) assertTrue(fileSuite || "admin".equals(variant), "파일 검사는 현재 관리자 JAR에서만 실행합니다.");
         try (E2eData data = E2eData.openJarFixture(directory, url)) {
             Fixture fixture = new Fixture(data);
             login = fixture.account(Fixture.Account.ADMIN).login();
@@ -64,26 +65,6 @@ class NowJsViteJarTest {
                                 fixture.account(Fixture.Account.ADMIN).oid(),
                                 fixture.account(Fixture.Account.ADMIN).oid(),
                                 fixture.account(Fixture.Account.ADMIN).oid());
-            }
-            if ("true".equals(System.getenv("NOWJS_M8_SHARE"))) {
-                data.jdbc().update("""
-                        insert into now_share_ip_filter (oid,entity_oid,entity_type,ip_title,ip_value,ip_type,access_type,item_status,insert_user,insert_time,update_user,update_time)
-                        values ('e2eM8Ip','client0001','CLIENT','M8 격리 IP','192.0.2.123','IP','ALLOW','DISABLED','sysuseroid',1700000000000,'sysuseroid',1700000000000)
-                        """);
-            }
-            if ("true".equals(System.getenv("NOWJS_M8_CMS"))) {
-                regularLogin = fixture.account(Fixture.Account.READ_ONLY).login();
-                regularPassword = fixture.password(Fixture.Account.READ_ONLY);
-                roleTestLogin = fixture.account(Fixture.Account.MANAGER).login();
-                roleTestPassword = fixture.password(Fixture.Account.MANAGER);
-                data.jdbc().update("""
-                        insert into now_am_role_subject (oid,role_oid,subject_type,subject_oid,subject_name,start_time,end_time,insert_user,insert_time,update_user,update_time)
-                        values ('e2eM8Reviewer','roleoid0001','USER','e2eManager','M8 검토자',0,4102441199000,'sysuseroid',1700000000000,'sysuseroid',1700000000000)
-                        """);
-            }
-            if ("true".equals(System.getenv("NOWJS_M8_AM")) && roleTestLogin == null) {
-                roleTestLogin = fixture.account(Fixture.Account.READ_ONLY).login();
-                roleTestPassword = fixture.password(Fixture.Account.READ_ONLY);
             }
         }
 
@@ -118,20 +99,14 @@ class NowJsViteJarTest {
                 .start();
         try {
             awaitServer(server, origin.resolve(contextPath + "/adm"));
-            String script = flm
-                    ? "../../aiworks/working/2026_12/task_m9_332_probe.cjs"
-                    : "../../tools/verification/test/nowjs-vite.cjs";
+            String script = "../../tools/verification/test/nowjs-vite.cjs";
             ProcessBuilder command = new ProcessBuilder("node", script, "jar", origin.toString(), evidence.toString());
             command.environment().put("A2UI_TEST_LOGIN", login);
             command.environment().put("A2UI_TEST_PASSWORD", password);
-            if (roleTestLogin != null) {
-                command.environment().put("NOWJS_AM_TEST_LOGIN", roleTestLogin);
-                command.environment().put("NOWJS_AM_TEST_PASSWORD", roleTestPassword);
-            }
-            if (regularLogin != null) {
-                command.environment().put("NOWJS_CMS_REGULAR_LOGIN", regularLogin);
-                command.environment().put("NOWJS_CMS_REGULAR_PASSWORD", regularPassword);
-            }
+            command.environment().put("NOWJS_TEST_VARIANT", fileSuite ? "admin" : variant);
+            command.environment().put("NOWJS_M9_FLM", Boolean.toString(flm));
+            command.environment().put("NOWJS_M9_FILE_MANAGER", Boolean.toString(fileManager));
+            command.environment().put("NOWJS_M9_CANCEL_RECOVERY", Boolean.toString(recovery));
             Process browser = command.redirectErrorStream(true)
                     .redirectOutput(evidence.resolve("jar-browser.log").toFile())
                     .start();
@@ -142,12 +117,15 @@ class NowJsViteJarTest {
                 browser.destroyForcibly();
             }
         } finally {
-            server.destroyForcibly();
-            server.waitFor(10, TimeUnit.SECONDS);
+            // H2가 취소 직후의 변경까지 디스크에 반영한 뒤 다시 연다.
+            server.destroy();
+            if (!server.waitFor(10, TimeUnit.SECONDS)) {
+                server.destroyForcibly().waitFor();
+                throw new IllegalStateException("실행 JAR 정상 종료 시간 초과");
+            }
         }
         if (flm) {
-            boolean fileManager = "true".equals(System.getenv("NOWJS_M9_FILE_MANAGER"));
-            int extraCancelled = "true".equals(System.getenv("NOWJS_M9_CANCEL_RECOVERY")) ? 3 : 0;
+            int extraCancelled = recovery ? 3 : 0;
             try (Connection connection = DriverManager.getConnection(url, "sa", "");
                     Statement statement = connection.createStatement();
                     ResultSet result = statement.executeQuery(

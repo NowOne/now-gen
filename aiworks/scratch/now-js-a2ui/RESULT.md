@@ -94,7 +94,7 @@ python -B scripts/worktree.py gradle --max-workers=3 --offline --console=plain -
 | now-js | 단위 258건과 카탈로그 대조, Vite 빌드 통과. 개발·미리보기에서 소비자 49건씩 확인 | `build/a2ui-unit7.log`, `build/a2ui-consumers7b.log` |
 | A2UI | 163건 통과. 액션 106개는 새로고침 56개·필터 28개·트리 22개의 계약을 검증한다. 쓰기 검증 건수로 합산하지 않는다 | `build/a2ui-suite7.log` |
 | 실제 서버 | 후보에서 JUnit 47건씩 2회 통과, 오류·건너뜀 0건. 매 회차 서버 재시작, 56개 화면과 권한 회수 확인 | `build/a2ui-green9.log`, `build/a2ui-repeat9.log`, `build/a2ui-round3d-first.log`, 관리자 모듈 `build/a2ui-browser.log` |
-| 품질 | 11개 도메인에서 단계 Gate 583건·경계 11건·아키텍처 3건, 전체 회귀 1,131건·계약 11건·추가 검사 71건 통과. 문서 검사 오류 0건 | `aiworks/quiality/2026-12-24/hyper-waterfall/22-09-04_all/`, `build/a2ui-stage9.log`, `build/a2ui-final9.log` |
+| 품질 | 11개 도메인에서 단계 Gate 583건·경계 11건·아키텍처 3건, 전체 회귀 1,131건·계약 11건·추가 검사 71건 통과. 문서 검사 오류 0건 | `2026-12-24 실행 22-09-04_all`, `build/a2ui-stage9.log`, `build/a2ui-final9.log` |
 
 초기 실패와 재실행을 구분한다. 회사 구독, 정수 변환, 등록 ID 및 클라이언트 비밀값은 각각 `build/a2ui-sub-red.log`, `build/a2ui-int-red.log`, `build/a2ui-am-red.log`, `build/a2ui-ct-red.log`에서 실패를 확인하고 수정했다. CMS 조회 전용 목록의 등록 표시와 순서 변경 후 입력창은 `build/a2ui-ro-red.log`, `build/a2ui-history.log`에서 확인했다. 개발 서버의 6초 로딩 제한에 한 번 걸린 상세 창은 같은 제한으로 단독 5건, 통합 49건씩 재실행했다. 비밀번호 초기화의 서버 오류와 두 서비스 메서드의 트랜잭션 누락은 `build/a2ui-login7.log`, `build/a2ui-txred.log`에서 재현했고 수정 후 대상 테스트·포맷 검사·두 JAR 빌드는 `build/a2ui-jar8.log`에서 확인했다. 파일 복사 실패는 `build/a2ui-ops8.log`와 서버의 `FlmFileItemEntity.sourceType` 필수값 검증에서 확인했다. `build/a2ui-jar9b.log`에는 수정 후 두 Java 모듈의 포맷 검사와 배포본 빌드 결과가 있다. 변경한 Java 파일의 Spotless는 네 모듈에서 `--rerun-tasks --no-build-cache`로 다시 돌렸다. `build/a2ui-spot9b.log`에서 8개 작업이 모두 실행되고 통과했다. 앞선 후보는 검사 중 다음 수정용 파일이 생겨 최종 판정에 쓰지 않았다.
 

@@ -17,6 +17,5 @@
   "REQ-047.1": ["visual"],
   "REQ-094.2": ["DefaultAmAccessCheckerTest", "CmsMenuAccessTest"],
   "REQ-094.6": ["DefaultAmAccessCheckerTest"],
-  "REQ-173.2": ["a2ui"],
-  "REQ-179.2": ["perf"]
+  "REQ-173.2": ["a2ui"]
 }

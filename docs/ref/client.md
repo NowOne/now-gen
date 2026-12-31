@@ -51,7 +51,7 @@ ui/runtime과 ui/catalog 아래 경로로 찾는다. 등록 화면과 실제 URL
 
 ## ui/runtime/test/js
 
-[a2ui-e2e.cjs](../../ui/runtime/test/js/a2ui-e2e.cjs) · [a2ui-fixture.mjs](../../ui/runtime/test/js/a2ui-fixture.mjs) · [a2ui-workflows.cjs](../../ui/runtime/test/js/a2ui-workflows.cjs) · [crud-admin.cjs](../../ui/runtime/test/js/crud-admin.cjs) · [crud-cms.cjs](../../ui/runtime/test/js/crud-cms.cjs) · [crud-h2.cjs](../../ui/runtime/test/js/crud-h2.cjs) · [model-server.cjs](../../ui/runtime/test/js/model-server.cjs)
+[a2ui-e2e.cjs](../../ui/runtime/test/js/a2ui-e2e.cjs) · [a2ui-files.cjs](../../ui/runtime/test/js/a2ui-files.cjs) · [a2ui-fixture.mjs](../../ui/runtime/test/js/a2ui-fixture.mjs) · [a2ui-workflows.cjs](../../ui/runtime/test/js/a2ui-workflows.cjs) · [crud-admin.cjs](../../ui/runtime/test/js/crud-admin.cjs) · [crud-cms.cjs](../../ui/runtime/test/js/crud-cms.cjs) · [crud-h2.cjs](../../ui/runtime/test/js/crud-h2.cjs) · [model-server.cjs](../../ui/runtime/test/js/model-server.cjs)
 
 ## ui/runtime/tools
 

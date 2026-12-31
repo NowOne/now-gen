@@ -1,8 +1,8 @@
 # 기능별 이슈 초안
 
-[로컬 기록 규칙](../agents/issue-tracker.md) · [분류 기준](../agents/triage-labels.md) · [도메인 용어](../agents/domain.md) · [공식 이슈 기준](../agents/hyper-waterfall/issue-provider.md)
+[로컬 기록 규칙](../agents/issue-tracker.md) · [도메인 용어](../agents/domain.md) · [공식 이슈 기준](../agents/issue-provider.md)
 
-번호는 각 폴더 안의 초안 순번이다. 실제 착수·재개 전에는 플랫폼과 저장소, 공식 이슈 번호를 확인한다. 초안의 상태와 현재 완료 여부는 다를 수 있다. 개인 재개 정보는 [상태 관리 규칙](../agents/hyper-waterfall/workflow-state-manager.md)에 따라 별도로 관리한다.
+번호는 각 폴더 안의 초안 순번이다. 공식 이슈를 시작하거나 재개할 때는 플랫폼과 저장소, 공식 이슈 번호를 확인한다. 초안의 상태와 현재 완료 여부는 다를 수 있다.
 
 ## 플랫폼 안정화와 V1.1.0 등록 기록
 

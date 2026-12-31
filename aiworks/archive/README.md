@@ -1,6 +1,6 @@
 # 이전 자료와 경로 변경
 
-[현재 작업 절차](../manual/hyper-waterfall/README.md) · [기록 찾기](../records/README.md) · [사라진 소스와 당시 커밋](sources.md)
+[현재 작업 절차](../../AGENTS.md) · [기록 찾기](../records/README.md) · [사라진 소스와 당시 커밋](sources.md)
 
 작성 당시의 제안과 판단을 확인하는 곳이다. 승인된 동작은 [현재 위키](../../docs/guide/tools.md#lookup)에서 확인한다. 계획·단계·보고서·일지에 있는 기존 `archives/`는 앞선 인용과 재개 경로를 유지했다.
 
