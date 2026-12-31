@@ -40,7 +40,6 @@ import com.nowone.cms.service.util.CmsPubEventGuard;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,6 +64,12 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
     protected final CmsContentTaxonRepository cmsContentTaxonRepository;
 
     private final CmsContentPubEventRepository cmsContentPubEventRepository;
+
+    private final com.nowone.cms.service.CmsContentMediaRefService mediaRefs;
+
+    private final org.springframework.beans.factory.ObjectProvider<com.nowone.cm.service.AttachmentMedia>
+            attachmentMedia;
+
     private final Optional<AttachmentLink> attachments;
     private final Optional<NoticeCenter> notices;
 
@@ -92,7 +97,6 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
                 Optional.empty());
     }
 
-    @Autowired
     public DefaultCmsContentService(
             IdGenerator idGenerator,
             CmsContentRepository cmsContentRepository,
@@ -105,8 +109,41 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
             CmsContentPubEventRepository cmsContentPubEventRepository,
             Optional<AttachmentLink> attachments,
             Optional<NoticeCenter> notices) {
+        this(
+                idGenerator,
+                cmsContentRepository,
+                revisionRepository,
+                reviewRepository,
+                revisionService,
+                reviewService,
+                eventPublisher,
+                cmsContentTaxonRepository,
+                cmsContentPubEventRepository,
+                attachments,
+                notices,
+                null,
+                null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DefaultCmsContentService(
+            IdGenerator idGenerator,
+            CmsContentRepository cmsContentRepository,
+            CmsContentRevisionRepository revisionRepository,
+            CmsContentReviewRepository reviewRepository,
+            CmsContentRevisionService revisionService,
+            CmsContentReviewService reviewService,
+            EventPublisher eventPublisher,
+            CmsContentTaxonRepository cmsContentTaxonRepository,
+            CmsContentPubEventRepository cmsContentPubEventRepository,
+            Optional<AttachmentLink> attachments,
+            Optional<NoticeCenter> notices,
+            com.nowone.cms.service.CmsContentMediaRefService cmsContentMediaRefService,
+            org.springframework.beans.factory.ObjectProvider<com.nowone.cm.service.AttachmentMedia> attachmentMedia) {
         super(idGenerator, cmsContentRepository);
 
+        this.mediaRefs = cmsContentMediaRefService;
+        this.attachmentMedia = attachmentMedia;
         this.cmsContentPubEventRepository = cmsContentPubEventRepository;
         this.attachments = attachments;
         this.notices = notices;
@@ -195,6 +232,10 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
 
         int versionNo = nextVersionNo(creating ? null : contentOid);
 
+        if (command.getCntBody() != null
+                && java.util.regex.Pattern.compile("(?i)data\\s*:[^,]{0,150};\\s*base64\\s*,")
+                        .matcher(command.getCntBody())
+                        .find()) throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR, new String[] {"cntBody"});
         CmsContentRevision.DTO savedRevision =
                 revisionRepository.add(buildRevision(command, contentOid, compOid, userOid, versionNo));
 
@@ -422,6 +463,15 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         // PUBLISHED 대상 전이는 실행 대상이므로 SCENE 리비전은 실행용 완전 검증을 통과해야 한다.
         assertSceneRevisionRunnable(before, revision);
 
+        // 검토와 예약 사이에 회수된 첨부를 공개하지 않는다. 회사는 현재 업무 스키마로 고정한다.
+        if (mediaRefs != null) {
+            for (com.nowone.cms.cmm.dto.CmsContentMediaRef.DTO ref : mediaRefs.listByRevision(oid, liveRevOid)) {
+                if (!ref.getFieldKey().startsWith("editor_public_")) continue;
+                com.nowone.cm.service.AttachmentMedia media = attachmentMedia.getIfAvailable();
+                if (media == null) throw new CmException(CmErrorCode.ACCESS_DENIED);
+                media.verifyPublication(ref.getMediaOid(), revision.getInsertUser());
+            }
+        }
         CmsContent.DTO published = repository.publishLiveRevision(oid, liveRevOid);
 
         eventPublisher.publish(new CmsContent.Event(CmsContent.Event.EDIT, published, before));

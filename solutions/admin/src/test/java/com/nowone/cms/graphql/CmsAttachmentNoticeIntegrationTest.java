@@ -101,6 +101,7 @@ class CmsAttachmentNoticeIntegrationTest {
     @TempDir
     Path directory;
 
+    private boolean draftHeld;
     private boolean storageDown;
     private boolean directoryDown;
 
@@ -164,7 +165,8 @@ class CmsAttachmentNoticeIntegrationTest {
                         repositories.getRepository(FlmFileItemJPARepository.class), em, mapper, ids),
                 attachments,
                 removal,
-                manager);
+                manager,
+                List.of(group -> draftHeld && "group".equals(group.getOid())));
         var contents = new CmsContentJPAdapterRepository(
                 repositories.getRepository(CmsContentJPARepository.class), em, mapper, ids);
         var revisions = new CmsContentRevisionJPAdapterRepository(
@@ -309,6 +311,11 @@ class CmsAttachmentNoticeIntegrationTest {
         upload();
         Path file = Files.writeString(directory.resolve("file-key"), "example");
         assertEquals(0, cleanup.expireBefore(1L, 10));
+        draftHeld = true;
+        assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+        assertTrue(Files.exists(file));
+        assertEquals(1, attachments.activeItems("group").size());
+        draftHeld = false;
         storageDown = true;
         assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
         assertTrue(Files.exists(file));

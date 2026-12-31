@@ -14,12 +14,12 @@ export function Preview({ values, oid, boardOid, disabled }: Props) {
   const preview = useMutation({
     gcTime: 0,
     mutationFn: async () => {
-      const { cntTitle: title, cntBody: body, bodyFormat } = values()
+      const { cntTitle: title, cntBody: body, bodyFormat, ogImageMediaOid, attachmentOid } = values()
       if (!String(title ?? '').trim() || !String(body ?? '').trim())
         throw Error(t('제목과 본문을 입력하세요.', 'Enter a title and body.'))
       try {
         const ticket = await post('issue', { oid: oid || null, boardOid: boardOid || null })
-        const html = await post('render', { ticket, title, body, format: bodyFormat || 'HTML' })
+        const html = await post('render', { ticket, title, body, format: bodyFormat || 'HTML',cover:ogImageMediaOid||null,attachment:attachmentOid||null })
         if (typeof html !== 'string' || !html.includes('<article>')) throw Error()
         return html
       } catch (error) {
@@ -53,7 +53,7 @@ export function Preview({ values, oid, boardOid, disabled }: Props) {
         </div>
         <div className="overflow-auto bg-muted">
           <iframe className="mx-auto block border-0" style={{ width, height: '65dvh' }} title={t('사이트 미리보기','Site preview')}
-            sandbox="" referrerPolicy="no-referrer" srcDoc={preview.data} />
+            sandbox="allow-same-origin allow-downloads" referrerPolicy="no-referrer" srcDoc={preview.data} />
         </div>
       </div>
     </Modal>}

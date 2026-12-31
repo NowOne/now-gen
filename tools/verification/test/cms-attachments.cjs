@@ -21,10 +21,20 @@ async function run() {
     const title = form.locator('#edit-cntTitle')
     await title.fill('모듈 선택 시험')
     await form.locator('#edit-cntBody').fill('CMS 본문')
-    const file = form.locator('input[type=file]')
+    assert.equal(await form.getByRole('button',{name:'본문 이미지',exact:true}).count(),enabled?1:0)
+    assert.equal(await form.getByLabel('대표 이미지 참조').count(),0)
+    const file = form.locator('input[type=file]:not([accept])')
     assert.equal(await file.count(), enabled ? 1 : 0)
+    if(!enabled) {
+      assert.equal(await page.getByRole('button',{name:'미디어',exact:true}).count(),0)
+      await form.getByRole('button',{name:'HTML 원문'}).click()
+      await form.locator('#edit-cntBody').fill('<img src="data:image/png;base64,AAAA">')
+      await form.getByText('본문에서 파일 원본을 제거하세요.').waitFor()
+      await form.locator('#edit-cntBody').fill('CMS 본문')
+    }
     const bytes = Buffer.from('sample UTF-8 한글 파일')
     if (enabled) await file.setInputFiles({ name: 'upload.txt', mimeType: 'text/plain', buffer: bytes })
+    if(enabled) await form.getByText(/upload.txt.*업로드 완료/).waitFor().catch(async e=>{throw Error((await form.locator('[role=alert]').allTextContents()).join()+e)})
     await form.locator('button[type=submit]').click()
     try {
       await form.waitFor({ state: 'hidden' })

@@ -85,6 +85,7 @@ tags:
 - `PostMapping "/published"`
 - `PostMapping "/issue"`
 - `PostMapping "/render"`
+- `GetMapping "/file/{handle}/{id}"`
 
 ## CmsSiteController
 
@@ -148,6 +149,13 @@ tags:
 - `RequestMapping "/api/tree"`
 - `GetMapping "/root"`
 - `GetMapping "/children"`
+
+## EditorFileController
+
+[EditorFileController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/EditorFileController.java)
+- `GetMapping "/adm/api/cms/media"`
+- `GetMapping "/adm/api/cms/media/{id}"`
+- `GetMapping "/adm/api/cms/media/{id}/thumb"`
 
 ## FileHttpBrowseController
 

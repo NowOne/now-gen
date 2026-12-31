@@ -50,12 +50,33 @@ final class SitePage {
                     "code",
                     "span")
             .addAttributes("a", "href")
-            .addAttributes("img", "src", "alt", "width", "class")
+            .addAttributes("img", "data-media-oid", "src", "alt", "width", "class")
             .addEnforcedAttribute("a", "rel", "noopener noreferrer nofollow");
     private static final DateTimeFormatter DATE =
             DateTimeFormatter.ofPattern("yyyy. MM. dd.").withZone(ZoneId.of("Asia/Seoul"));
 
-    private static Element content(CmsContent.DTO article) {
+    SiteFiles files;
+    List<SiteFiles.Asset> assets = List.of();
+
+    private Element content(CmsContent.DTO article) {
+        Element body = markup(article);
+        for (SiteFiles.Asset asset : assets) {
+            if ("cover".equals(asset.role()))
+                body.prependElement("img")
+                        .attr("class", "cover")
+                        .attr("alt", asset.name())
+                        .attr("src", asset.url());
+            if ("file".equals(asset.role()))
+                body.appendElement("p")
+                        .appendElement("a")
+                        .attr("download", asset.name())
+                        .attr("href", asset.url())
+                        .text(asset.name());
+        }
+        return body;
+    }
+
+    private Element markup(CmsContent.DTO article) {
         if (!"HTML".equals(article.getBodyFormat()))
             return new Element("div").appendChild(new Element("pre").text(article.getCntBody()));
         Element body = Jsoup.parseBodyFragment(Jsoup.clean(article.getCntBody(), MARKUP))
@@ -67,7 +88,19 @@ final class SitePage {
             }
         }
         for (Element image : body.select("img")) {
-            if (!image.attr("src").matches("data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+")) {
+            String id = image.attr("data-media-oid");
+            image.removeAttr("data-media-oid");
+            if (!id.isEmpty()) {
+                SiteFiles.Asset asset = assets.stream()
+                        .filter(a -> a.role().equals("body") && id.equals(a.id()))
+                        .findFirst()
+                        .orElse(null);
+                if (asset == null) {
+                    image.remove();
+                    continue;
+                }
+                image.attr("src", asset.url());
+            } else if (!image.attr("src").matches("data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+")) {
                 image.remove();
                 continue;
             }
@@ -153,7 +186,7 @@ final class SitePage {
     private ResponseEntity<String> html(ResponseEntity.BodyBuilder response) {
         return response.header(
                         "Content-Security-Policy",
-                        "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'self'")
+                        "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'self'")
                 .header("Content-Type", "text/html;charset=UTF-8")
                 .body(page.outerHtml());
     }
@@ -181,6 +214,13 @@ final class SitePage {
     private void article(CmsContent.DTO article, boolean preview) {
         title(article.getCntTitle());
         if (!preview) date(main, article);
+        if (!preview)
+            for (SiteFiles.Asset asset : assets)
+                if (asset.role().equals("cover"))
+                    page.head()
+                            .appendElement("meta")
+                            .attr("property", "og:image")
+                            .attr("content", asset.url());
         main.appendElement("article").appendChildren(content(article).childNodesCopy());
     }
 
@@ -231,6 +271,11 @@ final class SitePage {
         Element list = parent.appendElement("div").addClass(section);
         for (CmsRoute.ResolveResult row : rows) {
             CmsContent.DTO article = row.getContent();
+            if (files != null)
+                assets = files.assets(
+                        article,
+                        root + "/" + section
+                                + UriUtils.encodePath(row.getRoute().getCntPath(), StandardCharsets.UTF_8));
             if ("faq".equals(section)) {
                 Element question = list.appendElement("details");
                 question.appendElement("summary").text(article.getCntTitle());
@@ -244,7 +289,10 @@ final class SitePage {
                     .attr("id", "entry-" + article.getOid())
                     .attr("href", number == 1 ? url : url + "?page=" + number);
             Element cover = content(article).selectFirst("img.cover");
-            if (cover != null) card.appendChild(cover);
+            if (cover != null) {
+                if (cover.attr("src").contains("?revision=")) cover.attr("src", cover.attr("src") + "&variant=thumb");
+                card.appendChild(cover);
+            }
             Element text = card.appendElement("div");
             date(text, article);
             text.appendElement("strong").text(article.getCntTitle());

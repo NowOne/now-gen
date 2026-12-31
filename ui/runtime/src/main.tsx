@@ -52,7 +52,8 @@ const allowed = new Set(
     .map((a) => a.pathname),
 )
 const visible = screens.filter(
-  (s) => local || s.route === 'index' || allowed.has(href(s).slice(base.length)) || allowed.has(href(s)),
+  (s) => local || ((!s.route.startsWith('flm-') && s.route!=='cms-content-media-ref' || document.documentElement.dataset.attachments==='true')
+    && (s.route === 'index' || allowed.has(href(s).slice(base.length)) || allowed.has(href(s)))),
 )
 const postsScreen = visible.find(s=>s.route==='cms-content')
 const requested = screens.find((s) =>
@@ -409,7 +410,7 @@ function App() {
                 ))}
                 {key==='cms' && <>
                   {cmsLink('cms-content',t('페이지','Pages'))}
-                  {cmsLink('flm-file-manager',t('미디어','Media'))}
+                  {document.documentElement.dataset.attachments==='true' && cmsLink('flm-file-manager',t('미디어','Media'))}
                 </>}
               </details>
             ) : null

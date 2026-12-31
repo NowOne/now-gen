@@ -51,15 +51,51 @@ public class A2uiDraftController {
             A2uiDraftService drafts,
             ObjectMapper mapper,
             Environment environment) {
+        this(logged, clients, access, catalog, drafts, mapper, environment, java.util.Optional.empty());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public A2uiDraftController(
+            @Qualifier("securityLoggedInfoService") LoggedInfoService logged,
+            CmClientResolver clients,
+            CmAccessChecker access,
+            A2uiPageCatalog catalog,
+            A2uiDraftService drafts,
+            ObjectMapper mapper,
+            Environment environment,
+            java.util.Optional<com.nowone.cm.service.AttachmentMedia> attachmentMedia) {
+        this.media = attachmentMedia.orElse(null);
         this.logged = logged;
         this.clients = clients;
         this.access = access;
         this.catalog = catalog;
         this.drafts = drafts;
+        this.reader = mapper;
         String configured = environment.getProperty("ssx.web.drafts", "");
         this.policies = mapper.readTree(configured.isBlank() ? "{}" : configured);
     }
 
+    private final com.nowone.cm.service.AttachmentMedia media;
+
+    private final ObjectMapper reader;
+
+    private void checkFiles(Owner owner, Target target, java.util.Map<String, String> values, boolean save)
+            throws IOException {
+        if (!"CmsContent".equals(target.model())) return;
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        ids.add(values.getOrDefault("attachmentOid", ""));
+        ids.add(values.getOrDefault("ogImageMediaOid", ""));
+        String body = values.getOrDefault("bodyMediaOids", "");
+        if (!body.isBlank()) ids.addAll(java.util.List.of(reader.readValue(body, String[].class)));
+        ids.remove("");
+        if (ids.size() > 64 || !ids.isEmpty() && media == null) throw denied();
+        for (String id : ids) {
+            if (save) media.hold(id, owner.user(), owner.client());
+            else media.editor(id, owner.user());
+        }
+    }
+
+    @org.springframework.transaction.annotation.Transactional(rollbackFor = IOException.class)
     @PostMapping("/adm/api/drafts/{action:list|save|restore}")
     public ResponseEntity<?> apply(
             HttpServletRequest request, @PathVariable String action, @RequestBody Command command) throws IOException {
@@ -88,12 +124,14 @@ public class A2uiDraftController {
                             && command.values().values().stream()
                                     .anyMatch(v -> v != null
                                             && v.toLowerCase(java.util.Locale.ROOT)
-                                                    .contains("data:image/"))) throw denied();
+                                                    .matches("(?s).*data:(image/|application/pdf).*"))) throw denied();
+                    checkFiles(owner, target, command.values(), true);
                     yield drafts.save(owner, target, command.id(), command.revision(), command.values());
                 }
                 case "restore" -> {
                     var entry = drafts.restore(owner, target, command.id(), command.revision());
                     if (!fields.containsAll(entry.values().keySet())) throw denied();
+                    checkFiles(owner, target, entry.values(), false);
                     yield entry;
                 }
                 default -> throw denied();

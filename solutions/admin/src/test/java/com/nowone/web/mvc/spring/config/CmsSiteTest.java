@@ -59,7 +59,9 @@ class CmsSiteTest {
             JdbcTemplate db = data.jdbc();
             for (String schema : new String[] {"SITE_A", "SITE_B"}) {
                 db.execute("create schema " + schema);
-                for (String table : new String[] {"cnt", "cnt_rev", "cnt_board", "board", "route", "cnt_pub_evt"}) {
+                for (String table :
+                        new String[] {"cnt", "cnt_rev", "cnt_board", "board", "route", "cnt_pub_evt", "cnt_media_ref"
+                        }) {
                     db.execute("create table " + schema + ".now_cms_" + table + " as select * from public.now_cms_"
                             + table);
                 }
@@ -72,6 +74,7 @@ class CmsSiteTest {
                         schema);
             }
             String list = "http://127.0.0.1:" + data.port() + "/site/notices";
+            get(list + "/e2e/notice?compOid=corpcompany0002&schema=SITE_B&revision=e2eLive&media=other", 404);
             for (String path : new String[] {"", "/e2e/notice"}) {
                 String body = get(list + path + "?compOid=corpcompany0002&schema=SITE_B", 200);
                 assertTrue(body.contains("SITE_A"));
@@ -149,10 +152,24 @@ class CmsSiteTest {
         }
     }
 
+    /** 큰 이미지와 PDF의 자동 저장·복원, 미리보기, 새 리비전 발행과 중단을 실제 파일로 확인한다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_SITE_BROWSER", matches = "true")
+    void mediaPost(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.cmsMedia(directory)) {
+            data.jdbc().update("update now_cms_board set default_yn='Y' where oid='notice'");
+            browser(data, directory, "cms-media");
+            assertEquals(
+                    4,
+                    data.jdbc()
+                            .queryForObject("select count(*) from now_flm_attach where biz_type='CMS'", Integer.class));
+        }
+    }
+
     static void browser(E2eData data, Path directory, String name) throws Exception {
         ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + name + ".cjs");
         runner.environment().put("A2UI_ORIGIN", "http://127.0.0.1:" + data.port());
-        if (name.equals("cms-preview") || name.equals("cms-writing")) {
+        if (name.equals("cms-preview") || name.equals("cms-writing") || name.equals("cms-media")) {
             Fixture fixture = new Fixture(data);
             runner.environment()
                     .put(

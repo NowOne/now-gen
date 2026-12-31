@@ -38,6 +38,16 @@ class CmsPreviewAccessTest {
                             .oid("sysuseroid")
                             .compOid(company)
                             .build());
+            com.nowone.cm.service.AttachmentMedia media = mock(com.nowone.cm.service.AttachmentMedia.class);
+            when(media.editor("sample", "sysuseroid"))
+                    .thenReturn(new com.nowone.cm.service.AttachmentMedia.File(
+                            "sample",
+                            "sample.pdf",
+                            10,
+                            "application/pdf",
+                            directory.resolve("sample.pdf"),
+                            null,
+                            true));
             CmsPreviewController controller = new CmsPreviewController(
                     data.bean(CmsSiteController.Settings.class),
                     login,
@@ -47,7 +57,8 @@ class CmsPreviewAccessTest {
                     data.bean(CmsContentBoardService.class),
                     data.bean(CmsRouteService.class),
                     data.bean(CmsContentService.class),
-                    data.bean(CmsPreviewTokenService.class));
+                    data.bean(CmsPreviewTokenService.class),
+                    java.util.Optional.of(media));
             MockHttpServletRequest request = new MockHttpServletRequest();
             Target target = new Target("e2eNotice", null);
             CmRequestContext context = new CmRequestContext("preview", "editor", company);
@@ -71,10 +82,35 @@ class CmsPreviewAccessTest {
                         HttpStatus.FORBIDDEN,
                         controller.issue(target, request.getSession()).getStatusCode());
                 editable.set(true);
+                Ticket withFile =
+                        (Ticket) controller.issue(target, request.getSession()).getBody();
+                String html = (String) controller
+                        .render(new Draft(withFile, "사진", "자료", "HTML", null, "sample"), request)
+                        .getBody();
+                assertNotNull(html);
+                String handle = html.split("/preview/file/")[1].split("/")[0];
+                assertEquals(
+                        HttpStatus.OK,
+                        controller.file(handle, "sample", request).getStatusCode());
+                assertEquals(
+                        HttpStatus.FORBIDDEN,
+                        controller.file(handle, "other", request).getStatusCode());
+                context.setCompOid("corpcompany0002");
+                assertEquals(
+                        HttpStatus.FORBIDDEN,
+                        controller.file(handle, "sample", request).getStatusCode());
+                context.setCompOid(company);
+                editable.set(false);
+                assertEquals(
+                        HttpStatus.FORBIDDEN,
+                        controller.file(handle, "sample", request).getStatusCode());
+                editable.set(true);
+                assertEquals(3, data.jdbc().update("update now_cms_preview_token set expire_time=1"));
+                assertThrows(CmException.class, () -> controller.file(handle, "sample", request));
                 Ticket expired =
                         (Ticket) controller.issue(target, request.getSession()).getBody();
                 assertNotNull(expired);
-                assertEquals(3, data.jdbc().update("update now_cms_preview_token set expire_time=1"));
+                assertEquals(4, data.jdbc().update("update now_cms_preview_token set expire_time=1"));
                 assertThrows(CmException.class, () -> controller.render(draft(expired), request));
             });
         }

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import {thumb} from './EditorMedia'
 import { Button } from '../ui'
 import { t } from '../network/api'
 
@@ -22,6 +23,7 @@ function display(html:string) {
       const src=original.getAttribute('src')??''
       if(/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(src)) node.src=src
       for(const key of ['alt','data-media-oid','width']) if(original.hasAttribute(key)) node.setAttribute(key,original.getAttribute(key)!)
+      if(node.dataset.mediaOid && /^[a-zA-Z0-9_-]{1,50}$/.test(node.dataset.mediaOid)) node.src=thumb(node.dataset.mediaOid)
       if(original.classList.contains('cover')) node.className='cover'
     }
     for(const child of source.childNodes) node.appendChild(copy(child))
@@ -30,7 +32,14 @@ function display(html:string) {
   return copy(inert.content)
 }
 
-export function BodyEditor({format,body,change,invalid,locked}:{
+function sourceHtml(el:HTMLElement) {
+  const copy=el.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('img[data-media-oid]').forEach(img=>img.removeAttribute('src'))
+  return copy.innerHTML
+}
+
+export function BodyEditor({format,body,change,invalid,locked,toolsExtra,receive}:{
+  toolsExtra?:React.ReactNode;receive?:(files:File[])=>void
   format:string;body:string;change:(text:string)=>void;invalid:boolean;locked:boolean
 }) {
   const [source,setSource]=useState(false)
@@ -39,7 +48,7 @@ export function BodyEditor({format,body,change,invalid,locked}:{
   const rich=format==='HTML' && !source
   useLayoutEffect(()=>{
     const el=area.current
-    if(el && el.innerHTML!==body) el.replaceChildren(display(body))
+    if(el && sourceHtml(el)!==body) el.replaceChildren(display(body))
   },[rich,body])
   function command(name:string,arg?:string) {
     const el=area.current
@@ -68,6 +77,7 @@ export function BodyEditor({format,body,change,invalid,locked}:{
       <strong id="body-label">{t('본문','Body')}</strong>
       {rich && !locked && tools.map(([label,name,arg])=>
         <Button key={label} variant="ghost" onMouseDown={e=>e.preventDefault()} onClick={()=>command(name,arg)}>{label}</Button>)}
+      {toolsExtra}
       {format==='HTML' && <Button className="ml-auto" onClick={()=>setSource(!source)}>
         {source?t('서식 편집','Visual editor'):t('HTML 원문','HTML source')}
       </Button>}
@@ -75,10 +85,14 @@ export function BodyEditor({format,body,change,invalid,locked}:{
     {warning && <p role="alert">{warning}</p>}
     {rich ? <div ref={area} id="edit-cntBody" role="textbox" aria-multiline="true" aria-labelledby="body-label"
       aria-invalid={invalid} aria-describedby={invalid?'body-error':undefined} contentEditable={!locked}
-      onDrop={e=>e.preventDefault()} onPaste={e=>{
+      onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!locked)receive?.(Array.from(e.dataTransfer.files))}} onPaste={e=>{
         e.preventDefault()
+        if(e.clipboardData.files.length) {
+          if(!locked)receive?.(Array.from(e.clipboardData.files))
+          return
+        }
         document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))
-      }} onInput={e=>change(e.currentTarget.innerHTML)}/>
+      }} onInput={e=>change(sourceHtml(e.currentTarget))}/>
       : <textarea id="edit-cntBody" aria-labelledby="body-label" aria-invalid={invalid} aria-describedby={invalid?'body-error':undefined}
         readOnly={locked} value={body} onChange={e=>change(e.target.value)}/>}
   </div>

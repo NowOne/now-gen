@@ -3,28 +3,37 @@ package com.nowone.cms.graphql.service.impl;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.AttachmentLink;
+import com.nowone.cm.service.AttachmentMedia;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentBoard;
+import com.nowone.cms.cmm.dto.CmsContentMediaRef;
 import com.nowone.cms.cmm.dto.CmsContentTaxon;
 import com.nowone.cms.cmm.dto.CmsRoute;
 import com.nowone.cms.graphql.service.CmsContentGqlService;
 import com.nowone.cms.graphql.service.CmsWritingService;
 import com.nowone.cms.service.CmsBoardService;
 import com.nowone.cms.service.CmsContentBoardService;
+import com.nowone.cms.service.CmsContentMediaRefService;
 import com.nowone.cms.service.CmsContentService;
 import com.nowone.cms.service.CmsContentTaxonService;
 import com.nowone.cms.service.CmsRouteService;
 import com.nowone.cms.service.CmsTaxonService;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Predicate;
+import org.jsoup.Jsoup;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DefaultCmsWritingService implements CmsWritingService {
+    private final Optional<AttachmentMedia> files;
+    private final Optional<AttachmentLink> links;
+    private final CmsContentMediaRefService references;
     private final CmsBoardService cmsBoardService;
     private final CmsTaxonService cmsTaxonService;
     private final CmsContentService cmsContentService;
@@ -35,6 +44,9 @@ public class DefaultCmsWritingService implements CmsWritingService {
     private final CmAccessChecker gqlAmAccessChecker;
 
     public DefaultCmsWritingService(
+            Optional<AttachmentMedia> files,
+            Optional<AttachmentLink> links,
+            CmsContentMediaRefService references,
             CmsBoardService cmsBoardService,
             CmsTaxonService cmsTaxonService,
             CmsContentService cmsContentService,
@@ -43,6 +55,9 @@ public class DefaultCmsWritingService implements CmsWritingService {
             CmsRouteService cmsRouteService,
             CmsContentGqlService cmsContentGqlService,
             @Qualifier("gqlAmAccessChecker") CmAccessChecker gqlAmAccessChecker) {
+        this.files = files;
+        this.links = links;
+        this.references = references;
         this.cmsBoardService = cmsBoardService;
         this.cmsTaxonService = cmsTaxonService;
         this.cmsContentService = cmsContentService;
@@ -117,6 +132,9 @@ public class DefaultCmsWritingService implements CmsWritingService {
                                 && can.test("CmsContentBoardMutation.setPrimary")));
         boolean taxon = writable && taxons(can) && (creating || can.test("CmsContentTaxonMutation.unlink"));
         boolean free = creating || (state != null && state.event() == null);
+        List<CmsContentMediaRef.DTO> refs = state == null || files.isEmpty() || state.draftRevOid() == null
+                ? List.of()
+                : references.listByRevision(oid, state.draftRevOid());
         return new Options(
                 board
                         ? cmsBoardService.list(active(null)).stream()
@@ -134,12 +152,19 @@ public class DefaultCmsWritingService implements CmsWritingService {
                 writable && free && can.test("CmsContentMutation.publishImmediately"),
                 writable && free && can.test("CmsContentMutation.submitReview"),
                 state != null && state.canReview(),
-                !creating && can.test("CmsContentQuery.reviews"));
+                !creating && can.test("CmsContentQuery.reviews"),
+                refs.stream()
+                        .filter(r -> r.getFieldKey().matches("editor_(public|private)_file"))
+                        .map(CmsContentMediaRef.DTO::getMediaOid)
+                        .findFirst()
+                        .orElse(null),
+                refs.stream().anyMatch(r -> r.getFieldKey().startsWith("editor_public_")));
     }
 
     @Override
     @Transactional
-    public CmsContent.DTO compose(CmsContent.DTO command, String boardOid, List<String> taxonOids, String intent) {
+    public CmsContent.DTO compose(
+            CmsContent.DTO command, String boardOid, List<String> taxonOids, String intent, boolean publicFiles) {
         String user = command.getOwnerUserOid();
         Predicate<String> can = allowed(user);
         boolean creating = command.getOid() == null || command.getOid().isBlank();
@@ -160,7 +185,45 @@ public class DefaultCmsWritingService implements CmsWritingService {
         }
         boolean post = "POST".equals(command.getCntType());
         require((!publish || post) && (!submit || !post));
-        CmsContent.DTO saved = creating ? cmsContentService.add(command) : cmsContentService.edit(command);
+        java.util.Map<String, List<String>> assets = new java.util.LinkedHashMap<>();
+        if ("HTML".equals(command.getBodyFormat()) && command.getCntBody() != null) {
+            List<String> body = Jsoup.parseBodyFragment(command.getCntBody())
+                    .select("img[data-media-oid]")
+                    .eachAttr("data-media-oid")
+                    .stream()
+                    .distinct()
+                    .toList();
+            if (!body.isEmpty()) assets.put("body", body);
+        }
+        if (command.getOgImageMediaOid() != null
+                && !command.getOgImageMediaOid().isBlank()) assets.put("cover", List.of(command.getOgImageMediaOid()));
+        if (command.getAttachmentOid() != null && !command.getAttachmentOid().isBlank())
+            assets.put("file", List.of(command.getAttachmentOid()));
+        java.util.Set<String> pending = new java.util.TreeSet<>();
+        for (java.util.Map.Entry<String, List<String>> entry : assets.entrySet()) {
+            require(entry.getValue().size() <= 62 && files.isPresent());
+            for (String id : entry.getValue()) {
+                AttachmentMedia.File file = files.get().editor(id, user);
+                require("file".equals(entry.getKey()) || file.image());
+                if (file.temporary()) pending.add(id);
+            }
+        }
+        CmsContent.DTO input = command.toBuilder()
+                .attachmentOid(
+                        pending.remove(command.getAttachmentOid() == null ? "" : command.getAttachmentOid())
+                                ? command.getAttachmentOid()
+                                : null)
+                .build();
+        CmsContent.DTO saved = creating ? cmsContentService.add(input) : cmsContentService.edit(input);
+        for (String group : pending) links.orElseThrow().confirm(group, "CMS", saved.getOid(), user);
+        for (java.util.Map.Entry<String, List<String>> entry : assets.entrySet()) {
+            for (String id : entry.getValue())
+                references.bindFile(
+                        saved.getOid(),
+                        saved.getDraftRevOid(),
+                        (publicFiles ? "editor_public_" : "editor_private_") + entry.getKey(),
+                        id);
+        }
         String oid = saved.getOid();
         if (boardOid != null) {
             require(post && boards(can));

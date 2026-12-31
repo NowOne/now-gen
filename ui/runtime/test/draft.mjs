@@ -34,6 +34,19 @@ export async function drafts(server,browser) {
     if (!operationName.startsWith('get') && !operationName.startsWith('list')) updates++
     return route.fulfill({json:{data:{records:{result:{list:[row],totalCount:1,canGet:true,canAdd:true,canEdit:true}}}}})
   })
+  const cover={id:'cover',name:'cover.png',size:75000,image:true,temporary:true}
+  await page.route('**/api/attach',route=>{
+    const body=route.request().postDataBuffer().toString()
+    const field=name=>body.split('name="'+name+'"\r\n\r\n')[1].split('\r\n')[0]
+    return route.fulfill({json:{fileOid:field('fileOid'),itemOid:field('tempId')}})
+  })
+  await page.route('**/api/upload/**',route=>route.fulfill({status:204}))
+  await page.route('**/api/cms/media**',route=>{
+    const url=new URL(route.request().url())
+    const id=url.pathname.split('/').pop()
+    if(id==='thumb')return route.fulfill({status:204})
+    return route.fulfill({json:id==='media'?[cover]:id==='cover'?cover:{id,name:'test.txt',size:9,image:false,temporary:true}})
+  })
   const calls=[]
   await page.route('**/adm/api/drafts/*',route=>{
     const action=route.request().url().split('/').pop()
@@ -80,15 +93,15 @@ export async function drafts(server,browser) {
       await dialog.getByRole('button',{name:'원래대로'}).waitFor({state:'hidden'})
     }
     const guarded=()=>page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})))
-    await dialog.locator('input[type=file]').setInputFiles({name:'draft.txt',mimeType:'text/plain',buffer:Buffer.from('temporary')})
+    await dialog.locator('input[type=file]:not([accept])').setInputFiles({name:'draft.txt',mimeType:'text/plain',buffer:Buffer.from('temporary')})
     assert.equal(await guarded(),true)
     page.once('dialog',d=>d.dismiss())
     await page.keyboard.press('Escape')
-    assert.equal(await dialog.locator('input[type=file]').evaluate(el=>el.files.length),1)
+    assert.equal(await dialog.locator('input[type=file]:not([accept])').evaluate(el=>el.files.length),1)
     await dialog.getByRole('button',{name:'원래대로'}).click()
     await dialog.getByRole('button',{name:'원래대로'}).waitFor({state:'hidden'})
     assert.equal(await guarded(),false)
-    assert.equal(await dialog.locator('input[type=file]').evaluate(el=>el.files.length),0)
+    assert.equal(await dialog.locator('input[type=file]:not([accept])').evaluate(el=>el.files.length),0)
     await dialog.getByRole('button',{name:'HTML 원문'}).click()
     const source=dialog.locator('#edit-cntBody')
     await source.fill('한'.repeat(22000))
@@ -139,8 +152,10 @@ export async function drafts(server,browser) {
     const markup='<p>본문</p><img data-media-oid="media1" alt="안내">'
     await source.fill(markup)
     await dialog.getByLabel('새소식').check()
-    await dialog.getByLabel('대표 이미지 참조').fill('cover')
-    await dialog.locator('input[type=file]').setInputFiles({name:'test.txt',mimeType:'text/plain',buffer:Buffer.from('reference')})
+    await dialog.getByRole('button',{name:'기존 이미지'}).click()
+    await dialog.getByRole('button',{name:'대표로 지정'}).click()
+    await dialog.getByRole('button',{name:'기존 이미지'}).click()
+    await dialog.locator('input[type=file]:not([accept])').setInputFiles({name:'test.txt',mimeType:'text/plain',buffer:Buffer.from('reference')})
     await dialog.getByRole('button',{name:'임시 저장',exact:true}).click()
     await dialog.getByText('임시 저장됨 · v1').waitFor()
     assert.equal(draft.values.bodyMediaOids,'["media1"]')
@@ -149,8 +164,10 @@ export async function drafts(server,browser) {
     await close()
     await open()
     await dialog.getByRole('button',{name:'초안 복원'}).click()
-    await dialog.getByText('첨부 참조 · '+draft.values.attachmentOid).waitFor()
-    assert.equal(await dialog.getByLabel('대표 이미지 참조').inputValue(),'cover')
+    await dialog.getByText(/test.txt.*업로드 완료/).waitFor()
+    await dialog.getByText(/cover.png.*업로드 완료/).waitFor()
+    assert.equal(draft.values.ogImageMediaOid,'cover')
+    assert.equal(await dialog.getByAltText('대표 이미지').getAttribute('src'),'/adm/api/cms/media/cover/thumb')
     assert.ok(await dialog.getByLabel('새소식').isChecked())
     await dialog.getByRole('button',{name:'HTML 원문'}).click()
     assert.equal(await source.inputValue(),markup)

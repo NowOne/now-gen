@@ -20,6 +20,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Profile("attachment-cleanup")
 public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
     private static final System.Logger LOG = System.getLogger(DefaultFlmTemporaryCleanup.class.getName());
+
+    private final java.util.List<com.nowone.flm.service.AttachmentHold> holds;
+
     private final FlmAttachRepository groups;
     private final FlmFileItemRepository items;
     private final FlmAttachService attachments;
@@ -32,6 +35,18 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
             FlmAttachService attachments,
             FlmArtifactRemoval removal,
             PlatformTransactionManager manager) {
+        this(groups, items, attachments, removal, manager, java.util.List.of());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DefaultFlmTemporaryCleanup(
+            FlmAttachRepository groups,
+            FlmFileItemRepository items,
+            FlmAttachService attachments,
+            FlmArtifactRemoval removal,
+            PlatformTransactionManager manager,
+            java.util.List<com.nowone.flm.service.AttachmentHold> holds) {
+        this.holds = holds;
         this.groups = groups;
         this.items = items;
         this.attachments = attachments;
@@ -73,6 +88,7 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
                 || !CmConst.ItemStatus.DISABLED.equals(group.getItemStatus())) {
             return null;
         }
+        if (holds.stream().anyMatch(hold -> hold.retained(group))) return null;
         FlmFileItem.DTO item = items.get(candidate.getOid());
         if (item == null
                 || !group.getOid().equals(item.getFileOid())

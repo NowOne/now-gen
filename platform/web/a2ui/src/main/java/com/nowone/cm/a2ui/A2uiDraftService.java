@@ -12,6 +12,8 @@ public interface A2uiDraftService {
 
     record Draft(String id, long revision, Target target, Map<String, String> values) {}
 
+    List<Draft> all(Owner owner) throws IOException;
+
     List<Draft> list(Owner owner, Target target) throws IOException;
 
     Draft save(Owner owner, Target target, String id, long revision, Map<String, String> values) throws IOException;
