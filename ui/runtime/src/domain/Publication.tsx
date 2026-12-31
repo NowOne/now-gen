@@ -6,7 +6,7 @@ import { Button, ErrorText, Modal } from '../ui'
 import { mayLeave, useEditGuard } from './lifecycle'
 import { formatInstant, scheduleInstant } from './preferences'
 
-type State = {
+export type State = {
   cntTitle: string
   cntType: string
   cntStatus: string
@@ -23,7 +23,7 @@ type State = {
   canStop: boolean
   scheduleEnabled: boolean
   eventVersion?: number
-  event?: { oid: string; revOid: string; pubStatus: string; scheduledTime?: number; errorCode?: string }
+  event?: { oid: string; revOid: string; pubStatus: string; scheduledTime?: number; errorCode?: string; errorMessage?: string }
 }
 
 type Props = { oid: string; close: () => void; done: () => void }

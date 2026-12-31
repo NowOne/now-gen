@@ -20,8 +20,30 @@ class DefaultCmsContentGqlServiceTest {
     private final CmsContentPubEventService events = mock(CmsContentPubEventService.class);
     private final CmsContentRevisionService revisions = mock(CmsContentRevisionService.class);
     private final CmAccessChecker access = mock(CmAccessChecker.class);
-    private final DefaultCmsContentGqlService service =
-            new DefaultCmsContentGqlService(content, mock(CmsContentTaxonService.class), events, revisions, access);
+    private final DefaultCmsContentGqlService service = new DefaultCmsContentGqlService(
+            content, mock(CmsContentTaxonService.class), events, revisions, access, java.util.Optional.empty());
+
+    /** 목록 권한만 있는 사용자는 쓰기 명령과 공개본을 받지 않고 게시판과 발행 상태로도 탐색할 수 없다. */
+    @Test
+    void listOnly() {
+        when(access.check("reader", "GQL:CmsContentQuery.listWithPage")).thenReturn(true);
+        when(content.posts("제목", "", "", "", 10, 10))
+                .thenReturn(new com.nowone.cms.persistence.CmsContentRepository.ListPage(
+                        java.util.List.of(CmsContent.DTO.builder().oid("one").build()), 11, java.util.Map.of()));
+        com.nowone.cms.graphql.service.CmsContentGqlService.Page page =
+                service.posts("제목", "", "", "", 1, 10, "reader");
+        assertFalse(page.canAdd());
+        assertFalse(page.canEdit());
+        assertFalse(page.canRemove());
+        assertTrue(page.histories().isEmpty());
+        assertNull(page.list().getFirst().publication());
+        assertThrows(
+                com.nowone.cm.exception.CmException.class, () -> service.posts("", "board", "", "", 0, 10, "reader"));
+        assertThrows(
+                com.nowone.cm.exception.CmException.class,
+                () -> service.posts("", "", "PUBLISHED", "", 0, 10, "reader"));
+        assertThrows(com.nowone.cm.exception.CmException.class, () -> service.posts("", "", "", "", 0, 10, "other"));
+    }
 
     private void draft(String type, String status) {
         when(content.getContent("article"))

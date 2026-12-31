@@ -27,7 +27,7 @@ export async function drafts(server,browser) {
       return route.fulfill({json:{data:{cmsContentTaxon:{item:{oid:'link'}}}}})
     }
     if (!operationName.startsWith('get') && !operationName.startsWith('list')) updates++
-    return route.fulfill({json:{data:{records:{result:{list:[row],totalCount:1}}}}})
+    return route.fulfill({json:{data:{records:{result:{list:[row],totalCount:1,canGet:true,canAdd:true,canEdit:true}}}}})
   })
   const calls=[]
   await page.route('**/adm/api/drafts/*',route=>{
@@ -54,8 +54,10 @@ export async function drafts(server,browser) {
     await title.waitFor()
   }
   const close=async()=>{
-    page.once('dialog',d=>d.accept())
+    const accept=d=>d.accept()
+    page.once('dialog',accept)
     await page.keyboard.press('Escape')
+    page.off('dialog',accept)
     await dialog.waitFor({state:'hidden'})
   }
   try {

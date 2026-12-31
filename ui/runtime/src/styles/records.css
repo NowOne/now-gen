@@ -212,3 +212,27 @@ tbody tr:hover {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.post-list .records td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.post-list .text-link {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.post-list fieldset { min-width: 0; }
+@media (min-width: 769px) {
+  .post-list .records { table-layout: fixed; width: 100%; }
+  .post-list .records :is(th,td):first-child { width: 23%; }
+  .post-list .records :is(th,td):last-child { width: 24%; }
+}
+@media (max-width: 768px) {
+  .post-list .records td:last-child { grid-column: 1 / -1; grid-row: auto; }
+  .post-list .records td:first-child { grid-column: 1 / -1; }
+}

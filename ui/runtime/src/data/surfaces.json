@@ -1911,7 +1911,8 @@
             "title",
             "body",
             "GridModal_CmsContentRevision",
-            "GridModal_CmsContentReview"
+            "GridModal_CmsContentReview",
+            "GridModal_CmsContentPubEvent"
           ]
         },
         {
@@ -1945,6 +1946,12 @@
           "component": "A2ModalUI",
           "kind": "GridModal",
           "entity": "CmsContentReview"
+        },
+        {
+          "id": "GridModal_CmsContentPubEvent",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "CmsContentPubEvent"
         }
       ]
     }

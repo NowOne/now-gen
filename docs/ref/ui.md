@@ -230,8 +230,8 @@ tags:
 
 ## cms-content
 
-- admin/adminCmsContent · 콘텐츠 · cms-content
-- 작업 listWithPageCmsContent · 위젯 Grid_CmsContent, GridModal_CmsContentRevision, GridModal_CmsContentReview
+- admin/adminCmsContent · 글 · cms-content
+- 작업 listCmsPosts · 위젯 Grid_CmsContent, GridModal_CmsContentRevision, GridModal_CmsContentReview, GridModal_CmsContentPubEvent
 
 ## cms-board
 

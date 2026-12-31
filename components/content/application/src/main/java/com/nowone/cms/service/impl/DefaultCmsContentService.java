@@ -286,6 +286,13 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         return applyRevision(content, findDraftRevision(content));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public CmsContentRepository.ListPage posts(
+            String title, String board, String view, String kind, int offset, int size) {
+        return repository.posts(title, board, view, kind, offset, size);
+    }
+
     /**
      * 콘텐츠를 조회한다.
      *

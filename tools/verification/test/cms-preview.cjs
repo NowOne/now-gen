@@ -50,7 +50,7 @@ async function run() {
     page.once('dialog',dialog=>dialog.accept())
     await button('취소').click()
     await title.waitFor({state:'hidden'})
-    await page.getByRole('button',{name:/^(등록|추가|Add|Create|New)$/}).first().click()
+    await page.getByRole('button',{name:/^(새 글 쓰기|New post|등록|추가|Add|Create|New)$/}).first().click()
     await page.locator('#edit-cntType').selectOption('PAGE')
     await title.fill('새 페이지')
     await body.fill('미발행 원고')

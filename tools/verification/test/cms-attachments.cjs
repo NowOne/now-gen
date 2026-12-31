@@ -16,7 +16,7 @@ async function run() {
     page.on('response', response => {
       if (response.url().includes('/api/attach')) requests.push(response)
     })
-    await page.getByRole('button', { name: /^(등록|추가|Add|Create|New)$/ }).first().click()
+    await page.getByRole('button', { name: /^(새 글 쓰기|New post|등록|추가|Add|Create|New)$/ }).first().click()
     const form = page.getByRole('dialog')
     const title = form.locator('#edit-cntTitle')
     await title.fill('모듈 선택 시험')

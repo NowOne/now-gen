@@ -26,6 +26,29 @@ public interface CmsContentGqlService extends GqlService<CmsContent.DTO, String>
 
     // 소스 생성후 추가된 메소드  =========================================================
 
+    record Post(
+            String oid,
+            String cntTitle,
+            String cntType,
+            String authorName,
+            Long updateTime,
+            List<String> boardNames,
+            CmsContentGqlService.Publication publication) {}
+
+    record Page(
+            List<Post> list,
+            long totalCount,
+            boolean canAdd,
+            boolean canEdit,
+            boolean canGet,
+            boolean canRemove,
+            boolean canPublish,
+            boolean canReadBoards,
+            List<String> histories) {}
+
+    /** 글 한 페이지에 작성자 이름과 현재 사용자에게 허용된 관리 동작을 결합한다. */
+    Page posts(String title, String board, String view, String kind, int page, int size, String user);
+
     /** 내부 예외와 감사 정보를 제외하고 운영자의 조치에 필요한 예약 정보만 전달한다. */
     record PublicationEvent(
             String oid, String revOid, String pubStatus, Long scheduledTime, String errorCode, String errorMessage) {}

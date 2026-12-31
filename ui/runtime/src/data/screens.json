@@ -1850,14 +1850,15 @@
   {
     "route": "cms-content",
     "view": "admin/adminCmsContent",
-    "title": "콘텐츠",
+    "title": "글",
     "flow": "cms-content",
-    "operation": "listWithPageCmsContent",
+    "operation": "listCmsPosts",
     "toggle": "filters",
     "primary": "Grid_CmsContent",
     "dialogs": [
       "GridModal_CmsContentRevision",
-      "GridModal_CmsContentReview"
+      "GridModal_CmsContentReview",
+      "GridModal_CmsContentPubEvent"
     ],
     "widgets": [
       {
@@ -1868,7 +1869,7 @@
         "operations": {
           "get": "getCmsContent",
           "list": "listCmsContent",
-          "listWithPage": "listWithPageCmsContent",
+          "listWithPage": "listCmsPosts",
           "create": "addCmsContent",
           "update": "editCmsContent",
           "delete": "removeCmsContent"
@@ -1894,6 +1895,17 @@
           "get": "getCmsContentReview",
           "list": "listCmsContentReview",
           "listWithPage": "listWithPageCmsContentReview"
+        }
+      },
+      {
+        "id": "GridModal_CmsContentPubEvent",
+        "component": "A2ModalUI",
+        "kind": "GridModal",
+        "entity": "CmsContentPubEvent",
+        "operations": {
+          "get": "getCmsContentPubEvent",
+          "list": "listCmsContentPubEvent",
+          "listWithPage": "listWithPageCmsContentPubEvent"
         }
       }
     ],
