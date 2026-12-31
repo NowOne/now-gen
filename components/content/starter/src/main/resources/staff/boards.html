@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>사내 게시판</title>
+  <link rel="stylesheet" href="/staff/boards/app.css">
+  <script type="module" src="/staff/boards/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">본문 바로가기</a>
+  <header>
+    <div class="frame bar">
+      <a href="/staff/boards" class="brand">
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
+          <rect width="32" height="32" rx="9" fill="#146658"/>
+          <path d="M8 9h16v12H14l-5 4V9M13 13h7m-7 4h4" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        사내 게시판
+      </a>
+      <form id="logout" method="post" action="/adm/logout">
+        <button class="quiet" type="submit">로그아웃</button>
+      </form>
+    </div>
+  </header>
+  <div class="frame layout">
+    <aside>
+      <h2>게시판</h2>
+      <nav aria-label="게시판"></nav>
+    </aside>
+    <main id="main" tabindex="-1" aria-busy="true">
+      <div id="heading" hidden>
+        <h1></h1>
+        <span id="audience"></span>
+        <span id="readonly" hidden>읽기 전용</span>
+      </div>
+      <p id="loading" role="status">게시판을 불러오고 있습니다.</p>
+      <div role="alert" id="error" tabindex="-1" hidden></div>
+      <section id="list" aria-label="글 목록" hidden>
+        <div class="toolbar">
+          <form id="filters" role="search">
+            <input type="search" id="search" aria-label="제목 검색" placeholder="제목 검색" maxlength="100">
+            <button>검색</button>
+          </form>
+          <button class="primary" id="compose" hidden>글쓰기</button>
+        </div>
+        <div class="count">
+          <span id="total"></span>
+          <a id="reset" hidden>검색 초기화</a>
+        </div>
+        <div class="sheet">
+          <div class="columns labels" aria-hidden="true"><span>제목</span><span>작성자</span><span>작성일</span></div>
+          <ul id="posts"></ul>
+          <p id="empty" hidden></p>
+        </div>
+        <nav aria-label="목록 페이지" id="pages"></nav>
+      </section>
+      <article hidden>
+        <div class="sheet">
+          <h2 id="subject"></h2>
+          <div class="byline"><span id="author"></span><time></time></div>
+          <div id="content"></div>
+          <a id="download" hidden></a>
+        </div>
+        <div class="actions">
+          <button id="back">목록</button>
+          <button id="modify" hidden>수정</button>
+          <button class="danger" id="remove" hidden>삭제</button>
+        </div>
+      </article>
+      <form id="editor" novalidate hidden>
+        <fieldset class="sheet">
+          <h2 id="mode"></h2>
+          <label for="title">제목</label>
+          <input id="title" maxlength="250" required>
+          <label for="body">본문</label>
+          <textarea id="body" rows="12" maxlength="100000" required></textarea>
+          <label for="file">첨부 파일 <span>(선택)</span></label>
+          <label id="existing" hidden><input type="checkbox" id="detach"> <span></span></label>
+          <input type="file" id="file" aria-describedby="fileHint">
+          <small id="fileHint">파일을 1개 첨부할 수 있습니다. 새 파일을 선택하면 기존 파일을 대체합니다.</small>
+        </fieldset>
+        <div class="actions">
+          <button type="button" id="cancel">취소</button>
+          <button class="primary" id="submit"></button>
+        </div>
+      </form>
+    </main>
+  </div>
+  <dialog aria-labelledby="confirm">
+    <h2 id="confirm">글을 삭제할까요?</h2>
+    <p id="target"></p>
+    <p>이 게시판에서 본문과 첨부 파일을 더 이상 볼 수 없습니다.</p>
+    <div class="actions">
+      <button id="keep" autofocus>취소</button>
+      <button class="danger" id="confirmDelete">삭제 확인</button>
+    </div>
+  </dialog>
+</body>
+</html>

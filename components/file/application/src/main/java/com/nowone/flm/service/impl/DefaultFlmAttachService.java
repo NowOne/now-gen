@@ -86,6 +86,7 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
         FlmAttach.DTO preDTO = repository.getForUpdate(dto.getOid());
         if (preDTO != null
                 && ("TEMP".equals(preDTO.getBizType())
+                        || FlmConst.STAFF_POST.equals(preDTO.getBizType())
                         || dto.getBizType() != null && !dto.getBizType().equals(preDTO.getBizType())
                         || dto.getBizOid() != null && !dto.getBizOid().equals(preDTO.getBizOid()))) {
             throw new IllegalArgumentException("업무 연결은 첨부 확정 경로에서만 변경할 수 있습니다.");
@@ -107,7 +108,9 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
     public FlmAttach.DTO remove(FlmAttach.DTO dto) {
         FlmAttach.DTO beforeDTO = repository.getForUpdate(dto.getOid());
         if (beforeDTO != null
-                && ("CMS".equals(beforeDTO.getBizType()) || holds.stream().anyMatch(h -> h.retained(beforeDTO))))
+                && ("CMS".equals(beforeDTO.getBizType())
+                        || FlmConst.STAFF_POST.equals(beforeDTO.getBizType())
+                        || holds.stream().anyMatch(h -> h.retained(beforeDTO))))
             throw new IllegalArgumentException("글 또는 초안이 사용하는 파일은 삭제할 수 없습니다.");
 
         if (beforeDTO == null) {
@@ -164,7 +167,9 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
             throw new IllegalArgumentException("임시 취소 식별자가 필요합니다.");
         }
         FlmAttach.DTO savedAttachDTO = StringCheck.isEmpty(fileOid) ? null : repository.getForUpdate(fileOid);
-        if (savedAttachDTO != null && !ownsTemporaryAttachment(savedAttachDTO, itemDTO.getInsertUser())) {
+        if (savedAttachDTO != null
+                && (FlmConst.STAFF_UPLOAD.equals(savedAttachDTO.getBizOid())
+                        || !ownsTemporaryAttachment(savedAttachDTO, itemDTO.getInsertUser()))) {
             throw new IllegalArgumentException("소유한 임시 첨부만 변경할 수 있습니다.");
         }
         if (suppliedItemId) {
@@ -265,11 +270,13 @@ public class DefaultFlmAttachService extends AbstractCmService<FlmAttach.DTO, St
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void confirm(String attachmentOid, String businessType, String businessOid, String actorOid) {
-        if (StringCheck.isEmpty(attachmentOid, true)
+        FlmAttach.DTO group = StringCheck.isEmpty(attachmentOid, true) ? null : repository.getForUpdate(attachmentOid);
+        if (group == null
                 || StringCheck.isEmpty(businessOid, true)
                 || StringCheck.isEmpty(businessType, true)
                 || "TEMP".equals(businessType)
-                || !ownsTemporaryAttachment(repository.getForUpdate(attachmentOid), actorOid)) {
+                || !ownsTemporaryAttachment(group, actorOid)
+                || FlmConst.STAFF_UPLOAD.equals(group.getBizOid()) != FlmConst.STAFF_POST.equals(businessType)) {
             throw new IllegalArgumentException("확정할 수 없는 임시 첨부입니다.");
         }
         List<FlmFileItem.DTO> active = activeItems(attachmentOid);

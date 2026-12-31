@@ -4,6 +4,11 @@ import java.util.List;
 
 public class FlmConst {
 
+    /** 직원 게시판 전용 임시 업무 식별자와 확정 업무 유형. */
+    public static final String STAFF_UPLOAD = "STAFF_UPLOAD";
+
+    public static final String STAFF_POST = "CMS_STAFF";
+
     protected FlmConst() {}
 
     // flm_file

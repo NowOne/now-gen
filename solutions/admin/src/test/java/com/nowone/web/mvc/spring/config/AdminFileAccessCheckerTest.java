@@ -14,6 +14,7 @@ import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
+import com.nowone.flm.cmm.constant.FlmConst;
 import com.nowone.flm.cmm.dto.FlmAttach;
 import com.nowone.flm.cmm.dto.FlmFile;
 import com.nowone.flm.cmm.dto.FlmFileFolder;
@@ -122,6 +123,45 @@ class AdminFileAccessCheckerTest {
                         .itemStatus(CmConst.ItemStatus.ENABLED)
                         .build());
         assertForbidden(() -> access.check(FileAccessChecker.removeType, Map.of("itemOid", "temp-item")));
+    }
+
+    /** 직원 첨부는 원작성자가 파일 관리자여도 일반 다운로드나 추가 업로드에 사용할 수 없다. */
+    @Test
+    void staffFilesCannotUseGenericFileRoutes() {
+        LoggedInfoService login = mock(LoggedInfoService.class);
+        CmAccessChecker menus = mock(CmAccessChecker.class);
+        FlmAttachService attachments = mock(FlmAttachService.class);
+        when(login.loginUser())
+                .thenReturn(CmUserInfo.builder().oid("owner").compOid("company").build());
+        when(menus.check("owner", "/adm/flm-attach")).thenReturn(true);
+        AdminFileAccessChecker access = new AdminFileAccessChecker(
+                login, menus, mock(FlmFileService.class), mock(FlmFileFolderService.class), attachments);
+        FlmAttach.DTO pending = FlmAttach.DTO
+                .builder()
+                .oid("group")
+                .bizType("TEMP")
+                .bizOid(FlmConst.STAFF_UPLOAD)
+                .insertUser("owner")
+                .itemStatus("DISABLED")
+                .build();
+        when(attachments.getItem("item"))
+                .thenReturn(FlmFileItem.DTO
+                        .builder()
+                        .oid("item")
+                        .fileOid("group")
+                        .insertUser("owner")
+                        .itemStatus("ENABLED")
+                        .build());
+        when(attachments.get("group")).thenReturn(pending);
+        assertForbidden(() -> access.check(FileAccessChecker.attachType, Map.of("fileOid", "group")));
+        assertForbidden(() -> access.check(FileAccessChecker.attachDownType, Map.of("fileId", "item")));
+        when(attachments.get("group"))
+                .thenReturn(pending.toBuilder()
+                        .bizType(FlmConst.STAFF_POST)
+                        .bizOid("post")
+                        .itemStatus("ENABLED")
+                        .build());
+        assertForbidden(() -> access.check(FileAccessChecker.attachDownType, Map.of("fileId", "item")));
     }
 
     private static void assertForbidden(Runnable call) {

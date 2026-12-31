@@ -173,6 +173,13 @@ tags:
 - `GetMapping "/api/files/list"`
 - `GetMapping "/api/files/meta/{fileId}"`
 
+## StaffFileController
+
+[StaffFileController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/StaffFileController.java)
+- `RequestMapping "/staff/boards"`
+- `PostMapping value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE`
+- `GetMapping "/file"`
+
 ## TreeTestApiControlller
 
 [TreeTestApiControlller.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/TreeTestApiControlller.java)
@@ -200,6 +207,20 @@ tags:
 - `GetMapping {"/adm", "/adm/", "/adm/{route}", "/adm/a2ui/{slug}"}`
 - `PostMapping {"/adm", "/adm/", "/adm/{route}", "/adm/a2ui/{slug}"}`
 - `PostMapping value = "/adm/api/a2ui/pageinfo", produces = MediaType.APPLICATION_JSON_VALUE`
+
+## StaffBoardController
+
+[StaffBoardController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/StaffBoardController.java)
+- `RequestMapping "/staff/boards"`
+- `GetMapping `
+- `GetMapping "/app.js"`
+- `GetMapping "/app.css"`
+- `GetMapping "/csrf"`
+- `GetMapping "/menu"`
+- `GetMapping "/list"`
+- `GetMapping "/post"`
+- `PostMapping "/save"`
+- `PostMapping "/remove"`
 
 ## SpaceController
 
