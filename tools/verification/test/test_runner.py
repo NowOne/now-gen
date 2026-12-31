@@ -79,7 +79,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("now-hr", impact(["components/organization/new/Test.java"]))
         self.assertIn("now-am", impact(["platform/new.java"]))
         self.assertIn("now-cms", impact(["tools/verification/test/browser.cjs"]))
-        self.assertEqual([], impact(["docs/README.md"]))
+        self.assertEqual([], impact(["docs/guide/README.md"]))
         self.assertIn("now-login", impact(["tools/ai/new.java"]))
         self.assertEqual(["now-hr"], impact(["database/dbml/hr.dbml"]))
         self.assertIn("now-mvc-server", impact(["ui/runtime/test/fixtures/a2ui/workspace.page.json"]))

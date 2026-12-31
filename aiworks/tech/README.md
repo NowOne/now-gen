@@ -17,4 +17,4 @@
 
 [구조 분석](task_m100_59_analysis.md) → [기준선](task_m100_59_baseline.md) → [청커](task_m100_59_chunker.md) → [저장 코덱](task_m100_59_codec.md) → [처리 과정](task_m100_59_pipeline.md) → [검증](task_m100_59_final_verification.md) → [결과보고서](../report/archives/task_m100_59_report.md)
 
-[도메인별 분석](../analysis/README.md) · [현재 문서와 보관본 구분](../../docs/maintenance.md) · [작업 공간](../README.md)
+[도메인별 분석](../analysis/README.md) · [현재 문서와 보관본 구분](../../docs/guide/maintenance.md) · [작업 공간](../README.md)

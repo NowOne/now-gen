@@ -4,7 +4,7 @@ Java 25와 Spring Boot 4.1.2 기반의 공통 컴포넌트와 실행 앱을 제�
 
 ## 소스 찾기
 
-[전체 설계도와 코드 위치](docs/architecture.md#source-layout) · [디렉터리별 Gradle ID](gradle/modules.json) · [화면과 데이터 검증](docs/checks.md)
+[전체 설계도와 코드 위치](docs/design/architecture.md#source-layout) · [디렉터리별 Gradle ID](gradle/modules.json) · [화면과 데이터 검증](docs/review/checks.md)
 
 | 경로 | 개발할 내용 |
 |---|---|
@@ -14,7 +14,7 @@ Java 25와 Spring Boot 4.1.2 기반의 공통 컴포넌트와 실행 앱을 제�
 | [ui](ui/) | 화면 실행기, 카탈로그와 공통 화면 자원 |
 | [solutions](solutions/README.md) | 실제 앱의 의존성 선택과 실행 |
 | [tools](tools/) | 소스 생성, 아키텍처와 회귀 검사 |
-| [docs](docs/README.md) | 개발 지식과 업무별 구현·테스트 색인 |
+| [docs](docs/guide/README.md) | 개발 지식과 업무별 구현·테스트 색인 |
 
 ## 시작할 앱 선택
 
@@ -25,12 +25,12 @@ Java 25와 Spring Boot 4.1.2 기반의 공통 컴포넌트와 실행 앱을 제�
 | DB 없는 인증·역할 확인 | `./gradlew :now-minimal:build` | [계정 설정과 접근 검사](solutions/README.md) |
 | 인증과 CMS·파일 기반 자료실 | `./gradlew :now-content:build` | [등록·조회·동시 요청](solutions/README.md) |
 | CMS를 제외한 인사·권한·파일 관리자 | `./gradlew :now-admin-mvc-server:minimalBootJar` | [최소 관리자 구성](tools/verification/minimal-server-consumer/README.md) |
-| CMS 포함 관리자 | `./gradlew :now-admin-mvc-server:bootJar` | [설치와 실행](docs/run.md) |
+| CMS 포함 관리자 | `./gradlew :now-admin-mvc-server:bootJar` | [설치와 실행](docs/guide/run.md) |
 
 기존 관리자 앱은 `./gradlew :now-admin-mvc-server:bootRun`으로 시작한다. 기본 주소는 [localhost:8021/adm](http://localhost:8021/adm)이다.
 
 ## 개발할 때
 
-- [솔루션 조립과 이전 방법](docs/architecture.md#solution-assembly)에서 업무별 계약과 구현, 저장소, API, 스타터의 역할을 확인한다.
-- [구현 경로](docs/patterns.md)에서 변경할 위치를 찾고 [검증 기준](docs/checks.md)에 따라 테스트한다. `./gradlew checkComponents`로 모듈 의존 방향을 검사한다.
-- [전체 위키](docs/README.md) · [기여 절차](docs/workflow.md) · [AI 작업 공간](aiworks/README.md)
+- [솔루션 조립과 이전 방법](docs/design/architecture.md#solution-assembly)에서 업무별 계약과 구현, 저장소, API, 스타터의 역할을 확인한다.
+- [구현 경로](docs/design/patterns.md)에서 변경할 위치를 찾고 [검증 기준](docs/review/checks.md)에 따라 테스트한다. `./gradlew checkComponents`로 모듈 의존 방향을 검사한다.
+- [전체 위키](docs/guide/README.md) · [기여 절차](docs/guide/workflow.md) · [AI 작업 공간](aiworks/README.md)

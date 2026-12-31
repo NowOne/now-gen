@@ -9,7 +9,7 @@ tags:
 
 # 프런트엔드 구현과 테스트
 
-[색인](index.md) · [시작](../README.md) · atlas.py가 생성함
+[색인](index.md) · [시작](../guide/README.md) · atlas.py가 생성함
 
 ui/runtime과 ui/catalog 아래 경로로 찾는다. 등록 화면과 실제 URL은 [화면표](ui.md)를 사용한다.
 

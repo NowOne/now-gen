@@ -10,4 +10,4 @@
 | 관리자 GraphQL과 스키마 변경 | [now-flm-graphql](graphql/build.gradle) |
 | 실행 앱에 기본 구현 연결 | [now-flm-starter](starter/build.gradle) |
 
-[앱 조립과 구현 교체](../../docs/architecture.md#solution-assembly) · [관리자 화면 변경](../../docs/web.md)
+[앱 조립과 구현 교체](../../docs/design/architecture.md#solution-assembly) · [관리자 화면 변경](../../docs/design/web.md)

@@ -82,7 +82,7 @@
 
 ## 관련 문서
 
-- [화면 선언과 배포](../../docs/web.md)
+- [화면 선언과 배포](../../docs/design/web.md)
 - [관리자 화면 작성 절차](../../.agents/skills/a2ui-page/SKILL.md)
 - `aiworks/agents/issue-tracker.md` — 로컬 Issue/PRD 관리 규칙
 - `aiworks/agents/triage-labels.md` — triage 라벨 규칙

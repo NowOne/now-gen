@@ -6,7 +6,7 @@ tags: [완료, 검증, 기준]
 ---
 # 기능별 완료 판정
 
-[요구 색인](README.md) · [실행 범위](../workflow.md#entry) · [검증](../checks.md) · [출시 판정](release.md)
+[요구 색인](README.md) · [실행 범위](../guide/workflow.md#entry) · [검증](../review/checks.md) · [출시 판정](release.md)
 
 요청한 동작과 영향받는 경로의 필수 검사가 최종 변경에서 모두 통과하면 개발을 완료한다. 별도 승인 대기나 단계별 보고가 필요 없다. 배포·원격 반영·이슈 종료는 실제로 요청받아 수행한 경우에만 결과에 포함한다.
 

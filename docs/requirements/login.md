@@ -6,7 +6,7 @@ tags: [요구사항, 로그인, 도메인]
 ---
 # 로그인 · 도메인 요구
 
-[요구 색인](README.md) · [구현 패턴](../patterns.md) · [검증](../checks.md)
+[요구 색인](README.md) · [구현 패턴](../design/patterns.md) · [검증](../review/checks.md)
 
 `now-login` · 이관 시점의 범위와 검증 조건이다. 설계안·보류·과거 판정은 현행 구현의 증거로 사용하지 않는다.
 

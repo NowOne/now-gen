@@ -6,11 +6,11 @@ tags: [요구사항, 조회, PRD]
 ---
 # 요구사항 조회
 
-[개발자용 PRD · 진행 현황과 업무 흐름](../manual/prd.html) · [제품 요구 검증표](coverage.md) · [한 건 조회](../req.py) · [구현 패턴](../patterns.md) · [검증](../checks.md)
+[개발자용 PRD · 진행 현황과 업무 흐름](../manual/prd.html) · [제품 요구 검증표](coverage.md) · [한 건 조회](../tools/req.py) · [구현 패턴](../design/patterns.md) · [검증](../review/checks.md)
 
-**요구 한 건만 읽기** · 저장소 루트에서 `python -B docs/req.py REQ-094` 또는 `python -B docs/req.py REQ-042-1.2`. 키워드 검색은 `python -B docs/req.py 캐시`. 연결된 테스트 이름은 실행기 등록표에서 조회한다.
+**요구 한 건만 읽기** · 저장소 루트에서 `python -B docs/tools/req.py REQ-094` 또는 `python -B docs/tools/req.py REQ-042-1.2`. 키워드 검색은 `python -B docs/tools/req.py 캐시`. 연결된 테스트 이름은 실행기 등록표에서 조회한다.
 
-[출시 시나리오 12개와 품질 기준](release.md) · [공통 완료 기준](done.md) · [설계 결정](decisions.md) · [목차](../contents.md)
+[출시 시나리오 12개와 품질 기준](release.md) · [공통 완료 기준](done.md) · [설계 결정](decisions.md) · [목차](../guide/contents.md)
 
 <!-- PRD:BEGIN -->
 제품 요구 181개 · 수락 조건 234개. 개별 조건이 없으면 본문과 출시 기준으로 기대 결과를 정한다.
@@ -32,7 +32,7 @@ tags: [요구사항, 조회, PRD]
 
 ## 도메인별 세부 요구
 
-기능 번호는 각 도메인 안에서만 고유하다. 예를 들어 `rg -n -w FR-002 docs/requirements/hr.md`로 해당 행과 인수 조건만 조회한다. 도메인별 요구는 작성 당시의 범위다. 현재 제품 1.0의 채택·제외 범위는 [출시 기준](release.md)에서 먼저 확인한다. 충돌은 [현재 업무 규칙](../business.md)과 테스트에 대조하고 확정되지 않은 제안은 승인 근거로 쓰지 않는다.
+기능 번호는 각 도메인 안에서만 고유하다. 예를 들어 `rg -n -w FR-002 docs/requirements/hr.md`로 해당 행과 인수 조건만 조회한다. 도메인별 요구는 작성 당시의 범위다. 현재 제품 1.0의 채택·제외 범위는 [출시 기준](release.md)에서 먼저 확인한다. 충돌은 [현재 업무 규칙](../design/business.md)과 테스트에 대조하고 확정되지 않은 제안은 승인 근거로 쓰지 않는다.
 
 - [권한](am.md) · [모듈과 의존성](../ref/now-am.md)
 - [콘텐츠](cms.md) · [모듈과 의존성](../ref/now-cms.md)
@@ -58,7 +58,7 @@ CT와 FLM은 별도 도메인 PRD가 없어 각각 [Client](product-05.md)와 [�
 
 ## 조건별 근거 찾기
 
-1. `python -B docs/req.py REQ-086 REQ-162.2`로 본문, 현재 판정, 소스와 시험 이름을 한 번에 읽는다. 제품 문서의 ‘이관 당시’는 과거 조사 기록이다.
+1. `python -B docs/tools/req.py REQ-086 REQ-162.2`로 본문, 현재 판정, 소스와 시험 이름을 한 번에 읽는다. 제품 문서의 ‘이관 당시’는 과거 조사 기록이다.
 2. [검증표](coverage.md)에서 해당 모듈 링크를 따라가면 의존성과 직접 소비자를 볼 수 있다. 한 조건의 구현이 존재해도 다른 조건에 공백이 있으면 요구 전체는 완료로 세지 않는다.
 3. `python -B project-test req REQ-094 --plan`으로 실행 대상을 먼저 보고, `--plan`을 빼면 관련 회귀 시험을 실행한다. `python -B project-test coverage`는 전체 연결 계획만 출력한다. 생성기 시험은 임시 폴더 생성까지 명시한 작업에서만 `--generator-tests`를 사용한다.
 4. 업무 변경 시 `tools/verification/contracts/coverage-*.jsonl`에서 ID별 판정과 사유를 갱신한다. 여러 조건에서 공통으로 호출할 추가 검사는 [추가 실행 목록](../../tools/verification/test/suites.json)에 둔다. `python -B tools/verification/acceptance.py --write` 후 `python -B tools/verification/acceptance.py`로 중복·누락·근거 경로와 생성물 일치를 확인한다.

@@ -9,7 +9,7 @@ tags:
 
 # HTTP 진입점
 
-[색인](index.md) · [시작](../README.md) · atlas.py가 생성함
+[색인](index.md) · [시작](../guide/README.md) · atlas.py가 생성함
 
 클래스와 메서드에 나타나는 Spring MVC 매핑을 선언 순서대로 모았다. 상위 클래스, 설정값, 보안 필터와 동적으로 연결되는 경로는 실제 요청으로 확인한다.
 

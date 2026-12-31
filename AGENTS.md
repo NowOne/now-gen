@@ -8,15 +8,15 @@
 - 구현 방법은 기존 패턴에서 고른다. 결과가 달라지는 업무 결정, 요청 범위를 벗어나는 변경, 기존 사용자 작업과의 충돌만 짧게 묻는다. 답이 필요한 부분만 보류하고 독립적인 일은 계속한다.
 - 운영 환경 변경, 데이터 삭제·덮어쓰기, 권한 확대, 소스 생성기 실행, 커밋·푸시·배포와 외부 게시에는 해당 행위와 대상에 대한 명시적 지시가 필요하다. 이미 지시한 내용은 다시 묻지 않는다. 빌드·테스트 요청에 생성기 실행은 포함되지 않는다.
 - **모든 작업은 `now_gen`에서만 한다.** 시작할 때 `git status -sb`로 브랜치와 기존 변경을 확인한다. 새 브랜치나 Worktree를 만들지 않는다. 기존 변경을 보존하고 커밋 요청이 있으면 이번 변경만 포함한다.
-- [요청별 실행 기준](docs/workflow.md#entry)을 적용한다. 단계 분류, 스킬 라우팅, 계획서, 상태 파일, 중간 보고서와 별도 완료 승인 절차를 기본 작업에서 생략한다. 기존 절차는 사용자가 명시한 경우에만 적용한다.
+- [요청별 실행 기준](docs/guide/workflow.md#entry)을 적용한다. 단계 분류, 스킬 라우팅, 계획서, 상태 파일, 중간 보고서와 별도 완료 승인 절차를 기본 작업에서 생략한다. 기존 절차는 사용자가 명시한 경우에만 적용한다.
 
 ## 설계 원칙
 
 now-msa는 전사 신규 솔루션의 기반이 되는 표준 프레임워크다. 사용자 1,000명 규모의 단일 서버부터 1억 명 이상의 분산 환경까지 공통 코어를 수정하지 않고 모듈 조립과 확장으로 대응하는 것이 목표다.
 
-[AI 시작점](docs/README.md) · [개발자 차트](docs/manual/now-gen.html) · [공식 설계 기준](docs/architecture.md#design-principles)
+[AI 시작점](docs/guide/README.md) · [개발자 차트](docs/manual/now-gen.html) · [공식 설계 기준](docs/design/architecture.md#design-principles)
 
-모듈 구성과 기술 스택을 확인하거나 도메인 경계와 서비스 의존성을 설계·변경할 때는 [아키텍처 가이드](docs/architecture.md)를 읽고 다음 기준을 적용한다.
+모듈 구성과 기술 스택을 확인하거나 도메인 경계와 서비스 의존성을 설계·변경할 때는 [아키텍처 가이드](docs/design/architecture.md)를 읽고 다음 기준을 적용한다.
 
 1. **재사용성** — 인증·권한·로깅·데이터 접근은 공통 기능을 우선 사용한다. 같은 도메인의 가장 가까운 구현을 재사용하고 검증 가능한 최소 변경을 선택한다. 중복 계층이나 미사용 추상화를 추가하지 않는다.
 2. **규모에 따른 확장성** — 단일 서버에서 기본 업무가 동작하도록 유지한다. 자원 증설, 인스턴스 추가, 서비스 분리는 측정한 병목과 독립 배포 필요에 따라 선택한다.
@@ -26,16 +26,16 @@ now-msa는 전사 신규 솔루션의 기반이 되는 표준 프레임워크다
 
 ## 구현과 검증
 
-1. [요구 색인](docs/requirements/README.md)과 [빠른 조회](docs/tools.md#lookup)로 해당 기능과 직접 소비자만 찾는다. [도메인 지도](GLOSSARY-MAP.md)에서 용어와 경계를 확인한다. 관련 요구가 있으면 그 ID를 재사용한다.
+1. [요구 색인](docs/requirements/README.md)과 [빠른 조회](docs/guide/tools.md#lookup)로 해당 기능과 직접 소비자만 찾는다. [도메인 지도](GLOSSARY-MAP.md)에서 용어와 경계를 확인한다. 관련 요구가 있으면 그 ID를 재사용한다.
 2. 입력, 기대 결과와 금지할 부수효과를 먼저 정한다. 기능·버그는 의도한 이유로 실패하는 테스트부터 시작한다. 가장 작은 변경 후 같은 시험을 다시 실행하고 영향받는 소비자까지 검증한다.
 3. 아래 표에서 해당하는 기준만 읽는다. 필수 자료가 없으면 그 자료가 필요한 변경만 보류한다.
 
 | 변경 대상 | 적용 기준 |
 |---|---|
-| 소스·빌드 | [수정과 생성 구분](docs/patterns.md) · [Gradle 명령](docs/run.md) · [Java 코드와 테스트](.agents/skills/java-coding-standards/SKILL.md) |
-| 관리자 업무 화면 | [WebUI 구조](docs/web.md)와 [A2UI](.agents/skills/a2ui-page/SKILL.md)를 따른다. 선언과 Express 배치를 사용하고 업무 동작을 분리한다. 화면별 HTML·JS 매핑은 추가하지 않는다. |
-| 데이터·테넌트 | [DBML](database/dbml/)의 대상 모델과 제약, [JPA·트랜잭션·회사 격리](docs/persistence.md)를 확인한다. |
-| 문서·스킬 | 한국어로 작성한다. 개발 지식은 [위키](docs/README.md)에 한 번만 쓴다. 스킬 추가·변경·삭제 시 [등록표](tools/verification/contracts/skills.jsonl)를 맞추고 `python -B tools/verification/check-docs.py`로 확인한다. |
+| 소스·빌드 | [수정과 생성 구분](docs/design/patterns.md) · [Gradle 명령](docs/guide/run.md) · [Java 코드와 테스트](.agents/skills/java-coding-standards/SKILL.md) |
+| 관리자 업무 화면 | [WebUI 구조](docs/design/web.md)와 [A2UI](.agents/skills/a2ui-page/SKILL.md)를 따른다. 선언과 Express 배치를 사용하고 업무 동작을 분리한다. 화면별 HTML·JS 매핑은 추가하지 않는다. |
+| 데이터·테넌트 | [DBML](database/dbml/)의 대상 모델과 제약, [JPA·트랜잭션·회사 격리](docs/design/persistence.md)를 확인한다. |
+| 문서·스킬 | 한국어로 작성한다. 개발 지식은 [위키](docs/guide/README.md)에 한 번만 쓴다. 스킬 추가·변경·삭제 시 [등록표](tools/verification/contracts/skills.jsonl)를 맞추고 `python -B tools/verification/check-docs.py`로 확인한다. |
 
 ## 완료와 전달
 
@@ -43,4 +43,4 @@ now-msa는 전사 신규 솔루션의 기반이 되는 표준 프레임워크다
 
 답변 첫 문장에 사용자가 이제 무엇을 할 수 있는지 쓴다. 필요한 경우 결과물 링크, 확인한 동작, 남은 제약을 덧붙인다. 과정·내부 용어·실행 로그는 요청받은 경우에만 제공한다. 같은 내용을 별도 보고서로 만들지 않는다.
 
-**개발 효율 목표는 기존 대비 300배다.** [동일한 요구와 검증을 마친 총시간](docs/analysis.md#efficiency)을 비교한다. 중복 조회·수정·검사를 줄이고 독립 검사는 병행한다. 실제 측정 없이 달성했다고 보고하지 않는다.
+**개발 효율 목표는 기존 대비 300배다.** [동일한 요구와 검증을 마친 총시간](docs/review/analysis.md#efficiency)을 비교한다. 중복 조회·수정·검사를 줄이고 독립 검사는 병행한다. 실제 측정 없이 달성했다고 보고하지 않는다.

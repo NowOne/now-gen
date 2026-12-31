@@ -89,7 +89,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <p>Java 25 · Spring Boot 4.1.2 · Gradle 9.1.0<br>필요한 앱을 고르고, 요청이 처리되는 경로와 업무 규칙을 확인하세요.</p>
 </div></header>
 <main>
-<div class="jump"><a href="prd.html">PRD · 진행 현황과 업무 흐름</a><a href="../contents.md">전체 목차</a><a href="../run.md">설치와 실행</a><a href="../architecture.md">시스템 구조</a><a href="../persistence.md">데이터와 회사 분리</a><a href="../web.md">API와 화면</a><a href="../operations.md">장애 대응</a><a href="../transition.md">빌드 입력과 문서 정리</a></div>
+<div class="jump"><a href="prd.html">PRD · 진행 현황과 업무 흐름</a><a href="../guide/contents.md">전체 목차</a><a href="../guide/run.md">설치와 실행</a><a href="../design/architecture.md">시스템 구조</a><a href="../design/persistence.md">데이터와 회사 분리</a><a href="../design/web.md">API와 화면</a><a href="../guide/operations.md">장애 대응</a><a href="../design/transition.md">빌드 입력과 문서 정리</a></div>
 <section id="layout">
 <h2>소스 구조 · 어디에서 코드를 바꿀까?</h2>
 <div class="card">
@@ -101,7 +101,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <p id="layoutRule"></p>
 <div id="children"></div>
 <div class="hint"><b>실제 예제</b><p id="layoutExample"></p><code id="layoutCommand"></code></div>
-<div class="jump"><a id="layoutFile">예제 소스 열기</a><a href="../architecture.md#source-layout">전체 설계도</a><a href="../../gradle/modules.json">Gradle ID 찾기</a></div>
+<div class="jump"><a id="layoutFile">예제 소스 열기</a><a href="../design/architecture.md#source-layout">전체 설계도</a><a href="../../gradle/modules.json">Gradle ID 찾기</a></div>
 </div>
 </div>
 </section>
@@ -139,7 +139,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <div><b>앱에서 선택</b><p>기본 구현은 starter로 불러옵니다. 자료실처럼 필요한 구현만 직접 연결할 수도 있습니다.</p></div>
 </div>
 <p class="note">업무 8개의 모듈을 94개에서 46개로 통합했습니다. 전체 92개 프로젝트 중 라이브러리 86개의 버전을 now-platform으로 맞춥니다. 단순 GraphQL 위임 27종은 DTO별로 구분되는 공통 구현을 씁니다.</p>
-<div class="jump"><a href="../architecture.md#solution-assembly">이전 모듈과 새 위치 대조</a><a href="../../solutions/README.md">별도 저장소에서 빌드하기</a><a href="../../gradle/component-check.gradle">의존성 검사 규칙</a></div>
+<div class="jump"><a href="../design/architecture.md#solution-assembly">이전 모듈과 새 위치 대조</a><a href="../../solutions/README.md">별도 저장소에서 빌드하기</a><a href="../../gradle/component-check.gradle">의존성 검사 규칙</a></div>
 </section>
 <section id="java">
 <h2>이전 Java 공통화 작업의 측정 기록</h2>
@@ -158,7 +158,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <div class="metric"><span>수정 대상 조회와 누락 오류</span><b>JPA 46곳</b></div>
 <div class="metric"><span>작성자·수정자 기본값</span><b>GraphQL 19곳</b></div>
 <p class="note">각 어댑터는 바꿀 필드를 결정하고 공통 메서드는 조회와 오류 처리를 맡습니다. GraphQL은 호출자가 준 값을 보존합니다.</p>
-<div class="jump"><a href="../review.md">파일별 검토</a><a href="../duplicates.md">중복 판단 52묶음</a><a href="../java-modules.md">모듈별 검토 지도</a><a href="../java-review.md">변경 근거와 호환성</a></div>
+<div class="jump"><a href="../review/review.md">파일별 검토</a><a href="../review/duplicates.md">중복 판단 52묶음</a><a href="../review/java-modules.md">모듈별 검토 지도</a><a href="../review/java-review.md">변경 근거와 호환성</a></div>
 </div>
 </div>
 <div class="grid" style="margin-top:16px">
@@ -295,7 +295,7 @@ footer{padding-bottom:36px;font-size:.92rem;color:var(--muted)}
 <noscript>구현 경로 전환과 예제 계산에는 자바스크립트가 필요합니다. 아래 검증표에서 고정 기대값을 확인할 수 있습니다.</noscript>
 </main>
 <footer>
-<div class="row"><a href="../README.md">AI 작업 시작점</a><a href="../map.md">업무별 색인</a><a href="../patterns.md">구현 경로</a><a href="../checks.md">검증표와 명령</a><a href="../analysis.md">분석과 측정 근거</a></div>
+<div class="row"><a href="../guide/README.md">AI 작업 시작점</a><a href="../design/map.md">업무별 색인</a><a href="../design/patterns.md">구현 경로</a><a href="../review/checks.md">검증표와 명령</a><a href="../review/analysis.md">분석과 측정 근거</a></div>
 <p>저장소에 포함된 오프라인 매뉴얼입니다. 차트는 기록된 예시와 측정값을 사용하며 실제 서버를 호출하지 않습니다.</p>
 </footer>
 <script>
@@ -381,7 +381,7 @@ bind('assemblyChoices', 0, index => {
   el('assemblyBody').textContent = body;
   el('assemblyCommand').textContent = './gradlew ' + task;
   el('assemblyTest').textContent = check;
-  el('assemblyLink').href = ['../../solutions/README.md','../../solutions/README.md','../../tools/verification/minimal-server-consumer/README.md','../run.md'][index];
+  el('assemblyLink').href = ['../../solutions/README.md','../../solutions/README.md','../../tools/verification/minimal-server-consumer/README.md','../guide/run.md'][index];
   el('assemblyBuild').href = '../../' + path + '/build.gradle';
   el('assemblyChart').querySelectorAll('.bar').forEach((bar,i) => {
     bar.style.width = Number(bar.textContent) / 77 * 100 + '%';

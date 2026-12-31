@@ -18,11 +18,11 @@ now-msa의 실제 프로젝트 구조, 책임, 의존성, 실행 환경 및 적�
 다음 문서의 존재와 내용을 확인한다.
 
 - AGENTS.md
-- docs/architecture.md
+- docs/design/architecture.md
 - docs/ref/index.md
-- docs/patterns.md
-- docs/persistence.md
-- docs/web.md
+- docs/design/patterns.md
+- docs/design/persistence.md
+- docs/design/web.md
 - GLOSSARY-MAP.md
 - 도메인별 GLOSSARY.md
 - database/ 아래 DBML 및 데이터 설계

@@ -109,12 +109,12 @@ class Review:
         self.errors.append(f"{path}:{line}: {message}")
 
     def guide(self):
-        if not (GUIDE / "README.md").is_file() and not (GUIDE / "manual/now-gen.html").is_file():
+        if not (GUIDE / "guide/README.md").is_file() and not (GUIDE / "manual/now-gen.html").is_file():
             return 0
         pages = [p for p in GUIDE.rglob("*.md")
                  if okf.visible(p, GUIDE) and p.resolve().is_relative_to(GUIDE.resolve())]
         check_okf(self, pages, okf)
-        subprocess.run([sys.executable, "-B", "-X", "utf8", str(GUIDE / "audit.py")], check=True)
+        subprocess.run([sys.executable, "-B", "-X", "utf8", str(GUIDE / "tools/audit.py")], check=True)
         subprocess.run([sys.executable, "-B", "tools/verification/acceptance.py"], check=True)
         self.java = {Path(p).name for p in self.files if p.endswith(".java")}
         self.subprojects = set(self.modules)

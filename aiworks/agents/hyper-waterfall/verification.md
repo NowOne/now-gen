@@ -64,7 +64,7 @@
 
 ## 필수 검사
 
-[위험도별 최소 검증](../../../.agents/skills/skill-router/references/risk-policy.md)과 계획 점검에서 정한 항목을 합쳐 중복을 제거한다. 기존 실행 근거가 유효한 항목은 재사용 여부와 원본 경로를 남긴다. 최종 검증의 위험도는 전체 변경을 기준으로 정하고 모든 단계의 필수 수락 조건을 포함한다. Gradle 명령은 해당 모듈의 [Gradle 매뉴얼](../../../docs/run.md)과 [생성 작업 분리 기준](../../../docs/patterns.md)을 따른다.
+[위험도별 최소 검증](../../../.agents/skills/skill-router/references/risk-policy.md)과 계획 점검에서 정한 항목을 합쳐 중복을 제거한다. 기존 실행 근거가 유효한 항목은 재사용 여부와 원본 경로를 남긴다. 최종 검증의 위험도는 전체 변경을 기준으로 정하고 모든 단계의 필수 수락 조건을 포함한다. Gradle 명령은 해당 모듈의 [Gradle 매뉴얼](../../../docs/guide/run.md)과 [생성 작업 분리 기준](../../../docs/design/patterns.md)을 따른다.
 
 | 범위 | 확인할 증거 |
 | --- | --- |

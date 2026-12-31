@@ -88,8 +88,8 @@ def results(modules, additional=()):
 
 
 def generate():
-    if str(WIKI) not in sys.path:
-        sys.path.insert(0, str(WIKI))
+    if str(WIKI / "tools") not in sys.path:
+        sys.path.insert(0, str(WIKI / "tools"))
     import req
     import atlas
     items, conditions, chapters = req.read_products()

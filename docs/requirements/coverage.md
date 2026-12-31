@@ -256,13 +256,13 @@ tags: [요구사항, 검증, 충족도]
 **REQ-016.1** 모듈별로 현재 구현과 요구를 비교해 유지·개선·신규·폐기 사유와 근거를 연결한다.
 
 - **충족** · 92개 모듈의 유지·개선·신규 판단과 폐기한 계층의 근거를 요구와 연결한다. 미등록·중복·누락을 검사한다.
-- 구현 · [req.py](../req.py) · [module-decisions.jsonl](../../tools/verification/contracts/module-decisions.jsonl) · [atlas.py](../atlas.py)
+- 구현 · [req.py](../tools/req.py) · [module-decisions.jsonl](../../tools/verification/contracts/module-decisions.jsonl) · [atlas.py](../tools/atlas.py)
 - 검사 · [check-docs.py](../../tools/verification/check-docs.py) · [test_docs_contracts.py#test_decisions_are_total_and_unique](../../tools/verification/test_docs_contracts.py)
 
 **REQ-016.2** 관련 소비자와 회귀 시험을 추적할 수 있다. 확인하지 못한 경로는 미확인으로 남긴다.
 
 - **충족** · Gradle 선언에서 직접·간접 소비자를 추적하고 요구별 시험과 미확인 실행 범위를 구분한다. 순환과 다중 경로를 중복 없이 산출한다.
-- 구현 · [atlas.py](../atlas.py) · [prove.py](../prove.py) · [docs_contracts.py](../../tools/verification/docs_contracts.py)
+- 구현 · [atlas.py](../tools/atlas.py) · [prove.py](../tools/prove.py) · [docs_contracts.py](../../tools/verification/docs_contracts.py)
 - 검사 · [check-docs.py](../../tools/verification/check-docs.py) · [test_docs_contracts.py#test_transitive_consumers](../../tools/verification/test_docs_contracts.py)
 
 
@@ -625,7 +625,7 @@ tags: [요구사항, 검증, 충족도]
 
 - **충족** · 기존 라우트·검토 재사용과 복원 보완 근거를 명시했다. 같은 경로로 해석한 공개 본문과 편집 권한으로 조회한 작업본을 초안·검토·재발행 시점마다 비교했다.
 - 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 구현 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [DefaultCmsRouteService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsRouteService.java) · [business.md](../business.md)
+- 구현 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [DefaultCmsRouteService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsRouteService.java) · [business.md](../design/business.md)
 - 검사 · [CmsContentGraphQlContractTest](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsContentGraphQlContractTest.java) · [CmsContentTransactionIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsContentTransactionIntegrationTest.java) · [CmsContentTransactionIntegrationTest#preservesPublicRouteUntilApprovalAndRestoresAsDraft](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsContentTransactionIntegrationTest.java)
 
 **REQ-040.2** 발행 전은 종전 공개본, 발행 후는 새 공개본이다. 중복 발행은 한 번만 반영되고 복원 시 새 리비전과 기존 이력이 남는다.

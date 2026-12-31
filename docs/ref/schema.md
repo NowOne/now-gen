@@ -9,7 +9,7 @@ tags:
 
 # GraphQL 파일 구분
 
-[색인](index.md) · [시작](../README.md) · atlas.py가 생성함
+[색인](index.md) · [시작](../guide/README.md) · atlas.py가 생성함
 
 서버 기본 진입점 [root.schema.graphqls](../../platform/graphql/schema/src/main/resources/graphqlall/root.schema.graphqls) · [common.graphqls](../../platform/graphql/schema/src/main/resources/graphqlall/common.graphqls)
 루트의 Query.isAlive와 Mutation.alive 외 업무 필드는 도메인 기능표에서 찾는다.

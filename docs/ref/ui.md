@@ -9,7 +9,7 @@ tags:
 
 # 관리자 화면
 
-[색인](index.md) · [시작](../README.md) · atlas.py가 생성함
+[색인](index.md) · [시작](../guide/README.md) · atlas.py가 생성함
 
 [화면 선언](../../ui/runtime/src/data/screens.json) · [A2UI 메시지](../../ui/runtime/src/data/surfaces.json)
 

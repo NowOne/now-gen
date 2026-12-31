@@ -1,8 +1,8 @@
 # 개발 환경과 이전 배포 자료
 
-처음 준비할 때는 [AI 개발 환경 설치와 확인](../../docs/tools.md)을 따른다.
+처음 준비할 때는 [AI 개발 환경 설치와 확인](../../docs/guide/tools.md)을 따른다.
 
-현재 명령은 [저장소 명령 폴더](../../.opencode/commands/)와 [등록된 스킬](../../docs/tools.md#skills)을 확인한다. 아래 내용은 환경별 설정을 비교할 때 참고한다. 실제 소스 생성은 [현재 생성 절차와 승인 조건](../../docs/patterns.md)을 따른다.
+현재 명령은 [저장소 명령 폴더](../../.opencode/commands/)와 [등록된 스킬](../../docs/guide/tools.md#skills)을 확인한다. 아래 내용은 환경별 설정을 비교할 때 참고한다. 실제 소스 생성은 [현재 생성 절차와 승인 조건](../../docs/design/patterns.md)을 따른다.
 
 DBML 생성 규칙은 [현재 실행 스킬](../../.opencode/skills/dbml-gen/SKILL.md)과 [참조 문서](../../.opencode/skills/dbml-gen/references/)에서 관리한다. 아래 배포 예시와 참조 문서는 이전 환경 재현용으로 보존한다. 비교 기준은 저장소 커밋 `417de965c`다.
 

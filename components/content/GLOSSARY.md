@@ -1,6 +1,6 @@
 # now-cms 도메인 컨텍스트
 
-> 배포 예시에는 과거의 독립 서버 구성이 포함되어 있다. 현재 프로젝트와 실행 경로는 [모듈 안내](../../docs/ref/now-cms.md)와 [관리자 서버 구성](../../docs/architecture.md)을 기준으로 확인한다.
+> 배포 예시에는 과거의 독립 서버 구성이 포함되어 있다. 현재 프로젝트와 실행 경로는 [모듈 안내](../../docs/ref/now-cms.md)와 [관리자 서버 구성](../../docs/design/architecture.md)을 기준으로 확인한다.
 
 ## 1. 문서 목적
 
@@ -9,7 +9,7 @@
 - 데이터 모델의 절대 기준은 `database/dbml/cms.dbml`이다.
 - 이 문서와 DBML이 충돌하면 DBML을 수정·승인한 뒤 각 레이어에 직접 반영한다.
 - 이 문서는 구현 절차가 아니라 도메인 계약이다. 후속 기능 이슈는 이 문서와 DBML을 함께 기준으로 삼는다.
-- 테넌트 처리는 공통 인프라 계층이 담당하며, 도메인 코드는 이를 의식하지 않는다. 기본값은 단일 스키마다. 규칙은 `AGENTS.md`와 `docs/persistence.md`를 따른다.
+- 테넌트 처리는 공통 인프라 계층이 담당하며, 도메인 코드는 이를 의식하지 않는다. 기본값은 단일 스키마다. 규칙은 `AGENTS.md`와 `docs/design/persistence.md`를 따른다.
 
 > **2026-11-12 변경 (Issue #112) — `comp_oid` 컬럼 제거**
 >
@@ -334,7 +334,7 @@
 #### 5.4.8 전달 클라이언트는 포트로 추상화한다
 
 - `now-cms-application`는 HTTP 클라이언트에 의존하지 않는다. (`spring-web` 미의존)
-- [웹훅 전달 계약](api/src/main/java/com/nowone/cms/service/CmsWebhookDeliverer.java)은 서비스에 정의한다. 실제 전달 구현의 등록 조건은 [웹훅 전달 흐름](../../docs/business.md)에서 확인한다.
+- [웹훅 전달 계약](api/src/main/java/com/nowone/cms/service/CmsWebhookDeliverer.java)은 서비스에 정의한다. 실제 전달 구현의 등록 조건은 [웹훅 전달 흐름](../../docs/design/business.md)에서 확인한다.
 - **포트가 없으면 전달을 수행하지 않고 `FAILED`로 기록한다.** 웹훅의 목적이 전송이므로 조용히 성공 처리해서는 안 된다.
 
 #### 5.4.9 이벤트 생성은 명시 호출
@@ -347,7 +347,7 @@
 위 §5.4.1~§5.4.9의 계약은 그대로 유효하며, 아래는 **구현에 결정된 사실**을 기록한다.
 
 - **단일 스키마**: 도메인 코드에 tenant 스코핑·검증·주입을 두지 않는다. `comp_oid` 는 2026-11-12(#112) 부터 **저장 컬럼이 아니다**(호환 필드). 검증도 단일 스키마 기준이다.
-- **조회 방식**: 조회는 **`SearchParam` 우선**([JPA 가이드의 레포지토리 정의](../../docs/persistence.md)). 파생 쿼리 메서드를 새로 만들지 않고, 표현이 어려운 구간(행 잠금)만 `@Query` JPQL 을 쓴다. `scheduled_time IS NULL OR <= now` 인 due 조회는 **NULL 과 기한 경과를 각각 조회해 병합**한다(SearchParam 의 OR 표현 제한 회피).
+- **조회 방식**: 조회는 **`SearchParam` 우선**([JPA 가이드의 레포지토리 정의](../../docs/design/persistence.md)). 파생 쿼리 메서드를 새로 만들지 않고, 표현이 어려운 구간(행 잠금)만 `@Query` JPQL 을 쓴다. `scheduled_time IS NULL OR <= now` 인 due 조회는 **NULL 과 기한 경과를 각각 조회해 병합**한다(SearchParam 의 OR 표현 제한 회피).
 - **endpoint 등록 규칙 구현**: `CmsWebhookGuard`(서비스 계층 규칙 유틸)가 HTTPS 스킴·DBML 최대 길이·timeout 범위[1000,600000]·retry 기본값 3·구독 목록 정규화(대소문자 무시·trim·중복 제거·순서 유지·빈 값=전체 구독)·상태 전이 허용 여부·응답 본문 8KB 절단을 담당한다.
 - **`webhook_secret` 취급**: **저장 경로에서만** 사용하고, **조회 응답·GraphQL 출력 타입(`CmsWebhook`)·관리 화면 정의에서 제외**한다(마스킹이 아니라 제외). `edit` 시 미지정(null)이면 기존 값을 유지한다. 전달 서명 계산이 필요한 내부 경로만 persistence 계층에서 원문을 읽으며, 그 값은 로그·이벤트·예외 메시지에 남기지 않는다.
 - **전달 흐름**: `CmsWebhookWorker`(기본 비활성 런타임 게이트) → `CmsWebhookEventService.processDue(limit)` → 건별 `claim`(row lock, `PENDING→DELIVERING`) → `CmsWebhookDeliverer` 포트로 POST → 2xx 는 `SUCCESS` + `delivered_time`, 그 외는 `FAILED` + 응답 코드·본문·오류 메시지. **포트가 없으면 전달하지 않고 `FAILED` 로 기록**한다.
@@ -849,7 +849,7 @@
   - `now-cms-api`에 CMS 소유의 검증 포트 `CmsMediaValidator`를 정의한다.
     - `boolean exists(String compOid, String mediaOid)`
     - `String findOwnerCompOid(String mediaOid)`
-  - 파일 도메인과의 연동은 별도 조립이 필요하다. [기본 실행 구성](../../docs/architecture.md)을 확인한다.
+  - 파일 도메인과의 연동은 별도 조립이 필요하다. [기본 실행 구성](../../docs/design/architecture.md)을 확인한다.
   - `now-cms-application`는 포트만 알며 flm 구현을 알지 않는다. (§7 레이어 책임 유지)
 - `FlmFileInterService.getFile(fileOid)`는 호출 계약에 회사 인자가 없는 조회다. 그래서 어댑터는 파일을 조회한 뒤 `FlmFile.DTO.getCompOid()`(`CmmDTO.DTO` 상속 필드)로 CMS 데이터와 소유 회사가 일치하는지 검증한다. 이는 CMS Schema 격리와 별개인 외부 참조 정합성 검사이며 외부 도메인의 Schema 선택 책임을 대체하지 않는다.
   - 소유 회사를 확인할 수 없으면 통과시키지 않는다. (존재만으로는 통과하지 않는다)
@@ -1039,7 +1039,7 @@ tenant context가 인증/인가 흐름에서 확정되는 구체적 위치와 �
 - GraphQL resolver/controller에서 JPA Entity나 Repository를 참조하지 않는다.
 - controller는 신뢰된 tenant context와 로그인 사용자 정보를 확인하고 서버 결정 소유 회사·감사 값을 Input에 반영한다. Schema 선택/전환은 공통 인프라에 위임하며 클라이언트 `compOid`나 Input 값만으로 Schema를 선택하지 않는다.
 - 각 필드의 원본은 [CMS 스키마](graphql/src/main/resources/graphqlall/cms)다. 단일 파일 통합이나 자동 복사 태스크를 두지 않는다.
-- [관리자 서버의 CMS 필드](../../docs/ref/cms.md)와 [웹훅 전달 조건](../../docs/business.md)을 각각 확인한다.
+- [관리자 서버의 CMS 필드](../../docs/ref/cms.md)와 [웹훅 전달 조건](../../docs/design/business.md)을 각각 확인한다.
 - #94의 리비전 이력은 `cmsContent.revisions(cntOid)` 로 조회한다(버전 오름차순 목록). 직접 리비전 Mutation은 제공하지 않으며 제목·요약·본문 변경은 콘텐츠 저장 경로로 새 스냅샷을 만든다.
 - **#99에서 리뷰 이력 조회를 `cmsContent.reviews(cntOid)` 로 추가했다.** 입력 시각 오름차순이다. 리비전 이력과 같은 위치(콘텐츠 루트 아래)에 두어 이력 축을 나란히 조회한다.
 - **#99에서 리뷰 Mutation 을 `cmsContent` 루트에 추가했다**: `submitReview(request: CmsContentReviewRequest!)` · `approveReview(request: CmsContentReviewRequest!)` · `rejectReview(request: CmsContentReviewRequest!)`. 입력 타입은 `CmsContentReviewRequest` 하나이고 `cntOid` 와 `feedback` **만** 갖는다. 리뷰 처리자와 이전·결과 상태는 서버가 계산하므로 **스키마 수준에서 위조할 수 없다.**
@@ -1062,7 +1062,7 @@ tenant context가 인증/인가 흐름에서 확정되는 구체적 위치와 �
 
 ### 9.4 WebMVC
 
-- 화면 구현은 [프론트엔드 구조](../../docs/web.md)를 따른다.
+- 화면 구현은 [프론트엔드 구조](../../docs/design/web.md)를 따른다.
 - 화면은 GraphQL service/controller 계약으로 CMS 기능에 접근한다.
 - 공통 template과 JavaScript는 `now-cm-webui`를 사용한다.
 - CMS 화면은 Grid 9종·Tree 2종·콘텐츠와 대상 트리를 조합한 매핑 2종이다. CMS 전용 `CmsPage` 모듈이 도메인 명령·입력·이력 조회를 연결하며 공통 Grid/Tree와 `CmAccessChecker` 계약은 변경하지 않는다.
@@ -1217,8 +1217,8 @@ tenant context가 인증/인가 흐름에서 확정되는 구체적 위치와 �
 - 상태 전이와 트랜잭션: `now-cms-application` 담당
 - GraphQL 계약과 인증 사용자 주입: GraphQL controller 담당
 - tenant/사용자/권한 계약: 각 호출 도메인의 inter와 통합 서버 담당
-- 화면 행위와 접근성은 [관리자 화면](../../docs/web.md)에서 검증한다.
-- 기본 실행 조합은 [관리자 서버 구성](../../docs/architecture.md)을 따른다.
+- 화면 행위와 접근성은 [관리자 화면](../../docs/design/web.md)에서 검증한다.
+- 기본 실행 조합은 [관리자 서버 구성](../../docs/design/architecture.md)을 따른다.
 
 ## 14. 변경 이력과 계약 공백
 

@@ -9,7 +9,7 @@ tags:
 
 # components/reference 모듈
 
-[색인](index.md) · [시작](../README.md) · atlas.py가 생성함
+[색인](index.md) · [시작](../guide/README.md) · atlas.py가 생성함
 
 직접 선언한 Gradle 프로젝트 의존성 기준이다. 테스트 범위도 포함한다. ‘참조’는 직접 소비자다. 실제 런타임 구성은 프로필과 전이 의존성에 따라 달라진다.
 

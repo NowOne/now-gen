@@ -6,7 +6,7 @@ tags: [요구사항, 후속, 범위]
 ---
 # 후속 제품의 요구와 제외 범위
 
-[요구 색인](README.md) · [구현 패턴](../patterns.md) · [검증](../checks.md)
+[요구 색인](README.md) · [구현 패턴](../design/patterns.md) · [검증](../review/checks.md)
 
 별도 검토 대상이다. 1.0 필수 범위와 분리하며 과거 초안의 상세 SDK·파서·검색 설계는 구현 시 Git 이력에서 검토한다.
 

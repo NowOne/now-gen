@@ -102,7 +102,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_default_work_uses_request_and_result(self):
         rules = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("docs/workflow.md#entry", rules)
+        self.assertIn("docs/guide/workflow.md#entry", rules)
         self.assertIn("작업 요청 자체가 승인", rules)
         self.assertIn("결과만 보고", rules)
         self.assertIn("`now_gen`에서만", rules)

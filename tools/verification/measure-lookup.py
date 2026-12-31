@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-WIKI = Path(__file__).resolve().parents[2] / "docs"
+WIKI = Path(__file__).resolve().parents[2] / "docs/tools"
 sys.path.insert(0, str(WIKI))
 import req
 

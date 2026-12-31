@@ -1,6 +1,6 @@
 # now-am 권한·역할 관리
 
-[하위 프로젝트와 소스 경로](../../docs/ref/now-am.md) · [GraphQL 필드와 컨트롤러](../../docs/ref/am.md) · [관리자 서버 구성](../../docs/architecture.md)
+[하위 프로젝트와 소스 경로](../../docs/ref/now-am.md) · [GraphQL 필드와 컨트롤러](../../docs/ref/am.md) · [관리자 서버 구성](../../docs/design/architecture.md)
 
 AM의 도메인 모델과 기능별 계약은 [권한·퍼미션 요구사항](../../docs/requirements/am.md)에서 확인한다. [Gradle 등록 목록](../../settings.gradle)과 [관리 서버 의존성](../../solutions/admin/build.gradle)이 현재 조립 기준이다.
 
@@ -12,4 +12,4 @@ AM의 도메인 모델과 기능별 계약은 [권한·퍼미션 요구사항](.
 | 관리자 GraphQL과 스키마 변경 | [now-am-graphql](graphql/build.gradle) |
 | 실행 앱에 기본 구현 연결 | [now-am-starter](starter/build.gradle) |
 
-[앱 조립과 구현 교체](../../docs/architecture.md#solution-assembly) · [관리자 화면 변경](../../docs/web.md)
+[앱 조립과 구현 교체](../../docs/design/architecture.md#solution-assembly) · [관리자 화면 변경](../../docs/design/web.md)

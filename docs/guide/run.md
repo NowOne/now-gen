@@ -1,0 +1,139 @@
+---
+type: Guide
+title: "개발 환경에서 실행하기"
+description: "개발 환경의 JDK와 Gradle 준비부터 구성별 빌드 및 테스트 실행 명령까지 안내한다."
+tags: [개발환경, Gradle, 실행]
+---
+# 01 · 개발 환경에서 실행하기
+
+[목차](contents.md) · [빌드 입력과 문서 정리](../design/transition.md)
+
+## 준비와 첫 검증
+
+루트에서 PowerShell을 사용한다. [공통 빌드](../../build.gradle)가 Java 25 도구 체인, UTF-8, Spring Boot 4.1.2, JUnit Platform, Spotless를 설정한다. [Wrapper](../../gradle/wrapper/gradle-wrapper.properties)는 Gradle 9.1.0이다. Gradle을 전역 설치할 필요가 없다. 색인과 검증 도구는 Python 3.11 표준 라이브러리와 Git을 사용한다.
+
+```powershell
+git status -sb
+java -version
+.\gradlew.bat --version
+python -X utf8 -B docs/tools/atlas.py
+python -X utf8 -B docs/tools/prove.py
+.\gradlew.bat :now-ct-application:test --tests 'com.nowone.ct.service.impl.DefaultCtClientServiceTest'
+```
+
+첫 실행에는 Wrapper와 의존성 다운로드가 필요할 수 있다. 사내 저장소·프록시 설정은 해당 환경을 따른다. `--offline`은 필요한 의존성이 모두 있을 때 사용한다. `prove.py` 기본 실행은 기준표와 소스 연결만 확인한다. 실제 회귀는 `--run`으로 선택한다.
+
+## Eclipse와 Spring Tools에서 프로젝트 열기
+
+`File → Import → Gradle → Existing Gradle Project`에서 [settings.gradle](../../settings.gradle)이 있는 `now-msa` 루트를 선택한다. Gradle Wrapper와 JDK 25를 사용한다. 전체 프로젝트를 개발할 때는 `solutions`나 업무별 폴더를 각각 가져오지 않는다.
+
+### 모듈 이동 후 동기화 오류 복구
+
+`Missing Gradle project configuration file` 또는 `Cannot remove nature`와 함께 `.project is out of sync`가 표시되면 오류가 난 **하위 프로젝트**의 `Properties → Resource → Location`을 [모듈 등록부](../../gradle/modules.json)와 비교한다. 예를 들어 `common`의 현재 위치는 [adapters/integration/common](../../adapters/integration/common/build.gradle)이다.
+
+- 위치가 맞으면 해당 하위 프로젝트에서 `Refresh`를 실행한 뒤 루트 `now-msa`에서 `Gradle → Refresh Gradle Project`를 실행한다.
+- `common`이 `now-inter/common`처럼 이전 위치에 등록되어 있으면 아래 순서로 **같은 워크스페이스에서** 해당 프로젝트를 다시 연결한다.
+
+1. 편집 중인 파일을 저장한다. 여러 모듈이 이동했다면 Eclipse를 종료하고 워크스페이스의 `.metadata`를 백업한 뒤 같은 워크스페이스를 연다.
+2. 프로젝트 탐색기에서 **이전 경로를 가리키는 프로젝트만** 선택한다. `Delete` 대화상자에서 **Delete project contents on disk를 선택하지 않은 상태**로 워크스페이스 등록만 해제한다. 루트 `now-msa`와 이미 올바른 경로로 연결된 프로젝트는 유지한다.
+3. `now-msa`에서 `Refresh` 후 `Gradle → Refresh Gradle Project`를 실행한다. 루트 자체가 등록되지 않았다면 위의 Gradle 가져오기 절차를 사용한다.
+4. `common`의 위치가 `adapters/integration/common`인지 확인하고 `Problems`에서 동기화 오류가 사라졌는지 확인한다.
+
+Buildship이 관리하는 `.settings`는 Git에 포함하지 않는다. 루트와 하위 프로젝트는 연결 경로가 다르므로 루트 설정 파일을 하위 폴더에 복사하지 않는다.
+
+## 독립 실행 앱
+
+[인증과 자료실 예제](../../solutions/README.md)는 관리자 서버 없이 실행한다. `.\gradlew.bat :now-minimal:build :now-content:build`로 두 앱의 HTTP 테스트와 패키징을 실행한다. 편집자 계정과 자료실 DB는 직접 실행할 때 설정한다.
+
+## UI와 서버
+
+[Gradle의 UI 태스크](../../ui/components/nowjs-vite.gradle)는 Node 24.24.0, pnpm 12.30.1을 준비한다. 독립 개발은 [JS 프로젝트](../../ui/runtime/package.json)에서 같은 버전과 잠금 파일을 사용한다.
+
+```powershell
+Push-Location ui/runtime
+try {
+    pnpm install --frozen-lockfile
+    pnpm run typecheck
+    pnpm run catalog:check
+    pnpm run test
+} finally { Pop-Location }
+```
+
+UI만 보려면 해당 디렉터리에서 `pnpm run dev`를 사용한다. 인증과 데이터 검증에는 서버 연결이 필요하다. `processResources → minifyJS → buildNowJsAdmin`이 UI 번들을 연결한다. 이 경로는 일부 Java 테스트에서 생략되므로 UI 변경 시 별도로 확인한다.
+
+[서버 설정](../../solutions/admin/src/main/resources/application.yml)의 기본 `test` 그룹은 `test-db`와 `http-upload`를 함께 켠다. 기본 포트 8021, 관리자 `/adm`, GraphQL `/graphql`, 개발 도구 `/gpiq`다. 실제 접속 경로는 환경 오버라이드와 접근 정책을 확인한다.
+
+**테스트 전 주의** · `test-db`는 메모리 H2, `ddl-auto=create`와 초기 SQL을 사용한다. 외부 설정이 공유 DB를 가리키면 기동하지 않는다. 로컬 테스트 페이지도 기본 사용자 디렉터리와 분리한다.
+
+```powershell
+.\gradlew.bat :now-admin-mvc-server:bootRun '--args=--server.address=127.0.0.1 --now.a2ui.directory=build/local-a2ui'
+```
+
+기동 로그에서 활성 프로필, 실제 포트, 스키마 매핑 보고서와 SQL 초기화 오류를 확인한다. 서버를 종료하면 메모리 DB는 사라진다. 파일에 저장한 화면은 별도다. 이 기동 예시는 이번 문서 검증에서 실행하지 않았다.
+
+## 배포 단위
+
+[서버 빌드](../../solutions/admin/build.gradle)에서 패키지별 구성을 확인한다.
+
+| 목적 | Gradle 태스크 | 확인할 결과 |
+|---|---|---|
+| 전체 관리자 | `:now-admin-mvc-server:bootJar` | 실행 JAR의 의존 모듈, CMS 런타임, 정적 번들 |
+| HR 포함 최소 서버 | `:now-admin-mvc-server:minimalBootJar` | minimal 분류자, 기본 스타터 7개와 각 업무 스키마 포함, CMS 스타터·스키마·설정·초기 데이터 제외 |
+| 최소 의존성 | `:now-admin-mvc-server:minimalServerProjectDependencies` | 최소 런타임의 실제 프로젝트 목록 |
+| 포맷 검사 | `:now-hr-application:spotlessCheck` | 해당 모듈 위반 목록. 자동 수정은 코드 변경으로 취급 |
+
+산출물은 서버 모듈의 `build/libs`에서 확인한다. 배포 전 동일 설정의 분리 환경에서 로그인, 권한 거절, 핵심 조회, 저장 후 재조회, 롤백을 확인한다. 운영 주소·키·데이터베이스 설정은 저장소의 개발 기본값으로 결정할 수 없다.
+
+### 같은 버전으로 소스와 파일 Maven 비교
+
+저장소 루트에서 JDK 25로 다음 명령을 실행한다. 버전은 검증용이며 매번 새 임시 폴더를 사용한다. 실제 사내 저장소로 전송하지 않는다. [소비자 설정](../../tools/verification/minimal-server-consumer/settings.gradle)은 플랫폼 소스와 저장소 중 하나만 받는다.
+
+```sh
+work=$(mktemp -d)
+version=0.9.0-verify.1
+consumer="$PWD/tools/verification/minimal-server-consumer"
+mkdir -p "$work/source" "$work/maven" "$work/repo"
+for dir in source maven; do
+  cp "$consumer/build.gradle" "$consumer/settings.gradle" "$work/$dir/"
+done
+./gradlew -I "$consumer/staging.init.gradle" \
+  "-PconsumerVerificationRepository=$work/repo" "-PconsumerVerificationVersion=$version" \
+  publishAllPublicationsToConsumerVerificationRepository
+./gradlew -p "$work/source" -I "$consumer/staging.init.gradle" \
+  "-PconsumerVerificationRepository=$work/repo" "-PconsumerVerificationVersion=$version" \
+  "-PplatformCheckout=$PWD" "-PplatformVersion=$version" bootJar
+./gradlew -p "$work/maven" "-PplatformRepository=$work/repo" "-PplatformVersion=$version" bootJar
+cmp "$work/source/build/reports/platform-runtime.txt" "$work/maven/build/reports/platform-runtime.txt"
+for dir in source maven; do
+  python -B tools/verification/check-hr-minimal-server.py "$work/$dir/build/libs/now-msa-minimal-consumer.jar"
+done
+```
+
+각 단계가 성공해야 다음으로 진행한다. `cmp`는 플랫폼 의존 좌표의 차이를 찾는다. 생성한 두 JAR은 별도 프로세스에서 로그인과 HR 접근, 로그아웃과 퇴직 후 접속 차단을 시험한다. [독립 솔루션 빌드](../../solutions/README.md)에도 같은 파일 저장소와 버전을 지정할 수 있다.
+
+### 독립 콘텐츠 앱의 H2 설치와 복구
+
+기본 앱은 `CONTENT_DATABASE_URL`의 스키마를 검증한다. 새로 만든 **빈 H2 파일**에만 최초 기동 인수로 `--spring.sql.init.mode=always --spring.sql.init.schema-locations=classpath:db/h2/V001__content.sql`을 추가한다. [초기 스크립트](../../solutions/sample/src/main/resources/db/h2/V001__content.sql)가 끝나면 `content_schema_history`에 버전 1과 실행 시각이 남는다. 재기동 때는 두 인수를 빼고 `ddl-auto=validate`를 유지한다. 기존 데이터의 업그레이드나 다른 DB로의 이관에는 이 스크립트를 사용하지 않는다.
+
+```sh
+python -B tools/verification/check-solution-runtime.py "$candidate" --recover --trace --previous "$previous"
+```
+
+`candidate`와 `previous`는 각각 새 JAR과 이전 JAR의 경로다. 격리된 새 H2에서 입력과 충돌 응답의 요청 ID를 확인하고 프로세스 종료 후 복사한 DB를 다른 경로에서 이전 버전으로 연다. 로그인·권한 검사와 기존 자료 재조회까지 통과해야 복구 성공이다.
+
+## 독립 앱 Native Image와 복구 시험
+
+[선택 빌드](../../gradle/native.gradle)는 지정한 앱 하나에만 Spring AOT를 적용한다. 일반 JAR 빌드에는 GraalVM이 필요 없다. 아래는 macOS ARM64에서 GraalVM Community JDK 25, C 도구 체인, Python 3.12와 `htpasswd`를 사용한 명령이다. `GRAALVM_HOME`은 `bin/native-image`가 있는 JDK 홈으로 지정한다.
+
+```sh
+./gradlew -PnativeApp=now-minimal :now-minimal:nativeCompile
+python -B tools/verification/check-solution-runtime.py solutions/minimal/build/native/now-minimal
+./gradlew -PnativeApp=now-content :now-content:nativeCompile
+python -B tools/verification/check-solution-runtime.py --recover --trace solutions/sample/build/native/now-content
+```
+
+독립 최소 앱은 `nativeHints`에서 로그인과 역할별 접근을 확인한다. 콘텐츠 앱은 같은 태스크에서 임시 계정과 파일 H2를 사용해 AOT JVM의 생성·조회·충돌·복구 경로를 실제로 실행한다. GraalVM 에이전트가 수집한 접근 정보는 모듈의 `build/native/metadata`에 둔다. 런타임 바이트코드 생성용 서비스는 포함하지 않는다. 새 JDBC 공급자나 저장 경로가 추가되면 해당 경로를 시험에 포함하고 필요할 때 `-PnativeMetadata=디렉터리`로 추가 정보를 제공한다. 실행 파일과 같은 폴더에 생성된 공유 라이브러리를 함께 유지한다.
+
+[복구 시험](../../tools/verification/check-solution-runtime.py)은 실행 파일 대신 JAR도 받는다. 생성·중복 저장의 응답과 로그에서 `X-Request-ID`와 `requestId`를 대조하고 프로세스를 정상 종료한 뒤 새 경로로 DB를 복제한다. 새 프로세스는 스키마 검증 모드에서 기존 자료를 재조회한다. 이전 후보를 지정하려면 새 JAR의 실행 명령에 `--recover --trace --previous 이전파일`을 붙인다. 외부 DB와 기존 계정은 사용하지 않는다. 실서비스에서는 DB별 백업 절차와 이행 이력을 먼저 확인해야 한다.
+
+관리자 Native Image는 1.0 이후에 다시 검토한다. 현재 관리자 실행과 검증에는 위의 JVM 경로를 사용한다. 환경별 결과는 [아키텍처 가이드](../design/architecture.md)를 참조한다.

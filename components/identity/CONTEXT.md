@@ -1,6 +1,6 @@
 # now-login CONTEXT
 
-> 배포 예시에는 과거의 독립 서버 구성이 포함되어 있다. 현재 프로젝트와 실행 경로는 [모듈 안내](../../docs/ref/now-login.md)와 [관리자 서버 구성](../../docs/architecture.md)을 기준으로 확인한다.
+> 배포 예시에는 과거의 독립 서버 구성이 포함되어 있다. 현재 프로젝트와 실행 경로는 [모듈 안내](../../docs/ref/now-login.md)와 [관리자 서버 구성](../../docs/design/architecture.md)을 기준으로 확인한다.
 
 ## 1. 도메인 목적
 
@@ -120,7 +120,7 @@ GraphQL/Web 응답에서는 `LOGIN_FAILED`의 세부 reason code를 기본적으
 
 ### 5.1 레이어별 책임
 
-[로그인 모듈 안내](../../docs/ref/now-login.md)에 하위 프로젝트별 책임과 코드, 테스트 위치를 정리한다. [관리자 서버](../../docs/architecture.md)는 기본 JPA 엔티티를 사용하고 별도 스키마용 엔티티를 제외한다.
+[로그인 모듈 안내](../../docs/ref/now-login.md)에 하위 프로젝트별 책임과 코드, 테스트 위치를 정리한다. [관리자 서버](../../docs/design/architecture.md)는 기본 JPA 엔티티를 사용하고 별도 스키마용 엔티티를 제외한다.
 
 ### 5.2 의존 방향 원칙
 
@@ -191,7 +191,7 @@ REST adapter는 각 도메인의 repository를 단독 서버로 실행하고, se
 
 ## 8. GraphQL 스키마 관리
 
-[로그인 스키마](graphql/src/main/resources/graphqlall/login)는 `now-login-graphql`에서 관리한다. [관리자 실행 설정](../../docs/web.md)은 선택한 업무 JAR들의 `graphqlall` 아래에서 공통 타입과 각 업무의 필드를 읽는다.
+[로그인 스키마](graphql/src/main/resources/graphqlall/login)는 `now-login-graphql`에서 관리한다. [관리자 실행 설정](../../docs/design/web.md)은 선택한 업무 JAR들의 `graphqlall` 아래에서 공통 타입과 각 업무의 필드를 읽는다.
 
 1. 스키마 변경 시 [필드별 컨트롤러](../../docs/ref/login.md), 서비스 구현, 입력과 응답을 함께 확인한다.
 2. 실행 앱과 테스트가 같은 원본을 참조하도록 한다. 앱별 사본이나 별도 `graphql/` 디렉터리를 만들지 않는다.
@@ -462,7 +462,7 @@ metadata 없는 legacy password hash는 tenant별 legacy password encoder 설정
 ## 18. 아직 결정 또는 문서화가 필요한 질문
 
 1. 모놀리식 서버와 repository 분리 서버에서 JPA/REST adapter를 선택하는 Spring profile 또는 Bean 조건을 어디에 명시할 것인가?
-2. 저장소를 별도 서버로 분리할 때는 현재 [관리자 서버 구성](../../docs/architecture.md)과 달라지는 배포 단위를 명시한다.
+2. 저장소를 별도 서버로 분리할 때는 현재 [관리자 서버 구성](../../docs/design/architecture.md)과 달라지는 배포 단위를 명시한다.
 3. 스키마 변경 시 8절에 따라 동일 원본으로 관리자 앱과 테스트를 확인한다.
 4. `now-inter` facade에서 허용되는 타 도메인 `InterService` 참조 목록과 금지 규칙을 별도 문서화해야 한다.
 5. 운영 관리 audit hard-fail 대상 API 목록은 별도 정책으로 정리해야 한다.

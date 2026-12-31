@@ -6,9 +6,9 @@ tags: [요구사항, 플랫폼, 개선]
 ---
 # 개발 플랫폼의 개선 목표
 
-[요구 색인](README.md) · [구현 패턴](../patterns.md) · [검증](../checks.md)
+[요구 색인](README.md) · [구현 패턴](../design/patterns.md) · [검증](../review/checks.md)
 
-목표와 시범 적용 과제를 분리해 검증한다. 현재 측정 결과는 [속도 실험](../analysis.md)에서 확인한다.
+목표와 시범 적용 과제를 분리해 검증한다. 현재 측정 결과는 [속도 실험](../review/analysis.md)에서 확인한다.
 
 ## 개선 과제 14개
 

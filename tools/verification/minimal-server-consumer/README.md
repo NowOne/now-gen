@@ -25,7 +25,7 @@ java -jar build/libs/now-msa-minimal-consumer.jar --server.address=127.0.0.1
 
 같은 소비 프로젝트의 `bootJar` 명령에 `-PwithCms=true`를 추가한다. 로컬 소스와 Maven에서 모두 사용할 수 있다. 기본 구성에서는 CMS가 없어야 하며, 확장 구성에서는 CMS 스타터와 서비스·저장소·GraphQL 컨트롤러가 함께 있어야 빌드가 통과한다. [HTTP 검증 스크립트](../check-hr-minimal-server.py)에는 확장 JAR 경로 뒤에 `--edition admin`을 붙인다.
 
-아래의 `stageMinimumServer`는 최소판 의존성만 제공한다. CMS까지 시험할 때는 [전체 검증용 저장소 구성](../../../docs/architecture.md#solution-assembly)에 따라 모든 모듈을 같은 파일 저장소에 준비한다. 오프라인 빌드는 외부 라이브러리에 한해 로컬 Maven 캐시도 사용한다.
+아래의 `stageMinimumServer`는 최소판 의존성만 제공한다. CMS까지 시험할 때는 [전체 검증용 저장소 구성](../../../docs/design/architecture.md#solution-assembly)에 따라 모든 모듈을 같은 파일 저장소에 준비한다. 오프라인 빌드는 외부 라이브러리에 한해 로컬 Maven 캐시도 사용한다.
 
 ## 같은 버전의 로컬 소스로 빌드
 
