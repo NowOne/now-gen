@@ -7,6 +7,7 @@ import com.nowone.cms.persistence.jpa.CmsBoardJPAdapterRepository;
 import com.nowone.cms.persistence.jpa.entity.CmsBoardEntity;
 import com.nowone.cms.persistence.jpa.repository.CmsBoardJPARepository;
 import com.nowone.cms.service.impl.DefaultCmsBoardService;
+import com.nowone.cms.service.impl.DefaultCmsStaffAccess;
 import com.nowone.flm.persistence.jpa.FlmFileFolderJPAdapterRepository;
 import com.nowone.flm.persistence.jpa.entity.FlmFileFolderEntity;
 import com.nowone.flm.persistence.jpa.repository.FlmFileFolderJPARepository;
@@ -30,6 +31,7 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
     SpringEventPublisher.class,
     CmsBoardJPAdapterRepository.class,
     DefaultCmsBoardService.class,
+    DefaultCmsStaffAccess.class,
     FlmFileFolderJPAdapterRepository.class,
     DefaultFlmFileFolderService.class
 })
