@@ -339,7 +339,8 @@ async function run() {
   }
 }
 
-run().catch(error => {
+module.exports = { materials }
+if (require.main === module) run().catch(error => {
   console.error(error.message.slice(0, 560), error.stack.split('\n').filter(line => line.includes('accept-editor.cjs')).slice(0, 5))
   process.exitCode = 1
 })

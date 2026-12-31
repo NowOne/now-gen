@@ -1,0 +1,704 @@
+{
+  "method": "Chrome 키보드 자동화 · 조합 이벤트 모의 · 화면 폭 모의",
+  "checks": [
+    {
+      "width": 1440,
+      "name": "list 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "공개본과 수정본 텍스트 구분",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "제목 검색 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "empty 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "조건 변경 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "제목 검색 결과 복귀",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "새 글 쓰기 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "바로 게시 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "빈 제목 오류와 초점",
+      "pass": true,
+      "detail": "- alert: 제목을 입력하세요."
+    },
+    {
+      "width": 1440,
+      "name": "validation 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "제목 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "본문 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "조합 입력 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "한글 조합 중 미제출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "입력 이름",
+      "pass": true,
+      "detail": [
+        "- textbox \"제목\": 문화관 토요일 개장 PC 공지 야외 정원과 어린이 문화 교실 이용 안내 야외 정원과 어린이 문화 교실 이용 안내 야외 정원과 어린이 문화 교실 이용 안내 야외 정원과 어린이 문화 교실 이용 안내",
+        "- textbox \"본문\""
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "edit 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "미리보기 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "미리보기 내용과 폭",
+      "pass": true,
+      "detail": {
+        "client": 1280,
+        "scroll": 1280
+      }
+    },
+    {
+      "width": 1440,
+      "name": "preview 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "미리보기 종료 후 편집기 내 초점",
+      "pass": true,
+      "detail": "BUTTON"
+    },
+    {
+      "width": 1440,
+      "name": "바로 게시 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "저장 중 중복 게시 차단",
+      "pass": true,
+      "detail": "- button \"저장 중…\" [disabled]"
+    },
+    {
+      "width": 1440,
+      "name": "pending 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "저장 실패 안내와 원고 유지",
+      "pass": true,
+      "detail": "- alert: Failed to fetch"
+    },
+    {
+      "width": 1440,
+      "name": "failure 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "바로 게시 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "발행 완료 상태 안내",
+      "pass": true,
+      "detail": "- status: 게시했습니다."
+    },
+    {
+      "width": 1440,
+      "name": "published 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "비로그인 방문자 공개본 일치",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "목록 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "long-title 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "게시한 긴 제목 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "name": "재편집 원고 일치",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "list 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "공개본과 수정본 텍스트 구분",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "제목 검색 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "empty 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "조건 변경 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "제목 검색 결과 복귀",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "새 글 쓰기 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "바로 게시 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "빈 제목 오류와 초점",
+      "pass": true,
+      "detail": "- alert: 제목을 입력하세요."
+    },
+    {
+      "width": 320,
+      "name": "validation 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "제목 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "본문 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "조합 입력 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "한글 조합 중 미제출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "입력 이름",
+      "pass": true,
+      "detail": [
+        "- textbox \"제목\": 문화관 토요일 개장 모바일 공지 야외 정원과 어린이 문화 교실 이용 안내 야외 정원과 어린이 문화 교실 이용 안내 야외 정원과 어린이 문화 교실 이용 안내 야외 정원과 어린이 문화 교실 이용 안내",
+        "- textbox \"본문\""
+      ]
+    },
+    {
+      "width": 320,
+      "name": "edit 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "미리보기 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "미리보기 내용과 폭",
+      "pass": true,
+      "detail": {
+        "client": 320,
+        "scroll": 320
+      }
+    },
+    {
+      "width": 320,
+      "name": "preview 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "미리보기 종료 후 편집기 내 초점",
+      "pass": true,
+      "detail": "BUTTON"
+    },
+    {
+      "width": 320,
+      "name": "바로 게시 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "저장 중 중복 게시 차단",
+      "pass": true,
+      "detail": "- button \"저장 중…\" [disabled]"
+    },
+    {
+      "width": 320,
+      "name": "pending 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "저장 실패 안내와 원고 유지",
+      "pass": true,
+      "detail": "- alert: Failed to fetch"
+    },
+    {
+      "width": 320,
+      "name": "failure 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "바로 게시 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "발행 완료 상태 안내",
+      "pass": true,
+      "detail": "- status: 게시했습니다."
+    },
+    {
+      "width": 320,
+      "name": "published 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "비로그인 방문자 공개본 일치",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "목록 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "long-title 가로 넘침 없음",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "게시한 긴 제목 키보드 초점 중심 노출",
+      "pass": true
+    },
+    {
+      "width": 320,
+      "name": "재편집 원고 일치",
+      "pass": true
+    }
+  ],
+  "focus": [
+    {
+      "width": 1440,
+      "name": "제목 검색",
+      "tabs": 29,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "조건 변경",
+      "tabs": 0,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "새 글 쓰기",
+      "tabs": 1,
+      "backwards": true,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "바로 게시",
+      "tabs": 4,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "제목",
+      "tabs": 0,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "본문",
+      "tabs": 14,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "조합 입력",
+      "tabs": 14,
+      "backwards": true,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "미리보기",
+      "tabs": 4,
+      "backwards": true,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "바로 게시",
+      "tabs": 2,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "바로 게시",
+      "tabs": 35,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "목록",
+      "tabs": 4,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 1440,
+      "name": "게시한 긴 제목",
+      "tabs": 13,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "제목 검색",
+      "tabs": 11,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "조건 변경",
+      "tabs": 0,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "새 글 쓰기",
+      "tabs": 1,
+      "backwards": true,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "바로 게시",
+      "tabs": 4,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "제목",
+      "tabs": 0,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "본문",
+      "tabs": 14,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "조합 입력",
+      "tabs": 14,
+      "backwards": true,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "미리보기",
+      "tabs": 4,
+      "backwards": true,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "바로 게시",
+      "tabs": 2,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "바로 게시",
+      "tabs": 27,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "목록",
+      "tabs": 4,
+      "backwards": false,
+      "visible": true
+    },
+    {
+      "width": 320,
+      "name": "게시한 긴 제목",
+      "tabs": 13,
+      "backwards": false,
+      "visible": true
+    }
+  ],
+  "screens": [
+    {
+      "width": 1440,
+      "step": "list",
+      "image": "admin-1440-list.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [],
+      "focus": "BODY"
+    },
+    {
+      "width": 1440,
+      "step": "empty",
+      "image": "admin-1440-empty.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [],
+      "focus": "INPUT"
+    },
+    {
+      "width": 1440,
+      "step": "validation",
+      "image": "admin-1440-validation.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "edit-cntTitle"
+    },
+    {
+      "width": 1440,
+      "step": "edit",
+      "image": "admin-1440-edit.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "edit-cntTitle"
+    },
+    {
+      "width": 1440,
+      "step": "preview",
+      "image": "admin-1440-preview.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0,
+        0
+      ],
+      "focus": "BUTTON"
+    },
+    {
+      "width": 1440,
+      "step": "pending",
+      "image": "admin-1440-pending.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "BODY"
+    },
+    {
+      "width": 1440,
+      "step": "failure",
+      "image": "admin-1440-failure.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "BODY"
+    },
+    {
+      "width": 1440,
+      "step": "published",
+      "image": "admin-1440-published.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "radix-_r_1_"
+    },
+    {
+      "width": 1440,
+      "step": "long-title",
+      "image": "admin-1440-long-title.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [],
+      "focus": "BUTTON"
+    },
+    {
+      "width": 320,
+      "step": "list",
+      "image": "admin-320-list.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [],
+      "focus": "BODY"
+    },
+    {
+      "width": 320,
+      "step": "empty",
+      "image": "admin-320-empty.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [],
+      "focus": "INPUT"
+    },
+    {
+      "width": 320,
+      "step": "validation",
+      "image": "admin-320-validation.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "edit-cntTitle"
+    },
+    {
+      "width": 320,
+      "step": "edit",
+      "image": "admin-320-edit.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "edit-cntTitle"
+    },
+    {
+      "width": 320,
+      "step": "preview",
+      "image": "admin-320-preview.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0,
+        0
+      ],
+      "focus": "BUTTON"
+    },
+    {
+      "width": 320,
+      "step": "pending",
+      "image": "admin-320-pending.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "BODY"
+    },
+    {
+      "width": 320,
+      "step": "failure",
+      "image": "admin-320-failure.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "BODY"
+    },
+    {
+      "width": 320,
+      "step": "published",
+      "image": "admin-320-published.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [
+        0
+      ],
+      "focus": "radix-_r_1_"
+    },
+    {
+      "width": 320,
+      "step": "long-title",
+      "image": "admin-320-long-title.png",
+      "pageOverflow": 0,
+      "dialogOverflow": [],
+      "focus": "BUTTON"
+    }
+  ],
+  "browser": "159.0.8154.113"
+}

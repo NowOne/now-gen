@@ -38,7 +38,9 @@ export function Preview({ values, oid, boardOid, disabled }: Props) {
     <Button disabled={disabled || preview.isPending}
       onFocus={event => {
         const before = event.relatedTarget
-        if (before instanceof HTMLInputElement || before instanceof HTMLTextAreaElement || (before instanceof HTMLElement && before.isContentEditable)) input.current = before
+        // 준비 중 버튼이 비활성화되면 브라우저가 초점을 잃으므로 열기 전에 복귀 대상을 기억한다.
+        input.current = before instanceof HTMLInputElement || before instanceof HTMLTextAreaElement ||
+          (before instanceof HTMLElement && before.isContentEditable) ? before : event.currentTarget
       }}
       onClick={() => preview.mutate()}>
       {preview.isPending ? t('준비 중…', 'Preparing…') : t('미리보기', 'Preview')}

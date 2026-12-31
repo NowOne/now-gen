@@ -13,7 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** 계정과 빈 작업 공간만 시험 코드로 준비하고 사용자 단계는 브라우저에서 수행한다. */
 class CmsInstallAcceptanceTest {
-    private final Path evidence =
+    private Path evidence =
             Path.of("../../build/accept11/editor").toAbsolutePath().normalize();
 
     /** 동일한 공개 주소를 유지하도록 두 설치의 포트를 고정해 백업 복구 후 새 브라우저로 다시 확인한다. */
@@ -23,7 +23,7 @@ class CmsInstallAcceptanceTest {
         Files.createDirectories(evidence);
         if ("embedded".equals(System.getenv("NOW_CMS_ACCEPT"))) {
             try (E2eData data = E2eData.cmsMedia(directory)) {
-                browse("http://127.0.0.1:" + data.port(), accounts(data), false);
+                browse("http://127.0.0.1:" + data.port(), accounts(data), false, "accept-editor");
             }
             return;
         }
@@ -37,12 +37,53 @@ class CmsInstallAcceptanceTest {
         try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
             port = socket.getLocalPort();
         }
-        run(initial, jar, accounts, port, false);
+        run(initial, jar, accounts, port, false, "accept-editor");
         Path backup = Files.createDirectory(directory.resolve("backup"));
         snapshot(initial, backup);
         Path restored = Files.createDirectory(directory.resolve("restored"));
         snapshot(backup, restored);
-        run(restored, jar, accounts, port, true);
+        run(restored, jar, accounts, port, true, "accept-editor");
+    }
+
+    /** 실제 관찰에 앞서 #11과 동일한 후보의 직원·운영자 화면을 각기 새 DB에서 확인한다. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"staff", "admin"})
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_USABILITY", matches = "staff|admin|both|working")
+    void usability(String role, @TempDir Path home) throws Exception {
+        String selection = System.getenv("NOW_CMS_USABILITY");
+        if ("working".equals(selection)) {
+            evidence = Files.createDirectories(
+                    Path.of("../../build/accept12-working").toAbsolutePath().normalize());
+            try (E2eData data = E2eData.cmsMedia(home)) {
+                Map<String, String> users = new HashMap<>();
+                if ("staff".equals(role)) CmsStaffAcceptanceTest.staffAccounts(data, users);
+                else users.putAll(accounts(data));
+                browse("http://127.0.0.1:" + data.port(), users, false, "usability-" + role);
+            }
+            return;
+        }
+        org.junit.jupiter.api.Assumptions.assumeTrue("both".equals(selection) || role.equals(selection));
+        Path jar = Path.of(System.getenv("NOW_CMS_JAR")).toAbsolutePath();
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.InputStream input = new java.security.DigestInputStream(Files.newInputStream(jar), digest)) {
+            input.transferTo(java.io.OutputStream.nullOutputStream());
+        }
+        assertEquals(
+                "2b8b5333699d1539857066b49d75fa679b23b31e76d84971cfb55ed1aaaa96ac",
+                HexFormat.of().formatHex(digest.digest()),
+                "#11 후보 불일치");
+        evidence = Files.createDirectories(
+                Path.of("../../build/accept12").toAbsolutePath().normalize());
+        Map<String, String> users = new HashMap<>();
+        try (E2eData data = E2eData.cmsInstall(home, url(home))) {
+            if ("staff".equals(role)) CmsStaffAcceptanceTest.staffAccounts(data, users);
+            else users.putAll(accounts(data));
+        }
+        int port;
+        try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            port = socket.getLocalPort();
+        }
+        run(home, jar, users, port, false, "usability-" + role);
     }
 
     private String url(Path home) {
@@ -83,7 +124,8 @@ class CmsInstallAcceptanceTest {
                 evidence.resolve(target.getFileName() + ".txt"), Instant.now() + " DB=1 uploads=" + (files.size() - 1));
     }
 
-    private void run(Path home, Path jar, Map<String, String> accounts, int port, boolean restored) throws Exception {
+    private void run(Path home, Path jar, Map<String, String> accounts, int port, boolean restored, String scenario)
+            throws Exception {
         Path app = Files.copy(jar, home.resolve("cms.jar"));
         assertEquals(-1L, Files.mismatch(jar, app));
         String origin = "http://127.0.0.1:" + port;
@@ -117,7 +159,7 @@ class CmsInstallAcceptanceTest {
                 .start();
         try {
             NowJsViteJarTest.awaitServer(server, URI.create(origin + "/adm"));
-            browse(origin, accounts, restored);
+            browse(origin, accounts, restored, scenario);
         } finally {
             server.destroy();
             if (!server.waitFor(20, TimeUnit.SECONDS)) {
@@ -127,13 +169,17 @@ class CmsInstallAcceptanceTest {
         }
     }
 
-    private void browse(String origin, Map<String, String> accounts, boolean restored) throws Exception {
-        ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/accept-editor.cjs");
+    private void browse(String origin, Map<String, String> accounts, boolean restored, String scenario)
+            throws Exception {
+        ProcessBuilder runner = new ProcessBuilder("node", "../../tools/verification/test/" + scenario + ".cjs");
         runner.environment().putAll(accounts);
         runner.environment().put("A2UI_ORIGIN", origin);
         runner.environment().put("ACCEPT_RESTORED", Boolean.toString(restored));
         runner.environment().put("ACCEPT_EVIDENCE", evidence.toString());
-        Path log = evidence.resolve(restored ? "restored-browser.log" : "editor-browser.log");
+        Path log = evidence.resolve(
+                restored
+                        ? "restored-browser.log"
+                        : scenario.equals("accept-editor") ? "editor-browser.log" : scenario + ".log");
         Process browser =
                 runner.redirectErrorStream(true).redirectOutput(log.toFile()).start();
         try {
