@@ -3,6 +3,7 @@ package com.nowone.approval.service.impl;
 import static com.nowone.approval.service.impl.ApprovalLine.*;
 
 import com.nowone.approval.inter.*;
+import com.nowone.approval.inter.ApprovalAdministration.*;
 import com.nowone.approval.inter.ApprovalPlan.*;
 import com.nowone.approval.persistence.*;
 import com.nowone.approval.persistence.Ledger.*;
@@ -12,7 +13,9 @@ import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
+import com.nowone.cm.service.NoticeCenter;
 import java.time.Clock;
 import java.util.*;
 import org.springframework.beans.factory.ObjectProvider;
@@ -24,7 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
-public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
+public class DefaultApprovalService implements ApprovalService, ApprovalJobs, ApprovalAdministration {
+    private final CmAccessChecker cmAccessChecker;
+    private final Optional<NoticeCenter> noticeCenter;
     private final ApprovalRepository approvalRepository;
     private final LoggedInfoService loggedInfoService;
     private final IdGenerator idGenerator;
@@ -38,7 +43,11 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
             IdGenerator idGenerator,
             ObjectProvider<Action<?>> actions,
             Optional<Clock> clock,
+            CmAccessChecker cmAccessChecker,
+            Optional<NoticeCenter> noticeCenter,
             PlatformTransactionManager platformTransactionManager) {
+        this.noticeCenter = noticeCenter;
+        this.cmAccessChecker = cmAccessChecker;
         this.approvalRepository = approvalRepository;
         this.loggedInfoService = loggedInfoService;
         this.idGenerator = idGenerator;
@@ -46,6 +55,72 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
         this.clock = clock.orElseGet(Clock::systemUTC);
         transaction = new TransactionTemplate(platformTransactionManager);
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    private CmUserInfo administrator() {
+        CmUserInfo user = actor(null);
+        if (!cmAccessChecker.check(user.getOid(), "/adm/approval-settings")) throw denied();
+        return user;
+    }
+
+    private Settings settings(Action<?> action, ApprovalPlan base) {
+        List<Revision> history = approvalRepository.rules(action.name(), 20);
+        return new Settings(
+                action.name(),
+                base.version(),
+                base.upper(),
+                ApprovalRules.choices(base),
+                new Rule(base.selected(), base.steps()),
+                history.isEmpty() ? null : history.getFirst(),
+                history);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Settings> settings() {
+        String company = administrator().getCompOid();
+        List<Settings> rows = new ArrayList<>();
+        for (Action<?> action : actions.stream().toList()) {
+            try {
+                scope(action);
+            } catch (CmException | SecurityException unavailable) {
+                continue;
+            }
+            ApprovalPlan base = action.defaults(company);
+            if (base != null) rows.add(settings(action, base));
+        }
+        rows.sort(Comparator.comparing(Settings::action));
+        return rows;
+    }
+
+    @Override
+    @Transactional
+    public Settings update(Change change) {
+        CmUserInfo editor = administrator();
+        if (change == null || empty(change.action())) throw denied();
+        Action<?> action = registered(change.action());
+        String company = scope(action);
+        ApprovalPlan base = action.defaults(company);
+        if (base == null) throw denied();
+        List<Revision> previous = approvalRepository.rules(action.name(), 1);
+        long number = previous.isEmpty() ? 0 : previous.getFirst().number();
+        if (!base.version().equals(change.baseVersion()) || number != change.expected())
+            throw new java.util.ConcurrentModificationException();
+        Revision next = new Revision(number + 1, base.version(), change.rule(), editor.getOid(), clock.millis());
+        ApprovalRules.apply(base, next);
+        approvalRepository.appendRule(idGenerator.id(), action.name(), next);
+        return settings(action, base);
+    }
+
+    private ApprovalPlan plan(Action<?> action, String company, Reference ref) {
+        ApprovalPlan base = action.plan(company, ref);
+        ApprovalPlan template = action.defaults(company);
+        if (template == null) return base;
+        List<Revision> history = approvalRepository.rules(action.name(), 1);
+        if (history.isEmpty()) return base;
+        Revision latest = history.getFirst();
+        if (latest.rule() != null) ApprovalRules.validate(template, latest.rule());
+        return ApprovalRules.apply(base, latest);
     }
 
     private Action<?> registered(String name) {
@@ -102,6 +177,12 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
                 idGenerator.id(),
                 new Event(l.history.size() + 1, type, user, before, after, clock.millis(), reason),
                 ref));
+        noticeCenter.ifPresent(center -> ApprovalNotices.result(
+                center,
+                CmScopedHelper.ctx().getCompOid(),
+                l,
+                l.history.getLast().oid(),
+                type));
     }
 
     private void save(Ledger l) {
@@ -153,14 +234,17 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
         if (subject == null || empty(subject.target()) || empty(subject.version())) throw denied();
         Reference ref = new Reference(oid, actor.getOid(), subject);
         if (!action.mayRequest(company, ref)) throw denied();
-        ApprovalPlan plan = action.plan(company, ref);
+        ApprovalPlan plan = plan(action, company, ref);
         boolean approval = required(plan, company, ref, action);
         if (approvalRepository.occupied(action.name(), subject.target(), plan.independentField(), false))
             throw denied();
         String evidence = plan.evidence() == Evidence.REFERENCE ? null : action.evidence(ref, plan.evidence());
         if (plan.evidence() != Evidence.REFERENCE && empty(evidence)) throw denied();
         Ledger l = new Ledger(oid, action.name(), actor.getOid(), key, subject, plan, evidence, clock.millis());
-        if (approval) assign(l, action, company, idGenerator, l.created);
+        if (approval) {
+            assign(l, action, company, idGenerator, l.created);
+            noticeCenter.ifPresent(center -> ApprovalNotices.assigned(center, company, l, action));
+        }
         event(l, "REQUESTED", actor.getOid(), null, "PENDING", null, null);
         if (!approval) {
             // 즉시 반영도 신청 키와 진행 중 대상의 유일성을 먼저 검사한다.
@@ -221,7 +305,10 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
             stage.state = result.name();
             if (result == Status.REJECTED) close(l, Status.REJECTED);
             else if (last) l.status = Status.APPROVED;
-            else open(l, stage.number, clock.millis());
+            else {
+                open(l, stage.number, clock.millis());
+                noticeCenter.ifPresent(center -> ApprovalNotices.assigned(center, company, l, action));
+            }
         }
         event(l, decision.status().name(), user, "PENDING", l.status.name(), decision.reason(), vote);
         if (l.status == Status.APPROVED) approve(l, action, company, user);
@@ -233,7 +320,12 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
     private String blocked(Ledger l, Action<?> action, String company) {
         if (!action.mayRequest(company, l.reference()) || !votersValid(action, company, l)) return "ACCESS_REVOKED";
         if (!action.current(company, l.reference())) return "VERSION_CHANGED";
-        ApprovalPlan current = action.plan(company, l.reference());
+        ApprovalPlan current;
+        try {
+            current = plan(action, company, l.reference());
+        } catch (CmException | IllegalArgumentException obsolete) {
+            return "RULE_CHANGED";
+        }
         if (!current.permitted()
                 || required(current, company, l.reference(), action)
                         && (l.votes.isEmpty()
@@ -669,8 +761,11 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs {
                     if (eligible(action, company, l, stage, user) && !voted(l, stage, user)) recipients.add(user);
             }
             boolean deliver = !recipients.isEmpty();
-            if (deliver)
-                action.notify(company, new Signal(audit.oid(), l.oid, stage.number, deadline, Set.copyOf(recipients)));
+            if (deliver) {
+                Signal signal = new Signal(audit.oid(), l.oid, stage.number, deadline, Set.copyOf(recipients));
+                if (noticeCenter.isPresent()) ApprovalNotices.deadline(noticeCenter.get(), company, signal);
+                else action.notify(company, signal);
+            }
             event(
                     l,
                     deliver ? "NOTIFIED" : "NOTICE_SKIPPED",

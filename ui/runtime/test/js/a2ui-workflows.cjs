@@ -72,6 +72,17 @@ async function exercise(page, result, operation) {
   const { route, checks, empty } = result
   const s = screens.find((x) => x.route === route)
   assert.equal(s.operation, operation)
+  if (route === 'approval-settings') {
+    const list=page.waitForResponse(r=>r.url().endsWith('/adm/api/approval/settings/list'))
+    await page.getByRole('button',{name:'설정 새로고침',exact:true}).click()
+    const response=await list
+    assert.equal(response.status(),200)
+    assert.match(response.headers()['cache-control'],/no-store/)
+    assert.ok((await response.json()).entries.some(x=>x.action==='TEST.DOCUMENT'))
+    await page.locator('.ar-editor').getByText('TEST.DOCUMENT',{exact:true}).waitFor()
+    checks.push('Grid_ApprovalSettings/list')
+    return
+  }
   if (route === 'approval-inbox') {
     const list = page.waitForResponse(r=>r.url().endsWith('/adm/api/approval/list'))
     await page.getByRole('button',{name:'내 신청',exact:true}).click()

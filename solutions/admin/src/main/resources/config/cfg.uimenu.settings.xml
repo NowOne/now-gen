@@ -55,6 +55,15 @@
                 "icon": "fa-solid fa-inbox",
                 "redirect": "",
                 "children": []
+            },
+            {
+                "id": "approvalSettings",
+                "name": "결재 설정",
+                "i18n": "menu.approvalSettings",
+                "path": "/adm/approval-settings",
+                "icon": "fa-solid fa-sliders",
+                "redirect": "",
+                "children": []
             }
         ]
     },

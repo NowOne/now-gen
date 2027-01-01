@@ -2339,5 +2339,25 @@
       }
     ],
     "pageSize": 10
+  },
+  {
+    "route": "approval-settings",
+    "view": "admin/adminApprovalSettings",
+    "title": "결재 설정",
+    "flow": "approval-settings",
+    "operation": "approvalSettings",
+    "toggle": null,
+    "primary": "Grid_ApprovalSettings",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ApprovalSettings",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ApprovalSettings",
+        "operations": {}
+      }
+    ],
+    "pageSize": 10
   }
 ]

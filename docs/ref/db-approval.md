@@ -47,6 +47,11 @@ tags: [code-index]
   - `Index columnList = "user_oid,assignment_status"`
   - `JoinColumn name = "step_oid", nullable = false`
 
+## now_approval_rule
+
+- [now-approval-persistence-jpa/ApprovalRuleEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalRuleEntity.java) · 스키마 미지정 · #oid:String(50) action_name!:String(80) revision_no!:long base_version!:String(80) rule_value:String changed_by!:String(50) changed_at!:long
+  - `UniqueConstraint columnNames = {"action_name", "revision_no"}`
+
 ## now_approval_step
 
 - [now-approval-persistence-jpa/ApprovalStepEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalStepEntity.java) · 스키마 미지정 · #oid!:String(50) step_no!:int approval_rule!:String(24) required_count:Integer rejection_rule!:String(24) step_status!:String(16) due_at:Long

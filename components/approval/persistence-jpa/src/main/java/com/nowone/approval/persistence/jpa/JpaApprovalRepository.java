@@ -1,6 +1,7 @@
 package com.nowone.approval.persistence.jpa;
 
 import com.google.gson.Gson;
+import com.nowone.approval.inter.ApprovalAdministration.*;
 import com.nowone.approval.inter.ApprovalPlan;
 import com.nowone.approval.inter.ApprovalPlan.*;
 import com.nowone.approval.inter.ApprovalService.*;
@@ -17,6 +18,44 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class JpaApprovalRepository implements ApprovalRepository {
     private final EntityManager entityManager;
+
+    @Override
+    public List<Revision> rules(String action, int limit) {
+        return entityManager
+                .createQuery(
+                        "select r from ApprovalRuleEntity r where r.action=:action order by r.number desc",
+                        ApprovalRuleEntity.class)
+                .setParameter("action", action)
+                .setMaxResults(limit)
+                .getResultList()
+                .stream()
+                .map(r -> new Revision(
+                        r.number,
+                        r.baseVersion,
+                        r.rule == null ? null : JSON.fromJson(r.rule, Rule.class),
+                        r.editor,
+                        r.changedAt))
+                .toList();
+    }
+
+    @Override
+    public void appendRule(String oid, String action, Revision revision) {
+        ApprovalRuleEntity r = new ApprovalRuleEntity();
+        r.oid = oid;
+        r.action = action;
+        r.number = revision.number();
+        r.baseVersion = revision.baseVersion();
+        r.rule = revision.rule() == null ? null : JSON.toJson(revision.rule());
+        r.editor = revision.editor();
+        r.changedAt = revision.changedAt();
+        try {
+            entityManager.persist(r);
+            entityManager.flush();
+        } catch (org.hibernate.exception.ConstraintViolationException conflict) {
+            throw new ConcurrentModificationException(conflict);
+        }
+    }
+
     private static final Gson JSON = new Gson();
 
     public JpaApprovalRepository(EntityManager entityManager) {

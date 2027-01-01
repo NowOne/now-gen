@@ -33,6 +33,7 @@ import { screens, buildMessages, type Row, type Screen } from './contracts'
 import { Suspense } from 'react'
 import { SavedWorkspace } from './domain/Saved'
 import { Panel } from './Panel'
+import { ApprovalSettings } from './domain/ApprovalSettings'
 import { ApprovalInbox } from './domain/ApprovalInbox'
 import { FileCheck2 } from 'lucide-react'
 import { admin, base, request, t, ko, preferences, preferenceId } from './network/api'
@@ -89,7 +90,7 @@ function cmsLink(route:string,label:string) {
   if(route==='cms-content') return <a href={href(target)+(local?'&':'?')+'kind=PAGE'}>{label}</a>
   return <a data-route={route} data-nav="menu" href={href(target)}>{label}</a>
 }
-const title = (s: Screen) => s.route==='approval-inbox'?t('결재함','Approval inbox'):s.route==='cms-route'?t('사이트 설정 · 경로','Site settings · Routes') : (ko ? s.title : s.route.replaceAll('-', ' '))
+const title = (s: Screen) => s.route==='approval-settings'?t('결재 설정','Approval settings'):s.route==='approval-inbox'?t('결재함','Approval inbox'):s.route==='cms-route'?t('사이트 설정 · 경로','Site settings · Routes') : (ko ? s.title : s.route.replaceAll('-', ' '))
 function Surface({ screen }: { screen: Screen }) {
   const Icon = domains[group(screen)][1]
   const [selected, set] = useState<Record<string, Row | undefined>>({})
@@ -115,6 +116,7 @@ function Surface({ screen }: { screen: Screen }) {
       )
     const w = screen.widgets.find((w) => w.id === node.id)
     if (!w || w.component !== node.component || screen.dialogs.includes(id)) return null
+    if (w.entity === 'ApprovalSettings') return <ApprovalSettings key={id} widget={id} />
     if (w.entity === 'ApprovalInbox') return <ApprovalInbox key={id} widget={id} size={screen.pageSize} />
     const parent = w.binding ? selected[w.binding.source] : undefined
     return (

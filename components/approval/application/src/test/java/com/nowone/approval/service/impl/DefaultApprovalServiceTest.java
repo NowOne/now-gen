@@ -34,7 +34,14 @@ class DefaultApprovalServiceTest {
     private final ApprovalRepository repository = mock(ApprovalRepository.class);
     private final LoggedInfoService login = mock(LoggedInfoService.class);
     private final DefaultApprovalService service = new DefaultApprovalService(
-            repository, login, () -> "id", actions, Optional.empty(), mock(PlatformTransactionManager.class));
+            repository,
+            login,
+            () -> "id",
+            actions,
+            Optional.empty(),
+            (id, path) -> false,
+            Optional.empty(),
+            mock(PlatformTransactionManager.class));
     private final CmUserInfo actor =
             CmUserInfo.builder().compOid("A").oid("author").build();
 

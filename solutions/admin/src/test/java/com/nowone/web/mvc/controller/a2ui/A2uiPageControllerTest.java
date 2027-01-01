@@ -202,6 +202,6 @@ class A2uiPageControllerTest {
             }
             count++;
         }
-        assertEquals(views.containsKey("ttpl.admin.flm-attach") ? 57 : 41, count);
+        assertEquals(views.containsKey("ttpl.admin.flm-attach") ? 58 : 42, count);
     }
 }

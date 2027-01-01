@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 import { screens, fields, operations, propose, buildMessages } from '../src/contracts'
 import baseline from './routes.json'
-test('배포 전 57개 화면의 조회·업무 위젯·서버 연결을 유지한다', () => {
-  expect(baseline.length).toBe(57)
+test('배포 전 58개 화면의 조회·업무 위젯·서버 연결을 유지한다', () => {
+  expect(baseline.length).toBe(58)
   for (const [route, view, query, , , ...widgets] of baseline) {
     const screen = screens.find((s) => s.route === route)!
     expect(screen.view).toBe(view)

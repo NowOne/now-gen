@@ -7269,6 +7269,43 @@
           "sortable": false
         }
       }
+    },
+    "ApprovalSettings": {
+      "fields": {
+        "action": {
+          "semanticType": "text",
+          "label": "업무",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        },
+        "upper": {
+          "semanticType": "text",
+          "label": "상위 조건",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        },
+        "baseVersion": {
+          "semanticType": "text",
+          "label": "기준 버전",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        }
+      }
     }
   },
   "dataSources": {
@@ -10652,6 +10689,26 @@
       ],
       "operations": {
         "Grid_ApprovalInbox": {}
+      }
+    },
+    "approval-settings": {
+      "title": "결재 설정",
+      "layout": {
+        "layout": "A2GridLayout",
+        "primary": "Grid_ApprovalSettings",
+        "dialogs": []
+      },
+      "operation": "approvalSettings",
+      "widgets": [
+        {
+          "id": "Grid_ApprovalSettings",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ApprovalSettings"
+        }
+      ],
+      "operations": {
+        "Grid_ApprovalSettings": {}
       }
     }
   },

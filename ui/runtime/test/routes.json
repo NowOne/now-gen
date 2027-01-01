@@ -500,5 +500,6 @@
     "filters",
     "Grid_CmsWebhookEvent"
   ],
-  ["approval-inbox","admin/adminApprovalInbox","approvalInbox","approval-inbox",null,"Grid_ApprovalInbox"]
+  ["approval-inbox","admin/adminApprovalInbox","approvalInbox","approval-inbox",null,"Grid_ApprovalInbox"],
+  ["approval-settings","admin/adminApprovalSettings","approvalSettings","approval-settings",null,"Grid_ApprovalSettings"]
 ]

@@ -73,7 +73,7 @@ async function generate(prompts, model) {
     await run(test, env, 'tools/screen.mjs', 'ai-apply', ...prompts)
   }
   const screens = JSON.parse(readFileSync(test + '/src/data/screens.json', 'utf8'))
-  assert.equal(screens.length, 58)
+  assert.equal(screens.length, 59)
   assert.equal(screens.filter((s) => s.route === 'dept-review').length, Number(prompts === complex))
   assert.equal(screens.filter((s) => s.route === 'share-code-review').length, Number(prompts === simple))
   return { test, env }

@@ -1,5 +1,6 @@
 package com.nowone.approval.persistence;
 
+import com.nowone.approval.inter.ApprovalAdministration.*;
 import com.nowone.approval.inter.ApprovalService.Box;
 import java.util.*;
 
@@ -16,6 +17,11 @@ public interface ApprovalRepository {
     List<Ledger> page(Box box, String user, int offset, int limit);
     /** 기한 도래 또는 예약된 작업만 가져온다. */
     List<Work> due(long now, int limit);
+
+    /** 지정 업무의 변경 이력을 최신 순으로 조회한다. */
+    List<Revision> rules(String action, int limit);
+    /** 동일 버전에 대한 동시 저장은 DB의 유일 제약으로 한 건만 허용한다. */
+    void appendRule(String oid, String action, Revision revision);
 
     record Work(String action, String oid) {}
     /** 신규 원장 또는 잠근 원장을 연관 행과 함께 저장한다. */

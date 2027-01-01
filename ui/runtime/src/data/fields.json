@@ -7658,5 +7658,28 @@
       "header": true,
       "readonly": true
     }
+  ],
+  "ApprovalSettings": [
+    {
+      "name": "action",
+      "label": "업무",
+      "en": "Action",
+      "header": true,
+      "readonly": true
+    },
+    {
+      "name": "upper",
+      "label": "상위 조건",
+      "en": "Requirement",
+      "header": true,
+      "readonly": true
+    },
+    {
+      "name": "baseVersion",
+      "label": "기준 버전",
+      "en": "Base version",
+      "header": true,
+      "readonly": true
+    }
   ]
 }

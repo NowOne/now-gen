@@ -174,6 +174,13 @@ tags:
 - `PostMapping "/detail"`
 - `PostMapping "/command"`
 
+## ApprovalSettingsController
+
+[ApprovalSettingsController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/ApprovalSettingsController.java)
+- `RequestMapping "/adm/api/approval/settings"`
+- `PostMapping "/list"`
+- `PostMapping "/save"`
+
 ## CmApiTestController
 
 [CmApiTestController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/CmApiTestController.java)

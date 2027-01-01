@@ -83,6 +83,7 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/files/folders', (r) => r.fulfill({ json: [{ oid: 'root', name: '업무' }] }))
+  await page.route('**/api/approval/settings/list', r=>r.fulfill({headers:{'cache-control':'no-store'},json:{enabled:true,entries:[{action:'TEST.DOCUMENT',baseVersion:'1',upper:'REQUIRED',choices:['REQUIRED'],defaults:{selected:'REQUIRED',steps:[]},history:[]}]}}))
   await page.route('**/api/approval/list', route=>route.fulfill({
     headers:{'cache-control':'no-store'},
     json:{items:[{receipt:{oid:'req',status:'PENDING',version:0},action:'TEST',requester:'작성자',requestedAt:1,step:1,execution:'NONE',preview:{summary:'문서 검토'}}],more:false,enabled:true}

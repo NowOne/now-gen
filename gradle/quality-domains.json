@@ -54,7 +54,7 @@
       ":now-approval-application": ["com.nowone.approval.service.impl.DefaultApprovalServiceTest"]
     },
     "gate": {
-      ":now-approval-application": ["com.nowone.approval.service.impl.ApprovalIntegrationTest"]
+      ":now-approval-application": ["com.nowone.approval.service.impl.ApprovalIntegrationTest", "com.nowone.approval.service.impl.ApprovalWorkerTest"]
     },
     "full": {},
     "probe": {

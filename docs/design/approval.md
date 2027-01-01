@@ -16,7 +16,7 @@ tags: [승인, 전자결재, CMS, HR]
 
 ## 공통 모듈 단독 사용
 
-실행 앱에 `now-approval-application`과 `now-approval-persistence-jpa`를 조립한다. Spring이 `DefaultApprovalService`와 `JpaApprovalRepository`를 찾고 JPA가 `com.nowone.approval.persistence.jpa`의 엔티티 여섯 개를 관리하도록 한다. 같은 트랜잭션 관리자, `IdGenerator`, `securityLoggedInfoService`와 회사별 스키마 연결이 필요하다. 시각은 기본 UTC이며 시험에서는 `Clock`을 주입한다. [DBML](../../database/dbml/approval.dbml)은 회사별로 적용한다. 기존 설치는 신규 필수 컬럼과 유일 제약을 이관한 뒤 사용한다.
+실행 앱에 `now-approval-application`과 `now-approval-persistence-jpa`를 조립한다. Spring이 `DefaultApprovalService`와 `JpaApprovalRepository`를 찾고 JPA가 `com.nowone.approval.persistence.jpa`의 엔티티 일곱 개를 관리하도록 한다. 같은 트랜잭션 관리자, `IdGenerator`, `securityLoggedInfoService`, `CmAccessChecker`와 회사별 스키마 연결이 필요하다. 시각은 기본 UTC이며 시험에서는 `Clock`을 주입한다. [DBML](../../database/dbml/approval.dbml)은 회사별로 적용한다. 기존 설치는 신규 필수 컬럼과 유일 제약을 이관한 뒤 사용한다.
 
 1. 업무마다 고유 이름을 가진 [ApprovalService.Action](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalService.java) 빈을 하나 등록한다. `checkScope`에서 허용한 회사와 스키마를 대조한다. `prepare`는 같은 트랜잭션에서 대상 원본을 잠그고 신청 권한을 확인한 뒤 변경안을 요청 OID로 저장한다. 원본 편집 경로도 같은 잠금을 획득하고 `checkEditable`을 호출한다. 전체 변경과 필드 변경 간의 경합은 이 원본 잠금으로 직렬화한다.
 2. [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java)에 규칙 버전, 상위 요구와 회사에 허용한 선택지, 결재선, 반영 방식, 증빙, 변경 단위와 편집 잠금을 지정한다. `MANDATORY`는 낮출 수 없다. 조건·후보·실행 조건이 달라지면 규칙 버전도 변경한다. `independentField`의 빈 문자열은 대상 전체다. 서로 독립적인 변경에만 다른 필드명을 쓴다.
@@ -35,9 +35,36 @@ tags: [승인, 전자결재, CMS, HR]
 - 결재 대기·내 신청·처리 이력에서 행을 선택하면 미리보기, 결재선, 기한, 증빙, 결정 및 반영 이력을 조회한다. 신청은 업무에서 시작한다. 반려·회수·철회·취소·역처리는 사유가 필요하다. 수동 반영과 실패 재시도도 현재 허용된 경우에만 표시한다. 역처리는 업무가 `canCompensate`로 허용한 경우에만 제공한다.
 - [관리자 API](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/ApprovalInboxController.java)는 `/adm/api/approval` 아래의 `list`, `detail`, `command`로 POST 요청을 받는다. 관리자 역할과 메뉴 권한, 등록 업무, 결재 당사자와 요청 버전을 검사한다. 업무 처리 결과는 캐시하지 않는다. 목록에서 권한이 없는 요청은 제외한다.
 
+## 공통 운영 설정
+
+**전자결재 → 결재 설정**(`/adm/approval-settings`)은 ADMIN 역할과 해당 메뉴 권한이 필요하다. 결재함과 별도로 권한을 부여한다. 기존 설치에는 메뉴와 회사별 `now_approval_rule` 테이블을 추가한다. 회사 식별 컬럼은 사용하지 않는다.
+
+업무의 `Action.defaults(company)`가 반환한 기준만 관리 대상이다. 예를 들어 `return ApprovalPlan.single("reviewerOid");`는 한 명의 승인을 기본값으로 지정한다. 관리 대상을 등록하지 않으면 설정 목록이 비어 있다. 기존 `plan`을 재정의했다면 요청별 기준과 설정용 기준의 버전을 일치시킨다. 상위 기준과 허용 목록 안에서 승인 적용 여부를 선택한다. 강제 승인은 해제할 수 없다. 조건부 판정 및 사용자 정의 집계는 업무 구현을 사용한다.
+
+- 순차 단계, 단계 내 병렬 후보, 정족수·반려 기준과 기한을 편집한다. 후보는 사용자·역할·그룹·관리자 식별자로 지정한다. 신청 시 업무가 후보를 사용자로 해석하고 실제 권한을 검사한다.
+- 저장·복원 시 변경 차수가 증가한다. 최근 20건에서 이전 결재선을 불러와 새 변경으로 저장할 수 있다. 동시 변경은 HTTP 409로 거부한다. 기존 요청의 결재선은 유지하며 반영 전에 현재 기준을 다시 검사한다. 기준 불일치로 반영이 차단되면 설정을 확인한 뒤 재신청한다.
+- `/adm/api/approval/settings/list`와 `/adm/api/approval/settings/save`는 POST 전용이다. 응답을 캐시하지 않는다.
+
+### 기한 및 예약 처리
+
+기본값은 비활성이다. 관리자 서버의 공통 결재 조립 시 아래 예시에서 회사 OID와 스키마를 실제 값으로 바꾼다. 별도 실행 앱에서는 Spring 예약 처리도 활성화한다.
+
+```properties
+now.approval.worker.enabled=true
+now.approval.worker.tenants=companyA=PUBLIC,companyB=TENANT_B
+now.approval.worker.limit=100
+now.approval.worker.delay-ms=60000
+```
+
+회사와 스키마를 중복 없이 지정한다. 한 회사의 오류는 다음 회사의 처리를 막지 않는다. 실행을 마친 후 1초~24시간 간격으로 기한과 반영 대기를 점검한다. 회사별 처리량은 1~500건이다. 단일 회사에서 `JobScheduler.Managed`를 제공하면 `now.approval.worker.managed=true`로 `approval.process`를 등록하고 관리자 예약에서 주기를 정할 수 있다. 이때 자체 반복 호출은 중지된다. 외부에서 직접 `ApprovalJobs.run`을 호출할 때도 내장 작업과 중복 예약하지 않는다.
+
+### 공통 알림함
+
+관리자 앱의 `notice-jdbc` 프로필에는 [알림 DB](../../adapters/messaging/spring/src/main/resources/db/notice/notice.sql)와 수신자 조회가 필요하다. 독립 앱은 `NoticeCenter`를 주입한다. 결재 배정, 기한 통지·보고·재배정, 최종 결정 및 반영 결과를 알림함에 전달한다. 승인과 동시에 반영하면 요청자에게 반영 결과만 전달한다. 업무 원문·자유 입력 사유는 제외한다. 알림 등록은 업무 트랜잭션에 참여하며 작업자는 전송 대기도 처리한다. 알림함을 설치하지 않으면 기한 통지는 기존 `Action.notify` 구현이 담당한다. 해당 구현도 없으면 기한 통지가 실패하므로 통지를 사용하는 업무에는 수신부를 준비한다.
+
 ## #32 설치와 사용
 
-관리자 서버를 `./gradlew -PprofileApproval=true :now-admin-mvc-server:bootJar`로 조립한다. 기본 배포는 그대로다. 대상 회사의 스키마에 [공통 결재 DBML](../../database/dbml/approval.dbml)의 테이블 6개와 [HR 변경안](../../database/dbml/hr.dbml)의 `now_hr_profile_change`를 준비한다. DBML은 모델 설명이며 서버에서 운영 테이블을 자동 생성하지 않는다.
+관리자 서버를 `./gradlew -PprofileApproval=true :now-admin-mvc-server:bootJar`로 조립한다. 기본 배포는 그대로다. 대상 회사의 스키마에 [공통 결재 DBML](../../database/dbml/approval.dbml)의 테이블 7개와 [HR 변경안](../../database/dbml/hr.dbml)의 `now_hr_profile_change`를 준비한다. DBML은 모델 설명이며 서버에서 운영 테이블을 자동 생성하지 않는다.
 
 회사 OID가 A인 예다. `tenant_a`는 로그인 세션에 연결된 실제 스키마 ID, `u2`는 같은 회사의 활성 결재자 OID로 바꾼다. 회사마다 고유한 스키마를 지정한다. 설정값은 JDBC 연결의 실제 스키마 이름과 대소문자까지 같아야 한다. 스키마를 확인할 수 없거나 로그인 회사·설정·접속 스키마가 일치하지 않으면 거절한다. 결재자는 `/adm/hr-dept-user` 접근 권한이 필요하다. 신청자는 활성 사용자 본인이며 별칭 수정 권한이 SELF 또는 BOTH여야 한다.
 
@@ -48,7 +75,7 @@ ssx.profile.A.userAlias.schema=tenant_a
 ssx.profile.A.userAlias.reviewer=u2
 ```
 
-로그인 세션과 기존 서버의 요청 위조 방지 설정을 그대로 사용한다. 기본 경로는 `/adm/api/hr/profile/alias-approvals`다. 요청자는 응답의 `oid`를 결재자에게 전달한다. 별칭 신청은 기존 API를 사용하며 알림 채널 연결은 별도 작업이다.
+로그인 세션과 기존 서버의 요청 위조 방지 설정을 그대로 사용한다. 기본 경로는 `/adm/api/hr/profile/alias-approvals`다. 요청자는 응답의 `oid`를 결재자에게 전달한다. 별칭 신청은 기존 API를 사용한다. 공통 알림함 사용 조건은 위 운영 설정을 따른다.
 
 | 호출 | JSON 예시와 결과 |
 |---|---|
@@ -127,6 +154,7 @@ erDiagram
 | `now_approval_reviewer` | 결재자, 배정 상태와 시각 | 단계·사용자 유일. 지정 결재자와 현행 권한 확인 |
 | `now_approval_decision` | 배정 OID, 실제 행위자, 결정, 사유, 결정 키, 확인한 버전, 시각 | 배정·결정 키 유일. 같은 배정·행위자·요청 버전의 중복 결정 방지 |
 | `now_approval_history` | 사건 순서, 종류, 행위자, 관련 행 OID와 시각 | 요청·순번 유일. 승인 시 REQUESTED → APPROVED → APPLIED, 반려 시 REQUESTED → REJECTED |
+| `now_approval_rule` | 업무별 결재 설정, 기준 버전, 변경 차수, 변경자와 시각 | 업무명과 변경 차수 유일. 기본값 복원도 새 행에 기록 |
 | `now_approval_execution` | 처리 키, 시도 번호, 방식, 상태, 예약·시작·종료 시각, 결과 참조와 오류 코드 | 요청·시도 번호 유일. 반려 건에는 실행 행이 없다. #32는 즉시 반영 한 번만 지원 |
 | `now_hr_profile_change` | 사용자 OID와 로그인 ID, 필드명, 기준 수정 시각, 제안 값, 반영 시각 | 신청당 한 필드. #32는 userAlias만 허용한다. 다른 필드는 별도 검증과 보관 기준을 정한 뒤 추가한다. |
 

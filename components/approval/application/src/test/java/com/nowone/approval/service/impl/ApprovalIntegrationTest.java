@@ -3,6 +3,7 @@ package com.nowone.approval.service.impl;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.nowone.approval.inter.*;
+import com.nowone.approval.inter.ApprovalAdministration.*;
 import com.nowone.approval.inter.ApprovalPlan.*;
 import com.nowone.approval.inter.ApprovalService;
 import com.nowone.approval.inter.ApprovalService.*;
@@ -11,8 +12,10 @@ import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.dto.CmUserInfo;
+import com.nowone.cm.event.impl.JdbcNoticeCenter;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.LoggedInfoService;
+import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.tenant.SchemaCurrentTenantIdentifierResolver;
 import com.nowone.cm.tenant.SchemaMultiTenantConnectionProvider;
 import jakarta.persistence.*;
@@ -26,9 +29,12 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
+import org.springframework.orm.jpa.vendor.HibernateJpaDialect;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 class ApprovalIntegrationTest {
@@ -47,6 +53,7 @@ class ApprovalIntegrationTest {
     };
     private final Document doc = new Document();
     private ApprovalJobs jobs;
+    private NoticeCenter center;
     private java.sql.Connection keeper;
 
     static class Time extends Clock {
@@ -68,6 +75,13 @@ class ApprovalIntegrationTest {
     final Time time = new Time();
 
     static class Document implements Action<String> {
+        boolean managed, forbidden;
+
+        public ApprovalPlan defaults(String company) {
+            if (managed && forbidden) throw new AssertionError("권한 검사 전에 설정을 읽었습니다.");
+            return managed ? plan : null;
+        }
+
         final AtomicInteger applied = new AtomicInteger();
         ApprovalPlan plan = ApprovalPlan.single("bob");
         final Map<String, Set<String>> members = new HashMap<>();
@@ -136,7 +150,8 @@ class ApprovalIntegrationTest {
         }
 
         public void checkScope(String company, String schema) {
-            if (!("A".equals(company) && "PUBLIC".equals(schema) || "B".equals(company) && "B".equals(schema)))
+            if (forbidden
+                    || !("A".equals(company) && "PUBLIC".equals(schema) || "B".equals(company) && "B".equals(schema)))
                 throw new SecurityException();
         }
 
@@ -164,7 +179,7 @@ class ApprovalIntegrationTest {
 
     /** 업무 모듈을 설치하지 않고 실제 JPA 저장소와 트랜잭션 프록시만 조립한다. */
     @BeforeEach
-    void open() throws Exception {
+    void open(TestInfo info) throws Exception {
         DriverManagerDataSource ds =
                 new DriverManagerDataSource("jdbc:h2:mem:" + UUID.randomUUID() + ";LOCK_TIMEOUT=10000", "sa", "");
         keeper = ds.getConnection();
@@ -177,6 +192,7 @@ class ApprovalIntegrationTest {
                         new SchemaCurrentTenantIdentifierResolver("PUBLIC", Map.of()));
         factory = cfg.setProperty("hibernate.generate_statistics", "true")
                 .setProperty("hibernate.hbm2ddl.auto", "create-drop")
+                .addAnnotatedClass(ApprovalRuleEntity.class)
                 .addAnnotatedClass(ApprovalEntity.class)
                 .addAnnotatedClass(ApprovalStepEntity.class)
                 .addAnnotatedClass(ApprovalReviewerEntity.class)
@@ -187,7 +203,15 @@ class ApprovalIntegrationTest {
         context = new AnnotationConfigApplicationContext();
         context.register(Transactions.class, JpaApprovalRepository.class, DefaultApprovalService.class);
         context.registerBean(EntityManager.class, () -> SharedEntityManagerCreator.createSharedEntityManager(factory));
-        context.registerBean(JpaTransactionManager.class, () -> new JpaTransactionManager(factory));
+        JpaTransactionManager manager = new JpaTransactionManager(factory);
+        if (info.getTags().contains("notice")) {
+            manager.setJpaDialect(new HibernateJpaDialect());
+            manager.setDataSource(ds);
+            new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(ds);
+            center = new JdbcNoticeCenter(ds, manager, (company, recipient, event) -> true, context);
+            context.registerBean(NoticeCenter.class, () -> center);
+        }
+        context.registerBean(JpaTransactionManager.class, () -> manager);
         context.registerBean(IdGenerator.class, () -> () -> UUID.randomUUID().toString());
         context.registerBean(
                 "securityLoggedInfoService",
@@ -197,6 +221,9 @@ class ApprovalIntegrationTest {
                         .compOid(CmScopedHelper.ctx().getCompOid())
                         .build());
         context.registerBean(Clock.class, () -> time);
+        context.registerBean(
+                com.nowone.cm.service.CmAccessChecker.class,
+                () -> (id, path) -> id.equals("admin") && path.equals("/adm/approval-settings"));
         context.registerBean("second", Document.class, () -> second);
         context.registerBean(Document.class, () -> doc);
         context.refresh();
@@ -481,10 +508,18 @@ class ApprovalIntegrationTest {
     void isolatedSchemas() throws Exception {
         try (java.sql.Statement st = keeper.createStatement()) {
             st.execute("create schema B");
-            for (String table : List.of("REQUEST", "STEP", "REVIEWER", "DECISION", "HISTORY", "EXECUTION"))
+            for (String table : List.of("REQUEST", "STEP", "REVIEWER", "DECISION", "HISTORY", "EXECUTION", "RULE"))
                 st.execute("create table B.now_approval_" + table + " as select * from PUBLIC.now_approval_" + table);
         }
         Receipt original = submit("same");
+        doc.managed = true;
+        ApprovalAdministration admin = context.getBean(ApprovalAdministration.class);
+        as("admin")
+                .run(() -> admin.update(
+                        new Change("DOCUMENT", "1", 0, new Rule(Requirement.REQUIRED, List.of(Step.one("carol"))))));
+        ScopedValue.where(user, "admin")
+                .where(CmScopedHelper.CTX, new CmRequestContext("test", null, "B", "B"))
+                .run(() -> assertNull(admin.settings().getFirst().latest()));
         ScopedValue.where(user, "author")
                 .where(CmScopedHelper.CTX, new CmRequestContext("test", null, "B", "B"))
                 .call(() -> {
@@ -967,5 +1002,173 @@ class ApprovalIntegrationTest {
         execute(approved);
         assertTrue(detail(r).commands().isEmpty());
         assertTrue(as("bob").call(() -> service.detail(doc, r.oid())).commands().isEmpty());
+    }
+
+    /** 관리 권한과 상위 승인 한도를 적용하고 변경 전 신청에는 원래 결재선을 유지한다. */
+    @Test
+    void managedLine() throws Exception {
+        doc.managed = true;
+        ApprovalAdministration admin = context.getBean(ApprovalAdministration.class);
+        assertThrows(CmException.class, () -> as("author").call(admin::settings));
+        Receipt initial = submit("initial");
+        as("admin").run(() -> {
+            assertEquals(1, admin.settings().size());
+            assertThrows(
+                    CmException.class,
+                    () -> admin.update(new Change("DOCUMENT", "1", 0, new Rule(Requirement.NONE, List.of()))));
+            Change change = new Change(
+                    "DOCUMENT", "1", 0, new Rule(Requirement.REQUIRED, List.of(Step.one("carol"), Step.one("dan"))));
+            assertEquals(1, admin.update(change).latest().number());
+            assertThrows(ConcurrentModificationException.class, () -> admin.update(change));
+        });
+        assertThrows(CmException.class, () -> vote("carol", initial, true));
+        assertThrows(CmException.class, () -> vote("bob", initial, true));
+        as("author").run(() -> service.withdraw(doc, initial.oid(), 0, "다시 신청"));
+        Receipt updated = submit("changed");
+        assertThrows(CmException.class, () -> vote("bob", updated, true));
+        Receipt first = vote("carol", updated, true);
+        assertEquals(Status.APPROVED, vote("dan", first, true).status());
+        as("admin").run(() -> {
+            Settings reset = admin.update(new Change("DOCUMENT", "1", 1, null));
+            assertEquals(2, reset.history().size());
+            assertNull(reset.latest().rule());
+        });
+        assertEquals(Status.APPROVED, vote("bob", submit("reset"), true).status());
+    }
+
+    /** 접근 불가능한 업무는 기본값 조회 전 제외한다. */
+    @Test
+    void restrictedSettings() throws Exception {
+        doc.managed = true;
+        doc.forbidden = true;
+        ApprovalAdministration admin = context.getBean(ApprovalAdministration.class);
+        assertTrue(as("admin").call(admin::settings).isEmpty());
+    }
+
+    /** 상위 업무에서 허용한 생략만 반영하고 복원하면 다시 승인을 기다린다. */
+    @Test
+    void managedRequirement() throws Exception {
+        doc.managed = true;
+        doc.plan = new ApprovalPlan(
+                "1",
+                Requirement.REQUIRED,
+                Set.of(Requirement.NONE),
+                Requirement.REQUIRED,
+                List.of(Step.one("bob")),
+                Mode.IMMEDIATE,
+                0,
+                Evidence.REFERENCE,
+                "",
+                true);
+        ApprovalAdministration admin = context.getBean(ApprovalAdministration.class);
+        as("admin").run(() -> {
+            Step excessive = step(Quorum.COUNT, 4, Rejection.ONE, 1);
+            assertThrows(
+                    CmException.class,
+                    () -> admin.update(
+                            new Change("DOCUMENT", "1", 0, new Rule(Requirement.REQUIRED, List.of(excessive)))));
+            admin.update(new Change("DOCUMENT", "1", 0, new Rule(Requirement.NONE, List.of())));
+        });
+        assertEquals(Execution.SUCCEEDED, detail(submit("skip")).item().execution());
+        as("admin").run(() -> admin.update(new Change("DOCUMENT", "1", 1, null)));
+        assertEquals(Status.PENDING, submit("restored").status());
+        assertEquals(1, doc.applied.get());
+    }
+
+    /** 운영 설정이 이전 기준을 가리킨 채 업무가 개정되면 실행을 보류하고 재시도를 멈춘다. */
+    @Test
+    void obsoleteSettings() throws Exception {
+        doc.managed = true;
+        ApprovalAdministration admin = context.getBean(ApprovalAdministration.class);
+        as("admin")
+                .run(() -> admin.update(
+                        new Change("DOCUMENT", "1", 0, new Rule(Requirement.REQUIRED, List.of(Step.one("bob"))))));
+        Receipt r = approve(Mode.ASYNC);
+        doc.plan = new ApprovalPlan(
+                "2",
+                Requirement.MANDATORY,
+                Set.of(),
+                Requirement.MANDATORY,
+                List.of(Step.one("bob")),
+                Mode.ASYNC,
+                0,
+                Evidence.REFERENCE,
+                "",
+                true);
+        tick();
+        assertEquals(Execution.BLOCKED, detail(r).item().execution());
+        assertEquals("RULE_CHANGED", detail(r).attempts().getFirst().error());
+        assertEquals(0, doc.applied.get());
+        assertEquals(0, tick());
+    }
+
+    /** Spring이 별도 스레드에서 회사 문맥을 구성하고 승인 건을 반영한 뒤 알림함에 전달한다. */
+    @Test
+    @Tag("notice")
+    void scheduledDelivery() throws Exception {
+        Receipt approved = approve(Mode.ASYNC);
+        var registrar = new org.springframework.scheduling.config.ScheduledTaskRegistrar();
+        new ApprovalWorker(jobs, Optional.of(center), Optional.empty(), true, "A=PUBLIC", 20, 1000, false)
+                .configureTasks(registrar);
+        try {
+            registrar.afterPropertiesSet();
+            long timeout = System.nanoTime() + 8_000_000_000L;
+            while (System.nanoTime() < timeout
+                    && center.inbox("A", "author", 20).size() < 2) Thread.sleep(50);
+            assertEquals(Execution.SUCCEEDED, detail(approved).item().execution());
+            assertEquals(1, doc.applied.get());
+            assertEquals(2, center.inbox("A", "author", 20).size());
+            assertEquals(1, center.inbox("A", "bob", 20).size());
+        } finally {
+            registrar.destroy();
+        }
+    }
+
+    /** JDBC 알림함에서 배정·기한·결과가 한 번씩 전달되고 자유 입력과 타사 정보가 노출되지 않는다. */
+    @Test
+    @Tag("notice")
+    void commonNotifications() throws Exception {
+        doc.plan = plan(
+                Mode.IMMEDIATE,
+                new Step(
+                        List.of(Candidate.user("bob")),
+                        Quorum.ONE,
+                        1,
+                        Rejection.ONE,
+                        1,
+                        Set.of(),
+                        1,
+                        Deadline.NOTIFY,
+                        null));
+        Receipt r = submit("notice");
+        assertEquals(1, center.inbox("A", "bob", 20).size());
+        submit("notice");
+        time.now++;
+        tick();
+        tick();
+        assertEquals(2, center.inbox("A", "bob", 20).size());
+        assertTrue(center.inbox("B", "bob", 20).isEmpty());
+        Receipt current = detail(r).item().receipt();
+        as("bob")
+                .run(() -> service.decide(
+                        doc, r.oid(), new Decision(current.version(), Status.REJECTED, "private text", "no")));
+        List<NoticeCenter.Message> inbox = center.inbox("A", "author", 20);
+        assertEquals(1, inbox.size());
+        assertTrue(inbox.getFirst().title().contains("반려"));
+        assertFalse(inbox.getFirst().body().contains("private text"));
+    }
+
+    /** 원본 반영이 실패한 트랜잭션의 승인 알림도 남지 않는다. */
+    @Test
+    @Tag("notice")
+    void noticeRollback() throws Exception {
+        Receipt r = submit("rollback");
+        doc.fail = true;
+        assertThrows(IllegalStateException.class, () -> vote("bob", r, true));
+        assertTrue(center.inbox("A", "author", 20).isEmpty());
+        doc.fail = false;
+        vote("bob", r, true);
+        assertTrue(
+                center.inbox("A", "author", 20).stream().anyMatch(m -> m.title().contains("반영")));
     }
 }

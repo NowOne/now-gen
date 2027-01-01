@@ -1,4 +1,18 @@
 // 회사별 스키마. 원장과 업무 변경안은 같은 요청 OID로 연결하고 업무 원문은 해당 도메인에 둔다.
+// 변경 이력은 삭제하지 않는다. rule_value가 비어 있으면 업무 기본값 복원이다.
+Table now_approval_rule {
+    oid VARCHAR(50) [pk, not null]
+    action_name VARCHAR(80) [not null]
+    revision_no BIGINT [not null]
+    base_version VARCHAR(80) [not null]
+    rule_value CLOB
+    changed_by VARCHAR(50) [not null]
+    changed_at BIGINT [not null]
+    indexes {
+        (action_name, revision_no) [unique]
+    }
+}
+
 Table now_approval_request {
     oid VARCHAR(50) [pk, not null]
     action_name VARCHAR(80) [not null]

@@ -297,3 +297,8 @@ tags:
 
 - admin/adminApprovalInbox · 결재함 · approval-inbox
 - 작업 approvalInbox · 위젯 Grid_ApprovalInbox
+
+## approval-settings
+
+- admin/adminApprovalSettings · 결재 설정 · approval-settings
+- 작업 approvalSettings · 위젯 Grid_ApprovalSettings

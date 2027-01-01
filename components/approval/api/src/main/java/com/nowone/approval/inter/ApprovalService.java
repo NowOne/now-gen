@@ -102,8 +102,14 @@ public interface ApprovalService {
         boolean canReview(String company, String reviewer);
         /** 즉시 반영 전에 원본 버전을 검사하고 같은 트랜잭션에서 변경한다. */
         void apply(String company, String requester, String oid, Subject subject);
+        /** 회사 관리 대상으로 공개할 기준 결재선이다. 등록하지 않은 업무는 기존 동작을 유지한다. */
+        default ApprovalPlan defaults(String company) {
+            return null;
+        }
         /** 동작과 대상에 맞는 상위 규칙과 회사별 선택을 반환한다. */
         default ApprovalPlan plan(String company, Reference request) {
+            ApprovalPlan configured = defaults(company);
+            if (configured != null) return configured;
             if (request.subject().reviewer() == null
                     || request.subject().reviewer().isBlank()) throw new CmException(CmErrorCode.ACCESS_DENIED);
             return ApprovalPlan.single(request.subject().reviewer());

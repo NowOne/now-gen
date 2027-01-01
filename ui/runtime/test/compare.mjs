@@ -104,7 +104,7 @@ export async function compare(page, origin, rounds) {
     }
     times.development = elapsed(start)
     const snapshot = artifacts(test)
-    assert.equal(snapshot.screens.length, 58)
+    assert.equal(snapshot.screens.length, 59)
     const verify = performance.now()
     await waitForAll(
       run(test, env, 'tools/verify.mjs').then(() => {

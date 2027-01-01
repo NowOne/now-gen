@@ -1453,5 +1453,21 @@
         "entity": "ApprovalInbox"
       }
     ]
+  },
+  "approval-settings": {
+    "title": "결재 설정",
+    "layout": {
+      "layout": "A2GridLayout",
+      "primary": "Grid_ApprovalSettings",
+      "dialogs": []
+    },
+    "widgets": [
+      {
+        "id": "Grid_ApprovalSettings",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ApprovalSettings"
+      }
+    ]
   }
 }

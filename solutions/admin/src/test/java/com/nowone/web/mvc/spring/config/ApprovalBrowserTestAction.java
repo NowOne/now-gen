@@ -42,6 +42,10 @@ final class ApprovalBrowserTestAction implements Action<String> {
                 """);
     }
 
+    public ApprovalPlan defaults(String company) {
+        return ApprovalPlan.single("sysuseroid");
+    }
+
     public String name() {
         return "TEST.DOCUMENT";
     }

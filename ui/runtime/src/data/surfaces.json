@@ -2478,5 +2478,42 @@
         }
       ]
     }
+  },
+  "approval-settings": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "approval-settings",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ApprovalSettings"
+          ]
+        },
+        {
+          "id": "Grid_ApprovalSettings",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ApprovalSettings"
+        }
+      ]
+    }
   }
 }
