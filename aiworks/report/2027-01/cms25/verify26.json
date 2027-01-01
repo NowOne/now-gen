@@ -1,0 +1,342 @@
+{
+  "version": "1.0.0-verify.26",
+  "base": "18b2337",
+  "artifacts": {
+    "A": {
+      "sha256": "be80bfe4a5596ad1d50dd30268c50df30804671214af4db512a2eb6040277b96",
+      "libraries": 203,
+      "matched": 77
+    },
+    "B": {
+      "sha256": "32d38ac1cba7d00dec74661f919d3dca1cfb5fb76cfb83df77f9a9451a269965",
+      "libraries": 203,
+      "matched": 77
+    },
+    "minimal": {
+      "sha256": "a406483b10e4f072664014844fe12ecdbe07f163e0e5362bf5e2eee0d0a2b850",
+      "libraries": 197,
+      "matched": 72
+    }
+  },
+  "testInputs": {
+    "ui\\runtime\\src\\ui.tsx": "af31ccb3a0a130695697417bbe9d79be4816f10eca8ea2d7c11790cbc68f8182",
+    "ui\\runtime\\test\\js\\crud-cms.cjs": "cf74d6ee071421cbf2fc1a3b891f52792d793566966286285930231e0480844e",
+    "ui\\runtime\\test\\js\\crud-h2.cjs": "408e6e1e8adae78288fcc2c864238491ff984641e99fc3a96a38ee6fa787c746",
+    "tools\\verification\\test\\cms-preview.cjs": "f792687e89ce3023238572453e52c3eb7d9ae3bece69da03a15422af2ba19274",
+    "solutions\\admin\\src\\test\\java\\com\\nowone\\web\\mvc\\spring\\config\\A2uiBrowserTest.java": "7979cd01ebccf2444ee4c48e8b579689b3ed8fff9cd6b590f6907b8c5587bec1"
+  },
+  "scopes": {
+    "generator": {
+      "passed": 5,
+      "skipped": 0
+    },
+    "localContact": {
+      "passed": 5,
+      "skipped": 0
+    }
+  },
+  "editor": [
+    {
+      "scroll": 0,
+      "range": [
+        5,
+        8
+      ],
+      "focus": true
+    },
+    {
+      "scroll": 12,
+      "range": [
+        5,
+        8
+      ],
+      "focus": true
+    }
+  ],
+  "publication": {
+    "sha256": "be80bfe4a5596ad1d50dd30268c50df30804671214af4db512a2eb6040277b96",
+    "duplicate": {
+      "concurrentRepeat": 2,
+      "unchanged": true,
+      "count": 1,
+      "eventsBefore": 3,
+      "eventsAfter": 3
+    },
+    "preview": {
+      "editor": 200,
+      "guest": 302,
+      "replay": 403,
+      "modifiedPath": 403
+    }
+  },
+  "session": [
+    "share 0",
+    "sharecheck 0",
+    "multi 0",
+    "reauth 0",
+    "different 0"
+  ],
+  "mobile": [
+    {
+      "role": "admin",
+      "width": 320
+    },
+    {
+      "role": "admin",
+      "width": 360
+    },
+    {
+      "role": "admin",
+      "width": 390
+    },
+    {
+      "role": "admin",
+      "width": 412
+    },
+    {
+      "role": "admin",
+      "width": 768
+    },
+    {
+      "role": "staff",
+      "width": 320
+    },
+    {
+      "role": "staff",
+      "width": 360
+    },
+    {
+      "role": "staff",
+      "width": 390
+    },
+    {
+      "role": "staff",
+      "width": 412
+    },
+    {
+      "role": "staff",
+      "width": 768
+    }
+  ],
+  "deployment": {
+    "tables": 58,
+    "rows": 462,
+    "files": 17,
+    "dbSha256": "b956be6af9e70362e94a8d8ce8978736574a5152d981dcf3ad5c5a0612be2355",
+    "previousJarSha256": "3d3bde5fa22ff820c5b021e8e59a3ce9cf7f638425c69df725eb5704cd509a76",
+    "candidate": {
+      "seconds": 40.28,
+      "trace": "deploy24-1e759df1-59da-4669-a0a2-6596d0cf5d12 POST /adm/api/a2ui/pageinfo 403",
+      "admin": 200,
+      "staff": 403,
+      "published": [
+        200,
+        200
+      ],
+      "stopped": 404
+    },
+    "restored": {
+      "seconds": 39.48,
+      "trace": "deploy24-ab7f7a9e-00ca-461c-9166-fa0dbaac8443 POST /adm/api/a2ui/pageinfo 403",
+      "admin": 200,
+      "staff": 403,
+      "published": [
+        200,
+        200
+      ],
+      "stopped": 404
+    }
+  },
+  "junit": {
+    "support26": {
+      "CmsAttachmentNoticeIntegrationTest": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "AdminClientAdmissionTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "AmAuthorizationWiringTest": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ClientNavigationTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ClientResolutionTest": {
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CmsSiteTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CompanyIsolationTest": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CompanyLoginTest": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CompanyPoolTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "FileHttpContractTest": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "GraphQlFieldPolicyTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "HrGroupAuditIntegrationTest": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ProtectedHistoryAccessTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ShareSettingsIntegrationTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "RegisteredEventListenerRollbackTest": {
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "GlobalErrorAdviceContractTest": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "GraphQlDataFetcherExceptionResolverContractTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "preview26": {
+      "CmsSiteTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "final26": {
+      "A2uiBrowserTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CmsSiteTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "cons26": {
+      "CmsEditorialIntegrationTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CmsInstallAcceptanceTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CmsPublicationBrowserTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CmsSiteTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CompanyBrowserTest": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "NoticeDeliveryIntegrationTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "adminBrowser": {
+    "screens": 56,
+    "crud": 19,
+    "permissionsAfterRestart": "PASS"
+  },
+  "scope": {
+    "nas": "not configured",
+    "externalSmsAndEmail": "excluded by request",
+    "physicalMobile": "not tested"
+  },
+  "editorRegression": {
+    "old": [
+      0,
+      28
+    ],
+    "firstAttempt": "position changed while address loaded",
+    "final": "after address loaded, 0 and 12 preserved"
+  },
+  "junitNote": "별도 실행별 결과. previewEditor 반복 포함. NAS 1건 건너뜀.",
+  "tenantChecks": [
+    "checked-first",
+    "checked-second",
+    "checked-return",
+    "checked-extra",
+    "checked-first-again"
+  ]
+}

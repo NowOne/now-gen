@@ -60,7 +60,7 @@ function controls(page, origin, results, failures) {
   // 화면을 다시 열 때마다 같은 부모를 선택한다. 수정한 행은 표시 순서가 아닌 서버 ID로 찾는다.
   async function grid(
     route,
-    { values, created, changes, updated, parent, status, prepare, linked, afterDelete },
+    { values, created, changes, updated, parent, status, prepare, linked, removeRow = remove, afterDelete },
   ) {
     const p = await open(route, parent)
     const target = p.locator('tbody tr').filter({ has: page.getByText(created, { exact: true }) })
@@ -76,7 +76,7 @@ function controls(page, origin, results, failures) {
     if (linked) await linked(oid)
     await open(route, parent)
     await saved.getByText(updated, { exact: true }).waitFor()
-    await remove(saved)
+    await removeRow(saved)
     await open(route, parent)
     if (status) await saved.getByText(status, { exact: true }).waitFor()
     else assert.equal(await saved.count(), 0, route + ' 삭제 후 재조회')

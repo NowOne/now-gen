@@ -32,6 +32,10 @@ export function Modal({ children, title, close, footer, structured = false, icon
 }) {
   // 호출 버튼은 Dialog.Root 바깥에 있으므로 닫을 때 원래 초점을 직접 복구한다.
   const [opener] = useState(() => returnFocus ?? document.activeElement)
+  const [position] = useState(() => {
+    const body = returnFocus?.closest('.dialog-body')
+    return body && { body, top: body.scrollTop }
+  })
   return (
     <Dialog.Root
       open
@@ -46,6 +50,8 @@ export function Modal({ children, title, close, footer, structured = false, icon
             if (opener instanceof HTMLElement && opener.isConnected && !opener.matches(':disabled')) {
               event.preventDefault()
               opener.focus({ preventScroll: true })
+              // preventScroll은 편집기의 onFocus가 직접 호출하는 scrollIntoView를 막지 않는다.
+              if (position) position.body.scrollTop = position.top
             }
           }}
           aria-describedby={undefined}

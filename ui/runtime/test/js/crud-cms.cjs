@@ -34,25 +34,38 @@ module.exports = async ({ page, open, add, edit, remove, action, check, fileOid,
 
   const content = { cntType: 'PAGE', bodyFormat: 'HTML', cntBody: '<p>검토 초안</p>', cntTitle: id }
   const contents = await open('cms-content')
-  await add(contents, content)
+  const click = (scope, name) => scope.getByRole('button', { name, exact: true }).click()
+  await click(contents, '새 글 쓰기')
+  await dialog.locator('#edit-cntType').selectOption(content.cntType)
+  await dialog.locator('#edit-cntTitle').fill(id)
+  await click(dialog, 'HTML 원문')
+  await dialog.locator('#edit-cntBody').fill(content.cntBody)
+  await click(dialog, '저장')
   const target = byText(contents, id)
   const cntOid = await oidOf(target)
-  await cell(target, id).click()
-  const firstRevision = await dialog.getByText('작업 리비전 아이디', { exact: true }).locator('+ dd').innerText()
-  assert.ok(firstRevision && firstRevision !== '—')
-  await page.keyboard.press('Escape')
+  const saved = rowById(contents, cntOid)
 
-  // 실제 화면에서 두 번째 초안을 저장한 뒤 직전 리비전을 새 초안으로 되돌린다.
+  // 전용 글 목록은 리비전 ID를 노출하지 않아 실제 저장된 작업본을 조회한다.
   const { graphql } = require('../../../../tools/verification/test/support.cjs')
   const restore = require('node:fs').readFileSync(require.resolve('../../../../tools/verification/test/restore-cms.graphql'), 'utf8')
-  await edit(target, { cntTitle: id + '-edited' })
-  await cell(byText(contents, id + '-edited'), id + '-edited').click()
-  const current = await dialog.getByText('작업 리비전 아이디', { exact: true }).locator('+ dd').innerText()
-  await page.keyboard.press('Escape')
-  assert.notEqual(current, firstRevision)
   const headers = await page.evaluate(() => ({
     [document.querySelector('meta[name=_csrf_header]').content]: document.querySelector('meta[name=_csrf]').content,
   }))
+  async function draft(title) {
+    await cell(saved, title).waitFor()
+    const query = 'query($oid:String!){cmsContent{get(oid:$oid){cntTitle draftRevOid liveRevOid}}}'
+    const { cmsContent } = await graphql(page.request, process.env.A2UI_ORIGIN, query, { oid: cntOid }, headers)
+    assert.equal(cmsContent.get.cntTitle, title)
+    assert.equal(cmsContent.get.liveRevOid, null)
+    assert.ok(cmsContent.get.draftRevOid)
+    return cmsContent.get.draftRevOid
+  }
+  const firstRevision = await draft(id)
+  await click(saved, '수정')
+  await dialog.locator('#edit-cntTitle').fill(id + '-edited')
+  await click(dialog, '저장')
+  const current = await draft(id + '-edited')
+  assert.notEqual(current, firstRevision)
   const request = version => graphql(page.request, process.env.A2UI_ORIGIN, restore,
     { oid: cntOid, revision: firstRevision, current: version }, headers)
   await assert.rejects(request(firstRevision), /GRAPHQL/)
@@ -66,7 +79,7 @@ module.exports = async ({ page, open, add, edit, remove, action, check, fileOid,
 
   // 검토는 추가 전용 이력이다. 변경 명령은 검토 화면이 아니라 원본 콘텐츠에서 실행한다.
   const operations = require('../../src/data/operations.json')
-  await action(target, '발행 관리')
+  await click(saved, '예약·발행 관리')
   await dialog.getByRole('button', { name: '검토 요청', exact: true }).click()
   await dialog.getByText('검토를 요청했습니다.', { exact: true }).waitFor()
   assert.equal(await dialog.getByRole('button', { name: /^(지금 게시|승인|반려)$/ }).count(), 0)
@@ -118,8 +131,16 @@ module.exports = async ({ page, open, add, edit, remove, action, check, fileOid,
     }),
   )
 
-  await open('cms-content')
-  await remove(rowById(contents, cntOid))
+  async function trash(oid) {
+    const row = rowById(await open('cms-content'), oid)
+    await click(row, '휴지통으로 이동')
+    await click(dialog, '이동 확정')
+    await row.waitFor({ state: 'hidden' })
+    await open('cms-content')
+    assert.equal(await row.count(), 0)
+  }
+  await trash(cntOid)
+  check('cms-content', '새 글 저장·수정, 이전 리비전 복원 및 휴지통 이동 후 재조회')
   await open('cms-content-review')
   assert.equal(await oidOf(submitted), reviewOid)
   check('cms-content-review', '심사 요청 후 본인 반려 거부, 편집 동작 미노출, 원본 삭제 후 이력 보존')
@@ -149,15 +170,18 @@ module.exports = async ({ page, open, add, edit, remove, action, check, fileOid,
       created: '분류-' + id,
       changes: { cntTitle: '수정분류-' + id },
       updated: '수정분류-' + id,
-      status: '삭제됨',
-      async afterDelete(linked) {
-        // 연결 해제 후에도 이력이 참조하는 분류는 보존한다.
+      async removeRow(linked) {
+        // 휴지통의 글은 분류 목록에서 숨겨지므로 연결을 먼저 해제한다.
+        const oid = await oidOf(linked)
         await action(linked, '연결 해제')
         await dialog.locator('[type=submit]').click()
         await dialog.locator('pre').waitFor()
         await page.keyboard.press('Escape')
         await open('cms-content-taxon', parent)
         assert.equal(await linked.count(), 0)
+        await trash(oid)
+      },
+      async afterDelete() {
         await open('cms-taxon')
         await action(rowById(taxons, parent), '삭제')
         await dialog.locator('[type=submit]').click()

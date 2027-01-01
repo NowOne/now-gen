@@ -142,9 +142,11 @@ class A2uiBrowserTest {
                 select count(*) from now_cms_board b
                 join now_cms_cnt_board m on m.board_oid=b.oid
                 join now_cms_cnt c on c.oid=m.cnt_oid
-                join now_cms_cnt_rev r on r.oid=c.live_rev_oid and r.cnt_oid=c.oid
+                join now_cms_cnt_rev r on r.oid=c.draft_rev_oid and r.cnt_oid=c.oid
+                join now_cms_cnt_pub_evt e on e.cnt_oid=c.oid and e.rev_oid=r.oid
                 where b.board_name=? and b.item_status='DELETED' and m.item_status='DISABLED'
-                and c.item_status='DELETED' and r.version_no=2 and r.cnt_title=?
+                and c.item_status='DELETED' and c.live_rev_oid is null and e.pub_status='UNPUBLISHED'
+                and r.version_no=2 and r.cnt_title=?
                 """, Integer.class, "boardName-" + id + "-2", "수정글-" + id));
         assertEquals(
                 0,
