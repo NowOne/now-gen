@@ -370,6 +370,25 @@ REQ-110~115에서 저장 상태와 사용 가능 여부는 다르다. 조상을 
 
 REQ-124·125의 공통 코드 화면에서 **여러 행 검증**을 열고 코드 유형·코드·표시명·설명·정렬 순서 열을 탭으로 구분한 1~100행을 붙여 넣는다. `ShareCodeMutation.validateRows`는 저장하지 않고 1부터 시작하는 행·열과 필드명, 사유를 반환한다. 권한 거부와 한도 초과는 변환 전에, 처리 예외는 해당 행에서 중단한다. 실제 저장도 [같은 제약](../../components/reference/api/src/main/java/com/nowone/share/cmm/util/ShareCodeRules.java)을 적용한다. 최초 세 필드는 신규 등록 시 필수이고 각각 최대 20·200·200자, 설명은 2,000자다. 공백과 설명 삭제, 순서 초기화는 구분한다. 공통 코드의 GraphQL 수정에는 조회한 `updateTime`이 필수다. 버전이 빠지면 검증 오류, 다르면 `UPDATE_CONFLICT`로 거부한다. 최신 자료를 다시 읽어 입력과 대조한 뒤 저장한다. 신규 등록은 버전이 필요 없다. 내부 서비스의 부분 변경은 기존 호출 계약에 따라 행을 잠근 뒤 현재 값에 적용한다.
 
+### 배치 등록의 처리 단위
+
+REQ-076의 첫 적용 업무는 공통 코드 신규 등록이다. 서버에서 [ShareCodeBatch](../../components/reference/api/src/main/java/com/nowone/share/service/ShareCodeBatch.java)를 주입받아 `validate(rows)` 또는 `add(rows, BatchTransactions.chunk(20))`를 호출한다. 기존 화면과 단건 등록, `addAll`은 그대로 사용한다. 별도 예약이나 외부 실행기는 필요 없다.
+
+등록과 검증 모두 로그인한 사용자의 회사와 현재 요청의 회사가 같고 스키마가 지정되어야 한다. `GQL:ShareCodeMutation.add` 권한이 없거나 다른 회사의 행이 섞여 있으면 첫 행을 처리하기 전에 거절한다. 입력은 신규 1~100행으로 제한한다. 등록자는 로그인한 사용자이고 최초 상태는 사용이다.
+
+| [BatchTransactions](../../platform/transaction/src/main/java/com/nowone/cm/service/BatchTransactions.java) 선택 | 함께 커밋하거나 취소할 범위 |
+|---|---|
+| `all()` | 전체 입력 |
+| `chunk(n)` | 앞에서부터 n행씩, 마지막은 남은 행 |
+| `item()` | 한 행씩 |
+| `group(ShareCode.DTO::getCodeType)` | 떨어진 행도 코드 유형이 같으면 함께 처리 |
+| `staged()` | 메모리에 준비한 전체 입력을 읽기 전용으로 검증하고 모두 유효할 때만 한 번에 반영 |
+| `custom((row, value) -> ...)` | 서버 코드가 1부터 시작하는 행 번호와 값으로 반환한 키가 같은 행 |
+
+사전 검증은 저장 함수 없이 읽기 전용 트랜잭션에서 입력 규칙과 코드 유형·코드 중복을 검사한다. 검증 함수는 조회만 수행해야 한다. 외부 발송은 검증 함수에 포함하지 않는다. 검증 결과는 `VALID` 또는 `INVALID`이며 이후 동시 변경까지 보장하지 않는다.
+
+반영할 때는 첫 키 등장 순서로 각 단위를 별도 트랜잭션(`REQUIRES_NEW`)에서 실행한다. 기존 등록 서비스가 유형별 순번 잠금, 저장, 이벤트 발행을 맡고 캐시는 커밋 후 갱신한다. 검증 오류가 나면 해당 행은 `INVALID`, 같은 단위의 이전 저장은 `ROLLED_BACK`, 미처리 행은 `NOT_APPLIED`로 표시하고 다음 단위를 계속한다. 커밋한 행은 `SAVED`다. 결과는 입력 순서로 반환한다. DB 오류는 진행 중인 단위를 롤백하고 예외를 전파한다. 이전 단위의 커밋은 유지되므로 호출자 트랜잭션 전체와 함께 취소해야 하는 업무에는 사용하지 않는다.
+
 ### 모듈 설정과 관리자 변경값
 
 REQ-098~102에 따라 각 모듈의 [META-INF/now/config.json](../../components/reference/application/src/main/resources/META-INF/now/config.json)에 공개 가능한 설정만 배열로 등록한다. 시작 시 모든 클래스패스 정의를 읽고 형식 오류와 중복 키를 따로 거부한다. 소스 재생성이나 초기 DB 입력은 필요 없다.

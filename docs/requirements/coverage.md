@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 141 · 부분 18 · 미구현 17 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 142 · 부분 18 · 미구현 16 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 22 | 17 | 17 | 0 | 0 |
+| 후속 | 56 | 23 | 17 | 16 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 141 | 18 | 17 | 0 | 5 |
+| 전체 | 181 | 142 | 18 | 16 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1173,10 +1173,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-076"></a>
-## REQ-076 · 처리 단위 · 후속 · 미구현
+## REQ-076 · 처리 단위 · 후속 · 충족
 
-- **미구현** · 배치 트랜잭션 단위 선택과 업무 데이터를 바꾸지 않는 사전 검증 모드가 없다.
-- 검토 근거 · [release.md](release.md)
+- **충족** · 공통 코드 등록으로 여섯 처리 단위와 사전 검증을 확인했다. H2 제약으로 다섯 행 중 넷째 저장이 실패할 때 전체·두 행 묶음·개별 처리에서 각각 0·2·3행이 남았다. 검증 중 저장·발행 없이 타사·권한 없는 요청을 거절했다.
+- 모듈과 직접·간접 소비자 · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-share-api](../ref/now-share.md#now-share-api) · [now-share-application](../ref/now-share.md#now-share-application)
+- 구현 · [BatchTransactions](../../platform/transaction/src/main/java/com/nowone/cm/service/BatchTransactions.java) · [ShareCodeBatch](../../components/reference/api/src/main/java/com/nowone/share/service/ShareCodeBatch.java) · [DefaultShareCodeBatch](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java) · [DefaultShareCodeService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeService.java)
+- 검사 · [ShareCodeConcurrentOrderTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java) · [ShareCodeRowValidationTest](../../components/reference/graphql/src/test/java/com/nowone/share/graphql/controller/ShareCodeRowValidationTest.java)
 
 
 <a id="req-077"></a>

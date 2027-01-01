@@ -3,11 +3,17 @@ package com.nowone.share.service.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.*;
 
 import com.nowone.cm.constant.CmConst;
+import com.nowone.cm.context.CmRequestContext;
+import com.nowone.cm.context.CmScopedHelper;
+import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.BatchTransactions;
+import com.nowone.cm.service.BatchTransactions.Outcome;
+import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.share.cmm.dto.ShareCode;
 import com.nowone.share.persistence.jpa.ShareCodeJPAdapterRepository;
 import com.nowone.share.persistence.jpa.entity.ShareCodeEntity;
@@ -16,6 +22,7 @@ import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -47,6 +54,21 @@ class ShareCodeConcurrentOrderTest {
     private JdbcTemplate jdbc;
     private TransactionTemplate tx;
     private DefaultShareCodeService service;
+    private final EventPublisher publisher = mock(EventPublisher.class);
+    private final CmRequestContext company = new CmRequestContext("request", "session", "A", "A");
+
+    private DefaultShareCodeBatch batch(boolean allowed) {
+        LoggedInfoService login = mock(LoggedInfoService.class);
+        when(login.isLogin()).thenReturn(true);
+        when(login.loginUser())
+                .thenReturn(CmUserInfo.builder().oid("actor").compOid("A").build());
+        return new DefaultShareCodeBatch(
+                tx.getTransactionManager(),
+                service,
+                Optional.of(login),
+                Optional.of(
+                        (actor, path) -> allowed && actor.equals("actor") && path.equals("GQL:ShareCodeMutation.add")));
+    }
 
     /** 테스트마다 별도 H2 테이블을 만들고 각 요청이 독립 트랜잭션을 사용하도록 구성한다. */
     @BeforeEach
@@ -65,8 +87,145 @@ class ShareCodeConcurrentOrderTest {
         ShareCodeJPARepository jpa = new JpaRepositoryFactory(em).getRepository(ShareCodeJPARepository.class);
         ShareCodeJPAdapterRepository repository = new ShareCodeJPAdapterRepository(
                 jpa, em, new ModelMapper(), () -> UUID.randomUUID().toString());
-        service =
-                new DefaultShareCodeService(() -> UUID.randomUUID().toString(), repository, mock(EventPublisher.class));
+        service = new DefaultShareCodeService(() -> UUID.randomUUID().toString(), repository, publisher);
+    }
+
+    private ShareCode.DTO row(String type, String code) {
+        return ShareCode.DTO
+                .builder()
+                .codeType(type)
+                .code(code)
+                .codeName(code)
+                .itemStatus(CmConst.ItemStatus.ENABLED)
+                .build();
+    }
+
+    private List<String> stored() {
+        return jdbc.queryForList("SELECT code FROM now_share_code ORDER BY code", String.class);
+    }
+
+    /** 세 건 중 둘째 행이 잘못된 전체 처리에서 첫 행도 남지 않아야 한다. */
+    @Test
+    void atomicBatch() {
+        List<ShareCode.DTO> rows = List.of(row("A", "first"), row("A", " "), row("B", "last"));
+        ScopedValue.where(CmScopedHelper.CTX, company)
+                .run(() -> assertEquals(
+                        List.of(Outcome.ROLLED_BACK, Outcome.INVALID, Outcome.NOT_APPLIED),
+                        batch(true).add(rows, BatchTransactions.all())));
+        assertEquals(List.of(), stored());
+    }
+
+    /** 둘째 행 실패와 떨어진 동일 유형을 함께 넣어 묶음·개별·유형·사용자 지정별 실제 커밋 행을 구분한다. */
+    @ParameterizedTest
+    @ValueSource(strings = {"chunk", "item", "group", "custom"})
+    void batchUnits(String mode) {
+        List<ShareCode.DTO> rows = List.of(row("A", "a"), row("B", " "), row("B", "c"), row("A", "d"));
+        BatchTransactions<ShareCode.DTO> units = switch (mode) {
+            case "chunk" -> BatchTransactions.chunk(2);
+            case "item" -> BatchTransactions.item();
+            case "group" -> BatchTransactions.group(ShareCode.DTO::getCodeType);
+            default -> BatchTransactions.custom((index, row) -> index % 2);
+        };
+        List<String> expected = switch (mode) {
+            case "chunk" -> List.of("c", "d");
+            case "item" -> List.of("a", "c", "d");
+            case "group" -> List.of("a", "d");
+            default -> List.of("a", "c");
+        };
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            List<Outcome> results = batch(true).add(rows, units);
+            assertEquals(Outcome.INVALID, results.get(1));
+            assertEquals(
+                    expected.size(),
+                    results.stream().filter(result -> result == Outcome.SAVED).count());
+        });
+        assertEquals(expected, stored());
+    }
+
+    /** 넷째 행에서만 DB 제약을 위반하면 이전에 커밋된 전체 0건·두 행 묶음 2건·개별 3건만 남는다. */
+    @ParameterizedTest
+    @ValueSource(ints = {5, 2, 1})
+    void databaseFailure(int size) {
+        jdbc.execute("ALTER TABLE now_share_code ADD CONSTRAINT reject_fourth CHECK (code <> 'd')");
+        List<ShareCode.DTO> rows = List.of(row("A", "a"), row("A", "b"), row("A", "c"), row("A", "d"), row("A", "e"));
+        BatchTransactions<ShareCode.DTO> units = switch (size) {
+            case 5 -> BatchTransactions.all();
+            case 2 -> BatchTransactions.chunk(2);
+            default -> BatchTransactions.item();
+        };
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            RuntimeException failure =
+                    assertThrows(RuntimeException.class, () -> batch(true).add(rows, units));
+            Throwable cause = failure;
+            while (cause.getCause() != null) cause = cause.getCause();
+            assertEquals(
+                    "23513",
+                    org.junit.jupiter.api.Assertions.assertInstanceOf(java.sql.SQLException.class, cause)
+                            .getSQLState());
+        });
+        assertEquals(List.of("a", "b", "c").subList(0, 3 / size * size), stored());
+    }
+
+    /** 행 상한을 넘거나 새 등록에 기존 식별자를 보내면 검증·저장 모두 거절하고 이벤트도 발행하지 않는다. */
+    @Test
+    void rejectsInvalidBatchInput() {
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            DefaultShareCodeBatch codes = batch(true);
+            ShareCode.DTO value = row("A", "one");
+            assertThrows(IllegalArgumentException.class, () -> BatchTransactions.chunk(0));
+            assertThrows(CmException.class, () -> codes.validate(java.util.Collections.nCopies(101, value)));
+            assertThrows(
+                    CmException.class,
+                    () -> codes.add(
+                            List.of(value, value.toBuilder().oid("existing").build()), BatchTransactions.item()));
+            verifyNoInteractions(publisher);
+            assertEquals(List.of(), stored());
+        });
+    }
+
+    /** 검증과 임시 적재 실패는 저장 함수와 이벤트를 호출하지 않으며 정상 적재만 전체 반영한다. */
+    @Test
+    void previewAndStage() {
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            DefaultShareCodeBatch codes = batch(true);
+            List<ShareCode.DTO> invalid = List.of(row("A", "a"), row("A", " "));
+            assertEquals(List.of(Outcome.VALID, Outcome.INVALID), codes.validate(invalid));
+            assertEquals(List.of(Outcome.NOT_APPLIED, Outcome.INVALID), codes.add(invalid, BatchTransactions.staged()));
+            assertEquals(List.of(), stored());
+            List<ShareCode.DTO> duplicates = List.of(row("A", "a"), row(" A ", " a "));
+            assertEquals(List.of(Outcome.VALID, Outcome.INVALID), codes.validate(duplicates));
+            assertEquals(
+                    List.of(Outcome.NOT_APPLIED, Outcome.INVALID), codes.add(duplicates, BatchTransactions.staged()));
+            verifyNoInteractions(publisher);
+            assertEquals(
+                    List.of(Outcome.SAVED, Outcome.SAVED),
+                    codes.add(List.of(row("A", "a"), row("A", "b")), BatchTransactions.staged()));
+            assertEquals(List.of("a", "b"), stored());
+            assertEquals(List.of(Outcome.INVALID), codes.validate(List.of(row("A", " a "))));
+            verify(publisher, times(2)).publish(any());
+        });
+    }
+
+    /** 타사 행을 마지막에 넣거나 권한을 거부해도 기존 한 건과 설정을 보존하고 첫 행도 반영하지 않는다. */
+    @Test
+    void deniedBatch() {
+        tx.executeWithoutResult(status -> service.add(row("A", "existing")));
+        clearInvocations(publisher);
+        service = spy(service);
+        List<ShareCode.DTO> rows = List.of(
+                row("A", "first"), row("A", "last").toBuilder().compOid("B").build());
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            for (boolean allowed : List.of(false, true)) {
+                DefaultShareCodeBatch codes = batch(allowed);
+                List<ShareCode.DTO> input = allowed ? rows : rows.subList(0, 1);
+                assertThrows(CmException.class, () -> codes.validate(input));
+                assertThrows(CmException.class, () -> codes.add(input, BatchTransactions.item()));
+            }
+        });
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "B", "B"))
+                .run(() -> assertThrows(CmException.class, () -> batch(true).validate(rows.subList(0, 1))));
+        verifyNoInteractions(service, publisher);
+        assertEquals(List.of("existing"), stored());
     }
 
     /** 테스트 종료 시 영속성 팩토리와 인메모리 DB를 함께 해제한다. */

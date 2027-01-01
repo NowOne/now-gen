@@ -1,0 +1,15 @@
+package com.nowone.share.service;
+
+import com.nowone.cm.service.BatchTransactions;
+import com.nowone.cm.service.BatchTransactions.Outcome;
+import com.nowone.share.cmm.dto.ShareCode;
+import java.util.List;
+
+/** 현재 회사의 공통 코드 신규 등록 전용 서버 계약이다. */
+public interface ShareCodeBatch {
+    /** 등록 권한과 모든 행의 회사를 먼저 확인한 뒤 저장 없이 입력을 검사한다. */
+    List<Outcome> validate(List<ShareCode.DTO> rows);
+
+    /** 서버가 선택한 처리 단위로 등록하고 입력 순서대로 결과를 반환한다. */
+    List<Outcome> add(List<ShareCode.DTO> rows, BatchTransactions<ShareCode.DTO> units);
+}
