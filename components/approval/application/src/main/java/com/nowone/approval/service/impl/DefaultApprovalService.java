@@ -187,7 +187,7 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
 
     private void save(Ledger l) {
         Long next = l.active() == null ? null : l.active().due;
-        if (l.execution() == Execution.PENDING && l.plan.mode() != Mode.MANUAL)
+        if (l.execution() == Execution.PENDING && l.plan.mode() != Mode.MANUAL && l.plan.mode() != Mode.EXTERNAL)
             next = l.plan.mode() == Mode.SCHEDULED ? l.plan.scheduledAt() : clock.millis();
         if (l.execution() == Execution.RUNNING) next = l.latest().started + 300000L;
         if (l.pendingSignal()) next = next == null ? clock.millis() : Math.min(next, clock.millis());
@@ -250,7 +250,7 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
             // 즉시 반영도 신청 키와 진행 중 대상의 유일성을 먼저 검사한다.
             save(l);
             event(l, "NOT_REQUIRED", null, "PENDING", "APPROVED", null, null);
-            approve(l, action, company, actor.getOid());
+            approve(l, action, company, actor.getOid(), null);
         }
         save(l);
         return l.receipt();
@@ -310,8 +310,9 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
                 noticeCenter.ifPresent(center -> ApprovalNotices.assigned(center, company, l, action));
             }
         }
+        action.reviewing(company, l.reference(), user, decision, l.status);
         event(l, decision.status().name(), user, "PENDING", l.status.name(), decision.reason(), vote);
-        if (l.status == Status.APPROVED) approve(l, action, company, user);
+        if (l.status == Status.APPROVED) approve(l, action, company, user, decision.reason());
         if (l.status == Status.REJECTED) action.closed(company, l.reference(), l.status);
         save(l);
         return l.receipt();
@@ -335,14 +336,15 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
         return null;
     }
 
-    private void approve(Ledger l, Action<?> action, String company, String user) {
+    private void approve(Ledger l, Action<?> action, String company, String user, String reason) {
         l.status = Status.APPROVED;
         Run run = new Run(idGenerator.id(), 1);
         l.attempts.add(run);
-        if (l.plan.mode() != Mode.IMMEDIATE) return;
+        if (l.plan.mode() != Mode.IMMEDIATE && l.plan.mode() != Mode.EXTERNAL) return;
         if (blocked(l, action, company) != null) throw denied();
+        action.approved(company, l.reference(), user, reason, l.plan.mode());
+        if (l.plan.mode() == Mode.EXTERNAL) return;
         run.started = clock.millis();
-        action.apply(company, l.requester, l.oid, l.subject);
         run.status = Execution.SUCCEEDED;
         run.result = l.subject.target();
         run.finished = clock.millis();
@@ -356,7 +358,7 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
         if (user.equals(l.requester)) {
             if (l.status == Status.PENDING && l.votes.isEmpty()) commands.add(Command.WITHDRAW);
             if (l.status == Status.APPROVED && l.open() && l.execution() != Execution.RUNNING) {
-                if (l.execution() == Execution.FAILED
+                if (l.execution() == Execution.FAILED && l.plan.mode() != Mode.EXTERNAL
                         || l.execution() == Execution.PENDING && l.plan.mode() == Mode.MANUAL)
                     commands.add(Command.EXECUTE);
                 commands.add(Command.CANCEL);
@@ -383,8 +385,8 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
         return List.copyOf(commands);
     }
 
-    private Item item(CmUserInfo actor, Action<?> action, Ledger l) {
-        Preview preview = action.preview(actor, l.reference());
+    private Item item(CmUserInfo actor, Action<?> action, Ledger l, boolean detail) {
+        Preview preview = detail ? action.detailPreview(actor, l.reference()) : action.preview(actor, l.reference());
         if (preview != null
                 && preview.link() != null
                 && (!preview.link().startsWith("/")
@@ -406,10 +408,10 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
         CmUserInfo actor = actor(action);
         Ledger l = authorized(actor, action, oid, false);
         return new Detail(
-                item(actor, action, l),
+                item(actor, action, l, true),
                 commands(actor, action, l),
                 l.plan.mode(),
-                l.plan.mode() == Mode.SCHEDULED ? l.plan.scheduledAt() : null,
+                l.plan.mode() == Mode.SCHEDULED || l.plan.mode() == Mode.EXTERNAL ? l.plan.scheduledAt() : null,
                 l.plan.version(),
                 l.plan.evidence(),
                 l.evidence,
@@ -454,7 +456,7 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
                         skip--;
                         continue;
                     }
-                    items.add(item(actor, action, l));
+                    items.add(item(actor, action, l, false));
                     if (items.size() == limit) break;
                 } catch (CmException | SecurityException denied) {
                     // 해제된 업무나 열람권을 잃은 항목은 건수와 미리보기에도 포함하지 않는다.
@@ -546,6 +548,7 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
 
     private static boolean readyToExecute(ApprovalPlan plan, boolean manual, long now) {
         return switch (plan.mode()) {
+            case EXTERNAL -> false;
             case MANUAL -> manual;
             case SCHEDULED -> now >= plan.scheduledAt();
             default -> true;
@@ -628,6 +631,31 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
             // 업무 트랜잭션 롤백 후 별도 트랜잭션에 분류만 남기고 원문은 공개하지 않는다.
             return recordResult(action, oid, job.attempt(), false, "APPLY_FAILED");
         }
+    }
+
+    @Override
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void external(Action<?> action, String oid, Execution status, String reference) {
+        String company = scope(action);
+        Ledger l = load(action, oid, true);
+        if (l.plan.mode() != Mode.EXTERNAL
+                || l.status != Status.APPROVED
+                || empty(reference)
+                || reference.length() > 100) throw denied();
+        if (status == Execution.PENDING && l.execution() == Execution.FAILED) {
+            l.attempts.add(new Run(idGenerator.id(), l.attempts.size() + 1));
+            l.version++;
+            event(l, "RETRIED", null, "FAILED", "PENDING", null, l.latest().oid);
+            save(l);
+            return;
+        }
+        if (l.execution() != Execution.PENDING) throw denied();
+        if (status == Execution.SUCCEEDED) {
+            if (clock.millis() < l.plan.scheduledAt() || blocked(l, action, company) != null) throw denied();
+            end(l, status, reference, null);
+        } else if (status == Execution.FAILED) {
+            end(l, status, null, "EXTERNAL_FAILED");
+        } else throw denied();
     }
 
     @Override

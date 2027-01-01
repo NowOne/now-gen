@@ -34,7 +34,16 @@ class AdminProfileControllerTest {
         when(login.loginUser()).thenReturn(actor);
         when(profiles.current(actor))
                 .thenReturn(new HrProfileService.View(
-                        "user", null, null, null, "old", null, List.of("userEmail"), List.of("userEmail"), true));
+                        "user",
+                        null,
+                        null,
+                        null,
+                        "old",
+                        null,
+                        List.of("userEmail"),
+                        List.of("userEmail"),
+                        true,
+                        false));
         when(provider.start("A", "u1", Channel.EMAIL, "new@example.org")).thenReturn("ticket");
     }
 

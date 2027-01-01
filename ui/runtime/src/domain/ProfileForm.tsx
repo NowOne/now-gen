@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { preferenceId, readonly, t } from '../network/api'
-import { contact, readProfile, updateProfile } from '../network/profile'
+import { contact, readProfile, requestAlias, updateProfile } from '../network/profile'
 import { Button, ErrorText } from '../ui'
 
 /** 서버가 허용한 본인 항목만 전송한다. 인증 대기 중인 새 주소를 브라우저 저장소에 쓰지 않는다. */
@@ -25,6 +25,9 @@ export function ProfileForm() {
           setPending(false)
         }
         if (field === 'cancel') return t('변경을 취소했습니다.', 'Change cancelled.')
+      } else if (field === 'userAlias' && profile.data?.aliasApproval) {
+        await requestAlias(value)
+        return t('별칭 변경을 신청했습니다. 결재함에서 진행 상태를 확인하세요.', 'Alias change submitted. Check your approval inbox for updates.')
       } else if (profile.data?.required.includes(field)) {
         await contact('start', { channel: field === 'userEmail' ? 'EMAIL' : 'MOBILE', value })
         setPending(true)
@@ -64,7 +67,8 @@ export function ProfileForm() {
           </Button>
         </form>
       ) : fields.filter(([field]) => data.editable.includes(field)).map(([field, label, current]) => {
-        const verify = data.required.includes(field)
+        const approval = field === 'userAlias' && data.aliasApproval
+        const verify = !approval && data.required.includes(field)
         return (
           <form key={field} className="flex items-end gap-2 mt-2" onSubmit={(event) => {
             event.preventDefault()
@@ -73,10 +77,10 @@ export function ProfileForm() {
           }}>
             <label className="grow">{label} · {current || '—'}
               <input name="next" type={field === 'userEmail' ? 'email' : 'text'}
-                autoComplete="off" required disabled={verify && !data.verification} />
+                autoComplete="off" maxLength={approval ? 200 : undefined} required disabled={verify && !data.verification} />
             </label>
             <Button type="submit" disabled={change.isPending || (verify && !data.verification)}>
-              {verify ? t('인증 요청', 'Verify') : t('저장', 'Save')}
+              {approval ? t('결재 신청', 'Request approval') : verify ? t('인증 요청', 'Verify') : t('저장', 'Save')}
             </Button>
           </form>
         )

@@ -292,6 +292,7 @@
     },
     "full": {
       ":now-cms-application": [
+        "com.nowone.cms.service.impl.CmsApprovalIntegrationTest",
         "com.nowone.cms.service.util.CmsBoardGuardTest",
         "com.nowone.cms.service.util.CmsRouteGuardTest",
         "com.nowone.cms.service.util.CmsWebhookGuardTest",

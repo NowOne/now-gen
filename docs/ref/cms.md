@@ -13,6 +13,11 @@ tags:
 
 같은 이름의 원본을 연결했다. ★는 직접 선언된 서비스 메서드다. 상속·별칭·동적 호출은 본문 참조로 확인한다.
 
+## CmsApproval
+
+- 저장 [now_cms_approval](db-cms.md#now_cms_approval)
+- 이름이 겹치는 검사 [CmsApprovalIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
+
 ## CmsBoard
 
 - 저장 [now_cms_board](db-cms.md#now_cms_board)

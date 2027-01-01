@@ -5,6 +5,9 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.nowone.approval.inter.ApprovalAdministration;
+import com.nowone.approval.inter.ApprovalService;
+import com.nowone.approval.inter.ApprovalService.*;
 import com.nowone.approval.persistence.ApprovalRepository;
 import com.nowone.approval.persistence.jpa.*;
 import com.nowone.cm.context.CmRequestContext;
@@ -77,6 +80,7 @@ class HrAliasApprovalIntegrationTest extends HrGroupUserIntegrationSupport {
                 .addAnnotatedClass(ApprovalDecisionEntity.class)
                 .addAnnotatedClass(ApprovalHistoryEntity.class)
                 .addAnnotatedClass(ApprovalExecutionEntity.class)
+                .addAnnotatedClass(ApprovalRuleEntity.class)
                 .addAnnotatedClass(HrProfileChangeEntity.class);
     }
 
@@ -177,6 +181,31 @@ class HrAliasApprovalIntegrationTest extends HrGroupUserIntegrationSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"));
         assertNull(alias());
+    }
+
+    /** 기존 HR 신청을 공통 결재함에서 조회·승인하고 원본 변경과 업무별 결재선 등록을 확인한다. */
+    @Test
+    void commonInbox() throws Exception {
+        company("A").call(() -> {
+            assertTrue(context.getBean(com.nowone.hr.service.HrProfileService.class)
+                    .current(login.loginUser())
+                    .aliasApproval());
+            String oid = request();
+            actor("u2");
+            when(access.check("u2", "/adm/approval-settings")).thenReturn(true);
+            ApprovalAdministration admin = context.getBean(ApprovalAdministration.class);
+            assertEquals("HR.PROFILE.CHANGE", admin.settings().getFirst().action());
+            ApprovalService service = context.getBean(ApprovalService.class);
+            Item item = service.inbox(Box.WAITING, 0, 10).getFirst();
+            assertEquals(oid, item.receipt().oid());
+            assertEquals("프로필 별칭 변경", item.preview().summary());
+            assertNull(item.preview().preview());
+            Action<?> action = context.getBean(com.nowone.hr.approval.HrAliasAction.class);
+            assertEquals("new", service.detail(action, oid).item().preview().preview());
+            service.decide(action, oid, new Decision(0, Status.APPROVED, null, "common"));
+            assertEquals("new", alias());
+            return null;
+        });
     }
 
     /** 승인 제공자가 없는 설치에서는 승인 필수 별칭의 직접 수정을 거절한다. */

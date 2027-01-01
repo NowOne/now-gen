@@ -51,6 +51,7 @@ public record ApprovalPlan(
         ASYNC,
         SCHEDULED,
         MANUAL,
+        EXTERNAL,
         CUSTOM
     }
 

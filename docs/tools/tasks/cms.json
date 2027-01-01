@@ -1,11 +1,12 @@
 {
   "domain": "cms",
   "screenPrefix": "cms-",
-  "modules": ["now-cms-api", "now-cms-application", "now-cms-persistence-jpa", "now-cms-graphql", "now-cms-starter"],
+  "modules": ["now-cms-approval", "now-cms-api", "now-cms-application", "now-cms-persistence-jpa", "now-cms-graphql", "now-cms-starter"],
   "consumers": ["now-admin-mvc-server", "now-content"],
   "groups": {
     "발행": {
       "tests": [
+        "CmsApprovalIntegrationTest",
         "CmsPublicationPolicyTest",
         "CmsPubEventWorkerIntegrationTest",
         "CmsSchedulerTest",
@@ -22,6 +23,7 @@
         "CmsPubEventKeyTest",
         "CmsPubEventConstraintTest",
         "CmsHistoryListenerTest",
+        "CmsApprovalIntegrationTest",
         "CmsPublicationPolicyTest",
         "CmsPubEventWorkerIntegrationTest",
         "DefaultCmsContentReviewServiceTest",

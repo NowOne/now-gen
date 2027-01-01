@@ -31,6 +31,7 @@ export async function lifecycle(server, browser) {
     if (route.request().method() === 'PUT') {
       assert.deepEqual(route.request().postDataJSON(), {userAlias: '운영자'})
       profile.userAlias = '운영자'
+      profile.aliasApproval = true
       return route.fulfill({status:204})
     }
     return route.fulfill({json:profile})
@@ -152,6 +153,18 @@ export async function lifecycle(server, browser) {
     await personal.getByLabel(/별칭/).fill('운영자')
     await personal.getByRole('button',{ name:'저장', exact:true }).click()
     await personal.getByText('프로필을 변경했습니다.').waitFor()
+    assert.equal(profile.userAlias, '운영자')
+    let submitted
+    await context.route('**/adm/api/hr/profile/alias-approvals', route => {
+      submitted = route.request().postDataJSON()
+      return route.fulfill({json:{oid:'alias-request',status:'PENDING',version:0}})
+    })
+    await personal.getByLabel(/별칭/).fill('변경 신청')
+    await personal.getByRole('button',{name:'결재 신청',exact:true}).click()
+    await personal.getByText('별칭 변경을 신청했습니다. 결재함에서 진행 상태를 확인하세요.').waitFor()
+    assert.deepEqual(Object.keys(submitted).sort(), ['alias','key'])
+    assert.equal(submitted.alias, '변경 신청')
+    assert.match(submitted.key,/^[0-9-]{1,64}$/)
     assert.equal(profile.userAlias, '운영자')
     profileAvailable = false
     await personal.locator('summary').click()

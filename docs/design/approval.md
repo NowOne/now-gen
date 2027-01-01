@@ -6,13 +6,13 @@ tags: [승인, 전자결재, CMS, HR]
 ---
 # CMS와 HR의 공통 전자결재
 
-**2027-01-01 · 공통 모듈 구현과 업무 연동 설계**
+**2027-01-01 · 공통 모듈과 CMS·HR 연동**
 
 [승인 요구 REQ-141~154](../requirements/product-07.md) · [#32 수락 조건](https://github.com/NowOne/now-gen/issues/32) · [기존 업무 규칙](business.md) · [모듈 구성](architecture.md)
 
 한 회사의 결재자는 같은 승인함에서 HR 변경과 CMS 발행 요청을 보고 결정할 수 있다. 공통 모듈은 **누가 어떤 버전에 대해 어떤 결정을 내렸는지** 기록한다. 변경안의 내용과 실제 반영은 해당 업무가 관리한다. 따라서 CMS의 예약 발행은 승인된 뒤에도 공개 전일 수 있다.
 
-공통 Java API에서 결재선, 결정, 실행, 기한, 증빙과 통합 승인함을 제공한다. 기존 #32 별칭 연동과 이후 CMS·HR 적용은 아래에 별도로 설명한다. 범용 워크플로는 별도 선택 모듈로, 기안 양식 편집·문서번호·직인 등 전문 전자결재는 별도 솔루션으로 둔다.
+공통 Java API에서 결재선, 결정, 실행, 기한, 증빙과 통합 승인함을 제공한다. HR 프로필 별칭 변경과 CMS 공식 콘텐츠 발행을 회사별로 선택할 수 있다. 범용 워크플로는 별도 선택 모듈로, 기안 양식 편집·문서번호·직인 등 전문 전자결재는 별도 솔루션으로 둔다.
 
 ## 공통 모듈 단독 사용
 
@@ -28,7 +28,7 @@ tags: [승인, 전자결재, CMS, HR]
 
 ## 관리자 전자결재 메뉴
 
-관리자 서버를 `./gradlew -Papproval=true :now-admin-mvc-server:bootJar`로 조립하면 공통 결재만 추가한다. 기존 `-PprofileApproval=true`에도 공통 모듈이 포함된다. 실행 앱에서 업무를 등록하기 전에는 빈 결재함을 표시한다. 모듈이 없는 설치에서는 설치 안내를 표시한다.
+관리자 서버를 `./gradlew -Papproval=true :now-admin-mvc-server:bootJar`로 조립하면 공통 결재와 CMS·HR 연동 모듈을 함께 설치한다. 기존 `-PprofileApproval=true`는 HR 연동과 공통 모듈만 설치한다. 회사별 업무 설정이 없으면 기존 심사와 프로필 동작을 유지한다. 모듈이 없는 설치에서는 설치 안내를 표시한다.
 
 - 메뉴 **전자결재 → 결재함**의 주소는 `/adm/approval-inbox`, 뷰는 `admin/adminApprovalInbox`다. [화면 선언](../../ui/runtime/src/data/screens.json)의 `Grid_ApprovalInbox`를 [결재함](../../ui/runtime/src/domain/ApprovalInbox.tsx)에서 렌더링한다.
 - 기존 DB에서는 관리자 메뉴에 전자결재 그룹과 결재함을 등록하고 대상 관리자에게 해당 메뉴 접근권을 지정한다. 신규 설치는 H2와 PostgreSQL 초기 자료에 두 항목이 포함된다. 회사별 결재 테이블과 결재자 지정은 별도로 준비한다.
@@ -90,7 +90,7 @@ ssx.profile.A.userAlias.reviewer=u2
 
 별칭은 공백뿐인 문자열을 제외한 최대 200자다. 재전송 키는 영문·숫자·밑줄·붙임표로 1~64자다. 신청은 회사·동작·신청자, 결정은 해당 요청 안에서 같은 키와 내용으로 재전송하면 현재 상태를 돌려준다. 같은 키로 내용을 바꾸거나 확정 결과를 뒤집을 수 없다. 요청 형식 오류는 400, 접근 거절·만료된 원본·결정 충돌은 상세 정보 없이 403을 반환한다. 별칭과 반려 사유가 민감할 수 있으므로 원문을 로그에 남기지 않는다.
 
-#32는 아래 공통 구조에 한 단계와 지정 결재자 한 명을 등록한다. 신청·결정 이력과 반영 결과를 각각 저장한다. 별칭 변경안은 요청과 같은 OID를 쓰며 기준 버전은 HR 수정 시각이다. 이 별칭 연동은 단일 단계 즉시 반영만 사용한다. 현재는 별칭 전용 승인 제공자 한 개를 조립하므로 별도 `HrProfileApproval` 구현이 있는 앱에서는 제공자를 한 개로 통합한 뒤 설치한다.
+#32는 아래 공통 구조에 한 단계와 지정 결재자 한 명을 등록한다. 신청·결정 이력과 반영 결과를 각각 저장한다. 별칭 변경안은 요청과 같은 OID를 쓰며 기준 버전은 HR 수정 시각이다. 별칭은 기본 한 단계이며 관리자가 허용된 후보로 결재선을 변경해도 최종 승인과 함께 즉시 반영한다. 현재는 별칭 전용 승인 제공자 한 개를 조립하므로 별도 `HrProfileApproval` 구현이 있는 앱에서는 제공자를 한 개로 통합한 뒤 설치한다.
 
 ## 모듈 경계와 설치
 
@@ -115,7 +115,7 @@ flowchart TD
 | `components/approval/api` | 요청·결정·조회 인터페이스, 요청 참조와 상태. 상호 연동에 필요한 공개 타입만 노출 |
 | `components/approval/application` | 회사·권한 확인, 결정 가능 여부, 상태 전이와 이력 기록 |
 | `components/approval/persistence`, `persistence-jpa` | 회사 문맥 안에서 원장 조회·잠금·저장. 구현체는 실행 앱이 선택 |
-| HR·CMS별 선택 연동 모듈 | 해당 업무의 공개 계약과 승인 API에만 의존. 업무별 신청, 결정 후 처리, 상세 조회를 연결 |
+| [HR 연동](../../components/organization/approval/build.gradle) · [CMS 연동](../../components/content/approval/build.gradle) | 해당 업무의 공개 계약과 승인 API에만 의존. 업무별 신청, 결정 후 처리, 상세 조회를 연결 |
 | 승인함 | 공통 서비스가 목록과 상세 조회를 제공한다. 관리자 화면은 공통 결재 전용 HTTP API로 연결한다. 업무별 상세 권한을 확인하고 허용된 요약과 이동 경로만 반환 |
 
 HR 단독 설치에서는 기존 필드 설정을 유지한다. 승인이 필수인데 제공자가 없으면 저장을 거부한다. CMS 단독은 기존 심사를 유지한다. 공통 모듈 설치만으로 기존 업무를 일괄 전환하지 않는다. 회사와 업무 동작별로 경로를 선택하고 한 요청에는 최초 경로 하나만 사용한다. 공통 경로 장애 시 기존 경로로 우회하지 않는다. 전환 시 진행 중인 요청은 기존 경로로 끝내고, 제거 전에는 진행 중인 공통 요청을 처리하거나 회수한다.
@@ -133,6 +133,7 @@ HR 단독 설치에서는 기존 필드 설정을 유지한다. 승인이 필수
 | `inbox`, `detail` | 대기·신청·처리 구분 및 페이지 또는 요청 OID | 현행 권한으로 필터링한 목록과 단계별 결정·증빙·실행 이력 |
 | `revoke`, `cancel`, `compensate` | 요청 OID, 요청 버전, 사유 | 승인자의 철회, 신청자의 반영 취소, 성공 후 역처리를 구분 |
 | `execute` | 요청 OID, 요청 버전 | 신청자의 수동 실행 또는 실패한 시도의 재시도 |
+| `external` | 요청 OID, 실행 상태, 업무 예약 참조 | 업무가 소유하는 예약의 성공·실패·재시도를 업무 트랜잭션에 함께 기록 |
 | `recordResult` | 요청 OID, 반영 시도 식별자, 결과, 업무 결과 참조 | 비동기 처리용 내부 호출. 해당 업무만 기록하며 일반 사용자에게 노출하지 않음 |
 
 요청 권한과 결정 권한은 별도로 확인한다. 첫 구성은 업무가 지정한 다른 사용자 한 명에게만 결정을 허용한다. 후보가 없으면 신청을 거절한다. 다단계 결재선에서는 역할·그룹·관리자를 사용자로 해석하고 중복 사용자를 한 번만 센다. 순차 단계는 앞 단계 충족 후 열고 병렬 단계는 서로 다른 후보의 유효 결정을 집계한다. 한 명·전원·지정 인원·그룹별·비율·사용자 정의 조건을 지원한다. 반려는 한 명·승인 불가·지정 수·거부권·사용자 정의로 구분한다. 반려 조건이 충족되면 남은 단계는 닫는다. 기한 경과로 자동 승인하지 않는다.
@@ -180,16 +181,40 @@ erDiagram
 
 예약·비동기 반영에서는 최종 결정과 실행 의뢰를 함께 저장한다. 실행자는 요청 참조로 원래 회사 문맥을 복원하고 실행 직전 현행 강제 조건과 권한을 확인한다. 실패한 실행은 원인과 재시도 가능 여부를 남긴다. 이미 성공한 업무 처리 키는 재실행하지 않는다. 대상 버전 불일치나 권한 상실은 자동 재시도하지 않는다. 대기 요청의 회수, 승인 철회, 예약 취소, 완료 후 보상은 각각 별도 이력으로 남긴다.
 
-## HR 적용 예시
+## 회사별 업무 연동
 
-첫 필드는 [HR 사용자](../../database/dbml/hr.dbml)의 별칭 `userAlias`로 제안한다. [프로필 서비스](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrProfileService.java)에서 기본적으로 본인 수정이 가능하며 이메일·휴대전화의 추가 인증 흐름과 분리해 검증할 수 있다.
+관리자 앱에 `-Papproval=true`를 사용한 뒤 업무를 선택할 회사의 스키마에 [공통 원장](../../database/dbml/approval.dbml), HR용 [now_hr_profile_change](../../database/dbml/hr.dbml), CMS용 [now_cms_approval](../../database/dbml/cms.dbml)을 준비한다. 서비스가 운영 DB를 변경하지 않는다. CMS의 진행 중인 기존 심사와 승인 예약을 먼저 처리하고 설정을 켠다. 전환 이후에는 진행 중인 공통 요청을 종료하기 전에 설정을 제거하지 않는다.
+
+```properties
+now.cms.approval.A.schema=tenant_a
+now.cms.approval.A.reviewer=u2
+now.cms.approval.A.reviewers=u3,u4
+ssx.profile.A.userAlias.approval=true
+ssx.profile.A.userAlias.schema=tenant_a
+ssx.profile.A.userAlias.reviewer=u2
+ssx.profile.A.userAlias.reviewers=u3,u4
+```
+
+`A`는 회사 OID이며 스키마 이름과 사용자 OID도 설치 환경에 맞춘다. 각 업무의 `reviewer`는 기본 결재자, 선택 항목 `reviewers`는 결재 설정에서 지정할 수 있는 추가 사용자 OID 목록이다. 두 연동은 사용자 후보를 지원하며 메뉴 권한도 별도로 검사한다. 업무 담당자는 전자결재 → 결재 설정에서 결재선을 정하고 결재자는 전자결재 → 결재함에서 처리한다. 신청자가 스스로 승인할 수 없다.
+
+### HR 별칭 변경
+
+[내 프로필](../../ui/runtime/src/domain/ProfileForm.tsx)에서 별칭을 입력하고 **결재 신청**을 선택한다. 별칭 승인 설정이 없는 회사는 기존 저장 버튼을 사용한다. 제안한 값은 공통 목록과 알림에 포함하지 않고 본인과 권한이 있는 결재자에게 상세 화면에서만 보여 준다. [HR 연동](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasAction.java)은 최종 반영 시 원본 수정 시각과 본인 수정 권한을 재검사한다.
+
+
+연동 필드는 [HR 사용자](../../database/dbml/hr.dbml)의 별칭 `userAlias`다. [프로필 서비스](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrProfileService.java)에서 기본적으로 본인 수정이 가능하며 이메일·휴대전화의 추가 인증 흐름과 분리해 검증할 수 있다.
 
 1. 시험 회사 A에서 `ssx.profile.A.userAlias.approval=true`를 적용한다. 직원이 본인 별칭 변경을 신청하면 HR이 수정 권한을 확인하고 현재 `updateTime`과 제안 값을 변경안에 보관한다. 공통 요청에는 `HR.PROFILE.CHANGE`와 변경안 참조를 보낸다. 기존 별칭은 유지한다.
 2. 다른 결재자가 승인하면 HR 연동부가 저장된 변경안만 사용해 프로필 변경을 호출한다. 실제 결재자는 결정 이력에 남기고 원요청자의 수정 권한도 재검사한다. 결재자에게 직원의 수정 권한을 부여하지 않는다.
 3. [HrProfileApproval](../../components/organization/api/src/main/java/com/nowone/hr/service/HrProfileApproval.java)의 다섯 인수만으로 과거 승인 건을 검색하면 같은 값을 다시 적용할 위험이 있다. 연동부는 해당 반영 호출에만 요청 OID를 바인딩하고, 회사·요청자·대상·필드·신규 값과 미반영 여부를 모두 대조한다. 직접 수정이나 다른 필드가 섞인 요청은 이 승인을 사용할 수 없다.
 4. 원본 수정 시각이 바뀌었거나 값이 다르면 저장하지 않는다. 반려 시에는 결정 사유만 기록하고 기존 별칭을 유지한다. 새 제안에는 새 요청이 필요하다.
 
-## CMS 적용 예시
+### CMS 공식 콘텐츠 발행
+
+[CMS 연동](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)은 작성자가 발행 관리에서 검토를 요청할 때 시작한다. 신청자와 심사자는 `/adm/cms-content` 접근 권한이 필요하다. CMS 심사와 공통 결재함 양쪽에서 같은 결재선을 사용한다. CMS 심사 이력은 제출과 최종 결정만 기록하며 각 단계의 결정은 공통 원장에서 확인한다.
+
+예약 건은 `EXTERNAL` 방식이다. CMS의 기존 발행 작업자가 예약을 실행한다. 승인 시각에 별도 발행 일정을 만들지 않는다. 공개본 변경과 공통 반영 완료를 한 트랜잭션으로 처리한다. 실패하면 기존 CMS 예약에서 재시도한다. 승인된 예약을 취소할 때는 공통 결재함을 사용한다. 결재가 진행 중인 콘텐츠의 삭제나 이전 버전 복원은 먼저 회수·철회·취소한 뒤 진행한다. `now.cms.pub-event.worker.enabled` 및 `now.cms.pub-event.worker.comp-oids` 설정은 CMS 예약에 그대로 적용된다.
+
 
 공식 콘텐츠의 심사 제출부터 연결한다. 게시판 즉시 게시와 예약 작업 실행은 기존 CMS 책임으로 유지한다. [CMS 모델](../../database/dbml/cms.dbml)과 [심사 서비스](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)의 검사를 재사용한다.
 
@@ -219,4 +244,4 @@ erDiagram
 - HR 저장 실패를 주입하면 승인 기록과 별칭 변경이 함께 롤백된다. 반려는 사유를 남기고 원본을 유지한다. 승인 제공자가 없는 기존 설치의 동작도 비교한다.
 - CMS에서 기존 제출·승인·반려, 자기 심사 차단, 즉시 발행과 예약 발행을 회귀 시험한다. 공통 모듈을 추가해도 기존 심사 이력과 발행 이벤트가 두 번 생기지 않는다.
 
-CMS의 실제 공통 경로 전환은 #32의 수락 조건에 포함되지 않는다. 전환 작업은 별도로 추적하고 위 회귀 시험에 기존 API 우회 차단, 예약 변경 충돌, 발행 실패 후 재시도 사례를 추가한다.
+CMS 연동은 #32 범위 이후에 추가했다. [CMS 통합 시험](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)에서 기존 API 우회 차단, 예약 변경 충돌, 발행 실패 후 재시도를 검증한다.

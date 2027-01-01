@@ -102,6 +102,13 @@ public interface ApprovalService {
         boolean canReview(String company, String reviewer);
         /** 즉시 반영 전에 원본 버전을 검사하고 같은 트랜잭션에서 변경한다. */
         void apply(String company, String requester, String oid, Subject subject);
+        /** 각 결정을 저장하기 전에 업무 권한과 원본을 검사하고 최종 반려를 반영한다. */
+        default void reviewing(String company, Reference request, String actor, Decision decision, Status result) {}
+        /** 최종 승인 후 기존 업무 예약에 인계하거나 즉시 반영한다. */
+        default void approved(String company, Reference request, String actor, String reason, Mode mode) {
+            if (mode != Mode.IMMEDIATE) throw new UnsupportedOperationException("업무 예약 미등록");
+            apply(company, request.requester(), request.oid(), request.subject());
+        }
         /** 회사 관리 대상으로 공개할 기준 결재선이다. 등록하지 않은 업무는 기존 동작을 유지한다. */
         default ApprovalPlan defaults(String company) {
             return null;
@@ -141,6 +148,10 @@ public interface ApprovalService {
         /** 열람이 허용된 원문에서 요약·미리보기·업무 내부 경로만 구성한다. */
         default Preview preview(CmUserInfo actor, Reference request) {
             return new Preview(name(), null, null);
+        }
+        /** 상세 권한을 확인한 뒤 목록에서 생략한 변경안을 제공한다. */
+        default Preview detailPreview(CmUserInfo actor, Reference request) {
+            return preview(actor, request);
         }
         /** 지정 수준의 증빙만 돌려준다. 원본의 민감값은 업무에서 거른다. */
         default String evidence(Reference request, Evidence level) {

@@ -58,6 +58,13 @@ public class DefaultCmsContentPubEventService
     protected final EventPublisher eventPublisher;
     private final CmsContentRepository cmsContentRepository;
     private final CmsContentRevisionRepository cmsContentRevisionRepository;
+    private com.nowone.cms.service.CmsReviewFlow reviewFlow;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setReviewFlow(com.nowone.cms.service.CmsReviewFlow reviewFlow) {
+        this.reviewFlow = reviewFlow;
+    }
+
     private final CmsContentService cmsContentService;
     private final ObjectProvider<CmsContentPubEventService> objectProvider;
 
@@ -289,6 +296,7 @@ public class DefaultCmsContentPubEventService
         if (!schedulingEnabled()) {
             throw CmsPubEventGuard.error("SCHEDULING_DISABLED");
         }
+        if (reviewFlow != null) reviewFlow.checkSchedule(content);
         String key = CmsPubEventGuard.buildKey(cntOid, scheduledTime);
         CmsPubEventGuard.assertRevision(cntOid, cmsContentRevisionRepository.get(content.getDraftRevOid()));
         CmsContentPubEvent.DTO previous = previousSchedule(cntOid, key);
@@ -336,6 +344,7 @@ public class DefaultCmsContentPubEventService
     public CmsContentPubEvent.DTO cancel(String oid) {
         CmsContentPubEvent.DTO event = lockOwned(oid);
         CmsContent.DTO content = cmsContentRepository.getForUpdate(event.getCntOid());
+        if (reviewFlow != null) reviewFlow.checkSchedule(content);
         CmsPubEventGuard.assertTransition(event.getPubStatus(), PubStatus.CANCELED);
         // 대기 중인 검토를 닫아 취소 직후 도착한 승인 요청이 즉시 발행으로 바뀌지 않게 한다.
         if (content != null
@@ -453,6 +462,10 @@ public class DefaultCmsContentPubEventService
     public CmsContentPubEvent.DTO edit(CmsContentPubEvent.DTO dto) {
         CmsContentPubEvent.DTO preDTO = get(dto.getOid());
 
+        if (reviewFlow != null
+                && (PubStatus.APPROVED_FAILED.equals(dto.getPubStatus())
+                        || PubStatus.APPROVED_FAILED.equals(preDTO.getPubStatus())
+                                && PubStatus.APPROVED.equals(dto.getPubStatus()))) reviewFlow.scheduled(dto);
         CmsContentPubEvent.DTO savedDTO = super.edit(dto);
 
         // 이벤트 발행

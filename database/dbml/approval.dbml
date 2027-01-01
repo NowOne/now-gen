@@ -104,7 +104,7 @@ Table now_approval_execution {
     request_oid VARCHAR(50) [not null]
     attempt_no INT [not null]
     execution_key VARCHAR(80) [not null, note: '재시도 간 유지하는 업무 처리 키']
-    execution_mode VARCHAR(16) [not null, note: 'IMMEDIATE, ASYNC, SCHEDULED, MANUAL, CUSTOM']
+    execution_mode VARCHAR(16) [not null, note: 'IMMEDIATE, ASYNC, SCHEDULED, MANUAL, EXTERNAL, CUSTOM']
     execution_status VARCHAR(16) [not null, note: 'PENDING, RUNNING, SUCCEEDED, FAILED, BLOCKED, CANCELLED, COMPENSATED']
     scheduled_at BIGINT
     started_at BIGINT

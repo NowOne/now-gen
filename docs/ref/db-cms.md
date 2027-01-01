@@ -13,6 +13,12 @@ tags:
 
 `!`는 nullable=false, `#`는 @Id, 괄호는 명시한 길이다. 상속 필드는 직접 선언 뒤에 표시한다. 실제 제약과 정밀도는 원본과 DB에서 대조한다.
 
+## now_cms_approval
+
+- [now-cms-approval/CmsApprovalEntity](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsApprovalEntity.java) · 스키마 미지정 · #request_oid:—(50) cnt_oid!:—(50) active_cnt_oid:—(50) rev_oid!:—(50) event_oid:—(50) scheduled_time:— submit_review_oid:—(50) decision_review_oid:—(50)
+  - `Index columnList = "cnt_oid"`
+  - `UniqueConstraint columnNames = "active_cnt_oid"`
+
 ## now_cms_board
 
 - [now-cms-persistence-jpa/CmsBoardEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/entity/CmsBoardEntity.java) · 스키마 미지정 · board_type:String(30) dept_oid:String(50) write_yn:String(1) comment_yn:String(1) board_code:String(60) board_name!:String(250) board_slug:String(250) board_desc:String(1000) owner_user_oid:String(50) default_yn:String(1) #oid!:String(50) parent_oid:String(50) full_path:String(500) sort_order:Long node_depth:Integer item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long

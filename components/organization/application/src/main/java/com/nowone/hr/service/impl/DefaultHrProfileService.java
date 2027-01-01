@@ -88,6 +88,7 @@ public class DefaultHrProfileService implements HrProfileService {
                 .filter(field -> required(actor, field)
                         || CmConst.YES.equals(field.equals("userEmail") ? user.getEmailVfYn() : user.getPhoneVfYn()))
                 .toList();
+        boolean aliasApproval = environment.getProperty(prefix(actor, "userAlias") + "approval", Boolean.class, false);
         return new View(
                 user.getUserName(),
                 user.getUserLocale(),
@@ -95,9 +96,13 @@ public class DefaultHrProfileService implements HrProfileService {
                 user.getUserPicture(),
                 user.getUserEmail(),
                 user.getHandPhone(),
-                PERSONAL.stream().filter(field -> allows(actor, field, false)).toList(),
+                PERSONAL.stream()
+                        .filter(field -> allows(actor, field, false))
+                        .filter(field -> !"userAlias".equals(field) || !aliasApproval || hrProfileApproval.isPresent())
+                        .toList(),
                 required,
-                hrContactVerification.isPresent());
+                hrContactVerification.isPresent(),
+                aliasApproval);
     }
 
     @Override

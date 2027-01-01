@@ -1,6 +1,7 @@
 package com.nowone.hr.approval;
 
-import com.nowone.approval.inter.ApprovalService.Subject;
+import com.nowone.approval.inter.ApprovalPlan;
+import com.nowone.approval.inter.ApprovalService.*;
 import com.nowone.cm.constant.UserStatusType;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmErrorCode;
@@ -10,6 +11,7 @@ import com.nowone.hr.cmm.dto.HrUser;
 import com.nowone.hr.persistence.HrUserRepository;
 import com.nowone.hr.service.HrProfileService;
 import jakarta.persistence.EntityManager;
+import java.util.Arrays;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -79,6 +81,28 @@ public class HrAliasAction implements AliasReview {
     }
 
     @Override
+    public ApprovalPlan defaults(String company) {
+        String reviewer = setting(company, "reviewer");
+        if (reviewer == null || reviewer.isBlank()) throw denied();
+        return ApprovalPlan.single(reviewer);
+    }
+
+    @Override
+    public Preview preview(CmUserInfo actor, Reference request) {
+        return new Preview("프로필 별칭 변경", null, null);
+    }
+
+    @Override
+    public Preview detailPreview(CmUserInfo actor, Reference request) {
+        return new Preview("프로필 별칭 변경", proposal(request.oid()).proposedValue, null);
+    }
+
+    @Override
+    public boolean readable(CmUserInfo actor, Reference request) {
+        return active(hrUserRepository.get(actor.getOid(), false), actor.getCompOid());
+    }
+
+    @Override
     public Subject prepare(CmUserInfo actor, String oid, String input) {
         HrUser.DTO user = original(actor.getCompOid(), actor.getOid(), actor.getUserId(), input);
         entityManager.persist(new HrProfileChangeEntity(
@@ -106,7 +130,13 @@ public class HrAliasAction implements AliasReview {
 
     @Override
     public boolean canReview(String company, String reviewer) {
-        return reviewer.equals(setting(company, "reviewer"))
+        String candidates = setting(company, "reviewers");
+        boolean allowed = reviewer.equals(setting(company, "reviewer"))
+                || candidates != null
+                        && Arrays.stream(candidates.split(","))
+                                .map(String::trim)
+                                .anyMatch(reviewer::equals);
+        return allowed
                 && cmAccessChecker.check(reviewer, "/adm/hr-dept-user")
                 && active(hrUserRepository.get(reviewer, false), company);
     }

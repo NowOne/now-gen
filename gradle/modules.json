@@ -28,6 +28,7 @@
   "now-corp-persistence-jpa-entity": "components/company/persistence-jpa/entity",
   "now-corp-persistence-jpa-entity-schema": "components/company/persistence-jpa/entity-schema",
   "now-corp-starter": "components/company/starter",
+  "now-cms-approval": "components/content/approval",
   "now-cms-api": "components/content/api",
   "now-cms-application": "components/content/application",
   "now-cms-graphql": "components/content/graphql",

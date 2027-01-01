@@ -15,7 +15,8 @@ public interface HrProfileService {
             String handPhone,
             List<String> editable,
             List<String> required,
-            boolean verification) {}
+            boolean verification,
+            boolean aliasApproval) {}
 
     /** 현재 계정에 연결한 인사 정보 중 표시 가능한 값과 수정 허용 항목만 읽는다. */
     View current(CmUserInfo actor);

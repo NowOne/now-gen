@@ -69,6 +69,13 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
     /** 콘텐츠 수정 시 활성 분류 매핑의 리비전을 따라가게 하는 매핑 저장소. */
     protected final CmsContentTaxonRepository cmsContentTaxonRepository;
 
+    private com.nowone.cms.service.CmsReviewFlow reviewFlow;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setReviewFlow(com.nowone.cms.service.CmsReviewFlow reviewFlow) {
+        this.reviewFlow = reviewFlow;
+    }
+
     private final CmsContentPubEventRepository cmsContentPubEventRepository;
 
     private final com.nowone.cms.service.CmsContentMediaRefService mediaRefs;
@@ -448,6 +455,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         CmsContentGuard.assertOwned(before);
 
         CmsContentPubEvent.DTO active = cmsContentPubEventRepository.active(oid);
+        if (reviewFlow != null) reviewFlow.publishing(before, active, liveRevOid);
         CmsPublicationPolicy.checkPublication(before, active, liveRevOid, System.currentTimeMillis());
 
         CmsContentRevision.DTO revision = revisionRepository.get(liveRevOid);
@@ -564,6 +572,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         if (!CmConst.ItemStatus.ENABLED.equals(before.getItemStatus()))
             throw new CmException(CmErrorCode.INVALID_STATUS);
         String oid = before.getOid();
+        if (reviewFlow != null) reviewFlow.checkSchedule(before);
         cancelReservation(oid);
         if (before.getLiveRevOid() != null) {
             CmsContentPubEvent.DTO event = cmsContentPubEventRepository.latestPublication(oid, before.getLiveRevOid());
@@ -600,6 +609,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         CmsContentRevision.DTO revision = usableRevision(oid, draftRevOid);
         if (repository.recoveryRouteConflict(oid))
             throw new CmException("recoveryRouteConflict", CmErrorCode.ALREADY_REGISTERED_VALUE);
+        if (reviewFlow != null) reviewFlow.checkSchedule(before);
         cancelReservation(oid);
         CmsContent.DTO recovered = repository.recoverDraft(oid, operatorOid);
         // 첨부 접근 검사는 활성 콘텐츠를 요구한다. 확인 실패 시 초안 전환까지 롤백한다.
@@ -822,6 +832,10 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         }
 
         CmsContentPubEvent.DTO schedule = cmsContentPubEventRepository.active(oid);
+        if (reviewFlow != null && !allowSelfReview) {
+            CmsContent.DTO routed = reviewFlow.route(before, reviewerOid, feedback, reviewType);
+            if (routed != null) return routed;
+        }
         CmsPublicationPolicy.ReviewDecision decision =
                 CmsPublicationPolicy.review(reviewType, before.getDraftRevOid(), schedule);
         CmsContent.DTO after = switch (decision) {
@@ -836,6 +850,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         CmsContentReview.DTO savedReview =
                 reviewRepository.add(buildReview(before, reviewerOid, feedback, reviewType, after.getCntStatus()));
 
+        if (reviewFlow != null && !allowSelfReview) reviewFlow.recorded(before, savedReview);
         eventPublisher.publish(new CmsContentReview.Event(CmsContentReview.Event.ADD, savedReview));
 
         return after;
@@ -978,6 +993,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         CmsContentGuard.assertDraftUnchanged(draftRevOid, current.getDraftRevOid());
         CmsContentRevision.DTO revision = usableRevision(oid, revisionOid);
         List<CmsContentMediaRef.DTO> references = checkedMedia(revision, operatorOid);
+        if (reviewFlow != null) reviewFlow.checkSchedule(current);
         cancelReservation(oid);
         CmsContent.DTO restored = applyRevision(current, revision, true).toBuilder()
                 .ownerUserOid(operatorOid)

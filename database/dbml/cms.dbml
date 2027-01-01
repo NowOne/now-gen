@@ -397,6 +397,20 @@ Table now_cms_webhook_event {
 // 11. now_cms_content_review - 콘텐츠 리뷰 이력
 //     v1.4 변경: cnt_oid → now_cms_cnt.oid (구 head 통합)
 // -----------------------------------------------------------------------------
+Table now_cms_approval {
+    request_oid VARCHAR(50) [pk, not null, note: '공통 결재 요청 OID']
+    cnt_oid VARCHAR(50) [not null]
+    active_cnt_oid VARCHAR(50) [unique, note: '진행 중 콘텐츠만 점유하며 종료 시 해제']
+    rev_oid VARCHAR(50) [not null]
+    event_oid VARCHAR(50) [note: '제출 당시 발행 예약 OID']
+    scheduled_time BIGINT
+    submit_review_oid VARCHAR(50)
+    decision_review_oid VARCHAR(50)
+    indexes {
+        cnt_oid
+    }
+}
+
 Table now_cms_content_review {
     oid VARCHAR(50) [pk, note: '리뷰 OID (PK)']
     cnt_oid VARCHAR(50) [not null, note: '콘텐츠 OID (now_cms_cnt.oid 참조). 기존 content_oid 컬럼에서 cnt_oid 로 명명 통일.']

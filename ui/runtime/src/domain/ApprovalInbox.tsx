@@ -92,6 +92,7 @@ const names: Record<string, string> = {
   DUE_ESCALATE: t('상위 보고', 'Escalated'),
   MANUAL: t('수동', 'Manual'),
   SCHEDULED: t('예약', 'Scheduled'),
+  EXTERNAL: t('업무 예약', 'Business schedule'),
   IMMEDIATE: t('즉시', 'Immediate'),
   ASYNC: t('비동기', 'Asynchronous'),
   CUSTOM: t('업무 지정', 'Custom'),
