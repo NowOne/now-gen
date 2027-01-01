@@ -9,6 +9,7 @@ const {mkdtempSync} = fs
 const {tmpdir} = require('node:os')
 const {setTimeout: delay} = require('node:timers/promises')
 const password = '$2a$10$dH/7ZYSVG5mzkkGAMRgY7eDq7i9DAUOLMFLXE8pw39mhkY0jrlqJ.'
+let direct = false
 const config = ['a','b','c','x'].flatMap((user,i)=>[
   '--solution.access.accounts['+i+'].username='+user,
   '--solution.access.accounts['+i+'].password='+password,
@@ -24,7 +25,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   const child = spawn('java',['-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(process.argv[2]==='recovery'?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -107,6 +108,7 @@ async function concurrent(browser,{url}){
   assert.equal(x.roomId,y.roomId)
   const id=x.roomId
   let db=await ok(a,'probe')
+  assert.deepEqual(db.notifiers,[direct?'directNotifier':'chatNotifier'])
   assert.equal(db.rooms.length,1)
   assert.deepEqual(db.members,['a','b'])
   for (const peer of ['a','x','unknown']) assert.equal((await api(a,'open',{peer}))[0],403)
@@ -143,6 +145,8 @@ async function concurrent(browser,{url}){
   assert.equal(writes[4][0],500)
   const saved=[original,next,...writes.filter(([s])=>s===200).map(([,m])=>m)].sort((x,y)=>x.messageSeq-y.messageSeq)
   assert.equal(saved.length,12)
+  assert.deepEqual(saved.slice(2).map(m=>m.requestId).sort(),seqs(0,11).filter(i=>i!==4).map(i=>'concurrent'+i).sort())
+  assert.deepEqual(saved.map(m=>m.messageSeq),seqs(1,12))
   db=await ok(a,'probe')
   assert.deepEqual(db.ids,saved.map(m=>m.messageId))
   assert.deepEqual(db.rooms,[{OID:id,MESSAGE_SEQ:12,CHANGE_SEQ:12}])
@@ -461,6 +465,14 @@ async function security(browser,{url}){
   console.log('S10 OK')
 }
 async function main(){
+  if(process.argv[2]==='swap'){
+    for(direct of [true,false]){
+      console.log('S12',direct?'direct':'spring')
+      await run('chat-host','/desk',concurrent)
+      await run('chat-host','/desk',recovery)
+    }
+    return
+  }
   if(process.argv[2]==='security')return run('chat-host','/desk',security)
   if(process.argv[2]==='cards')return run('chat-host','/desk',cards)
   if(process.argv[2]==='recovery')return run('chat-host','/desk',recovery)
