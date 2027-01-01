@@ -30,7 +30,7 @@ tags:
 - 참조 없음
 - 간접 소비자 없음
 - 구현 1개 [DeskApplication](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/DeskApplication.java)
-- 검사 3개 [ChatProbe](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ChatProbe.java) · [DirectDelivery](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/DirectDelivery.java) · [ResumeLogin](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ResumeLogin.java)
+- 검사 4개 [ChatProbe](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ChatProbe.java) · [DirectDelivery](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/DirectDelivery.java) · [ExtraCard](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ExtraCard.java) · [ResumeLogin](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ResumeLogin.java)
 
 ## now-minimal
 

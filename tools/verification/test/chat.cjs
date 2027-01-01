@@ -84,7 +84,7 @@ async function run(folder,base,scenario){
   const browser=await chromium.launch({channel:process.env.CHAT_BROWSER||'chrome',headless:true})
   let server
   try{
-    server=await launch(folder,base,dir,0,[],scenario!==first)
+    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],scenario!==first)
     await scenario(browser,server,dir)
   }catch(e){
     for(const ctx of browser.contexts())for(const page of ctx.pages())console.error(page.url(),(await page.locator('body').innerText({timeout:1000}).catch(()=>'' )).slice(-65))
@@ -464,7 +464,44 @@ async function security(browser,{url}){
   assert.equal(await b.locator('article').count(),0)
   console.log('S10 OK')
 }
+async function extension(browser,server,dir){
+  let [a,b]=await Promise.all(['a','b'].map(u=>login(browser,server.url,u)))
+  const {roomId}=await ok(a,'open',{peer:'b'})
+  assert.deepEqual((await ok(a,'home')).cards.map(v=>v.type).sort(),['ACK','YES_NO'])
+  const extra=await ok(a,'send',send(roomId,'extra','확인 요청','ACK'))
+  const question=await ok(a,'send',send(roomId,'base','일정 확인','YES_NO'))
+  await ok(a,'send',send(roomId,'legacy','이전 카드','ACK'))
+  await ok(a,'send',send(roomId,'plain','일반 메시지'))
+  await ok(a,'futureVersion',{})
+  await Promise.all([visit(a),visit(b)])
+  await b.waitForSelector('[data-value="YES"]')
+  await b.click('[data-value="ACK"]')
+  await answer(a,1,'ACK')
+  await b.getByText('지원하지 않는 카드입니다.').waitFor()
+  await a.close();await b.close()
+  await server.stop()
+  Object.assign(server,await launch('chat-host','/desk',dir,server.port,[],true))
+  ;[a,b]=await Promise.all(['a','b'].map(u=>login(browser,server.url,u)))
+  await Promise.all([visit(a),visit(b)])
+  assert.deepEqual((await ok(a,'home')).cards.map(v=>v.type),['YES_NO'])
+  for(const p of [a,b]){
+    assert.equal(await p.getByText('지원하지 않는 카드입니다.').count(),2)
+    assert.equal(await p.locator('[data-value="ACK"]').count(),0)
+    await p.getByText('일반 메시지').waitFor()
+  }
+  const before=await ok(a,'probe')
+  for(const messageId of [extra.messageId,before.ids[2]]){
+    assert.equal((await api(b,'respond',{roomId,messageId,value:'ACK'}))[0],400)
+  }
+  assert.equal((await api(a,'send',send(roomId,'again','제거된 유형','ACK')))[0],400)
+  assert.deepEqual(await ok(a,'probe'),before)
+  await b.click('[data-value="YES"]')
+  await answer(a,2,'YES')
+  assert.equal((await ok(a,'history?roomId='+roomId)).entries[1].message.messageId,question.messageId)
+  console.log('S13 OK')
+}
 async function main(){
+  if(process.argv[2]==='extension')return run('chat-host','/desk',extension)
   if(process.argv[2]==='swap'){
     for(direct of [true,false]){
       console.log('S12',direct?'direct':'spring')
