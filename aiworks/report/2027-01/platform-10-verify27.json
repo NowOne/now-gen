@@ -1,0 +1,136 @@
+{
+  "version": "1.0.0-verify.27",
+  "artifacts": {
+    "A": {
+      "sha256": "1a5cf063d1f858ee40e39a6acb16e841119482900ddbe93f0128d2049e0937f8",
+      "matched": 77,
+      "libraries": 203
+    },
+    "B": {
+      "sha256": "08d67c74b8c333f3f977770cd0f532e24237d5cc5befd1e401f7b14238678011",
+      "matched": 77,
+      "libraries": 203
+    },
+    "minimal": {
+      "sha256": "f1e5d90fa6ecb0a664d12170933476acac0aa06a66c426be319d21031cdcf429",
+      "matched": 72,
+      "libraries": 197
+    }
+  },
+  "compared": 88,
+  "changes": {
+    "now-admin-mvc-server-minimal-VER.jar": [
+      "a2ui/a2ui-admin.catalog.json"
+    ],
+    "now-cm-webui-VER.jar": [
+      "META-INF/resources/webjars/nowjs/2.0.0/dist/vite/nowjs.min.js"
+    ]
+  },
+  "base": "8dca6573b3f2516e8e90c563ce0a3a7581f45cc4",
+  "files": {
+    "adapters/storage/src/test/java/com/nowone/web/mvc/upload/FileSystemStorageTest.java": "ee3ac51db37835209c7e945076f3babf27ccbddbd6b9f6b370247a1c45b0a0b4",
+    "solutions/admin/src/main/resources/a2ui/a2ui-admin.catalog.json": "d41b64370aea5ba299db0894284e0b039a81c406210956b553a7ae8132647ad3",
+    "tools/verification/test/cms-media.cjs": "0a2cfc8026e0604a3511fd21932c45c320ee4d51d258d8f0403921271c968440",
+    "tools/verification/test/nowjs-templates.test.mjs": "91fe7a7dff0eaa049bd6844ff6b74c477980374bd51668669049010b02218aeb",
+    "tools/verification/test/nowjs-vite.cjs": "041ccd7514c4f17f99a836a39fd7d404b69456f88496b09a8a8efbd10581c4ab",
+    "tools/verification/test/preview-token-lists.graphql": "54627f6104b539a332fc7e50eac53e9eacd698bd84e10fbd66d70749b3c9e74d",
+    "tools/verification/verify-cms-webui.sh": "2c0db71627660f0932e0eb84dfd816464702497e301ec89f0bec9267bdfa0a73",
+    "ui/catalog/a2ui-admin.catalog.json": "d41b64370aea5ba299db0894284e0b039a81c406210956b553a7ae8132647ad3",
+    "ui/runtime/src/data/templates.json": "5756f81602e07d2cb875ad2c12458f2384501cf779c6e846029668d62d3aa261"
+  },
+  "missing": [],
+  "junit": {
+    "default": {
+      "xml": 443,
+      "passed": 3245,
+      "failed": 0,
+      "skipped": 32
+    },
+    "architecture": {
+      "xml": 2,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "xml": 14,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cms-mode": {
+      "xml": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "hr": {
+      "xml": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "tenant": {
+      "xml": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fixture": {
+      "xml": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "packaged": {
+      "xml": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "rollback": {
+      "xml": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "install": {
+      "xml": 1,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "quality": {
+    "qualityGate": {
+      "status": "PASS",
+      "modules": 24,
+      "domains": 12,
+      "inputs": "cf3cb8b92cc243761887aa984b9b0f8af9cf45f20a6c44c211126c19206d91fc",
+      "log": "1dfe0c9f0dd859206a49ee657205c5b5dbcbf8c636b9523ce46e3db53c258357"
+    },
+    "qualityFull": {
+      "status": "PASS",
+      "modules": 33,
+      "domains": 12,
+      "inputs": "cf3cb8b92cc243761887aa984b9b0f8af9cf45f20a6c44c211126c19206d91fc",
+      "log": "0885112d75db16bea8ae2e11d1af4a3ecd1de2060be521a2ac5bb12a87f258ad"
+    }
+  },
+  "checks": {
+    "cms": "0",
+    "node": "0",
+    "docs": "0",
+    "ui": "0",
+    "types": "0",
+    "catalog": "0",
+    "preview": "0",
+    "packaged": "0",
+    "minimal": "0",
+    "access": "0",
+    "fixture": "0",
+    "rollback": "0"
+  },
+  "landing": "cms-content",
+  "junitLinks": 280
+}

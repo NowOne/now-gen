@@ -2,6 +2,7 @@
 // 실제 렌더링·인증·읽기 전용 동작은 ui/runtime/test/templates.test.ts에서도 검증한다.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { sep } from 'node:path';
 import test from 'node:test';
 
 const webui = new URL('../../../ui/components/src/main/resources/', import.meta.url);
@@ -9,17 +10,29 @@ const vite = new URL('../../../ui/runtime/', import.meta.url);
 const folder = new URL('templates/', webui);
 const read = (root, file) => readFileSync(new URL(file, root), 'utf8');
 const html = name => read(folder, name + '.html');
-const pages = readdirSync(folder, { recursive: true }).filter(file => file.endsWith('.html'));
+const pages = readdirSync(folder, { recursive: true })
+    .filter(file => file.endsWith('.html'))
+    .map(file => file.split(sep).join('/'));
 
 test('화면마다 하나의 선언이 같은 기본 위젯과 대화상자를 사용한다', () => {
     const screens = JSON.parse(read(vite, 'src/data/screens.json'));
     const templates = JSON.parse(read(vite, 'src/data/templates.json'));
     assert.deepEqual(Object.keys(templates).sort(), screens.map(s => s.route).sort());
-    for (const { route, primary, dialogs } of screens) {
+    const catalog = JSON.parse(read(vite, '../catalog/a2ui-admin.catalog.json')).pages;
+    const server = JSON.parse(read(vite, '../../solutions/admin/src/main/resources/a2ui/a2ui-admin.catalog.json')).pages;
+    assert.deepEqual(server, catalog);
+    for (const { route, primary, dialogs, widgets: definitions } of screens) {
         const { layout, widgets } = templates[route];
         assert.equal(layout.primary, primary, route);
         assert.deepEqual(layout.dialogs, dialogs, route);
         assert.equal(widgets.filter(w => w.id === primary).length, 1, route);
+        assert.deepEqual(catalog[route].layout.dialogs, dialogs, route);
+        assert.deepEqual(catalog[route].widgets, widgets, route);
+        for (const dialog of dialogs) {
+            const { operations, ...definition } = definitions.find(w => w.id === dialog);
+            assert.deepEqual(widgets.find(w => w.id === dialog), definition, dialog);
+            assert.deepEqual(catalog[route].operations[dialog], operations, dialog);
+        }
     }
 });
 

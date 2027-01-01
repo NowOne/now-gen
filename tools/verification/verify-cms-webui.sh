@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# CMS 컨트롤러의 SDL을 관리자 화면 등록부 및 Scene·복원 검증 요청과 대조한다.
+# CMS 컨트롤러의 SDL을 관리자 화면 등록부 및 Scene·복원·미리보기 검증 요청과 대조한다.
 # 호출의 인자·반환 타입은 CmsGraphqlSchemaTest와 CmsSceneValidationQueryGqlControllerTest에서 확인한다.
 set -uo pipefail
 
@@ -61,18 +61,17 @@ section() {
 }
 
 # GraphQL 스키마에서 Query/Mutation 그룹 타입의 operation 이름을 뽑는다.
-# "type CmsContentQuery { get(...): ... }" 형태에서 operation 이름만 추출한다.
+# 인자가 있는 get(oid: String!)과 인자가 없는 departments: ...를 함께 수집한다.
 schema_ops() {
     "$python_cmd" - "${SCHEMA_DIR}" <<'PY'
 import glob, os, re, sys
 
 for path in sorted(glob.glob(os.path.join(sys.argv[1], "*.graphqls"))):
     src = open(path, encoding="utf-8").read()
-    for m in re.finditer(r"type\s+(\w*(?:Query|Mutation))\s*\{(.*?)\n\}", src, re.S):
+    for m in re.finditer(r"type\s+(\w+(?:Query|Mutation))\s*\{(.*?)\n\}", src, re.S):
         group, body = m.group(1), m.group(2)
         for line in body.split("\n"):
-            # "  get(oid: String!): CmsContent" 형태의 필드만 operation이다.
-            fm = re.match(r"\s+(\w+)\s*\(", line)
+            fm = re.match(r"\s+(\w+)\s*(?:\(|:)", line)
             if fm:
                 print(f"{group}.{fm.group(1)}")
 PY
@@ -202,9 +201,9 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-section "4. 등록된 화면 문서와 Scene·복원 검증 테스트 요청의 루트·작업 연결"
+section "4. 등록된 화면 문서와 Scene·복원·미리보기 검증 테스트 요청의 루트·작업 연결"
 
-"$python_cmd" - "${SCHEMA_DIR}" <<'PY'
+"$python_cmd" - "${SCHEMA_DIR}" "$ssot_ops" <<'PY'
 import base64, glob, os, re, subprocess, sys
 from pathlib import Path
 
@@ -216,16 +215,11 @@ for schema_path in sorted(glob.glob(os.path.join(schema_dir, "*.graphqls"))):
         for fm in re.finditer(r"\s+(\w+)\s*:\s*(\w+)", m.group(2)):
             group_ns[fm.group(2)] = (m.group(1).lower(), fm.group(1))
 
-# SSOT의 Query/Mutation operation 전체
+# 위에서 집계한 그룹별 필드를 그대로 대조한다.
 ssot_ops = {}
-for schema_path in sorted(glob.glob(os.path.join(schema_dir, "*.graphqls"))):
-    src = open(schema_path, encoding="utf-8").read()
-    for m in re.finditer(r"type\s+(\w*(?:Query|Mutation))\s*\{(.*?)\n\}", src, re.S):
-        group, body = m.group(1), m.group(2)
-        for line in body.split("\n"):
-            fm = re.match(r"\s+(\w+)\s*\(", line)
-            if fm:
-                ssot_ops.setdefault(group, set()).add(fm.group(1))
+for entry in sys.argv[2].splitlines():
+    group, field = entry.split(".")
+    ssot_ops.setdefault(group, set()).add(field)
 
 # 공통 팩토리가 제공하는 기본 operation은 도메인별 호출 검사에서 제외한다.
 DEFAULT_OPS = {
@@ -246,6 +240,8 @@ scene = Path(schema_dir).parents[3] / "test/resources/validate-scene.graphql"
 documents["ValidateScene"] = scene.read_text(encoding="utf-8")
 # 실제 관리자 브라우저 시험에서 이전 버전 거절과 새 초안 복원을 연속 검증한다.
 documents["RestoreCmsRevision"] = Path("tools/verification/test/restore-cms.graphql").read_text(encoding="utf-8")
+# CmsSiteTest.mediaPost에서 활성·만료 목록을 조회하고 활성 토큰만 폐기한다.
+documents["PreviewTokenLists"] = Path("tools/verification/test/preview-token-lists.graphql").read_text(encoding="utf-8")
 
 called = {}
 groups = {ns: group for group, ns in group_ns.items()}
@@ -286,12 +282,12 @@ for group, ops in sorted(ssot_ops.items()):
             missing.append(f"{group}.{op}")
 
 if missing:
-    print("  [FAIL] CMS 화면과 Scene·복원 검증 요청에서 사용되지 않은 도메인 operation:")
+    print("  [FAIL] CMS 화면과 Scene·복원·미리보기 검증 요청에서 사용되지 않은 도메인 operation:")
     for m in missing:
         print(f"        {m}")
     sys.exit(1)
 else:
-    print("  [PASS] CMS 화면 쿼리와 Scene·복원 검증 요청의 도메인 operation 대응 확인")
+    print("  [PASS] CMS 화면 쿼리와 Scene·복원·미리보기 검증 요청의 도메인 operation 대응 확인")
     sys.exit(0)
 PY
 

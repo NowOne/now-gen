@@ -10107,7 +10107,8 @@
         "primary": "Grid_CmsContent",
         "dialogs": [
           "GridModal_CmsContentRevision",
-          "GridModal_CmsContentReview"
+          "GridModal_CmsContentReview",
+          "GridModal_CmsContentPubEvent"
         ]
       },
       "operation": "listWithPageCmsContent",
@@ -10129,6 +10130,12 @@
           "component": "A2ModalUI",
           "kind": "GridModal",
           "entity": "CmsContentReview"
+        },
+        {
+          "id": "GridModal_CmsContentPubEvent",
+          "component": "A2ModalUI",
+          "kind": "GridModal",
+          "entity": "CmsContentPubEvent"
         }
       ],
       "operations": {
@@ -10149,6 +10156,11 @@
           "get": "getCmsContentReview",
           "list": "listCmsContentReview",
           "listWithPage": "listWithPageCmsContentReview"
+        },
+        "GridModal_CmsContentPubEvent": {
+          "get": "getCmsContentPubEvent",
+          "list": "listCmsContentPubEvent",
+          "listWithPage": "listWithPageCmsContentPubEvent"
         }
       }
     },

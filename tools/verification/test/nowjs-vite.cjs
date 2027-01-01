@@ -132,7 +132,18 @@ async function checkAdminVite(page, evidence) {
 async function checkPackagedAdmin(page, evidence) {
   const {checkDepartmentUsers} = require("./support.cjs");
   const dist = contextPath + "/webjars/nowjs/2.0.0/dist/vite/";
-  await page.locator("[data-surface=index]").waitFor();
+  // 서버가 허용한 메뉴로 첫 화면을 판정한다. 하위 경로 배포에서도 내부 메뉴 주소를 허용한다.
+  const hasPosts = await page.locator("#allowed a[href]").evaluateAll((links, prefix) =>
+    links.some(link => link.origin === location.origin &&
+      ["/adm/cms-content", prefix + "/adm/cms-content"].includes(link.pathname)), contextPath);
+  evidence.landing = hasPosts ? "cms-content" : "index";
+  await page.locator(`[data-surface="${evidence.landing}"]`).waitFor();
+  if (hasPosts) {
+    // 글 목록으로 진입해도 전용 업로드 주소에서는 기존 시작 화면을 제공한다.
+    const response = await page.goto(baseUrl + "/adm?upload");
+    assert.equal(response.status(), 200);
+    await page.locator("[data-surface=index]").waitFor();
+  }
   evidence.variant = variant;
   evidence.contextPath = contextPath;
   evidence.assetHashes = {};

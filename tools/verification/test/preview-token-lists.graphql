@@ -1,0 +1,6 @@
+query PreviewTokenLists {
+  cmsPreviewToken {
+    listActive { oid }
+    listExpired { oid }
+  }
+}
