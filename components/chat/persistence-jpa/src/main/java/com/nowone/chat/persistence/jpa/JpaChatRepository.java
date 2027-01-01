@@ -179,9 +179,11 @@ final class JpaChatRepository implements ChatRepository {
         long end = before == null ? room.messageSeq() : Math.min(room.messageSeq(), before - 1);
         List<ChatMessageEntity> rows = entityManager
                 .createQuery(
-                        "from ChatMessageEntity m where m.room.oid=:room and m.messageSeq<=:end order by m.messageSeq desc",
+                        "from ChatMessageEntity m where m.room.oid=:room and m.messageSeq between :start and :end order by m.messageSeq desc",
                         ChatMessageEntity.class)
                 .setParameter("room", room.roomId())
+                // 순번은 원문과 같은 트랜잭션에서 증가하며 1차 기록은 삭제되지 않는다.
+                .setParameter("start", Math.max(1L, end - limit + 1))
                 .setParameter("end", end)
                 .setMaxResults(limit)
                 .getResultList();

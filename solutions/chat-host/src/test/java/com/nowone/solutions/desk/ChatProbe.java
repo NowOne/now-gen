@@ -19,6 +19,25 @@ public class ChatProbe {
                 "alter table now_chat_message add constraint if not exists rollback_send check (request_id <> 'rollback')");
     }
 
+    @PostMapping("/api/seed")
+    void seed(@RequestBody Map<String, String> body) {
+        String room = body.get("room");
+        jdbcTemplate.update(
+                "insert into now_chat_message(oid,room_oid,sender_oid,request_id,message_seq,change_seq,content_type,content_version,body) select 'm'||x,?,case mod(x,2) when 0 then 'a' else 'b' end,'r'||x,x,x,'TEXT',1,'기록 '||x from system_range(1,100000)",
+                room);
+        jdbcTemplate.update("update now_chat_room set message_seq=100000,change_seq=100000 where oid=?", room);
+    }
+
+    @GetMapping("/api/plan")
+    String plan(@RequestParam String room, @RequestParam long end) {
+        return jdbcTemplate.queryForObject(
+                "explain analyze select * from now_chat_message where room_oid=? and message_seq between ? and ? order by message_seq desc fetch first 50 rows only",
+                String.class,
+                room,
+                end - 49,
+                end);
+    }
+
     @EventListener
     public void record(Changed changed) {
         events.add(changed);

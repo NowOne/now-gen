@@ -16,7 +16,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 
 | 모듈 | 파일 | 선언 | 동일 본문 | 분기가 가장 많은 선언 |
 |---|---:|---:|---:|---|
-| [now-chat-web](../../adapters/integration/chat-web/build.gradle) | 4 | 13 | 0 | [ChatSession.current](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSession.java#L21) · 3 |
+| [now-chat-web](../../adapters/integration/chat-web/build.gradle) | 4 | 13 | 0 | [ChatController.history](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java#L44) · 5 |
 | [common](../../adapters/integration/common/build.gradle) | 26 | 107 | 0 | [AjaxGqlDTO.getExtensionsMap](../../adapters/integration/common/src/main/java/com/nowone/common/dto/AjaxGqlDTO.java#L182) · 6 |
 | [common-impl](../../adapters/integration/common-impl/build.gradle) | 31 | 147 | 1 | [PasswordCharacterPool.selectGroups](../../adapters/integration/common-impl/src/main/java/com/nowone/common/validator/impl/PasswordCharacterPool.java#L114) · 18 |
 | [security-impl](../../adapters/integration/security-impl/build.gradle) | 20 | 172 | 1 | [SecurityAuthenticationProvider.authenticate](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java#L251) · 25 |
