@@ -21,6 +21,7 @@ tags:
 - `PostMapping "/open"`
 - `PostMapping "/send"`
 - `GetMapping "/history"`
+- `PostMapping "/respond"`
 - `GetMapping "/changes"`
 
 ## AbstractAdminHttpActionController

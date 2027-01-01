@@ -119,10 +119,19 @@ public class ChatSignals {
                                     .memberRoom(actor, room, false)
                                     .isPresent()));
                     if (allowed && actor.equals(identify(http))) {
-                        if (signal != null) session.getAsyncRemote().sendText(signal);
+                        // 이전 비동기 쓰기가 끝나기 전 다음 신호를 겹쳐 쓰지 않는다.
+                        if (signal != null) session.getBasicRemote().sendText(signal);
                         return;
                     }
                 }
+            } catch (IOException transport) {
+                clients.remove(this);
+                try {
+                    session.close();
+                } catch (IOException ignored) {
+                    /* 소켓 단절 */
+                }
+                return;
             } catch (RuntimeException expired) {
                 // 세션이 사라지거나 자격을 확인할 수 없으면 연결을 폐기한다.
             }

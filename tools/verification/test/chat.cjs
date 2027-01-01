@@ -295,7 +295,78 @@ async function recovery(browser,server,dir){
   await tail(b,111); await tail(d,111)
   console.log('S07 OK')
 }
+async function bulk(p,room,start,count) {
+  for(let i=start;i<start+count;i+=6)await Promise.all(seqs(i,Math.min(6,start+count-i)).map(n=>ok(p,'send',send(room,'n'+n,'메시지'+n))))
+}
+const answer=(p,n,value)=>p.waitForSelector('[data-seq="'+n+'"] [data-answer="'+value+'"]')
+async function cards(browser,{url}){
+  for(const next of [false,true]){
+    const who=next?'c':'b'
+    const [a,b,c]=await Promise.all(['a',who,who].map(u=>login(browser,url,u)))
+    const {roomId}=await ok(a,'open',{peer:who})
+    await bulk(a,roomId,1,79)
+    for(const p of [a,b,c]){
+      await p.reload()
+      await p.click('[data-room="'+roomId+'"]')
+      await connected(p)
+    }
+    await a.selectOption('#kind','YES_NO')
+    await a.fill('#body','같이 갈까요?')
+    await a.click('#send')
+    await at(b,80)
+    const messageId=await b.locator('[data-seq="80"]').getAttribute('data-id')
+    await bulk(a,roomId,81,20)
+    await at(a,100); await at(c,100)
+    await a.context().setOffline(true)
+    const before=await ok(b,'probe')
+    await ok(b,'rejectAnswer',{})
+    const rejected=b.waitForResponse('**/api/respond')
+    await b.click('[data-value="YES"]')
+    assert.equal((await rejected).status(),500)
+    await b.waitForSelector('article button:enabled')
+    assert.equal(await b.locator('[data-answer]').count(),0)
+    assert.deepEqual(await ok(b,'probe'),before)
+    await ok(b,'allowAnswer',{})
+    const r1=b.waitForResponse('**/api/respond'),r2=c.waitForResponse('**/api/respond')
+    await Promise.all([b.click('[data-value="YES"]'),c.click('[data-value="NO"]')])
+    const responses=await Promise.all([r1,r2])
+    assert.deepEqual(responses.map(r=>r.status()).sort(),[200,409])
+    const value=responses[0].status()===200?'YES':'NO'
+    const again=await ok(b,'respond',{roomId,messageId,value})
+    assert.equal(again.changeSeq,101)
+    assert.equal((await api(b,'respond',{roomId,messageId,value:value==='YES'?'NO':'YES'}))[0],409)
+    for(const p of [b,c])await answer(p,80,value)
+    assert.equal(await a.locator('[data-answer]').count(),0)
+    const db=await ok(b,'probe')
+    assert.equal(db.answers,before.answers+1)
+    assert.equal(db.events.length,before.events.length+1)
+    if(next)await ok(b,'send',send(roomId,'n101','추가'))
+    await a.context().setOffline(false)
+    await answer(a,80,value)
+    if(next)await at(a,101)
+    const last=next?101:100
+    assert.equal((await ok(a,'history?roomId='+roomId)).snapshot.messageSeq,last)
+    for(const p of [a,b]){
+      await p.reload()
+      await p.click('[data-room="'+roomId+'"]')
+      await answer(p,80,value)
+      await p.evaluate(()=>document.querySelector('#timeline').scrollTop=0)
+      await at(p,last-99)
+      await answer(p,80,value)
+    }
+    await bulk(b,roomId,last+1,35)
+    await a.reload()
+    await a.click('[data-room="'+roomId+'"]')
+    await at(a,last+35)
+    assert.equal(await a.locator('[data-seq="80"]').count(),0)
+    await a.evaluate(()=>document.querySelector('#timeline').scrollTop=0)
+    await answer(a,80,value)
+    console.log('S08',last,value,again.changeSeq)
+    await Promise.all([a,b,c].map(p=>p.close()))
+  }
+}
 async function main(){
+  if(process.argv[2]==='cards')return run('chat-host','/desk',cards)
   if(process.argv[2]==='recovery')return run('chat-host','/desk',recovery)
   if(process.argv[2]==='history')return run('chat-host','/desk',bench)
   if(process.argv[2]==='writes')return run('chat-host','/desk',concurrent)

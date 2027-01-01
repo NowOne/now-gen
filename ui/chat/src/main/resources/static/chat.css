@@ -20,3 +20,8 @@ nav button.active { background:#e0f6f0; color:#08685f }
 input { flex:1; min-width:0; background:#f3f7fa }
 output { text-align:center; color:#a13429 }
 [hidden] { display:none }
+select { padding:10px 6px; font:inherit; border:1px solid #dee7ef; border-radius:8px }
+[data-surface] { padding:12px; border-radius:16px; border:1px solid #c5d9dd; background:white }
+[data-surface] strong { color:#08685f }
+[data-surface] button { margin:6px 8px 0 0 }
+@media(max-width:640px){form{flex-wrap:wrap}select{width:100%}}

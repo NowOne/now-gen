@@ -1,6 +1,7 @@
 package com.nowone.web.chat;
 
 import com.nowone.solutions.access.SolutionAccounts;
+import java.util.List;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -13,6 +14,15 @@ import org.springframework.security.web.SecurityFilterChain;
 @Import({ChatSession.class, ChatController.class, ChatSignals.class})
 @EnableConfigurationProperties(EmployeeDirectory.class)
 public class ChatWeb {
+    @Bean
+    ChatCardView yesNoView() {
+        return new ChatCardView(
+                "YES_NO",
+                1,
+                "예·아니오 질문",
+                List.of(new ChatCardView.Choice("예", "YES"), new ChatCardView.Choice("아니오", "NO")));
+    }
+
     @Bean
     SecurityFilterChain chatLogin(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity

@@ -14,12 +14,24 @@ public class ChatController {
     private final ChatSession chatSession;
     private final ChatService chatService;
 
-    ChatController(ChatSession chatSession, ChatService chatService) {
+    private final List<ChatCardView> chatCardViews;
+
+    ChatController(
+            ChatSession chatSession,
+            ChatService chatService,
+            List<ChatCardView> chatCardViews,
+            List<com.nowone.chat.service.ChatCardHandler> chatCardHandlers) {
+        this.chatCardViews = chatCardViews.stream()
+                .filter(view -> chatCardHandlers.stream()
+                                .filter(h -> h.supports(view.type(), view.version()))
+                                .count()
+                        == 1)
+                .toList();
         this.chatSession = chatSession;
         this.chatService = chatService;
     }
 
-    record Home(Actor actor, List<String> peers, List<Conversation> rooms, String csrf) {}
+    record Home(Actor actor, List<String> peers, List<Conversation> rooms, String csrf, List<ChatCardView> cards) {}
 
     record Open(String peer) {}
 
@@ -27,7 +39,7 @@ public class ChatController {
     Home home(CsrfToken csrfToken) {
         return chatSession.inCompany(() -> {
             Actor actor = chatSession.current();
-            return new Home(actor, chatSession.peers(actor), chatService.rooms(), csrfToken.getToken());
+            return new Home(actor, chatSession.peers(actor), chatService.rooms(), csrfToken.getToken(), chatCardViews);
         });
     }
 
@@ -57,6 +69,11 @@ public class ChatController {
                             .filter(e -> e.message().messageSeq() > after)
                             .toList());
         });
+    }
+
+    @PostMapping("/respond")
+    Answer respond(@RequestBody Respond respond) {
+        return chatSession.inCompany(() -> chatService.respond(respond));
     }
 
     @GetMapping("/changes")
