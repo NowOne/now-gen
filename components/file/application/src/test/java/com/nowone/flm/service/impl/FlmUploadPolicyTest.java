@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 
 import com.nowone.flm.cmm.constant.FlmConst;
 import com.nowone.flm.cmm.dto.FlmAttach;
+import com.nowone.flm.cmm.dto.FlmFile;
 import com.nowone.flm.cmm.dto.FlmFileItem;
 import com.nowone.flm.persistence.FlmAttachRepository;
 import com.nowone.flm.persistence.FlmFileItemRepository;
@@ -28,6 +29,63 @@ class FlmUploadPolicyTest {
                 .fileSize(2L)
                 .scanStatus(scan)
                 .build();
+    }
+
+    /** 해시가 바뀌면 현재 버전만 2로 바꾸고 과거 참조에서 사용할 1번 항목을 남긴다. */
+    @Test
+    void retainsOldVersion() {
+        FlmFile.DTO file = FlmFile.DTO
+                .builder()
+                .oid("file")
+                .fileName("example.txt")
+                .currentVersionNo(1)
+                .currentItemOid("old")
+                .itemStatus("ENABLED")
+                .build();
+        when(files.get("file")).thenReturn(file);
+        when(items.get("old"))
+                .thenReturn(upload("CLEAN").toBuilder()
+                        .oid("old")
+                        .fileOid("file")
+                        .versionNo(1)
+                        .fileHash("one")
+                        .build());
+        when(items.add(any())).thenAnswer(call -> call.getArgument(0));
+        when(files.edit(any())).thenAnswer(call -> call.getArgument(0));
+        FlmFile.DTO updated = ordinary.saveFile(
+                "folder",
+                upload("CLEAN").toBuilder().fileOid("file").fileHash("two").build(),
+                false);
+        assertEquals(2, updated.getCurrentVersionNo());
+        assertEquals("id", updated.getCurrentItemOid());
+        verify(items, never()).remove(any(FlmFileItem.DTO.class));
+    }
+
+    /** 100 시점에 등록한 원본은 경계에서 포함하며 다른 파일 항목이나 미래 항목으로 대체하지 않는다. */
+    @Test
+    void exactReference() {
+        when(files.get("file"))
+                .thenReturn(FlmFile.DTO
+                        .builder()
+                        .oid("file")
+                        .fileStatus("ACTIVE")
+                        .itemStatus("ENABLED")
+                        .build());
+        FlmFileItem.DTO old = upload("CLEAN").toBuilder()
+                .oid("old")
+                .fileOid("file")
+                .versionNo(1)
+                .insertTime(100L)
+                .itemStatus("ENABLED")
+                .build();
+        when(items.getFirst(any())).thenReturn(old);
+        assertEquals(old, ordinary.revision("file", 1, null));
+        assertEquals(old, ordinary.revision("file", null, 100L));
+        assertNull(ordinary.revision("file", null, 99L));
+        assertNull(ordinary.revision("file", 2, null));
+        assertNull(ordinary.revision("file", 1, 100L));
+        when(items.getFirst(any())).thenReturn(old.toBuilder().fileOid("other").build());
+        assertNull(ordinary.revision("file", 1, null));
     }
 
     /** 검사기가 없는 파일은 정상 판정으로 바꾸지 않고 내용 추출도 예약하지 않는다. */

@@ -40,6 +40,11 @@ public interface FileUploadService {
      */
     FileDownInfo getFileDownInfo(String fileOid);
 
+    /** 버전 번호와 시점 중 하나를 지정한다. 미지원 저장소는 최신본으로 대체하지 않는다. */
+    default FileDownInfo revision(String fileOid, Integer version, Long at) {
+        return null;
+    }
+
     /**
      * 파일 ID로 다운로드 가능한 파일 정보를 조회한다.
      *

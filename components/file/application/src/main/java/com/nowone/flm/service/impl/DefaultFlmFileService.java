@@ -14,6 +14,7 @@ import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.data.search.OpType;
 import com.nowone.cm.data.search.SearchParam;
+import com.nowone.cm.data.search.SortOrderType;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.service.abst.AbstractCmService;
 import com.nowone.cm.util.StringCheck;
@@ -408,15 +409,7 @@ public class DefaultFlmFileService extends AbstractCmService<FlmFile.DTO, String
             savedFileDTO = repository.add(fileDTO);
 
         } else {
-            String currentItemOid = savedFileDTO.getCurrentItemOid();
-
-            if (!StringCheck.isEmpty(currentItemOid)) {
-                FlmFileItem.DTO removeItemDTO =
-                        FlmFileItem.DTO.builder().oid(currentItemOid).build();
-
-                itemRepository.remove(removeItemDTO);
-            }
-
+            // 이전 항목은 고정 버전과 시점 조회가 계속 사용한다.
             FlmFile.DTO fileDTO = savedFileDTO.toBuilder()
                     .fileName(fileName)
                     .contentType(itemDTO.getContentType())
@@ -431,6 +424,38 @@ public class DefaultFlmFileService extends AbstractCmService<FlmFile.DTO, String
         }
 
         return savedFileDTO;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public FlmFileItem.DTO revision(String fileOid, Integer version, Long at) {
+        if (fileOid == null
+                || fileOid.isBlank()
+                || (version == null) == (at == null)
+                || version != null && version < 1
+                || at != null && at < 1) return null;
+        FlmFile.DTO file = get(fileOid);
+        if (file == null
+                || !CmConst.ItemStatus.ENABLED.equals(file.getItemStatus())
+                || !FlmConst.FileStatus.ACTIVE.equals(file.getFileStatus())) return null;
+        SearchParam.Builder query = SearchParam.builder().isOr(false).addColumn("fileOid", fileOid);
+        if (version != null) query.addColumn("versionNo", version);
+        else
+            query.addColumn("insertTime", at, OpType.LE)
+                    .addSort("insertTime", SortOrderType.DESC)
+                    .addSort("versionNo", SortOrderType.DESC);
+        //  해당 버전이 차단됐으면 이전 버전으로 우회하지 않는다.
+        FlmFileItem.DTO item = itemRepository.getFirst(query.build());
+        if (item == null
+                || !fileOid.equals(item.getFileOid())
+                || !CmConst.ItemStatus.ENABLED.equals(item.getItemStatus())
+                || item.getVersionNo() == null
+                || item.getVersionNo() < 1
+                || version != null && !version.equals(item.getVersionNo())
+                || at != null
+                        && (item.getInsertTime() == null || item.getInsertTime() <= 0 || item.getInsertTime() > at))
+            return null;
+        return item;
     }
 
     @Override

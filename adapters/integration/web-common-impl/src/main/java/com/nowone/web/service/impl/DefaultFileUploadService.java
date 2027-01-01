@@ -1,6 +1,8 @@
 package com.nowone.web.service.impl;
 
 import com.nowone.cm.constant.CmConst;
+import com.nowone.cm.context.CmRequestContext;
+import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.flm.cmm.constant.FlmConst;
@@ -197,8 +199,29 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
     }
 
     @Override
+    public FileDownInfo revision(String fileOid, Integer version, Long at) {
+        CmUserInfo user = loggedInfoService.loginUser();
+        CmRequestContext context = CmScopedHelper.ctx();
+        if (context == null
+                || context.getSchemaId().isBlank()
+                || user == null
+                || user.getOid() == null
+                || user.getOid().isBlank()
+                || user.getCompOid() == null
+                || user.getCompOid().isBlank()
+                || !user.getCompOid().equals(context.getCompOid())) return null;
+        FlmFileItem.DTO item = flmFileInterService.revision(fileOid, version, at);
+        if (item == null || !fileOid.equals(item.getFileOid())) return null;
+        return itemInfo(item.getOid(), item);
+    }
+
+    @Override
     public FileDownInfo getAttachDownInfo(String itemOid) {
         FlmFileItem.DTO itemDTO = flmFileInterService.getAttachItem(itemOid);
+        return itemInfo(itemOid, itemDTO);
+    }
+
+    private FileDownInfo itemInfo(String itemOid, FlmFileItem.DTO itemDTO) {
         requireDownloadable(itemDTO);
 
         return new FileDownInfo(

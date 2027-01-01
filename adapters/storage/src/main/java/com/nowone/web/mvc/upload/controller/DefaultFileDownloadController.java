@@ -90,6 +90,19 @@ public class DefaultFileDownloadController extends AbstractFileStreamController 
         return downloadFile(fileId, false);
     }
 
+    @GetMapping("/api/files/download/{fileId}/{selector}/{value}")
+    public ResponseEntity<StreamingResponseBody> revision(
+            @PathVariable String fileId, @PathVariable String selector, @PathVariable long value) throws IOException {
+        checkAccess(fileId);
+        if (value < 1 || !("version".equals(selector) && value <= Integer.MAX_VALUE || "at".equals(selector)))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        FileDownInfo info = "version".equals(selector)
+                ? fileUploadService.revision(fileId, (int) value, null)
+                : fileUploadService.revision(fileId, null, value);
+        if (info == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return downloadFile(info, false);
+    }
+
     @GetMapping("/api/files/thumb/{fileId}")
     public ResponseEntity<Resource> thumbnail(@PathVariable("fileId") String fileId) throws IOException {
         checkAccess(fileId);
