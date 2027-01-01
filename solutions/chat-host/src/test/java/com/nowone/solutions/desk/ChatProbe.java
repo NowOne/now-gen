@@ -48,6 +48,19 @@ public class ChatProbe {
         jdbcTemplate.update("update now_chat_message set content_version=2 where request_id='legacy'");
     }
 
+    /** 3인 방은 시험 DB에만 직접 구성한다. 개설 명령과 메시지 처리는 변경하지 않는다. */
+    @PostMapping("/api/trio")
+    void trio() {
+        jdbcTemplate.update(
+                "insert into now_chat_room(oid,room_type,message_seq,change_seq) values ('trio','GROUP',0,0)");
+        for (String user : List.of("a", "b", "c")) {
+            jdbcTemplate.update(
+                    "insert into now_chat_room_member(oid,room_oid,user_oid,joined_at) values (?,'trio',?,1)",
+                    "trio-" + user,
+                    user);
+        }
+    }
+
     @PostMapping("/api/seed")
     void seed(@RequestBody Map<String, String> body) {
         String room = body.get("room");
