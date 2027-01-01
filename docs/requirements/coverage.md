@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 125 · 부분 30 · 미구현 21 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 138 · 부분 20 · 미구현 18 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 6 | 29 | 21 | 0 | 0 |
+| 후속 | 56 | 19 | 19 | 18 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 125 | 30 | 21 | 0 | 5 |
+| 전체 | 181 | 138 | 20 | 18 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2170,117 +2170,127 @@ tags: [요구사항, 검증, 충족도]
 <a id="req-141"></a>
 ## REQ-141 · 범위 · 후속 · 충족
 
-- **충족** · 공통 결재 6개 테이블로 요청·단계·배정·결정·절차·반영을 분리하고 HR 프로필 변경안과 연결했다. 두 스키마 격리, 권한 거절, 반려, 동시 결정, 롤백 및 기존 CMS 심사를 검증한다.
-- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-approval-persistence-jpa](../ref/now-approval.md#now-approval-persistence-jpa) · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-hr-api](../ref/now-hr.md#now-hr-api) · [now-hr-approval](../ref/now-hr.md#now-hr-approval)
-- 구현 · [ApprovalService](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalService.java) · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [JpaApprovalRepository](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/JpaApprovalRepository.java) · [HrAliasApprovalController](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasApprovalController.java) · [HrAliasAction](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasAction.java) · [HrProfileApproval](../../components/organization/api/src/main/java/com/nowone/hr/service/HrProfileApproval.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [ApprovalStepEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalStepEntity.java) · [ApprovalReviewerEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalReviewerEntity.java) · [ApprovalDecisionEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalDecisionEntity.java) · [ApprovalHistoryEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalHistoryEntity.java) · [ApprovalExecutionEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalExecutionEntity.java) · [HrProfileChangeEntity](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrProfileChangeEntity.java)
-- 검사 · [DefaultApprovalServiceTest](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/DefaultApprovalServiceTest.java) · [HrAliasApprovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [HrProfilePolicyTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrProfilePolicyTest.java) · [DefaultCmsContentServiceTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/DefaultCmsContentServiceTest.java) · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java)
+- **충족** · HR 별칭 변경과 CMS 발행을 공통 요청·결정에 연결했다. 회사별 스키마 격리와 권한 거절, HR 반려 시 기존 값 유지 및 CMS 심사 회귀를 확인했다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-approval-persistence-jpa](../ref/now-approval.md#now-approval-persistence-jpa) · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-cms-approval](../ref/now-cms.md#now-cms-approval) · [now-hr-api](../ref/now-hr.md#now-hr-api) · [now-hr-approval](../ref/now-hr.md#now-hr-approval)
+- 구현 · [ApprovalService](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalService.java) · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [JpaApprovalRepository](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/JpaApprovalRepository.java) · [HrAliasApprovalController](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasApprovalController.java) · [HrAliasAction](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasAction.java) · [HrProfileApproval](../../components/organization/api/src/main/java/com/nowone/hr/service/HrProfileApproval.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [ApprovalStepEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalStepEntity.java) · [ApprovalReviewerEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalReviewerEntity.java) · [ApprovalDecisionEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalDecisionEntity.java) · [ApprovalHistoryEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalHistoryEntity.java) · [ApprovalExecutionEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalExecutionEntity.java) · [HrProfileChangeEntity](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrProfileChangeEntity.java) · [CmsPublicationAction](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)
+- 검사 · [DefaultApprovalServiceTest](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/DefaultApprovalServiceTest.java) · [HrAliasApprovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [HrProfilePolicyTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrProfilePolicyTest.java) · [DefaultCmsContentServiceTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/DefaultCmsContentServiceTest.java) · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [ApprovalIntegrationTest#isolatedSchemas](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [HrAliasApprovalIntegrationTest#commonInbox](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [HrAliasApprovalIntegrationTest#rejectionLeavesProfileUnchanged](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#inboxPublication](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-142"></a>
-## REQ-142 · 대상 버전 · 후속 · 부분
+## REQ-142 · 대상 버전 · 후속 · 충족
 
-- **부분** · CMS가 예약 리비전을 고정하고 심사 대기 중 수정을 제한한다. 업무별 잠금·재승인·필드 변경 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
+- **충족** · 요청 버전과 변경 단위를 고정하고 편집 잠금을 검사한다. HR 원본 변경, CMS 예약 변경 및 회수 후 재상신 시 이전 결정으로 새 작업본을 반영하지 않았다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-approval-persistence-jpa](../ref/now-approval.md#now-approval-persistence-jpa) · [now-cms-approval](../ref/now-cms.md#now-cms-approval) · [now-hr-approval](../ref/now-hr.md#now-hr-approval)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java) · [JpaApprovalRepository](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/JpaApprovalRepository.java) · [HrAliasAction](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasAction.java) · [CmsPublicationAction](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)
+- 검사 · [ApprovalIntegrationTest#restrictsOverridesAndFields](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [HrAliasApprovalIntegrationTest#rejectsStaleProfile](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#scheduleChanged](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#changedDraftRequiresANewDecision](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-143"></a>
-## REQ-143 · 승인자 · 후속 · 부분
+## REQ-143 · 승인자 · 후속 · 충족
 
-- **부분** · CMS 일반 심사는 자기 승인을 차단한다. 관리자 즉시 발행은 예외이며 역할·그룹별 공통 승인 후보 해석이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsContentGuard](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsContentGuard.java)
+- **충족** · 사용자·역할·그룹·관리자 후보를 해석하고 결정 시 소속과 권한을 다시 확인했다. 자기 승인은 차단하며 게시판 즉시 발행 예외를 일반 심사에 적용하지 않는다.
+- 모듈과 직접·간접 소비자 · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalLine](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalLine.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
+- 검사 · [ApprovalIntegrationTest#checksGroupsAndAuthority](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [DefaultApprovalServiceTest#requiresDifferentReviewer](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/DefaultApprovalServiceTest.java) · [CmsApprovalIntegrationTest#legacyReview](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-144"></a>
-## REQ-144 · 승인 충족 · 후속 · 부분
+## REQ-144 · 승인 충족 · 후속 · 충족
 
-- **부분** · CMS는 한 명의 승인으로 처리한다. 전원·지정 인원·그룹별 정족수와 비율 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java)
+- **충족** · 한 명·전원·지정 인원·그룹별·비율·사용자 정의 정족수의 경계를 확인했다. 동일인의 중복 결정과 CMS 연속 단계 재전송으로 표가 늘지 않았다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalLine](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalLine.java) · [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java)
+- 검사 · [ApprovalIntegrationTest#thresholds](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#sequentialAndParallel](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#checksGroupsAndAuthority](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#duplicateDecisionCannotAdvanceNextStep](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-145"></a>
-## REQ-145 · 반려 · 후속 · 부분
+## REQ-145 · 반려 · 후속 · 충족
 
-- **부분** · CMS는 반려 사유를 요구하고 작성 상태로 돌려 이력을 남긴다. 복수 반려 수와 거부권 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsContentGuard](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsContentGuard.java)
+- **충족** · 한 명 반려·승인 불가·반려 수·거부권·사용자 정의 조건을 구분한다. 사유 누락을 거부하고 재신청에 이전 표가 이월되지 않음을 확인했다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalLine](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalLine.java) · [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java)
+- 검사 · [ApprovalIntegrationTest#rejectsAndRestarts](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#legacyReview](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-146"></a>
-## REQ-146 · 기한 · 후속 · 미구현
+## REQ-146 · 기한 · 후속 · 충족
 
-- **미구현** · 예약 발행 시각만 다룬다. 승인 기한 만료·알림·상위 보고·재배정 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java)
+- **충족** · 결재 기한 만료·통지·상위 보고·재배정을 처리한다. 반복 실행 시 자동 승인 및 중복 보고가 없고 재배정 후 기존 후보의 결정과 상세 조회를 차단했다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalWorker](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalWorker.java) · [ApprovalNotices](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalNotices.java) · [ApprovalJobs](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalJobs.java)
+- 검사 · [ApprovalIntegrationTest#deadlines](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#failedReassignments](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#retriesPendingNotice](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#commonNotifications](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java)
 
 
 <a id="req-147"></a>
-## REQ-147 · 승인과 반영 · 후속 · 부분
+## REQ-147 · 승인과 반영 · 후속 · 충족
 
-- **부분** · HR은 승인과 즉시 반영 결과를 분리해 저장한다. 공통 비동기·예약·수동·맞춤 반영은 후속이다.
-- 모듈과 직접·간접 소비자 · [now-approval-persistence-jpa](../ref/now-approval.md#now-approval-persistence-jpa) · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java) · [ApprovalExecutionEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalExecutionEntity.java)
-- 검사 · [HrAliasApprovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java)
+- **충족** · 승인 상태와 실행 시도를 분리했다. 즉시 반영 실패는 함께 롤백하고 지연 실행 및 CMS 예약 발행 실패는 승인 결과를 유지해 재시도 시 한 번만 반영했다.
+- 모듈과 직접·간접 소비자 · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-cms-approval](../ref/now-cms.md#now-cms-approval)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalWorker](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalWorker.java) · [CmsPublicationAction](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)
+- 검사 · [ApprovalIntegrationTest#rollsBackAtomic](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#retriesWithoutVotingAgain](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#acceptsOnlyCurrentCallback](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#scheduledRetry](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-148"></a>
-## REQ-148 · 취소 · 후속 · 부분
+## REQ-148 · 취소 · 후속 · 충족
 
-- **부분** · CMS는 예약 취소와 공개 해제를 구분한다. 공통 요청 회수·승인 철회·보상 처리 절차가 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
+- **충족** · 회수·철회·실행 취소·보상의 처리 시점과 주체를 구분했다. 취소·보상 반복 호출 시 중복 반영이 없고 CMS 예약 취소가 원장과 맞는지 확인했다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-cms-approval](../ref/now-cms.md#now-cms-approval)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalService](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalService.java) · [CmsPublicationAction](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)
+- 검사 · [ApprovalIntegrationTest#distinctEndStates](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#cancelScheduled](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-149"></a>
-## REQ-149 · 승인함 · 후속 · 미구현
+## REQ-149 · 승인함 · 후속 · 충족
 
-- **미구현** · 콘텐츠별 심사 이력은 조회할 수 있다. 여러 업무를 모아 요약·미리보기·상세 이동을 제공하는 승인함이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
+- **충족** · 공통 결재함에서 업무별 요약·미리보기와 업무가 제공한 상세 링크를 표시한다. 열람권 회수 시 목록에서 제외하고 직접 상세 조회도 거부했다.
+- 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-approval-application](../ref/now-approval.md#now-approval-application)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalInboxController](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/ApprovalInboxController.java) · [ApprovalInbox.tsx](../../ui/runtime/src/domain/ApprovalInbox.tsx)
+- 검사 · [ApprovalIntegrationTest#sharedInbox](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#inboxAndEvidence](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalInboxControllerTest#requiresMenu](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/ApprovalInboxControllerTest.java) · [approval.mjs](../../ui/runtime/test/approval.mjs)
 
 
 <a id="req-150"></a>
-## REQ-150 · 증빙 · 후속 · 부분
+## REQ-150 · 증빙 · 후속 · 충족
 
-- **부분** · 신청·결정·반영 이력과 CMS 심사 이력을 기록한다. 업무별 증빙 수준 선택은 후속이다.
-- 모듈과 직접·간접 소비자 · [now-approval-persistence-jpa](../ref/now-approval.md#now-approval-persistence-jpa) · [now-cms-api](../ref/now-cms.md#now-cms-api) · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsContentReview](../../components/content/api/src/main/java/com/nowone/cms/cmm/dto/CmsContentReview.java) · [ApprovalHistoryEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalHistoryEntity.java)
-- 검사 · [HrAliasApprovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java)
+- **충족** · 절차 이력과 업무 증빙을 구분한다. 참조·요약·스냅샷·차이별 저장 범위와 회사 및 열람 권한별 접근 제한을 확인했다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-approval-persistence-jpa](../ref/now-approval.md#now-approval-persistence-jpa)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java) · [ApprovalHistoryEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalHistoryEntity.java) · [JpaApprovalRepository](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/JpaApprovalRepository.java)
+- 검사 · [ApprovalIntegrationTest#inboxAndEvidence](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#isolatedSchemas](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java)
 
 
 <a id="req-151"></a>
-## REQ-151 · 변경 대기 · 후속 · 부분
+## REQ-151 · 변경 대기 · 후속 · 충족
 
-- **부분** · HR 별칭은 변경안으로 보관하고 CMS는 작업본과 공개본을 분리한다. 다른 업무의 변경 대기 방식은 후속이다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-hr-approval](../ref/now-hr.md#now-hr-approval)
-- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [HrProfileChangeEntity](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrProfileChangeEntity.java)
-- 검사 · [HrAliasApprovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java)
+- **충족** · HR 변경안과 CMS 작업본을 운영 원본에서 분리했다. 대기·반려·회수 시 기존 값을 보존하고 최종 승인한 작업본만 발행했다.
+- 모듈과 직접·간접 소비자 · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-cms-approval](../ref/now-cms.md#now-cms-approval) · [now-hr-approval](../ref/now-hr.md#now-hr-approval)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [HrAliasAction](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasAction.java) · [CmsPublicationAction](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)
+- 검사 · [HrAliasApprovalIntegrationTest#requestKeepsOriginal](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [HrAliasApprovalIntegrationTest#rejectionLeavesProfileUnchanged](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#withdrawal](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#twoSteps](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-152"></a>
-## REQ-152 · 중복 요청 · 후속 · 부분
+## REQ-152 · 중복 요청 · 후속 · 충족
 
-- **부분** · CMS는 심사 상태와 활성 예약을 확인해 중복 요청을 제한한다. 독립적인 동작·필드별 병렬 요청 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java) · [CmsContentGuard](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsContentGuard.java)
+- **충족** · 반영 대기까지 같은 변경 단위의 요청을 제한한다. 동시 신청 시 한 건만 커밋됐고 명시한 독립 필드의 병행만 허용됐다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-approval-persistence-jpa](../ref/now-approval.md#now-approval-persistence-jpa)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [JpaApprovalRepository](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/JpaApprovalRepository.java) · [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java)
+- 검사 · [ApprovalIntegrationTest#concurrentRequests](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#restrictsOverridesAndFields](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#scheduledOnce](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java)
 
 
 <a id="req-153"></a>
-## REQ-153 · 적용 정책 · 후속 · 부분
+## REQ-153 · 적용 정책 · 후속 · 충족
 
-- **부분** · CMS 콘텐츠 유형과 HR 프로필 필드별 승인 조건이 있다. 동작별 공통 승인 유형과 상위 정책에 따른 회사별 변경 제한이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-hr-application](../ref/now-hr.md#now-hr-application)
-- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java) · [DefaultHrProfileService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrProfileService.java)
+- **충족** · 동작별 승인 유형 5종과 회사별 허용 범위를 적용했다. HR 필수 별칭의 직접 수정과 CMS 공식 콘텐츠의 필수 승인 해제를 차단하고 허용된 면제만 적용했다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application) · [now-cms-approval](../ref/now-cms.md#now-cms-approval) · [now-hr-approval](../ref/now-hr.md#now-hr-approval)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalRules](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalRules.java) · [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java) · [HrAliasAction](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasAction.java) · [CmsPublicationAction](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)
+- 검사 · [ApprovalIntegrationTest#restrictsOverridesAndFields](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#managedRequirement](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#permitsConfiguredBypass](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [HrAliasApprovalIntegrationTest#rejectsBypass](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [CmsApprovalIntegrationTest#twoSteps](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)
 
 
 <a id="req-154"></a>
-## REQ-154 · 정책 변경 · 후속 · 미구현
+## REQ-154 · 정책 변경 · 후속 · 충족
 
-- **미구현** · 예약 리비전과 승인 상태는 확인한다. 요청 당시 정책 버전 보존과 실행 직전 강제 조건·당사자 권한 재검사가 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java)
+- **충족** · 요청 당시 규칙 버전을 보존한다. 실행 직전 강제 규칙·원본·신청자 및 결재자 권한 변경 시 반영을 막고 차단 사유를 기록했다.
+- 모듈과 직접·간접 소비자 · [now-approval-api](../ref/now-approval.md#now-approval-api) · [now-approval-application](../ref/now-approval.md#now-approval-application)
+- 구현 · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalRules](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalRules.java) · [ApprovalPlan](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java)
+- 검사 · [ApprovalIntegrationTest#blocksChanges](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalIntegrationTest#obsoleteSettings](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java)
 
 
 <a id="req-155"></a>

@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">69.1%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">76.2%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 125건</p>
+<p id="total">후속·제외 포함 181건 중 완료 138건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -179,8 +179,8 @@ details>*{display:block}
 <tr><td><a href="#flow-127">언어와 표시 형식</a></td><td>계산값과 화면 표시값은 어떻게 다룰까?</td><td>127–131</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
 <tr><td><a href="#flow-132">조건부 입력과 복합 저장</a></td><td>필드가 숨겨지면 값을 지워야 할까?</td><td>132–136</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
 <tr><td><a href="#flow-137">초안과 재개</a></td><td>작업 중 원본이 바뀌면 무엇을 복원할까?</td><td>137–140</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
-<tr><td><a href="#flow-141">승인 요청과 결정</a></td><td>누가 어느 버전을 승인할 수 있을까?</td><td>141–146</td><td><span class="충족">충족 1</span> <span class="부분">부분 4</span> <span class="미구현">미구현 1</span></td></tr>
-<tr><td><a href="#flow-147">승인 결과와 업무 반영</a></td><td>승인 이후 실제 처리가 실패하면 어떻게 구분할까?</td><td>147–154</td><td><span class="부분">부분 6</span> <span class="미구현">미구현 2</span></td></tr>
+<tr><td><a href="#flow-141">승인 요청과 결정</a></td><td>누가 어느 버전을 승인할 수 있을까?</td><td>141–146</td><td><span class="충족">충족 6</span></td></tr>
+<tr><td><a href="#flow-147">승인 결과와 업무 반영</a></td><td>승인 이후 실제 처리가 실패하면 어떻게 구분할까?</td><td>147–154</td><td><span class="충족">충족 8</span></td></tr>
 <tr><td><a href="#flow-155">대시보드와 위젯</a></td><td>위젯 하나가 실패하면 어디까지 갱신할까?</td><td>155–160</td><td><span class="부분">부분 4</span> <span class="미구현">미구현 2</span></td></tr>
 <tr><td><a href="#flow-161">화면 이동과 재인증</a></td><td>세션이 만료되면 입력을 누구에게 돌려줄까?</td><td>161–167</td><td><span class="충족">충족 7</span></td></tr>
 <tr><td><a href="#flow-168">편집 도구와 단일 탭</a></td><td>명령 실행 후 화면 상태를 어떻게 정리할까?</td><td>168–174</td><td><span class="충족">충족 2</span> <span class="부분">부분 3</span> <span class="미구현">미구현 1</span> <span class="해당 없음">해당 없음 1</span></td></tr>
@@ -1078,30 +1078,25 @@ details>*{display:block}
 <div class="bar"><h4><a href="#REQ-141">REQ-141</a> 범위</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-141"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>가벼운 공통 승인부터 제공한다. 범용 워크플로는 이후 선택 모듈로, 전문 전자결재는 별도 솔루션으로 구분한다.</p>
 </article>
-<article id="REQ-142" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-142">REQ-142</a> 대상 버전</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-142"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-142" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-142">REQ-142</a> 대상 버전</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-142"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>요청 시 대상 버전을 고정하고 편집 잠금을 기본으로 한다. 회수, 재승인, 새 버전, 필드별 변경 정책을 선택할 수 있다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS가 예약 리비전을 고정하고 심사 대기 중 수정을 제한한다. 업무별 잠금·재승인·필드 변경 정책이 없다.</li></ul></div>
 </article>
-<article id="REQ-143" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-143">REQ-143</a> 승인자</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-143"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-143" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-143">REQ-143</a> 승인자</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-143"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>사용자·역할·그룹·관리자 등을 후보로 해석한다. 결정 시 실제 권한을 확인하고 본인 요청의 자기 승인을 금지한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS 일반 심사는 자기 승인을 차단한다. 관리자 즉시 발행은 예외이며 역할·그룹별 공통 승인 후보 해석이 없다.</li></ul></div>
 </article>
-<article id="REQ-144" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-144">REQ-144</a> 승인 충족</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-144"><span class="부분">부분</span></a> 5 후속 · 중 </div>
+<article id="REQ-144" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-144">REQ-144</a> 승인 충족</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-144"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>P0 한 명·전원·지정 인원, P1 각 그룹별 충족, P2 비율과 사용자 정의 조건을 지원한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS는 한 명의 승인으로 처리한다. 전원·지정 인원·그룹별 정족수와 비율 정책이 없다.</li></ul></div>
 </article>
-<article id="REQ-145" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-145">REQ-145</a> 반려</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-145"><span class="부분">부분</span></a> 5 후속 · 중 </div>
+<article id="REQ-145" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-145">REQ-145</a> 반려</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-145"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>한 명 반려, 승인 불가능 상태, 반려 수, 거부권, 사용자 정의 조건을 구분한다. 사유를 남기고 재요청 시 이전 승인을 이월하지 않는다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS는 반려 사유를 요구하고 작성 상태로 돌려 이력을 남긴다. 복수 반려 수와 거부권 정책이 없다.</li></ul></div>
 </article>
-<article id="REQ-146" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-146">REQ-146</a> 기한</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-146"><span class="미구현">미구현</span></a> 5 후속 · 중 </div>
+<article id="REQ-146" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-146">REQ-146</a> 기한</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-146"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>만료, 알림, 상위 보고, 재배정을 선택한다. 시간이 지났다는 이유로 자동 승인하지 않는다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>예약 발행 시각만 다룬다. 승인 기한 만료·알림·상위 보고·재배정 정책이 없다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-07.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-147">
@@ -1109,45 +1104,37 @@ details>*{display:block}
 <p class="question">승인 이후 실제 처리가 실패하면 어떻게 구분할까?</p>
 <ol class="flow" aria-label="승인 결과와 업무 반영 업무 흐름"><li>정책 버전과 요청 보존</li><li>승인 결정 기록</li><li>현재 강제 정책·권한 재검사</li><li>반영 결과 별도 기록</li></ol>
 <p class="example"><b>확인 예시</b> 승인 후 실행 대기 중 같은 대상에 요청이 들어오면 기본적으로 중복을 제한한다. 실행 전까지 운영 데이터는 기존 값을 유지한다.</p>
-<article id="REQ-147" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-147">REQ-147</a> 승인과 반영</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-147"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-147" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-147">REQ-147</a> 승인과 반영</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-147"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>승인 결과와 실행 결과를 구분한다. 같은 트랜잭션, 비동기, 예약, 수동과 사용자 정의 반영을 지원한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>HR은 승인과 즉시 반영 결과를 분리해 저장한다. 공통 비동기·예약·수동·맞춤 반영은 후속이다.</li></ul></div>
 </article>
-<article id="REQ-148" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-148">REQ-148</a> 취소</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-148"><span class="부분">부분</span></a> 5 후속 · 중 </div>
+<article id="REQ-148" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-148">REQ-148</a> 취소</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-148"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>요청 회수, 결정 철회, 실행 취소와 이미 처리된 결과의 보상 작업을 구분한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS는 예약 취소와 공개 해제를 구분한다. 공통 요청 회수·승인 철회·보상 처리 절차가 없다.</li></ul></div>
 </article>
-<article id="REQ-149" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-149">REQ-149</a> 승인함</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-149"><span class="미구현">미구현</span></a> 5 후속 · 중 </div>
+<article id="REQ-149" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-149">REQ-149</a> 승인함</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-149"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>업무 공통 승인함에서 요약·미리보기·상세 이동을 제공한다. 업무별 전용 표시를 허용한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>콘텐츠별 심사 이력은 조회할 수 있다. 여러 업무를 모아 요약·미리보기·상세 이동을 제공하는 승인함이 없다.</li></ul></div>
 </article>
-<article id="REQ-150" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-150">REQ-150</a> 증빙</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-150"><span class="부분">부분</span></a> 5 후속 · 중 </div>
+<article id="REQ-150" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-150">REQ-150</a> 증빙</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-150"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>절차 이력은 공통으로 보존하고 업무 데이터는 참조, 요약, 스냅샷, 변경 차이 중 필요한 수준을 선택한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>신청·결정·반영 이력과 CMS 심사 이력을 기록한다. 업무별 증빙 수준 선택은 후속이다.</li></ul></div>
 </article>
-<article id="REQ-151" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-151">REQ-151</a> 변경 대기</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-151"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-151" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-151">REQ-151</a> 변경 대기</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-151"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>상태, 변경 요청, 개정본, 임시 적재 등 업무에 맞는 방식을 사용한다. 최종 반영 전까지 운영 데이터는 유지한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>HR 별칭은 변경안으로 보관하고 CMS는 작업본과 공개본을 분리한다. 다른 업무의 변경 대기 방식은 후속이다.</li></ul></div>
 </article>
-<article id="REQ-152" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-152">REQ-152</a> 중복 요청</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-152"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-152" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-152">REQ-152</a> 중복 요청</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-152"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>실행 대기까지 동일 대상의 중복 요청을 기본 제한한다. 업무 동작 또는 필드가 독립적이면 병렬 요청을 허용한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS는 심사 상태와 활성 예약을 확인해 중복 요청을 제한한다. 독립적인 동작·필드별 병렬 요청 정책이 없다.</li></ul></div>
 </article>
-<article id="REQ-153" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-153">REQ-153</a> 적용 정책</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-153"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-153" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-153">REQ-153</a> 적용 정책</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-153"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>Action별 NONE, REQUIRED, CONDITIONAL, MANDATORY, CUSTOM을 지원한다. 회사별 변경은 상위 정책의 허용 범위에서만 가능하다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS 콘텐츠 유형과 HR 프로필 필드별 승인 조건이 있다. 동작별 공통 승인 유형과 상위 정책에 따른 회사별 변경 제한이 없다.</li></ul></div>
 </article>
-<article id="REQ-154" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-154">REQ-154</a> 정책 변경</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-154"><span class="미구현">미구현</span></a> 5 후속 · 상 </div>
+<article id="REQ-154" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-154">REQ-154</a> 정책 변경</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-154"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>요청 당시 정책 버전을 보존한다. 실행 직전에 현재의 강제 조건과 당사자 권한을 다시 확인한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>예약 리비전과 승인 상태는 확인한다. 요청 당시 정책 버전 보존과 실행 직전 강제 조건·당사자 권한 재검사가 없다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-07.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-155">
@@ -1460,6 +1447,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="3b0308da416892becef7ab959d52e3f1090b5912245a748fbd75b0ba101f9c58"></script>
+<script src="prd-live.js" data-version="9a285dfe3b7dcb9ad83929b38295f9a9eaa200d6d8c6414796d46b09393e5161"></script>
 </body>
 </html>
