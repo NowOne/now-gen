@@ -1,0 +1,10 @@
+BROWSER 56 16388 ms
+FAIL cms-content locator.click: Timeout 12000ms exceeded.
+PASS CRUD flm-file-manager 업로드·이름 수정·삭제 후 비활성 및 다운로드 거절
+PASS CRUD corp-schema 등록·동일 ID 수정·삭제 후 재조회
+PASS CRUD share-ipfilter 등록·동일 ID 수정·삭제 후 재조회
+PASS CRUD share-authcode 등록·동일 ID 수정·삭제 후 재조회
+PASS CRUD am-entity-hash 등록·동일 ID 수정·삭제 후 재조회
+PASS CRUD login-alk 등록·동일 ID 수정·삭제 후 재조회
+PASS CRUD am-menu-perm 같은 자원의 권한 0→1→2→1→0 및 남은 권한 대조
+PASS CRUD am-resource-perm 같은 자원의 권한 0→1→2→1→0 및 남은 권한 대조

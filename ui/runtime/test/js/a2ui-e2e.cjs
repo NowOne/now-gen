@@ -16,7 +16,7 @@ async function inspectScreens(context, errors, workers) {
       for (const [index, [route, view, operation]] of queue) {
         const result = results[index]
         try {
-          const response = await page.goto(origin + '/adm' + (route === 'index' ? '' : '/' + route), {
+          const response = await page.goto(origin + '/adm' + (route === 'index' ? '?upload' : '/' + route), {
             waitUntil: 'domcontentloaded',
           })
           assert.equal(response.status(), 200)
@@ -58,7 +58,12 @@ async function run() {
     await form.locator('[type=text]').first().fill('bandisso')
     await form.locator('[type=password]').fill(process.env.A2UI_TEST_PASSWORD)
     await form.locator('[type=submit]').click()
-    await page.locator('[data-surface=index]').waitFor()
+    // CMS 메뉴가 허용된 관리자는 글 목록으로 진입한다. 업로드는 시작 화면의 전용 주소에서 검사한다.
+    await page.locator('[data-surface=cms-content]').waitFor()
+    if (process.env.A2UI_UPLOAD_ONLY === 'true') {
+      await page.goto(origin + '/adm?upload')
+      await page.locator('[data-surface=index]').waitFor()
+    }
     console.log('PASS 로그인')
     if (process.env.A2UI_REOPEN === 'true') {
       const denied = await page.request.get(origin + '/adm/share-code')

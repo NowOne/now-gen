@@ -14,6 +14,8 @@ import com.nowone.hr.cmm.dto.HrUser;
 import com.nowone.login.service.LoginUserInfoService;
 import com.nowone.web.mvc.spring.security.SecurityUserDetails;
 import graphql.ExecutionResult;
+import graphql.schema.GraphQLFieldDefinition;
+import graphql.schema.GraphQLNamedType;
 import graphql.schema.GraphQLObjectType;
 import java.nio.file.Path;
 import java.sql.SQLException;
@@ -150,7 +152,7 @@ class ProtectedHistoryAccessTest {
 
     /** 기본 배포에서 화면이 호출하는 작업과 선택 CMS를 포함한 스키마의 명시 등록 누락을 찾는다. */
     private void verifyPublishedOperations(GraphQlSource source, ConfigurableEnvironment environment) {
-        for (var type : source.schema().getAllTypesAsList()) {
+        for (GraphQLNamedType type : source.schema().getAllTypesAsList()) {
             if (!(type instanceof GraphQLObjectType root)
                     || type.getName().startsWith("__")
                     || type.getName().equals("Query")
@@ -158,10 +160,19 @@ class ProtectedHistoryAccessTest {
                     || !(type.getName().endsWith("Query") || type.getName().endsWith("Mutation"))) continue;
             String key = "ssx.gql.access." + root.getName() + ".fields";
             List<String> allowed = List.of(environment.getRequiredProperty(key).split(","));
-            for (var field : root.getFieldDefinitions()) {
-                boolean immutable = root.getName().equals("ShareHistoryMutation")
-                        && !field.getName().equals("rollback");
-                assertEquals(!immutable, allowed.contains(field.getName()), key + "." + field.getName());
+            // 이력은 복원으로만, 발행 이벤트는 전용 명령으로만 변경한다. 공통 CRUD는 스키마에 남아도 거부한다.
+            List<String> denied = switch (root.getName()) {
+                case "ShareHistoryMutation", "CmsContentPubEventMutation" -> List.of("add", "edit", "remove");
+                default -> List.of();
+            };
+            for (String name : denied) {
+                assertNotNull(root.getFieldDefinition(name), key + "." + name);
+            }
+            for (GraphQLFieldDefinition field : root.getFieldDefinitions()) {
+                assertEquals(
+                        !denied.contains(field.getName()),
+                        allowed.contains(field.getName()),
+                        key + "." + field.getName());
             }
         }
     }

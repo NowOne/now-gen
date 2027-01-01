@@ -1,0 +1,15 @@
+PASS registered menu, step, new tab, inline selection and bound panel
+PASS memory, custom, auto, none, draft, authorization and version checks
+PASS isolated CMS editor drafts, manual, automatic, revision conflict
+PASS client defaults, visual, JSON, AI and official Express studio
+PASS responsive form, shared design tokens, optional notice preferences
+PASS menu permissions, discard, failed save, reset, session invalidation
+PASS session change without peer focus generation
+PASS session change without peer focus timeout
+PASS session change without peer focus unauthorized
+PASS session change without peer focus revoked
+PASS session change without peer focus one-page
+PASS session change without peer focus sign-in
+PASS session change without peer focus storage
+PASS hr-user 10
+PASS preview 56 screens

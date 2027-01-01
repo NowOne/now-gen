@@ -1,0 +1,155 @@
+{
+  "now-am-application": {
+    "DefaultAmAccessCheckerTest": 10,
+    "DefaultAmModelInterServiceCacheInvalidationTest": 10,
+    "DefaultAmModelInterService - 통합 권한 산정 시나리오": 6,
+    "DefaultAmModelInterService - 메뉴 산정 테스트": 14,
+    "DefaultAmModelInterService - 퍼미션 산정 테스트": 8,
+    "DefaultAmModelInterService - 역할 산정 및 기간 산정 테스트": 10,
+    "GqlAmAccessCheckerTest": 3,
+    "AmEntityHashEventListenerTest": 1,
+    "AmPermEventListenerTest": 2,
+    "AmPermHashEventListenerTest": 3,
+    "AmPermSubjectCondEventListenerTest": 2,
+    "AmResourceEventListenerTest": 3,
+    "AmRoleEventListenerTest": 3,
+    "AmRolePermEventListenerTest": 6,
+    "AmRoleSubjectEventListenerTest": 6,
+    "DefaultAmCacheInvalidationServiceTest": 10,
+    "DefaultAmEntityHashServiceTest": 2,
+    "DefaultAmPermHashServiceTest": 2,
+    "DefaultAmPermServiceTest": 2,
+    "DefaultAmPermSubjectServiceTest": 1,
+    "DefaultAmResourceServiceTest": 4,
+    "DefaultAmRoleSubjectServiceTest": 11
+  },
+  "now-am-graphql": {
+    "AmGraphQLAuthorizationTest": 10,
+    "AmResourceGqlControllerTest": 7
+  },
+  "now-am-persistence-jpa": {
+    "AmArchitectureTest": 3,
+    "AmPermissionJoinTest": 2,
+    "DirectGrantContractTest": 1
+  },
+  "now-ct-application": {
+    "DefaultCtInterServiceTest": 2,
+    "CtEventRoutingTest": 1,
+    "DefaultCtClientServiceTest": 1
+  },
+  "now-corp-application": {
+    "DefaultCorpModelInterServiceTest": 6
+  },
+  "now-corp-persistence-jpa": {
+    "CorpCompanyEditTest": 2
+  },
+  "now-login-application": {
+    "DefaultLoginUserInterServiceTest": 9,
+    "LoginSessionExpirationTest": 1,
+    "DefaultLoginAlkServiceTest": 7,
+    "DefaultLoginUserInfoServiceTest": 2
+  },
+  "now-login-graphql": {
+    "DefaultLoginUserInfoGqlServiceTest": 5
+  },
+  "now-hr-api": {
+    "HrUserTest": 1
+  },
+  "now-hr-application": {
+    "DefaultHrGroupInterServiceTest": 10,
+    "DefaultHrUserInfoInterServiceTest": 6,
+    "HrGroupCacheInvalidationTest": 4,
+    "HrGroupEventListenerTest": 12,
+    "HrGroupMetaEventListenerTest": 6,
+    "HrGroupUserEventListenerTest": 3,
+    "HrGroupUserHistoryRecorderTest": 5,
+    "HrGroupUserHistoryTest": 2,
+    "HrMetaHistoryTest": 1,
+    "HrUserEventListenerTest": 5,
+    "HrUserMetaEventListenerTest": 5,
+    "HrUserRollbackFailureTest": 8,
+    "DefaultHrGroupLifecyclePolicyTest": 8,
+    "DefaultHrGroupMetaServiceTest": 6,
+    "DefaultHrGroupServiceTest": 39,
+    "DefaultHrGroupUserServiceTest": 45,
+    "DefaultHrUserMetaServiceTest": 19,
+    "DefaultHrUserServiceTest": 29,
+    "DefaultHrUserStatusServiceTest": 9,
+    "HrGroupOrderIntegrationTest": 14,
+    "HrGroupPartialEditIntegrationTest": 16,
+    "HrGroupUserConcurrencyIntegrationTest": 24,
+    "HrGroupUserHistoryIntegrationTest": 3,
+    "HrGroupUserPeriodOverlapTest": 6,
+    "HrGroupUserQueryIntegrationTest": 11,
+    "HrGroupUserSchemaIntegrationTest": 7,
+    "HrMetaRemovalIntegrationTest": 2,
+    "HrProfilePolicyTest": 5,
+    "HrUserLifecycleIntegrationTest": 48,
+    "HrUserTransitionPolicyTest": 2,
+    "HrUserValidatorTest": 7
+  },
+  "now-hr-graphql": {
+    "HrGraphqlAssemblyTest": 2,
+    "HrGroupMutationGqlControllerTest": 8,
+    "HrGroupQueryGqlControllerTest": 4,
+    "HrGroupUserMutationGqlControllerTest": 4,
+    "HrMetadataGqlControllerTest": 3,
+    "HrUserMutationGqlControllerTest": 4,
+    "HrUserQueryGqlControllerTest": 3,
+    "DefaultHrGroupGqlServiceTest": 3,
+    "DefaultHrGroupUserGqlServiceTest": 6,
+    "DefaultHrUserGqlServiceTest": 6
+  },
+  "now-share-api": {
+    "SensitiveFieldsTest": 1
+  },
+  "now-share-application": {
+    "DefaultShareEventHistoryInterServiceTest": 1,
+    "DefaultSharePersistCacheInterServiceTest": 11,
+    "ShareCacheTtlDelegationTest": 14,
+    "ShareModelCacheReloadTest": 2,
+    "SharePersistCacheConsumeDelegationTest": 1,
+    "ShareSolidCacheJsonContractTest": 10,
+    "ShareSolidCacheLoggingTest": 6,
+    "ShareGroupEventListenerTest": 7,
+    "ShareModelCacheIntegrationTest": 28,
+    "DefaultShareGroupServiceTest": 7,
+    "DefaultShareHistoryServiceTest": 24,
+    "ShareCodeConcurrentOrderTest": 9,
+    "ShareConfigDefinitionsTest": 4,
+    "ShareDbCacheConsumeConversionTest": 1,
+    "ShareGroupTreeIntegrationTest": 18,
+    "ShareHistoryRollbackIntegrationTest": 1,
+    "ShareMessageIntegrationTest": 1,
+    "ShareServerKeyConcurrentVersionTest": 6
+  },
+  "now-share-graphql": {
+    "ShareCodeRowValidationTest": 3,
+    "ShareGraphqlSchemaTest": 2,
+    "DefaultShareDbCacheGqlServiceTest": 7,
+    "DefaultShareSolidCacheGqlServiceTest": 7,
+    "ShareGroupVisibilityTest": 1
+  },
+  "now-share-persistence-jpa": {
+    "EventSerializationCostMeasurementTest": 1,
+    "ShareCacheKeyContractTest": 7,
+    "ShareCacheTtlContractTest": 16,
+    "ShareDbCacheConsumeContractTest": 9,
+    "ShareDbCacheGroupQueryTest": 3,
+    "ShareGroupLockContractTest": 2,
+    "ShareHistoryConcurrentVersionTest": 7,
+    "ShareHistoryTargetVersionTest": 3,
+    "ShareLargeValueDialectTest": 6,
+    "ShareSolidCacheJpaLoggingTest": 1
+  },
+  "now-cm-a2ui-service": {
+    "A2uiDraftServiceTest": 2,
+    "A2uiSurfaceContractTest": 1,
+    "FileA2uiPageRepositoryTest": 1
+  },
+  "now-cm-multi-tenant": {
+    "SchemaCurrentTenantIdentifierResolverTest": 5,
+    "SchemaMultiTenantConnectionProviderTest": 14,
+    "SingleSchemaHibernateIntegrationTest": 1
+  }
+}
