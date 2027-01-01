@@ -1,0 +1,119 @@
+{
+  "version": "1.0.0-verify.27",
+  "database": "now_deploy_24",
+  "postgres": "17.12 (Debian 17.12-1.pgdg12+1)",
+  "tables": 58,
+  "rows": 462,
+  "files": 17,
+  "originalRows": 471,
+  "originalUnchanged": true,
+  "dump": "98f9fd101c9fcf4eacd08a79022f4e14ab73b10b791f9b667bd3bae988b7ef1d",
+  "config": "a71f5fd9ee34d66f18ace14d72cb671202e88e0660d6de3a36d7ed9d0af334df",
+  "phases": {
+    "previous": {
+      "admin": 200,
+      "staff": 403,
+      "requestId": "deploy24-d2afc2a8-9803-4686-8536-d6d31b9a2dcc",
+      "trace": "deploy24-d2afc2a8-9803-4686-8536-d6d31b9a2dcc POST /adm/api/a2ui/pageinfo 403",
+      "browser": "159.0.8154.113",
+      "phase": "previous",
+      "published": [
+        {
+          "path": "/site/notices/%EB%AC%B8%ED%99%94%EA%B4%80-%ED%86%A0%EC%9A%94%EC%9D%BC-%EA%B0%9C%EC%9E%A5",
+          "status": 200,
+          "sha256": [
+            "16fd99ecd307d3871db02217cb3ac587443e8f3a5fe1edda8e23ba8f092db7c9",
+            "1aa2b312cc6e51e192c4116bdf18627bb17a6ac498045771076e365e957add77",
+            "3803c0f5a1d48ae6fa48bc1778fa702f4e2acbce86d4e0ca95ad0faffaccc181"
+          ]
+        },
+        {
+          "path": "/site/pages/%EB%AC%B8%ED%99%94%EA%B4%80-%EC%9D%B4%EC%9A%A9-%EB%B0%A9%EB%B2%95",
+          "status": 200,
+          "sha256": [
+            "68c38c1ac5d65ee6d11d10a4b18450d3e2e4507511716a8a03f283a5ad4261ff",
+            "1aa2b312cc6e51e192c4116bdf18627bb17a6ac498045771076e365e957add77",
+            "3803c0f5a1d48ae6fa48bc1778fa702f4e2acbce86d4e0ca95ad0faffaccc181"
+          ]
+        }
+      ],
+      "stopped": {
+        "path": "/site/news/%EC%95%BC%EC%99%B8-%EC%A0%95%EC%9B%90-%EC%82%B0%EC%B1%85",
+        "status": 404
+      },
+      "sha256": "be80bfe4a5596ad1d50dd30268c50df30804671214af4db512a2eb6040277b96",
+      "readySeconds": 23.91,
+      "verifiedSeconds": 66.03
+    },
+    "candidate": {
+      "admin": 200,
+      "staff": 403,
+      "requestId": "deploy24-fc20ea7f-9312-4899-9033-1fbf03197577",
+      "trace": "deploy24-fc20ea7f-9312-4899-9033-1fbf03197577 POST /adm/api/a2ui/pageinfo 403",
+      "browser": "159.0.8154.113",
+      "phase": "candidate",
+      "published": [
+        {
+          "path": "/site/notices/%EB%AC%B8%ED%99%94%EA%B4%80-%ED%86%A0%EC%9A%94%EC%9D%BC-%EA%B0%9C%EC%9E%A5",
+          "status": 200,
+          "sha256": [
+            "16fd99ecd307d3871db02217cb3ac587443e8f3a5fe1edda8e23ba8f092db7c9",
+            "1aa2b312cc6e51e192c4116bdf18627bb17a6ac498045771076e365e957add77",
+            "3803c0f5a1d48ae6fa48bc1778fa702f4e2acbce86d4e0ca95ad0faffaccc181"
+          ]
+        },
+        {
+          "path": "/site/pages/%EB%AC%B8%ED%99%94%EA%B4%80-%EC%9D%B4%EC%9A%A9-%EB%B0%A9%EB%B2%95",
+          "status": 200,
+          "sha256": [
+            "68c38c1ac5d65ee6d11d10a4b18450d3e2e4507511716a8a03f283a5ad4261ff",
+            "1aa2b312cc6e51e192c4116bdf18627bb17a6ac498045771076e365e957add77",
+            "3803c0f5a1d48ae6fa48bc1778fa702f4e2acbce86d4e0ca95ad0faffaccc181"
+          ]
+        }
+      ],
+      "stopped": {
+        "path": "/site/news/%EC%95%BC%EC%99%B8-%EC%A0%95%EC%9B%90-%EC%82%B0%EC%B1%85",
+        "status": 404
+      },
+      "sha256": "1a5cf063d1f858ee40e39a6acb16e841119482900ddbe93f0128d2049e0937f8",
+      "readySeconds": 19.31,
+      "verifiedSeconds": 25.28
+    },
+    "restored": {
+      "admin": 200,
+      "staff": 403,
+      "requestId": "deploy24-90804b19-8e3d-47b0-8b52-229864073c90",
+      "trace": "deploy24-90804b19-8e3d-47b0-8b52-229864073c90 POST /adm/api/a2ui/pageinfo 403",
+      "browser": "159.0.8154.113",
+      "phase": "restored",
+      "published": [
+        {
+          "path": "/site/notices/%EB%AC%B8%ED%99%94%EA%B4%80-%ED%86%A0%EC%9A%94%EC%9D%BC-%EA%B0%9C%EC%9E%A5",
+          "status": 200,
+          "sha256": [
+            "16fd99ecd307d3871db02217cb3ac587443e8f3a5fe1edda8e23ba8f092db7c9",
+            "1aa2b312cc6e51e192c4116bdf18627bb17a6ac498045771076e365e957add77",
+            "3803c0f5a1d48ae6fa48bc1778fa702f4e2acbce86d4e0ca95ad0faffaccc181"
+          ]
+        },
+        {
+          "path": "/site/pages/%EB%AC%B8%ED%99%94%EA%B4%80-%EC%9D%B4%EC%9A%A9-%EB%B0%A9%EB%B2%95",
+          "status": 200,
+          "sha256": [
+            "68c38c1ac5d65ee6d11d10a4b18450d3e2e4507511716a8a03f283a5ad4261ff",
+            "1aa2b312cc6e51e192c4116bdf18627bb17a6ac498045771076e365e957add77",
+            "3803c0f5a1d48ae6fa48bc1778fa702f4e2acbce86d4e0ca95ad0faffaccc181"
+          ]
+        }
+      ],
+      "stopped": {
+        "path": "/site/news/%EC%95%BC%EC%99%B8-%EC%A0%95%EC%9B%90-%EC%82%B0%EC%B1%85",
+        "status": 404
+      },
+      "sha256": "be80bfe4a5596ad1d50dd30268c50df30804671214af4db512a2eb6040277b96",
+      "readySeconds": 16.66,
+      "verifiedSeconds": 22.61
+    }
+  }
+}

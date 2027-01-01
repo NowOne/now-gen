@@ -2,7 +2,11 @@
 
 2027-01-01 · 기준 커밋 `8dca657`에서 수정 · [출시 기준](../../../docs/requirements/release.md) · [완료 기준](../../../docs/requirements/done.md) · [검사 결과와 후보 SHA-256](platform-10-verify27.json)
 
-## 판정
+## 최종 판정
+
+[PostgreSQL 배포·복귀와 AC 최종 대조](platform-10-final.md)를 마쳐 플랫폼 1.0 출시 가능으로 확정했다.
+
+## 전체 품질 검사 당시 판정
 
 **품질 문제 5건을 해결하고 전체 품질 검사를 통과했다. 플랫폼 1.0 정식 출시는 보류한다.** 기존 [CMS 판정](github-nowone-now-gen-25.md)은 `1.0.0-verify.26`에 한정한다. `1.0.0-verify.27`의 변경 영향을 재검증했지만 같은 배포 후보의 AC-01~12 전체 대조와 PostgreSQL 배포·복귀 결과까지 갖추지는 않았다. 운영 배포나 정식 버전 발행은 수행하지 않았다.
 
