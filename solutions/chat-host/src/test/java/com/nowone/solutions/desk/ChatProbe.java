@@ -38,8 +38,17 @@ public class ChatProbe {
                 end);
     }
 
+    private volatile boolean crash;
+
+    @PostMapping("/api/crash")
+    void crash() {
+        crash = true;
+    }
+
+    @org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
     @EventListener
     public void record(Changed changed) {
+        if (crash) Runtime.getRuntime().halt(87);
         events.add(changed);
     }
 

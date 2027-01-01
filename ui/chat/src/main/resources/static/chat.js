@@ -79,7 +79,99 @@ function appendEntries(entries) {
   timeline.append(...entries.map(row))
   if (follow) timeline.scrollTop = timeline.scrollHeight
 }
+let active
+function stop() {
+  if (!active) return
+  clearInterval(active.timer)
+  clearTimeout(active.retry)
+  active.socket?.close()
+  active = null
+}
+function denied() {
+  stop()
+  ++view
+  pending.clear()
+  document.body.replaceChildren(element('p','접근 권한이 없습니다. 다시 로그인하세요.'))
+  const link = element('a','로그인')
+  link.href = 'login'
+  document.body.append(link)
+}
+function apply(item) {
+  if (item.messageSeq) {
+    appendEntries([{message:item}])
+    if (!oldest) oldest = item.messageSeq
+  }
+}
+async function reconcile(stream = active) {
+  if (!stream || stream !== active) return
+  if (stream.busy) { stream.repeat = true; return }
+  stream.busy = true
+  try {
+    let through
+    do {
+      const page = await api('changes?roomId='+encodeURIComponent(room)+'&after='+stream.cursor+
+        (through === undefined ? '' : '&through='+through))
+      if (stream !== active) return
+      through = page.through
+      for (const item of page.items) {
+        if (item.changeSeq !== stream.cursor+1) throw Error('변경 순번 오류')
+        apply(item)
+        stream.cursor = item.changeSeq
+      }
+      if (!page.items.length && through !== stream.cursor) throw Error('불완전한 복구 구간')
+    } while (stream.cursor < through)
+    if (stream.ready) $('#state').textContent = '연결됨'
+  } catch (failure) {
+    if (stream !== active) return
+    if ([0,401,403].includes(failure.status)) return denied()
+    $('#state').textContent = '복구 재시도 중'
+  } finally {
+    stream.busy = false
+    if (stream.repeat) { stream.repeat = false; void reconcile(stream) }
+  }
+}
+function connect(stream) {
+  if (active !== stream) return
+  const url = new URL('signal/'+encodeURIComponent(room),location.href)
+  url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+  const socket = stream.socket = new WebSocket(url)
+  socket.onmessage = async event => {
+    if (active !== stream) return
+    if (event.data === 'ready') {
+      try {
+        const fresh = await api('home')
+        if (active !== stream) return
+        if (fresh.actor.company !== actor.company || fresh.actor.user !== actor.user) return denied()
+        me.dataset.csrf = fresh.csrf
+        stream.ready = true
+      } catch { socket.close(); return }
+    }
+    void reconcile(stream)
+  }
+  socket.onclose = event => {
+    if (active !== stream) return
+    if (event.code === 1008) return denied()
+    stream.ready = false
+    $('#state').textContent = '연결 재시도 중'
+    stream.retry = setTimeout(async () => {
+      try {
+        const data = await api('home')
+        if (active !== stream) return
+        if (actor.company !== data.actor.company || actor.user !== data.actor.user) return denied()
+        me.dataset.csrf = data.csrf
+      } catch (failure) {
+        if (active !== stream) return
+        if ([0,401,403].includes(failure.status)) return denied()
+      }
+      connect(stream)
+    },1200)
+  }
+}
+window.addEventListener('online',()=>reconcile())
+window.addEventListener('pageshow',()=>reconcile())
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) void reconcile() })
 async function enter(id, label) {
+  stop()
   const stamp = ++view
   loading = false
   oldest = 0
@@ -97,6 +189,11 @@ async function enter(id, label) {
   timeline.replaceChildren(...history.entries.map(row))
   timeline.scrollTop = timeline.scrollHeight
   input.focus()
+  $('#state').textContent = '연결 중'
+  const stream = active = {cursor:history.snapshot.changeSeq}
+  stream.timer = setInterval(()=>reconcile(stream),3000)
+  connect(stream)
+  void reconcile(stream)
 }
 form.onsubmit = async event => {
   event.preventDefault()
@@ -110,15 +207,16 @@ form.onsubmit = async event => {
   $('#send').disabled = true
   input.readOnly = true
   try {
-    const message = await api('send', command)
+    if (input.readOnly && $('#send').textContent === '재시도') {
+      const fresh = await api('home')
+      if (fresh.actor.company !== actor.company || fresh.actor.user !== actor.user) return denied()
+      me.dataset.csrf = fresh.csrf
+    }
+    await api('send', command)
     pending.delete(id)
     if (room !== id) return
-    const last = Number(timeline.lastElementChild?.dataset.seq || 0)
-    if (message.messageSeq > last) {
-      const {entries} = await api('history?roomId='+encodeURIComponent(id)+'&after='+last)
-      if (room === id) appendEntries(entries)
-    }
-    compose()
+    await reconcile()
+    if (room === id && active) compose()
   } catch (failure) {
     if (room !== id) return
     compose()

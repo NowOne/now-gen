@@ -59,6 +59,12 @@ public class ChatController {
         });
     }
 
+    @GetMapping("/changes")
+    Changes changes(
+            @RequestParam String roomId, @RequestParam long after, @RequestParam(required = false) Long through) {
+        return chatSession.inCompany(() -> chatService.changes(roomId, after, through, 50));
+    }
+
     @ExceptionHandler(ChatException.class)
     ResponseEntity<String> error(ChatException failure) {
         int status = switch (failure.code()) {
