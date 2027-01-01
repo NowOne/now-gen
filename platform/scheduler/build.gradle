@@ -1,0 +1,5 @@
+dependencies {
+    api project(":now-cm-service")
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework.boot:spring-boot-autoconfigure:${springBootVersion}"
+}

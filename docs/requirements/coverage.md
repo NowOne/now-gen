@@ -1123,10 +1123,10 @@ tags: [요구사항, 검증, 충족도]
 <a id="req-070"></a>
 ## REQ-070 · 스케줄러 · 후속 · 부분
 
-- **부분** · CMS 예약 발행과 웹훅을 주기적으로 실행한다. 독립 공통 모듈, 분산 실행과 외부 스케줄러 연동이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java)
-- 검사 · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java)
+- **부분** · 1단계에서 내장 모듈 선택 설치, CMS 예약 발행 단일 트리거 전환과 복귀, 미등록 작업·스크립트·추가 인수 거부를 검증했다. 웹훅은 기존 방식을 유지한다. 분산 실행과 외부 스케줄러 연동은 후속 범위다.
+- 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-cm-scheduler](../ref/now-cm.md#now-cm-scheduler) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [JobScheduler](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java) · [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java) · [build.gradle](../../solutions/admin/build.gradle)
+- 검사 · [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java) · [CmsSchedulerTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsSchedulerTest.java) · [CmsPubEventWorkerIntegrationTest#embeddedTriggerPublishesDueContent](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java)
 
 
 <a id="req-071"></a>

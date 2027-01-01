@@ -11,6 +11,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     testImplementation project(":now-cms-persistence-jpa")
+    testImplementation project(":now-cm-scheduler")
     testImplementation "org.modelmapper:modelmapper:${modelmapperVersion}"
 
     testRuntimeOnly 'com.h2database:h2'

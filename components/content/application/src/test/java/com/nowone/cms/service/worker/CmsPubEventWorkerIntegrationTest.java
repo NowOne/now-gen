@@ -97,6 +97,10 @@ class CmsPubEventWorkerIntegrationTest {
     }
 
     private void start(String url, String ddl) {
+        start(url, ddl, "company");
+    }
+
+    private void start(String url, String ddl, String company) {
         context = new AnnotationConfigApplicationContext();
         context.getEnvironment()
                 .getPropertySources()
@@ -110,7 +114,7 @@ class CmsPubEventWorkerIntegrationTest {
                                 "now.cms.pub-event.worker.enabled",
                                 "true",
                                 "now.cms.pub-event.worker.comp-oids",
-                                "company")));
+                                company)));
         context.register(TestConfiguration.class);
         context.refresh();
         entityManager = context.getBean(EntityManager.class);
@@ -489,6 +493,37 @@ class CmsPubEventWorkerIntegrationTest {
     @AfterEach
     void 종료한다() {
         context.close();
+    }
+
+    /** 내장 스케줄러가 호출한 실제 발행 서비스는 지정 회사의 도래한 글만 커밋하고 다른 회사와 미래 글을 보존한다. */
+    @Test
+    void embeddedTriggerPublishesDueContent() throws InterruptedException {
+        seed("due", "company", "REVIEW", "SCHEDULED", 1L);
+        seed("future", "company", "REVIEW", "SCHEDULED", Long.MAX_VALUE);
+        // 실제 라우터 대신 회사별로 H2를 분리하고 워커가 바인딩한 스키마로 서비스를 선택한다.
+        CmsPubEventWorkerIntegrationTest other = new CmsPubEventWorkerIntegrationTest();
+        other.start("jdbc:h2:mem:other_" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1", "create-drop", "other");
+        try (AnnotationConfigApplicationContext otherContext = other.context) {
+            Map<String, CmsContentPubEventService> schemas = Map.of("company", service, "other", other.service);
+            other.seed("due", "other", "REVIEW", "SCHEDULED", 1L);
+            java.util.concurrent.CountDownLatch completed = new java.util.concurrent.CountDownLatch(1);
+            CmsContentPubEventService callback = mock(CmsContentPubEventService.class);
+            doAnswer(call -> {
+                        schemas.get(CmScopedHelper.ctx().getSchemaId()).processDue(call.getArgument(0, Integer.class));
+                        completed.countDown();
+                        return null;
+                    })
+                    .when(callback)
+                    .processDue(7);
+            try (AnnotationConfigApplicationContext scheduler = CmsSchedulerTest.start(
+                    true, Map.of("now.scheduler.enabled", "true", "now.scheduler.job", "cms.publish"), callback)) {
+                assertTrue(completed.await(10, java.util.concurrent.TimeUnit.SECONDS));
+                assertEquals("PUBLISHED", event("due").getPubStatus());
+                assertEquals("SCHEDULED", other.event("due").getPubStatus());
+                assertEquals("SCHEDULED", event("future").getPubStatus());
+                verify(callback, times(1)).processDue(7);
+            }
+        }
     }
 
     @Test

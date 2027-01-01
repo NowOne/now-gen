@@ -76,6 +76,7 @@
   "now-cm-sns": "platform/security/sns",
   "now-cm-token": "platform/security/token",
   "now-cm-token-jwt": "platform/security/token-jwt",
+  "now-cm-scheduler": "platform/scheduler",
   "now-cm-service": "platform/transaction",
   "now-cm-a2ui-service": "platform/web/a2ui",
   "now-cm-web": "platform/web/base",

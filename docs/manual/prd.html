@@ -640,7 +640,7 @@ details>*{display:block}
 <article id="REQ-070" data-scope="후속" data-state="부분">
 <div class="bar"><h4><a href="#REQ-070">REQ-070</a> 스케줄러</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-070"><span class="부분">부분</span></a> 5 후속 · 중 </div>
 <p>선택 모듈로 내장 실행부터 시작한다. 이후 분산 실행과 외부 스케줄러 연동을 지원한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS 예약 발행과 웹훅을 주기적으로 실행한다. 독립 공통 모듈, 분산 실행과 외부 스케줄러 연동이 없다.</li></ul></div>
+<div class="gap"><b>남은 검증과 근거</b><ul><li>1단계에서 내장 모듈 선택 설치, CMS 예약 발행 단일 트리거 전환과 복귀, 미등록 작업·스크립트·추가 인수 거부를 검증했다. 웹훅은 기존 방식을 유지한다. 분산 실행과 외부 스케줄러 연동은 후속 범위다.</li></ul></div>
 </article>
 <article id="REQ-071" data-scope="후속" data-state="미구현">
 <div class="bar"><h4><a href="#REQ-071">REQ-071</a> 작업 정의</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-071"><span class="미구현">미구현</span></a> 5 후속 · 상 </div>
@@ -1462,6 +1462,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="9e78649f94d38ed44de85374173719a996cc07c737d75700ee553faeccc08e9d"></script>
+<script src="prd-live.js" data-version="1b2cdb894e5056f44eeec7b1e8af5497c10c69e871d85e031349ff54eb234ae1"></script>
 </body>
 </html>

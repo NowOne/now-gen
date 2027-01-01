@@ -12,7 +12,7 @@ tags: [AI, 효율, 측정]
 
 ## 1. 코드에서 확인한 반복과 예외
 
-기준은 `now_gen@0b74b8604`의 [settings.gradle](../../settings.gradle), Git 추적 소스와 테스트다. 기존 설명 문서는 근거에서 제외했다. 수치는 이 시점의 관찰값이다. 현재 [솔루션 조립 구조](../design/architecture.md#solution-assembly)는 실행·테스트·도구를 포함해 92개 모듈이며 이 중 46개가 업무 모듈이다.
+기준은 `now_gen@0b74b8604`의 [settings.gradle](../../settings.gradle), Git 추적 소스와 테스트다. 기존 설명 문서는 근거에서 제외했다. 수치는 이 시점의 관찰값이다. 현재 [솔루션 조립 구조](../design/architecture.md#solution-assembly)는 실행·테스트·도구를 포함해 93개 모듈이며 이 중 46개가 업무 모듈이다.
 
 | 대상 | 관찰 | 적용 |
 |---|---|---|

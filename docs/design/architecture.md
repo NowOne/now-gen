@@ -62,6 +62,7 @@ now-msa/
 │   ├── transaction/ 공통 서비스와 트랜잭션 경계
 │   ├── security/   인증, 암호화, 토큰과 접근 제어
 │   ├── event/      이벤트 발행 계약
+│   ├── scheduler/  선택 설치형 내장 스케줄러
 │   ├── cache/      캐시 계약과 기본 구현
 │   ├── web/        HTTP, MVC, A2UI 서비스
 │   └── graphql/    공통 SDL, 컨트롤러와 CRUD
@@ -94,7 +95,7 @@ now-msa/
 └── docs/           개발자 가이드와 업무별 색인
 ```
 
-위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 92개 중 플랫폼 29개, 업무 46개, 어댑터 10개, UI 1개가 배포할 라이브러리다. 실행 앱 3개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
+위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 93개 중 플랫폼 30개, 업무 46개, 어댑터 10개, UI 1개가 배포할 라이브러리다. 실행 앱 3개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
 
 ### 폴더에서 실행 명령 찾기
 
@@ -243,7 +244,7 @@ dependencies {
 
 ### 별도 소비 프로젝트 검증
 
-다음 명령은 임시 파일 저장소에만 발행하고 [소비 프로젝트](../../tools/verification/consumer-compile-check/build.gradle)에서 JPA 예제를 컴파일한다. BOM의 86개 라이브러리를 API와 실행에 각각 단독으로 불러와 172개 구성을 확인하고 8개 구성의 필수·금지 의존과 8개 스타터의 공개·실행 의존을 추가로 검사한다. 두 번째 명령은 첫 번째가 성공했을 때 실행한다.
+다음 명령은 임시 파일 저장소에만 발행하고 [소비 프로젝트](../../tools/verification/consumer-compile-check/build.gradle)에서 JPA 예제를 컴파일한다. BOM의 87개 라이브러리를 API와 실행에 각각 단독으로 불러와 174개 구성을 확인하고 8개 구성의 필수·금지 의존과 8개 스타터의 공개·실행 의존을 추가로 검사한다. 두 번째 명령은 첫 번째가 성공했을 때 실행한다.
 
 ```powershell
 $repo = Join-Path $PWD "build/verification-$([guid]::NewGuid())"

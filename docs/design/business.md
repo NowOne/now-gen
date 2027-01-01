@@ -86,6 +86,24 @@ H2 선택 설정에서 일반 사용자 역할 `SSO_USER`에 `/staff/boards` 접
 
 예약은 기본적으로 꺼져 있다. 관리자 서버에서 `now.cms.pub-event.worker.enabled=true`와 `now.cms.pub-event.worker.comp-oids`를 설정하고 회사 OID에 해당하는 스키마로 연결되는지 확인한다. 장기 미완료 상태가 실패로 바뀌면 공개본과 예약 버전을 대조하고 **다시 시도**를 선택한다. 다음 실행 후 발행 관리에서 공개 버전을 다시 확인한다. [선점 기한과 복구 기준](../../components/content/GLOSSARY.md#53-발행-상태-pub_status)을 따른다.
 
+#### 예약 발행 실행 방식 선택
+
+기본 배포는 기존 CMS 워커를 사용한다. 내장 스케줄러를 사용하려면 관리자 서버를 `./gradlew -PembeddedScheduler=true :now-admin-mvc-server:bootJar`로 빌드하고 아래 설정으로 시작한다. HR 최소 서버에는 포함되지 않는다. 소스 의존성 색인은 선택 설치 선언도 직접 의존으로 집계한다.
+
+```properties
+now.cms.pub-event.worker.enabled=true
+now.cms.pub-event.worker.comp-oids=company
+now.cms.pub-event.worker.limit=100
+now.cms.pub-event.worker.fixed-delay=60000
+now.scheduler.enabled=true
+now.scheduler.job=cms.publish
+```
+
+`company`는 발행을 허용할 실제 회사 OID로 바꾼다. 주기는 작업 완료 후 다음 실행까지 기다리는 밀리초다. 실행할 회사와 건수는 기존 워커 설정에서만 가져온다. 내장 모듈은 [등록 계약](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java)을 통해 받은 Java 작업 중 하나를 예약한다. 현재 등록 작업은 `cms.publish` 하나다. 워커가 꺼져 있거나 회사가 없거나 건수가 양수가 아니면 등록되지 않는다. 내장 실행을 켠 상태에서 미등록 작업, 스크립트, 추가 인수를 지정하면 시작에 실패한다.
+
+`now.scheduler.enabled=false`로 재시작하거나 선택 모듈을 제외해 빌드하면 기존 CMS 트리거로 돌아간다. 워커 설정은 유지한다. 두 실행 방식은 한 앱에서 동시에 등록되지 않는다. 웹훅은 기존 방식으로 실행한다. 이 선택은 단일 앱에 적용되며 여러 서버 사이의 실행 조정과 외부 스케줄러 연동은 지원하지 않는다.
+
+
 ### 방문자 사이트
 
 CMS를 포함한 관리자 앱에서 `now.cms.site.company`에 활성 회사 OID를 지정하면 로그인 없이 `/site`를 열 수 있다. 회사별 스키마는 회사 서비스의 매핑을 따른다. 매핑이 전혀 없는 단일 회사 설치에서는 기본 스키마를 사용한다. 도메인이 다르면 앱을 분리해 회사 하나씩 지정한다.

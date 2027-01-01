@@ -64,6 +64,7 @@
 ["platform/graphql/controller/build.gradle", "직접"]
 ["platform/graphql/schema/build.gradle", "직접"]
 ["platform/graphql/service/build.gradle", "직접"]
+["platform/scheduler/build.gradle", "직접"]
 ["platform/security/access/build.gradle", "미포함"]
 ["platform/security/client/build.gradle", "미포함"]
 ["platform/security/crypto-bc/build.gradle", "직접"]

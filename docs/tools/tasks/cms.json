@@ -8,6 +8,7 @@
       "tests": [
         "CmsPublicationPolicyTest",
         "CmsPubEventWorkerIntegrationTest",
+        "CmsSchedulerTest",
         "DefaultCmsContentServiceTest",
         "DefaultCmsContentPubEventServiceTest",
         "CmsPubEventConstraintTest",
