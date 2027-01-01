@@ -37,7 +37,7 @@ class HrUserMutationGqlControllerTest {
     private final LoggedInfoService logged = mock(LoggedInfoService.class);
     private final HrUserMutationGqlController controller = new HrUserMutationGqlController(service, logged);
 
-    /** 위조한 수정자와 시각을 넣어도 로그인한 관리자의 OID만 신뢰하고 시각은 서버에서 정한다. */
+    /** 위조한 감사 정보는 제거하고 로그인한 관리자의 OID와 원본 비교용 시각만 전달한다. */
     @Test
     void usesAuthenticatedActor() {
         when(logged.loginUser()).thenReturn(CmUserInfo.builder().oid("admin").build());
@@ -59,7 +59,7 @@ class HrUserMutationGqlControllerTest {
         assertEquals("admin", change.getValue().getUpdateUser());
         assertNull(change.getValue().getInsertUser());
         assertNull(change.getValue().getInsertTime());
-        assertNull(change.getValue().getUpdateTime());
+        assertEquals(1L, change.getValue().getUpdateTime());
         assertNull(change.getValue().getDeleteUser());
         assertNull(change.getValue().getDeleteTime());
     }
@@ -72,6 +72,19 @@ class HrUserMutationGqlControllerTest {
         assertThrows(
                 CmException.class,
                 () -> ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("req", "session", "company"))
+                        .run(() -> controller.edit(input, null)));
+        verifyNoInteractions(service);
+    }
+
+    /** 입력에 다른 회사를 지정하면 요청 회사로 바꾸어 저장하지 않고 서비스 호출 전에 거절한다. */
+    @Test
+    void rejectsForeignTarget() {
+        when(logged.loginUser())
+                .thenReturn(CmUserInfo.builder().oid("admin").compOid("A").build());
+        HrUser.Input input = HrUser.Input.builder().oid("target").compOid("B").build();
+        assertThrows(
+                CmException.class,
+                () -> ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("req", "session", "A"))
                         .run(() -> controller.edit(input, null)));
         verifyNoInteractions(service);
     }

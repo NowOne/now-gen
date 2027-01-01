@@ -14,6 +14,7 @@ import com.nowone.cm.data.jpa.entity.AbstractEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -195,4 +196,13 @@ public class HrUserEntity extends AbstractEntity {
     @Size(min = 0, max = 250)
     @Column(name = "third_str", length = 250, nullable = true)
     private String thirdStr;
+
+    /** 같은 시각에 연이어 저장해도 앞선 원본으로 다음 변경을 승인하지 않는다. */
+    @PreUpdate
+    @Override
+    public void preUpdate() {
+        Long previous = getUpdateTime();
+        super.preUpdate();
+        if (previous != null && getUpdateTime() <= previous) setUpdateTime(Math.incrementExact(previous));
+    }
 }

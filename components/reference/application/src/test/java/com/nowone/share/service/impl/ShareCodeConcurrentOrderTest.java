@@ -76,6 +76,25 @@ class ShareCodeConcurrentOrderTest {
         jdbc.execute("SHUTDOWN");
     }
 
+    /** 잠긴 코드의 이름과 비고를 버전 없이 함께 덮으려 하면 원래 이름이 유지된다. */
+    @Test
+    void preservesOriginalOnUntrustedEdit() {
+        ShareCode.DTO saved = fixture();
+        CmException error = assertThrows(
+                CmException.class,
+                () -> tx.execute(status -> service.edit(ShareCode.DTO
+                        .builder()
+                        .oid(saved.getOid())
+                        .codeName("old")
+                        .clearCodeNote(true)
+                        .build())));
+        assertEquals("UPDATE_CONFLICT", error.getErrorId());
+        ShareCode.DTO current = tx.execute(status -> service.get(saved.getOid()));
+        assertEquals(saved.getCodeName(), current.getCodeName());
+        assertEquals(saved.getCodeNote(), current.getCodeNote());
+        assertEquals(saved.getUpdateTime(), current.getUpdateTime());
+    }
+
     /** 첫 등록과 기존 7번 이후의 동시 등록 모두 네 요청이 서로 다른 연속 순번을 받아야 한다. */
     @ParameterizedTest(name = "concurrentAddsReturnAndPersistDistinctOrders({index})")
     @ValueSource(longs = {0L, 7L})

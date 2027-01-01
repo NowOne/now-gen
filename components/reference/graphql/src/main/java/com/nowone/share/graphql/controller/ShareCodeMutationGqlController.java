@@ -10,6 +10,7 @@
 
 package com.nowone.share.graphql.controller;
 
+import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.graphql.controller.AbstractBaseMutationGqlController;
@@ -65,8 +66,22 @@ public class ShareCodeMutationGqlController
     @SchemaMapping(field = "edit")
     public ShareCode.DTO edit(@Argument(name = "input") ShareCode.Input input, GraphQLContext context) {
         if (input == null || input.getUpdateTime() == null) {
-            throw new CmException("updateTime", CmErrorCode.DATA_VALIDATE_ERROR);
+            throw CmException.builder()
+                    .errorCode(CmErrorCode.DATA_VALIDATE_ERROR)
+                    .msgNameId("updateTime")
+                    .msgId("error.edit.reload")
+                    .build();
         }
+        CmUserInfo actor = loggedInfoService.loginUser();
+        String company = currentCompOid();
+        if (actor == null
+                || actor.getOid() == null
+                || actor.getOid().isBlank()
+                || !company.equals(actor.getCompOid())
+                || (input.getCompOid() != null && !company.equals(input.getCompOid()))) {
+            throw new CmException(CmErrorCode.ACCESS_DENIED);
+        }
+        input.setUpdateUser(actor.getOid());
         return super.edit(input, context);
     }
 

@@ -32,8 +32,36 @@ class HrProfilePolicyTest {
             .userId("id")
             .userStatus("ACTIVE")
             .userName("old")
+            .updateTime(10L)
             .deptOid("sales")
             .build();
+
+    /** 먼저 저장된 이름이 필수 입력으로 되돌아와도 버전이나 승인이 없으면 상태까지 보존한다. */
+    @Test
+    void requiresApprovalForUnversionedAdminChanges() {
+        when(repository.getForUpdate("u1")).thenReturn(before);
+        HrUser.DTO stale = before.toBuilder()
+                .updateTime(null)
+                .userName("stale")
+                .userStatus("LEAVE")
+                .build();
+        CmException conflict = assertThrows(CmException.class, () -> profiles.change(actor, stale, true));
+        assertEquals("UPDATE_CONFLICT", conflict.getErrorId());
+        assertEquals("error.edit.reload", conflict.getMsgId());
+        verifyNoInteractions(users);
+        when(approval.approved("A", "u1", "u1", "userName", "stale")).thenReturn(true);
+        profiles.change(actor, stale, true);
+        verify(users).edit(any());
+    }
+
+    /** 다른 회사가 지정된 요청은 승인 정보와 잠긴 원본을 읽기 전에 차단한다. */
+    @Test
+    void rejectsForeignCompany() {
+        assertThrows(
+                CmException.class,
+                () -> profiles.change(actor, before.toBuilder().compOid("B").build(), true));
+        verifyNoInteractions(repository, approval, users);
+    }
 
     /** 본인의 직접 변경 요청에 허용되지 않은 항목이 하나라도 있으면 전체 저장을 거절한다. */
     @Test

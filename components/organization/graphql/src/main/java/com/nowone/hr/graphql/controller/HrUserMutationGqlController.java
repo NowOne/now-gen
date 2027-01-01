@@ -30,17 +30,24 @@ public class HrUserMutationGqlController extends AbstractBaseMutationGqlControll
     }
 
     @Override
+    protected void processInput(HrUser.Input input) {
+        if (input.getCompOid() != null && !currentCompOid().equals(input.getCompOid())) {
+            throw new CmException(CmErrorCode.ACCESS_DENIED);
+        }
+        super.processInput(input);
+    }
+
+    @Override
     protected HrUser.DTO inputToDTO(HrUser.Input input) {
         CmUserInfo actor = loggedInfoService.loginUser();
         if (actor == null || actor.getOid() == null || actor.getOid().isBlank()) {
             throw new CmException("actorUserOid", CmErrorCode.ACCESS_DENIED);
         }
-        // 등록자는 신규 등록 때만 서비스가 채우고 시각은 서버가 부여한다.
+        // 수정 시각은 원본 비교에만 사용하고 저장 시각은 서버에서 부여한다.
         return input.toDTO().toBuilder()
                 .updateUser(actor.getOid())
                 .insertUser(null)
                 .insertTime(null)
-                .updateTime(null)
                 .deleteUser(null)
                 .deleteTime(null)
                 .delUserId(null)

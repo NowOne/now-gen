@@ -64,6 +64,53 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 /** 운영 데이터와 분리된 H2에서 사용자 변경 후 별도 트랜잭션으로 저장 결과를 확인한다. */
 class HrUserLifecycleIntegrationTest extends HrGroupUserIntegrationSupport {
 
+    /** 두 관리자가 같은 원본을 읽고 먼저 이름을 저장하면 뒤늦은 무버전 휴직이 이름을 되돌릴 수 없다. */
+    @Test
+    void preservesConcurrentRename() {
+        DefaultHrProfileService profiles = new DefaultHrProfileService(
+                users, usersService, new MockEnvironment(), Optional.empty(), Optional.empty());
+        CmUserInfo actor = CmUserInfo.builder().oid("admin").compOid("A").build();
+        HrUser.DTO request = HrUser.DTO
+                .builder()
+                .oid("u1")
+                .userName("u1")
+                .userId("u1")
+                .userStatus("LEAVE")
+                .build();
+        HrUser.DTO original = tx(() -> users.get("u1", false));
+        try (ExecutorService writer = Executors.newSingleThreadExecutor()) {
+            CmException conflict = assertThrows(
+                    CmException.class,
+                    () -> tx(() -> {
+                        // 현재 영속성 컨텍스트에 이전 행을 남긴 채 별도 트랜잭션이 먼저 커밋한다.
+                        assertEquals("u1", users.get("u1", false).getUserName());
+                        java.util.concurrent.CompletableFuture.supplyAsync(
+                                        () -> tx(() -> usersService.edit(HrUser.DTO
+                                                .builder()
+                                                .oid("u1")
+                                                .userName("new")
+                                                .build())),
+                                        writer)
+                                .orTimeout(10, TimeUnit.SECONDS)
+                                .join();
+                        return profiles.change(actor, request, true);
+                    }));
+            assertEquals("UPDATE_CONFLICT", conflict.getErrorId());
+        }
+        HrUser.DTO versioned =
+                request.toBuilder().updateTime(original.getUpdateTime()).build();
+        assertThrows(CmException.class, () -> tx(() -> profiles.change(actor, versioned, true)));
+        HrUser.DTO saved = tx(() -> users.get("u1", false));
+        assertTrue(saved.getUpdateTime() > original.getUpdateTime());
+        assertEquals("new", saved.getUserName());
+        assertEquals("ACTIVE", saved.getUserStatus());
+        assertEquals(
+                "LEAVE",
+                tx(() -> profiles.change(
+                                actor, request.toBuilder().userName("new").build(), true))
+                        .getUserStatus());
+    }
+
     /** 참조가 없는 실제 사용자도 삭제를 거부하고 퇴사 처리 없이 그대로 남겨야 한다. */
     @Test
     void rejectsDeletionOfExistingUser() {

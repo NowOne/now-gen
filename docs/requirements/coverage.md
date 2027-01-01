@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 120 · 부분 31 · 미구현 25 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 121 · 부분 30 · 미구현 25 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 1 | 30 | 25 | 0 | 0 |
+| 후속 | 56 | 2 | 29 | 25 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 120 | 31 | 25 | 0 | 5 |
+| 전체 | 181 | 121 | 30 | 25 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1226,12 +1226,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-081"></a>
-## REQ-081 · 버전 없는 입력 · 후속 · 부분
+## REQ-081 · 버전 없는 입력 · 후속 · 충족
 
-- **부분** · HR은 잠금 후 원본을 다시 읽고 변경 필드를 비교한다. 버전 없는 외부 입력의 업무별 승인·신뢰 필드 제한 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-hr-application](../ref/now-hr.md#now-hr-application) · [now-hr-persistence-jpa](../ref/now-hr.md#now-hr-persistence-jpa)
-- 검토 근거 · [DefaultHrUserService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrUserService.java) · [HrUserJPAdapterRepository](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java)
-- 검사 · [DefaultHrUserServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrUserServiceTest.java)
+- **충족** · HR은 잠금 후 재조회해 본인 허용 필드와 관리자 상태 전환을 구분한다. 버전 없는 관리자 프로필 변경은 값별 승인이 필요하다. 공통 코드 외부 수정은 버전을 요구하고 내부 무버전 수정은 유형·표시명·사용 상태 중 하나로 제한한다. 선행 저장과 충돌하거나 원본을 확인할 수 없으면 기존 값을 보존하고 재조회를 안내한다.
+- 모듈과 직접·간접 소비자 · [now-hr-application](../ref/now-hr.md#now-hr-application) · [now-hr-graphql](../ref/now-hr.md#now-hr-graphql) · [now-hr-persistence-jpa](../ref/now-hr.md#now-hr-persistence-jpa) · [now-share-application](../ref/now-share.md#now-share-application) · [now-share-graphql](../ref/now-share.md#now-share-graphql) · [now-share-persistence-jpa](../ref/now-share.md#now-share-persistence-jpa)
+- 구현 · [HrUserMutationGqlController](../../components/organization/graphql/src/main/java/com/nowone/hr/graphql/controller/HrUserMutationGqlController.java) · [DefaultHrProfileService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrProfileService.java) · [DefaultHrUserService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrUserService.java) · [HrUserJPAdapterRepository](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java) · [HrUserEntity](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/entity/HrUserEntity.java) · [ShareCodeMutationGqlController](../../components/reference/graphql/src/main/java/com/nowone/share/graphql/controller/ShareCodeMutationGqlController.java) · [DefaultShareCodeService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeService.java) · [ShareCodeJPAdapterRepository](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/ShareCodeJPAdapterRepository.java)
+- 검사 · [HrUserLifecycleIntegrationTest#preservesConcurrentRename](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrUserLifecycleIntegrationTest.java) · [HrProfilePolicyTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrProfilePolicyTest.java) · [HrUserMutationGqlControllerTest](../../components/organization/graphql/src/test/java/com/nowone/hr/graphql/controller/HrUserMutationGqlControllerTest.java) · [DefaultHrUserServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrUserServiceTest.java) · [ShareCodeConcurrentOrderTest#preservesOriginalOnUntrustedEdit](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java) · [ShareCodeConcurrentOrderTest#rejectsStaleVersionAndDoesNotOverwrite](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java) · [ShareCodeRowValidationTest](../../components/reference/graphql/src/test/java/com/nowone/share/graphql/controller/ShareCodeRowValidationTest.java) · [WebMessageBundleContractTest](../../platform/web/boot/src/test/java/com/nowone/web/mvc/spring/config/WebMessageBundleContractTest.java)
 
 
 <a id="req-082"></a>

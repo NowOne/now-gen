@@ -131,35 +131,45 @@ public class DefaultHrProfileService implements HrProfileService {
 
     private HrUser.DTO save(CmUserInfo actor, HrUser.DTO input, boolean administrator, Channel confirmed) {
         checkActor(actor);
+        if (input.getCompOid() != null && !actor.getCompOid().equals(input.getCompOid())) throw denied();
         if (!administrator && !actor.getOid().equals(input.getOid())) throw denied();
         HrUser.DTO before = hrUserRepository.getForUpdate(input.getOid());
         if (before == null
                 || (!administrator && !before.getUserId().equals(actor.getUserId()))
                 || HrUserProfilePatch.changed(before.getUserId(), input.getUserId())
                 || HrUserProfilePatch.changed(before.getDeptOid(), input.getDeptOid())) throw denied();
-        validate(actor, administrator, before, "userName", before.getUserName(), input.getUserName());
-        validate(actor, administrator, before, "userAlias", before.getUserAlias(), input.getUserAlias());
-        validate(actor, administrator, before, "userPicture", before.getUserPicture(), input.getUserPicture());
-        validate(actor, administrator, before, "userLocale", before.getUserLocale(), input.getUserLocale());
-        validate(actor, administrator, before, "userStatus", before.getUserStatus(), input.getUserStatus());
-        validate(actor, administrator, before, "positionOid", before.getPositionOid(), input.getPositionOid());
-        validate(actor, administrator, before, "gradeOid", before.getGradeOid(), input.getGradeOid());
-        validate(actor, administrator, before, "dutyOid", before.getDutyOid(), input.getDutyOid());
-        validate(actor, administrator, before, "userEmail", before.getUserEmail(), input.getUserEmail());
-        validate(actor, administrator, before, "handPhone", before.getHandPhone(), input.getHandPhone());
-        validate(actor, administrator, before, "familyName", before.getFamilyName(), input.getFamilyName());
-        validate(actor, administrator, before, "givenName", before.getGivenName(), input.getGivenName());
-        validate(actor, administrator, before, "middleName", before.getMiddleName(), input.getMiddleName());
-        validate(actor, administrator, before, "userGender", before.getUserGender(), input.getUserGender());
-        validate(actor, administrator, before, "birthDay", before.getBirthDay(), input.getBirthDay());
-        validate(actor, administrator, before, "personalEmail", before.getPersonalEmail(), input.getPersonalEmail());
-        validate(actor, administrator, before, "homePhone", before.getHomePhone(), input.getHomePhone());
-        validate(actor, administrator, before, "userNote", before.getUserNote(), input.getUserNote());
-        validate(actor, administrator, before, "syncYn", before.getSyncYn(), input.getSyncYn());
-        validate(actor, administrator, before, "syncSource", before.getSyncSource(), input.getSyncSource());
-        validate(actor, administrator, before, "firstStr", before.getFirstStr(), input.getFirstStr());
-        validate(actor, administrator, before, "secondStr", before.getSecondStr(), input.getSecondStr());
-        validate(actor, administrator, before, "thirdStr", before.getThirdStr(), input.getThirdStr());
+        if (before.getCompOid() != null && !actor.getCompOid().equals(before.getCompOid())) throw denied();
+        if (input.getUpdateTime() != null && !input.getUpdateTime().equals(before.getUpdateTime())) throw conflict();
+        validate(actor, administrator, before, input, "userName", before.getUserName(), input.getUserName());
+        validate(actor, administrator, before, input, "userAlias", before.getUserAlias(), input.getUserAlias());
+        validate(actor, administrator, before, input, "userPicture", before.getUserPicture(), input.getUserPicture());
+        validate(actor, administrator, before, input, "userLocale", before.getUserLocale(), input.getUserLocale());
+        validate(actor, administrator, before, input, "userStatus", before.getUserStatus(), input.getUserStatus());
+        validate(actor, administrator, before, input, "positionOid", before.getPositionOid(), input.getPositionOid());
+        validate(actor, administrator, before, input, "gradeOid", before.getGradeOid(), input.getGradeOid());
+        validate(actor, administrator, before, input, "dutyOid", before.getDutyOid(), input.getDutyOid());
+        validate(actor, administrator, before, input, "userEmail", before.getUserEmail(), input.getUserEmail());
+        validate(actor, administrator, before, input, "handPhone", before.getHandPhone(), input.getHandPhone());
+        validate(actor, administrator, before, input, "familyName", before.getFamilyName(), input.getFamilyName());
+        validate(actor, administrator, before, input, "givenName", before.getGivenName(), input.getGivenName());
+        validate(actor, administrator, before, input, "middleName", before.getMiddleName(), input.getMiddleName());
+        validate(actor, administrator, before, input, "userGender", before.getUserGender(), input.getUserGender());
+        validate(actor, administrator, before, input, "birthDay", before.getBirthDay(), input.getBirthDay());
+        validate(
+                actor,
+                administrator,
+                before,
+                input,
+                "personalEmail",
+                before.getPersonalEmail(),
+                input.getPersonalEmail());
+        validate(actor, administrator, before, input, "homePhone", before.getHomePhone(), input.getHomePhone());
+        validate(actor, administrator, before, input, "userNote", before.getUserNote(), input.getUserNote());
+        validate(actor, administrator, before, input, "syncYn", before.getSyncYn(), input.getSyncYn());
+        validate(actor, administrator, before, input, "syncSource", before.getSyncSource(), input.getSyncSource());
+        validate(actor, administrator, before, input, "firstStr", before.getFirstStr(), input.getFirstStr());
+        validate(actor, administrator, before, input, "secondStr", before.getSecondStr(), input.getSecondStr());
+        validate(actor, administrator, before, input, "thirdStr", before.getThirdStr(), input.getThirdStr());
         if (confirmed != Channel.EMAIL
                 && HrUserProfilePatch.changed(before.getUserEmail(), input.getUserEmail())
                 && (required(actor, "userEmail") || CmConst.YES.equals(before.getEmailVfYn()))) throw denied();
@@ -184,12 +194,31 @@ public class DefaultHrProfileService implements HrProfileService {
     }
 
     private void validate(
-            CmUserInfo actor, boolean administrator, HrUser.DTO before, String field, String previous, String next) {
+            CmUserInfo actor,
+            boolean administrator,
+            HrUser.DTO before,
+            HrUser.DTO input,
+            String field,
+            String previous,
+            String next) {
         if (!HrUserProfilePatch.changed(previous, next)) return;
         if (!allows(actor, field, administrator)) throw denied();
-        if (environment.getProperty(prefix(actor, field) + "approval", Boolean.class, false)
-                && !hrProfileApproval
-                        .orElseThrow(DefaultHrProfileService::denied)
-                        .approved(actor.getCompOid(), actor.getOid(), before.getOid(), field, next)) throw denied();
+        // 기존 무버전 인사 명령은 상태만 신뢰한다. 함께 전송된 과거 이름 등은 승인 없이 복원하지 않는다.
+        boolean needsOriginal = administrator && input.getUpdateTime() == null && !"userStatus".equals(field);
+        if (!needsOriginal && !environment.getProperty(prefix(actor, field) + "approval", Boolean.class, false)) return;
+        if (hrProfileApproval.isEmpty()
+                || !hrProfileApproval
+                        .get()
+                        .approved(actor.getCompOid(), actor.getOid(), before.getOid(), field, next)) {
+            throw needsOriginal ? conflict() : denied();
+        }
+    }
+
+    private static CmException conflict() {
+        return CmException.builder()
+                .errorId("UPDATE_CONFLICT")
+                .statusCode(409)
+                .msgId("error.edit.reload")
+                .build();
     }
 }

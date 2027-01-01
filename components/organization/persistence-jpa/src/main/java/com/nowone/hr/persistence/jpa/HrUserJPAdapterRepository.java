@@ -26,7 +26,6 @@ import com.nowone.cm.data.search.SearchColumn;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.util.DataNormUtil;
-import com.nowone.cm.util.DateUtil;
 import com.nowone.cm.util.MaskingUtil;
 import com.nowone.cm.util.StringByteUtil;
 import com.nowone.cm.util.StringCheck;
@@ -381,9 +380,6 @@ public class HrUserJPAdapterRepository extends AbstractJPAAdapter<HrUser.DTO, Hr
             entity.setUpdateUser(dto.getUpdateUser());
         }
 
-        long curTime = DateUtil.currentTime();
-        entity.setUpdateTime(curTime);
-
         return entity;
     }
 
@@ -447,7 +443,10 @@ public class HrUserJPAdapterRepository extends AbstractJPAAdapter<HrUser.DTO, Hr
     @Override
     public HrUser.DTO getForUpdate(String oid) {
         Optional<HrUserEntity> locked = hrUserJPARepository.findByOidForUpdate(oid);
-        HrUserEntity user = locked.orElseThrow(() -> new CmException(CmErrorCode.DATA_NOT_FOUND));
+        HrUserEntity user = locked.orElseThrow(() -> CmException.builder()
+                .errorCode(CmErrorCode.DATA_NOT_FOUND)
+                .msgId("error.edit.reload")
+                .build());
         entityManager.refresh(user, LockModeType.PESSIMISTIC_WRITE);
         return convertToDTO(user, false);
     }

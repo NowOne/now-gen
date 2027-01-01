@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">66.3%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">66.9%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 120건</p>
+<p id="total">후속·제외 포함 181건 중 완료 121건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -167,7 +167,7 @@ details>*{display:block}
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="부분">부분 3</span> <span class="미구현">미구현 2</span></td></tr>
 <tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="미구현">미구현 4</span></td></tr>
-<tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span></td></tr>
+<tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-082">외부 연계 보류</a></td><td>파일 입력과 외부 동기화의 경계는 어디일까?</td><td>082–085</td><td><span class="해당 없음">해당 없음 4</span></td></tr>
 <tr><td><a href="#flow-086">검색과 메뉴</a></td><td>검색 결과에서 실행까지 어떤 권한을 볼까?</td><td>086–089</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-090">Client 선택과 로그인·로그아웃</a></td><td>매핑이 없거나 잘못된 경우 어디로 갈까?</td><td>090–097</td><td><span class="충족">충족 8</span></td></tr>
@@ -705,10 +705,9 @@ details>*{display:block}
 <p>버전이 달라지면 저장을 거절하고 비교를 제공한다. 안전한 변경만 선택적으로 병합한다. 강제 반영은 별도 권한과 감사 기록을 요구한다.</p>
 <details><summary>수락 조건 2건</summary><ul><li id="REQ-080.1"><b>REQ-080.1</b> 같은 버전을 읽은 두 사용자가 차례로 저장하면 늦은 요청에 충돌과 비교 정보가 표시된다.</li><li id="REQ-080.2"><b>REQ-080.2</b> 첫 저장을 보존한다. 병합·강제 반영을 제공하면 충돌 항목의 자동 병합을 막고 강제 권한과 감사를 확인한다.</li></ul></details>
 </article>
-<article id="REQ-081" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-081">REQ-081</a> 버전 없는 입력</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-081"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-081" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-081">REQ-081</a> 버전 없는 입력</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-081"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>업무별로 재조회·비교·승인 또는 신뢰 필드 한정 방식을 적용한다. 원본을 확인할 수 없으면 무조건 덮어쓰지 않는다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>HR은 잠금 후 원본을 다시 읽고 변경 필드를 비교한다. 버전 없는 외부 입력의 업무별 승인·신뢰 필드 제한 정책이 없다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-04.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-082">
@@ -1465,6 +1464,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="416ef5a9fa9587265bc485173be02e9889bc31158648533b490656b7a86c6c38"></script>
+<script src="prd-live.js" data-version="6999ae80100d6bc757530f5b713caa05beec0d12a0270b67b337fd9195ba3036"></script>
 </body>
 </html>

@@ -67,11 +67,29 @@ public class DefaultShareCodeService extends AbstractCmService<ShareCode.DTO, St
     public ShareCode.DTO edit(ShareCode.DTO dto) {
         // 서버 내부 부분 변경은 잠금 후 최신 값에 적용한다. 화면 수정은 GraphQL에서 버전을 필수로 받는다.
         ShareCode.DTO before = repository.getForUpdate(dto.getOid());
+        if (dto.getUpdateTime() == null) {
+            // 내부 캐시 갱신에 쓰는 유형·표시명·사용 상태 중 한 항목만 허용한다.
+            int fields = (dto.getCodeType() == null ? 0 : 1)
+                    + (dto.getCodeName() == null ? 0 : 1)
+                    + (dto.getItemStatus() == null ? 0 : 1);
+            if (fields != 1
+                    || dto.getCode() != null
+                    || dto.getCodeNote() != null
+                    || dto.getSortOrder() != null
+                    || Boolean.TRUE.equals(dto.getClearCodeNote())
+                    || Boolean.TRUE.equals(dto.getDefaultSortOrder())) {
+                throw CmException.builder()
+                        .errorId("UPDATE_CONFLICT")
+                        .statusCode(409)
+                        .msgId("error.edit.reload")
+                        .build();
+            }
+        }
         if (dto.getUpdateTime() != null && !dto.getUpdateTime().equals(before.getUpdateTime())) {
             throw CmException.builder()
                     .errorId("UPDATE_CONFLICT")
                     .statusCode(409)
-                    .message("다른 사용자가 공통 코드를 먼저 수정했습니다.")
+                    .msgId("error.edit.reload")
                     .data("currentUpdateTime", String.valueOf(before.getUpdateTime()))
                     .data("expectedUpdateTime", dto.getUpdateTime().toString())
                     .build();

@@ -78,6 +78,11 @@ class WebMessageBundleContractTest {
         messageSource.setBasenames(MESSAGE_BASENAME, ERROR_BASENAME);
         messageSource.setDefaultEncoding(StandardCharsets.UTF_8.name());
         messageSource.setFallbackToSystemLocale(false);
+        assertEquals(
+                korean
+                        ? "원본을 확인할 수 없습니다. 재조회한 후 다시 시도하세요."
+                        : "The original record could not be verified. Reload it and try again.",
+                messageSource.getMessage("error.edit.reload", null, locale));
 
         assertEquals(
                 korean ? "사용자 등록" : "User registered", messageSource.getMessage("title.user.add.new", null, locale));

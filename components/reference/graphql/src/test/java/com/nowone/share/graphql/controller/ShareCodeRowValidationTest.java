@@ -9,6 +9,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.nowone.cm.context.CmRequestContext;
+import com.nowone.cm.context.CmScopedHelper;
+import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.graphql.service.GqlService;
 import com.nowone.cm.service.LoggedInfoService;
@@ -19,8 +22,34 @@ import org.junit.jupiter.api.Test;
 
 class ShareCodeRowValidationTest {
     private final GqlService<ShareCode.DTO, String> service = mock(GqlService.class);
-    private final ShareCodeMutationGqlController controller =
-            new ShareCodeMutationGqlController(service, mock(LoggedInfoService.class));
+    private final LoggedInfoService logged = mock(LoggedInfoService.class);
+    private final ShareCodeMutationGqlController controller = new ShareCodeMutationGqlController(service, logged);
+
+    /** 버전을 알아도 비로그인·타사 사용자·타사 지정 요청은 원본 조회나 저장을 시도하지 않는다. */
+    @Test
+    void deniesForeignOrMissingActor() {
+        ShareCode.Input input =
+                ShareCode.Input.builder().oid("code").updateTime(1L).build();
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("req", "session", "A"))
+                .run(() -> {
+                    assertThrows(CmException.class, () -> controller.edit(input, null));
+                    when(logged.loginUser())
+                            .thenReturn(
+                                    CmUserInfo.builder().oid("u").compOid("B").build());
+                    assertThrows(CmException.class, () -> controller.edit(input, null));
+                    when(logged.loginUser())
+                            .thenReturn(
+                                    CmUserInfo.builder().oid("u").compOid("A").build());
+                    assertThrows(
+                            CmException.class,
+                            () -> controller.edit(input.toBuilder().compOid("B").build(), null));
+                    controller.edit(input, null);
+                });
+        verify(service)
+                .edit(org.mockito.ArgumentMatchers.argThat(
+                        dto -> "A".equals(dto.getCompOid()) && "u".equals(dto.getUpdateUser())));
+        org.mockito.Mockito.verifyNoMoreInteractions(service);
+    }
 
     /** 정상 경계 100행과 오류가 섞인 여러 행의 좌표 및 사유를 검증한다. 사전 검사는 쓰기를 호출하지 않는다. */
     @Test
@@ -73,6 +102,7 @@ class ShareCodeRowValidationTest {
                 ShareCode.Input.builder().oid("code").codeName("누락").build();
         CmException error = assertThrows(CmException.class, () -> controller.edit(input, null));
         assertEquals("DATA_VALIDATE_ERROR", error.getErrorId());
+        assertEquals("error.edit.reload", error.getMsgId());
         verifyNoInteractions(service);
     }
 }

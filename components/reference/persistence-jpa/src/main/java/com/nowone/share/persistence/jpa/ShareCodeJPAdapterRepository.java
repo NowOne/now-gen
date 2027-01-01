@@ -173,7 +173,10 @@ public class ShareCodeJPAdapterRepository extends AbstractJPAAdapter<ShareCode.D
     public ShareCode.DTO getForUpdate(String oid) {
         return findForUpdate(oid)
                 .map(this::convertToDTO)
-                .orElseThrow(() -> new CmException(CmErrorCode.DATA_NOT_FOUND));
+                .orElseThrow(() -> CmException.builder()
+                        .errorCode(CmErrorCode.DATA_NOT_FOUND)
+                        .msgId("error.edit.reload")
+                        .build());
     }
 
     /** 잠금 쿼리만으로는 외부 트랜잭션에서 먼저 읽은 엔티티가 갱신되지 않아 다시 읽는다. */
