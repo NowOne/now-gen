@@ -131,12 +131,122 @@ async function first(browser,server){
   assert.deepEqual(await a.locator('article p').allInnerTexts(),await b.locator('article p').allInnerTexts())
   console.log('S11',url,'53 messages, 54 changes',room)
 }
+// 실제 서버 응답을 보류해 순서만 바꾼다.
+async function holdResponse(p,pattern){
+  const captured=Promise.withResolvers(), resume=Promise.withResolvers()
+  const timer=setTimeout(()=>captured.reject(Error('응답 대기 시간 초과 '+pattern)),18000)
+  await p.route(pattern,async route=>{
+    const result=await route.fetch()
+    captured.resolve(await result.json())
+    clearTimeout(timer)
+    await resume.promise
+    await route.fulfill({response:result})
+  },{times:1})
+  return {captured:captured.promise,release:resume.resolve}
+}
+async function uiRecovery(browser,{url}){
+  const [a,b]=await Promise.all(['a','b'].map(user=>login(browser,url,user)))
+  const failures=[]
+  const check=(name,expected,actual)=>{
+    console.log(name,actual)
+    if(!require('node:util').isDeepStrictEqual(expected,actual)) failures.push({name,expected,actual})
+  }
+  const pick=async id=>{
+    await a.click('[data-room="'+id+'"]')
+    await a.waitForFunction(id=>document.querySelector('[data-room].active')?.dataset.room===id &&
+      !document.querySelector('form').hidden && document.querySelector('#state').textContent==='연결됨',id)
+  }
+  const late=await holdResponse(a,'**/api/open')
+  await a.click('[data-peer=b]')
+  const ab=(await late.captured).roomId
+  await a.click('[data-peer=c]')
+  await connected(a)
+  const ac=await a.getAttribute('[data-room].active','data-room')
+  assert.notEqual(ac,ab)
+  await a.fill('#body','C에게만')
+  const delivered=a.waitForResponse('**/api/open')
+  late.release()
+  await delivered
+  await b.waitForSelector('[data-room="'+ab+'"]',{timeout:5500}).catch(e=>{if(e.name!=='TimeoutError')throw e})
+  check('새 대화 목록',[ab],await b.locator('[data-room]').evaluateAll(rows=>rows.map(r=>r.dataset.room)))
+  check('최종 선택과 입력',['c','C에게만'],[await a.textContent('#title'),await a.inputValue('#body')])
+
+  const {roomId:ad}=await ok(a,'open',{peer:'d'})
+  await a.waitForSelector('[data-room="'+ad+'"]',{timeout:7500})
+  assert.equal(await a.inputValue('#body'),'C에게만')
+  assert.equal(await a.getAttribute('[data-room].active','data-room'),ac)
+  await pick(ab)
+  await a.route('**/api/history?*',route=>route.abort(),{times:1})
+  await a.click('[data-room="'+ac+'"]')
+  await a.waitForSelector('#notice:not(:empty)')
+  check('잘못된 연결 표시',false,await a.textContent('#state')==='연결됨')
+  await a.waitForSelector('form:visible',{timeout:5500}).catch(e=>{if(e.name!=='TimeoutError')throw e})
+  check('첫 기록 복구',['c',true],[await a.textContent('#title'),await a.isVisible('form')])
+  await connected(a)
+  await a.route('**/api/history?*',route=>route.abort(),{times:1})
+  await a.click('[data-room="'+ab+'"]')
+  await a.waitForSelector('#notice:not(:empty)')
+  await pick(ac)
+  await a.fill('#body','방 전환 후 입력')
+  await delay(3400)
+  assert.equal(await a.inputValue('#body'),'방 전환 후 입력')
+  assert.equal(await a.getAttribute('[data-room].active','data-room'),ac)
+  let original
+  await a.route('**/api/send',async route=>{
+    original=route.request().postDataJSON()
+    assert.equal((await route.fetch()).status(),200)
+    await route.abort()
+  },{times:1})
+  await a.selectOption('#kind','YES_NO')
+  await a.fill('#body','재시도 질문')
+  await a.click('#send')
+  await a.getByText('재시도',{exact:true}).waitFor()
+  await a.reload()
+  await pick(ab)
+  assert.equal(await a.inputValue('#body'),'')
+  await pick(ac)
+  check('새로고침 후 전송 복구',['재시도 질문','YES_NO','재시도'],
+    [await a.inputValue('#body'),await a.inputValue('#kind'),await a.textContent('#send')])
+  if(await a.textContent('#send')==='재시도'){
+    const retry=a.waitForResponse('**/api/send')
+    await a.click('#send')
+    const response=await retry
+    assert.equal(response.status(),200)
+    assert.deepEqual(response.request().postDataJSON(),original)
+    await a.getByText('보내기',{exact:true}).waitFor()
+    await a.reload()
+    await pick(ac)
+    assert.equal(await a.inputValue('#body'),'')
+    assert.equal((await ok(a,'history?roomId='+ac)).snapshot.messageSeq,1)
+  }
+
+  const card=await ok(b,'send',send(ab,'old','과거 질문','YES_NO'))
+  await bulk(b,ab,2,50)
+  await pick(ab)
+  assert.equal(await a.locator('article').count(),50)
+  const old=await holdResponse(a,'**/api/history?*before=*')
+  await a.locator('#timeline').evaluate(t=>t.scrollTop=0)
+  const snapshot=await old.captured
+  assert.equal(snapshot.entries[0].message.messageId,card.messageId)
+  assert.ok(!snapshot.entries[0].answer)
+  const other=await login(browser,url,'a')
+  const caught=a.waitForResponse(r=>r.url().includes('/api/changes?')&&r.url().endsWith('after=52')&&r.ok())
+  const command={roomId:ab,messageId:card.messageId,value:'YES'}
+  assert.equal((await ok(other,'respond',command)).changeSeq,52)
+  await caught
+  old.release()
+  await at(a,1)
+  assert.equal((await api(other,'respond',{...command,value:'NO'}))[0],409)
+  assert.equal((await ok(b,'history?roomId='+ab+'&before=2')).entries[0].answer.value,'YES')
+  check('늦은 과거 기록과 응답',[1,0],[await a.locator('[data-answer=YES]').count(),await a.locator('article button:enabled').count()])
+  assert.deepEqual(failures,[])
+}
 async function run(folder,base,scenario){
   const dir=mkdtempSync(path.join(tmpdir(),'now-chat-'))
   const browser=await chromium.launch({channel:process.env.CHAT_BROWSER||'chrome',headless:true})
   let server
   try{
-    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],scenario!==first)
+    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],scenario!==first && scenario!==uiRecovery)
     await scenario(browser,server,dir)
   }catch(e){
     for(const ctx of browser.contexts())for(const page of ctx.pages())console.error(page.url(),(await page.locator('body').innerText({timeout:1000}).catch(()=>'' )).slice(-65))
@@ -603,7 +713,7 @@ async function main(){
   if(process.argv[2]==='recovery')return run('chat-host','/desk',recovery)
   if(process.argv[2]==='history')return run('chat-host','/desk',bench)
   if(process.argv[2]==='writes')return run('chat-host','/desk',concurrent)
-  assert.ok(!process.argv[2] || process.argv[2]==='hosts','지원하지 않는 시험')
-  for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,first)
+  assert.ok(!process.argv[2] || ['hosts','ui'].includes(process.argv[2]),'지원하지 않는 시험')
+  for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,process.argv[2]==='ui'?uiRecovery:first)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

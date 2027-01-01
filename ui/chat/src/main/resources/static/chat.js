@@ -3,8 +3,26 @@ let views = []
 const entriesById = new Map()
 const $ = selector => document.querySelector(selector)
 const me = $('#me'), timeline = $('#timeline'), form = $('form'), input = $('#body')
+const syncInterval = 3000
 let actor, room
-const pending = new Map()
+let pending = new Map()
+function pendingKey() {
+  return JSON.stringify(['now.chat.pending',location.pathname,actor.company,actor.user])
+}
+function restorePending() {
+  pending = new Map()
+  try {
+    for (const cmd of JSON.parse(sessionStorage.getItem(pendingKey()) || '[]')) {
+      if (cmd?.roomId && cmd.requestId && typeof cmd.content?.body === 'string') pending.set(cmd.roomId,cmd)
+    }
+  } catch { /* 저장소를 사용할 수 없으면 현재 화면에서만 재시도한다. */ }
+}
+function savePending() {
+  try {
+    if (pending.size) sessionStorage.setItem(pendingKey(),JSON.stringify([...pending.values()]))
+    else sessionStorage.removeItem(pendingKey())
+  } catch { /* 저장 실패가 전송을 막지 않게 한다. */ }
+}
 function compose() {
   const draft = pending.get(room)
   input.value = draft?.content.body || ''
@@ -33,6 +51,7 @@ function error() { $('#notice').textContent = '대화를 불러오지 못했습�
 async function home() {
   const data = await api('home')
   actor = data.actor
+  restorePending()
   views = data.cards
   $('#kind').replaceChildren(new Option('메시지','TEXT'), ...views.map(v=>new Option(v.label,v.type)))
   me.textContent = actor.company + ' · ' + actor.user
@@ -46,7 +65,9 @@ async function home() {
     const target = company.value
     stop()
     ++view
+    room = null
     pending.clear()
+    savePending()
     entriesById.clear()
     timeline.replaceChildren()
     $('#rooms').replaceChildren()
@@ -66,22 +87,39 @@ async function home() {
   $('#peers').replaceChildren(...data.peers.map(peer => {
     const button = element('button', peer)
     button.dataset.peer = peer
-    button.onclick = async () => {
-      try {
-        const opened = await api('open', {peer})
-        await home()
-        await enter(opened.roomId, peer)
-      } catch { error() }
-    }
+    button.onclick = () => enter(null,peer)
     return button
   }))
-  $('#rooms').replaceChildren(...data.rooms.map(({roomId, members}) => {
+  showRooms(data.rooms)
+}
+function showRooms(rooms) {
+  const items = $('#rooms').children
+  if (items.length === rooms.length && rooms.every(({roomId},i)=>roomId === items[i].dataset.room)) return
+  $('#rooms').replaceChildren(...rooms.map(({roomId, members}) => {
     const label = members.filter(user => user !== actor.user).join(', ')
     const button = element('button', label)
     button.dataset.room = roomId
-    button.onclick = () => enter(roomId, label).catch(error)
+    button.classList.toggle('active', roomId === room)
+    button.onclick = () => enter(roomId,label)
     return button
   }))
+}
+let roomRequest
+async function refreshRooms(opened = false) {
+  const company = $('#company')
+  if (!actor || !company || company.disabled) return
+  if (!opened && (roomRequest?.view === view || document.hidden)) return
+  const request = {view}
+  roomRequest = request
+  const current = () => roomRequest === request && request.view === view
+  try {
+    const data = await api('home')
+    if (!current()) return
+    if (data.actor.company !== actor.company || data.actor.user !== actor.user) return denied()
+    showRooms(data.rooms)
+  } catch (failure) {
+    if (current() && [0,401,403].includes(failure.status)) denied()
+  } finally { if (roomRequest === request) roomRequest = null }
 }
 function row({message, answer}) {
   const item = element('article', '')
@@ -107,20 +145,22 @@ function row({message, answer}) {
   }
   return item
 }
-let view = 0, loading = false, oldest = 0
+let view = 0, pageAnswers, oldest = 0, historyRetry
 timeline.onscroll = async () => {
-  if (timeline.scrollTop > 10 || loading || oldest <= 1) return
+  if (timeline.scrollTop > 10 || pageAnswers || oldest <= 1) return
   const stamp = view
-  loading = true
+  // 과거 페이지를 기다리는 동안 수신한 답은 해당 페이지와 합친 후 버린다.
+  const answers = new Map()
+  pageAnswers = answers
   try {
     const {entries} = await api('history?roomId='+encodeURIComponent(room)+'&before='+oldest)
     if (stamp !== view) return
     const height = timeline.scrollHeight
-    timeline.prepend(...entries.map(row))
+    timeline.prepend(...entries.map(({message,answer})=>row({message,answer:answer || answers.get(message.messageId)})))
     oldest = entries[0]?.message.messageSeq || 0
     timeline.scrollTop += timeline.scrollHeight - height
   } catch { if (stamp === view) error() }
-  finally { if (stamp === view) loading = false }
+  finally { if (stamp === view) pageAnswers = null }
 }
 function appendEntries(entries) {
   const follow = timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 30
@@ -129,6 +169,7 @@ function appendEntries(entries) {
 }
 let active
 function stop() {
+  clearTimeout(historyRetry)
   if (!active) return
   clearInterval(active.timer)
   clearTimeout(active.retry)
@@ -140,6 +181,7 @@ function denied() {
   ++view
   entriesById.clear()
   pending.clear()
+  savePending()
   document.body.replaceChildren(element('p','접근 권한이 없습니다. 다시 로그인하세요.'))
   const link = element('a','로그인')
   link.href = 'login'
@@ -151,7 +193,8 @@ function apply(item) {
     if (!oldest) oldest = item.messageSeq
   } else {
     const entry = entriesById.get(item.messageId)
-    if (entry && !entry.answer) entry.item.replaceWith(row({message:entry.message,answer:item}))
+    if (!entry) pageAnswers?.set(item.messageId,item)
+    else if (!entry.answer) entry.item.replaceWith(row({message:entry.message,answer:item}))
   }
 }
 async function reconcile(stream = active) {
@@ -225,16 +268,52 @@ document.addEventListener('visibilitychange',()=>{ if (!document.hidden) void re
 async function enter(id, label) {
   stop()
   const stamp = ++view
-  loading = false
+  pageAnswers = null
   oldest = 0
-  room = id
+  room = null
   form.hidden = true
   entriesById.clear()
   timeline.replaceChildren()
-  const history = await api('history?roomId=' + encodeURIComponent(id))
+  $('#notice').textContent = ''
+  $('#title').textContent = label
+  $('#state').textContent = '대화 불러오는 중'
+  for (const item of document.querySelectorAll('[data-room]')) item.classList.remove('active')
+  if (!id) {
+    try {
+      const opened = await api('open', {peer:label})
+      if (stamp !== view) return
+      id = opened.roomId
+    } catch (failure) {
+      if (stamp !== view) return
+      if ([0,401].includes(failure.status)) return denied()
+      $('#state').textContent = '대화 열기 실패'
+      return error()
+    }
+    await refreshRooms(true)
+    if (stamp !== view) return
+  }
+  room = id
+  await loadHistory(id,stamp)
+}
+async function loadHistory(id,stamp) {
+  if (stamp !== view) return
+  let history
+  try {
+    history = await api('history?roomId=' + encodeURIComponent(id))
+  } catch (failure) {
+    if (stamp !== view) return
+    if ([0,401,403].includes(failure.status)) return denied()
+    if (failure.status >= 400 && failure.status < 500) {
+      $('#state').textContent = '조회 실패'
+      return error()
+    }
+    $('#state').textContent = '복구 재시도 중'
+    $('#notice').textContent = '대화를 불러오지 못했습니다. 자동으로 다시 시도합니다.'
+    historyRetry = setTimeout(()=>loadHistory(id,stamp),syncInterval)
+    return
+  }
   if (stamp !== view) return
   oldest = history.entries[0]?.message.messageSeq || 0
-  $('#title').textContent = label
   for (const item of document.querySelectorAll('[data-room]')) item.classList.toggle('active', item.dataset.room === room)
   $('#notice').textContent = ''
   compose()
@@ -244,7 +323,7 @@ async function enter(id, label) {
   input.focus()
   $('#state').textContent = '연결 중'
   const stream = active = {cursor:history.snapshot.changeSeq}
-  stream.timer = setInterval(()=>reconcile(stream),3000)
+  stream.timer = setInterval(()=>reconcile(stream),syncInterval)
   connect(stream)
   void reconcile(stream)
 }
@@ -260,28 +339,37 @@ form.onsubmit = async event => {
   const command = pending.get(id) || {roomId:id, requestId:crypto.randomUUID(), content:{type,version,body:input.value}}
   $('#kind').disabled = true
   pending.set(id, command)
+  savePending()
   $('#send').disabled = true
   input.readOnly = true
   try {
-    if (input.readOnly && $('#send').textContent === '재시도') {
+    if ($('#send').textContent === '재시도') {
       const fresh = await api('home')
+      if (pending.get(id) !== command) return
       if (fresh.actor.company !== actor.company || fresh.actor.user !== actor.user) return denied()
       me.dataset.csrf = fresh.csrf
     }
     await api('send', command)
+    if (pending.get(id) !== command) return
     pending.delete(id)
+    savePending()
     if (room !== id) return
     await reconcile()
     if (room === id && active) compose()
   } catch (failure) {
+    if (pending.get(id) !== command) return
+    const rejected = [400,403,409].includes(failure.status)
+    if (rejected) {
+      pending.delete(id)
+      savePending()
+    }
     if (room !== id) return
     compose()
-    if ([400,403,409].includes(failure.status)) {
-      pending.delete(id)
-      compose()
+    if (rejected) {
       input.value = command.content.body
       $('#notice').textContent = '전송이 거절됐습니다. 내용을 확인하세요.'
     }
   }
 }
+setInterval(refreshRooms,syncInterval)
 home().catch(error)
