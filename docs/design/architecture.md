@@ -67,6 +67,8 @@ now-msa/
 │   ├── web/        HTTP, MVC, A2UI 서비스
 │   └── graphql/    공통 SDL, 컨트롤러와 CRUD
 ├── components/     업무마다 api, application, persistence-jpa, graphql, starter
+│   ├── approval/       공통 결재 계약과 구현
+│   ├── chat/           1:1 채팅 계약, 참여자 검증과 변경 복구
 │   ├── identity/       로그인과 인증 상태
 │   ├── authorization/  역할과 권한
 │   ├── organization/   사용자, 조직과 소속
@@ -95,7 +97,7 @@ now-msa/
 └── docs/           개발자 가이드와 업무별 색인
 ```
 
-위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 93개 중 플랫폼 30개, 업무 46개, 어댑터 10개, UI 1개가 배포할 라이브러리다. 실행 앱 3개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
+위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 103개 중 플랫폼 30개, 업무 56개, 어댑터 10개, UI 1개가 배포할 라이브러리다. 실행 앱 3개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
 
 ### 폴더에서 실행 명령 찾기
 
@@ -141,7 +143,7 @@ now-msa/
 
 ### 업무 모듈의 의존 방향
 
-업무별로 5가지 역할을 둔다. 8개 업무의 기본 모듈 40개와 회사·클라이언트·로그인의 엔티티 변형 6개를 합해 업무 모듈은 46개다. 아래 화살표는 컴파일 또는 실행에 필요한 모듈을 가리킨다. 서비스는 저장소 인터페이스를 호출하고, JPA가 그 인터페이스를 구현한다.
+기본 8개 업무의 모듈 40개와 엔티티 변형 6개, 승인 관련 모듈 6개, 채팅 4개로 업무 모듈은 모두 56개다. 아래 화살표는 컴파일 또는 실행에 필요한 모듈을 가리킨다. 서비스는 저장소 인터페이스를 호출하고, JPA가 그 인터페이스를 구현한다.
 
 ```mermaid
 flowchart TB
@@ -165,6 +167,12 @@ flowchart TB
 | 기본 구현 한 묶음 | [starter](../../components/organization/starter/build.gradle) | 같은 업무의 기본 구현·리스너 설정·예제 SQL. 실행 앱에서 `runtimeOnly`로 선택한다. |
 
 새 업무는 필요한 역할만 둔다. 예를 들어 REST만 쓰는 자료실은 GraphQL과 전체 스타터 없이 구현을 직접 선택한다. 기본 스타터도 다른 업무의 구현을 자동으로 가져오지 않는다. 인사처럼 공유 이력·캐시를 요구하는 업무는 실행 앱에서 의존 빈까지 연결해야 한다.
+
+### 채팅 조립 계약
+
+[채팅 스타터](../../components/chat/starter/build.gradle)는 GraphQL 없이 동작한다. 호스트는 인증된 회사와 사용자 및 상대의 자격을 확인하는 `ChatIdentity`, 회사별 `ChatRepository`와 트랜잭션 관리자를 공급한다. [저장 모델](../../database/dbml/chat.dbml)은 회사별 스키마를 전제로 한다. HTTP 세션과 WebSocket 연결은 호스트의 웹 어댑터에서 관리한다.
+
+[기본 서비스](../../components/chat/application/src/main/java/com/nowone/chat/service/impl/DefaultChatService.java)는 방 개설 시 상대 자격을 확인하고 방과 참여자를 한 번에 확보한다. 전송·응답은 같은 트랜잭션에서 방 잠금과 참여 자격 확인, 요청 중복 또는 기존 응답 조회, 순번과 데이터 저장을 거친다. 커밋 후에만 `ChatNotifier`로 재조회 신호를 보낸다. 기본 전달은 Spring 이벤트다. 호스트가 서비스나 알림 빈을 제공하면 해당 기본 빈은 생략한다. 예/아니오 처리기는 `yesNoCardHandler` 이름으로 교체하고, 다른 유형은 별도 이름의 `ChatCardHandler`로 추가한다. [채팅 PRD](../requirements/chat.md)에 복구와 시험 범위를 정리했다.
 
 ### 기존 모듈을 옮기는 법
 
@@ -213,7 +221,7 @@ dependencies {
 
 ### 버전과 계약만 사용하기
 
-[now-platform](../../gradle/platform/build.gradle)은 플랫폼 29개, 업무 46개, 어댑터 10개, UI 1개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
+[now-platform](../../gradle/platform/build.gradle)은 플랫폼 30개, 업무 56개, 어댑터 10개, UI 1개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
 
 ```groovy
 dependencies {
@@ -244,7 +252,7 @@ dependencies {
 
 ### 별도 소비 프로젝트 검증
 
-다음 명령은 임시 파일 저장소에만 발행하고 [소비 프로젝트](../../tools/verification/consumer-compile-check/build.gradle)에서 JPA 예제를 컴파일한다. BOM의 87개 라이브러리를 API와 실행에 각각 단독으로 불러와 174개 구성을 확인하고 8개 구성의 필수·금지 의존과 8개 스타터의 공개·실행 의존을 추가로 검사한다. 두 번째 명령은 첫 번째가 성공했을 때 실행한다.
+다음 명령은 임시 파일 저장소에만 발행하고 [소비 프로젝트](../../tools/verification/consumer-compile-check/build.gradle)에서 JPA 예제를 컴파일한다. BOM의 97개 라이브러리를 API와 실행에 각각 단독으로 불러와 194개 구성을 확인하고 8개 구성의 필수·금지 의존과 8개 스타터의 공개·실행 의존을 추가로 검사한다. 두 번째 명령은 첫 번째가 성공했을 때 실행한다.
 
 ```powershell
 $repo = Join-Path $PWD "build/verification-$([guid]::NewGuid())"

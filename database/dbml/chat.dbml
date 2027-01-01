@@ -1,0 +1,61 @@
+// 회사별 스키마. 방 개설과 두 참여자 등록은 한 트랜잭션이다.
+// direct_first, direct_second는 1:1 방에서만 사용하며 사용자 OID를 오름차순으로 저장한다.
+Table now_chat_room {
+    oid VARCHAR(50) [pk, not null]
+    room_type VARCHAR(32) [not null]
+    direct_first VARCHAR(50)
+    direct_second VARCHAR(50)
+    message_seq BIGINT [not null, default: 0]
+    change_seq BIGINT [not null, default: 0]
+    indexes {
+        (direct_first, direct_second) [unique]
+    }
+}
+
+Table now_chat_room_member {
+    oid VARCHAR(50) [pk, not null]
+    room_oid VARCHAR(50) [not null, ref: > now_chat_room.oid]
+    user_oid VARCHAR(50) [not null]
+    joined_at BIGINT [not null]
+    left_at BIGINT
+    indexes {
+        (room_oid, user_oid) [unique]
+        (user_oid, room_oid)
+    }
+}
+
+// 방을 잠근 뒤 요청 중복과 참여 자격을 확인한다. 신규 메시지만 두 순번을 함께 올린다.
+Table now_chat_message {
+    oid VARCHAR(50) [pk, not null]
+    room_oid VARCHAR(50) [not null, ref: > now_chat_room.oid]
+    sender_oid VARCHAR(50) [not null]
+    request_id VARCHAR(128) [not null]
+    message_seq BIGINT [not null]
+    change_seq BIGINT [not null]
+    content_type VARCHAR(64) [not null]
+    content_version INT [not null]
+    body CLOB [not null]
+    indexes {
+        (room_oid, message_seq) [unique]
+        (room_oid, change_seq) [unique]
+        (room_oid, sender_oid, request_id) [unique]
+        (room_oid, oid) [unique]
+    }
+}
+
+// 최초 응답을 확정할 때는 방의 변경 순번만 올린다. 원문과 다른 방의 응답은 허용하지 않는다.
+Table now_chat_card_response {
+    oid VARCHAR(50) [pk, not null]
+    room_oid VARCHAR(50) [not null]
+    message_oid VARCHAR(50) [not null]
+    responder_oid VARCHAR(50) [not null]
+    response_value VARCHAR(128) [not null]
+    change_seq BIGINT [not null]
+    indexes {
+        (message_oid, responder_oid) [unique]
+        (room_oid, change_seq) [unique]
+    }
+}
+Ref: now_chat_card_response.(room_oid, message_oid) > now_chat_message.(room_oid, oid)
+Ref: now_chat_card_response.(room_oid, responder_oid) > now_chat_room_member.(room_oid, user_oid)
+Ref: now_chat_message.(room_oid, sender_oid) > now_chat_room_member.(room_oid, user_oid)

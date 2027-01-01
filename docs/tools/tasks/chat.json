@@ -1,0 +1,15 @@
+{
+  "domain": "chat",
+  "modules": ["now-chat-api", "now-chat-application", "now-chat-persistence-jpa", "now-chat-starter"],
+  "groups": {"채팅": {"tests": ["DefaultChatServiceTest", "ChatSchemaTest", "ChatAutoConfigurationTest"]}},
+  "tasks": [
+    {
+      "name": "채팅",
+      "aliases": ["1:1 채팅", "메신저"],
+      "req": "CHAT-06",
+      "group": "채팅",
+      "locations": ["DefaultChatService.open", "DefaultChatService.send", "DefaultChatService.history", "DefaultChatService.changes", "DefaultChatService.respond"],
+      "quick": ["DefaultChatServiceTest"]
+    }
+  ]
+}

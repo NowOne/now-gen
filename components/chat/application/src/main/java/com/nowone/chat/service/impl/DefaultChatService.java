@@ -1,0 +1,144 @@
+package com.nowone.chat.service.impl;
+
+import static com.nowone.chat.service.ChatException.Code.*;
+
+import com.nowone.chat.cmm.Chat.*;
+import com.nowone.chat.persistence.ChatRepository;
+import com.nowone.chat.service.*;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+@Transactional(readOnly = true)
+public class DefaultChatService implements ChatService {
+    private final ChatIdentity chatIdentity;
+    private final ChatRepository chatRepository;
+    private final ChatNotifier chatNotifier;
+    private final List<ChatCardHandler> chatCardHandlers;
+
+    public DefaultChatService(
+            ChatIdentity chatIdentity,
+            ChatRepository chatRepository,
+            ChatNotifier chatNotifier,
+            List<ChatCardHandler> chatCardHandlers) {
+        this.chatIdentity = chatIdentity;
+        this.chatRepository = chatRepository;
+        this.chatNotifier = chatNotifier;
+        this.chatCardHandlers = List.copyOf(chatCardHandlers);
+    }
+
+    @Override
+    @Transactional
+    public Room open(String peer) {
+        Actor actor = current();
+        requireText(peer);
+        if (actor.user().equals(peer) || !chatIdentity.canChatWith(actor, peer)) throw new ChatException(DENIED);
+        return chatRepository.openDirect(actor, peer);
+    }
+
+    @Override
+    @Transactional
+    public Message send(Send send) {
+        Actor actor = current();
+        if (send == null || send.content() == null) throw new ChatException(INVALID);
+        requireText(send.requestId());
+        Room room = memberRoom(actor, send.roomId(), true);
+        Optional<Message> prior = chatRepository.findRequest(actor, room.roomId(), send.requestId());
+        if (prior.isPresent()) {
+            Message original = prior.get();
+            if (!original.content().equals(send.content())) throw new ChatException(REQUEST_CONFLICT);
+            return original;
+        }
+        Content content = send.content();
+        if ("TEXT".equals(content.type())) {
+            if (content.version() != 1) throw new ChatException(INVALID);
+        } else {
+            handler(content).validate(content);
+        }
+        Message saved = chatRepository.append(actor, room, send);
+        afterCommit(actor, saved);
+        return saved;
+    }
+
+    @Override
+    public History history(String roomId, Long before, int limit) {
+        Actor actor = current();
+        if (limit <= 0 || (before != null && before <= 0)) throw new ChatException(INVALID);
+        Room room = memberRoom(actor, roomId, false);
+        return new History(room, chatRepository.history(actor, room, before, limit));
+    }
+
+    @Override
+    public Changes changes(String roomId, long after, Long through, int limit) {
+        Actor actor = current();
+        Room room = memberRoom(actor, roomId, false);
+        long upper = through == null ? room.changeSeq() : through;
+        if (limit <= 0 || after < 0 || upper < after || upper > room.changeSeq()) throw new ChatException(INVALID);
+        return new Changes(upper, chatRepository.changes(actor, roomId, after, upper, limit));
+    }
+
+    @Override
+    @Transactional
+    public Answer respond(Respond respond) {
+        Actor actor = current();
+        if (respond == null) throw new ChatException(INVALID);
+        requireText(respond.messageId());
+        requireText(respond.value());
+        Room room = memberRoom(actor, respond.roomId(), true);
+        Entry entry = chatRepository
+                .entry(actor, room.roomId(), respond.messageId())
+                .orElseThrow(() -> new ChatException(DENIED));
+        handler(entry.message().content()).validateAnswer(actor, entry.message(), respond.value());
+        Answer original = entry.answer();
+        if (original != null) {
+            if (!original.responder().equals(actor.user())) throw new ChatException(DENIED);
+            if (!original.value().equals(respond.value())) throw new ChatException(ANSWER_CONFLICT);
+            return original;
+        }
+        Answer saved = chatRepository.saveAnswer(actor, room, respond);
+        afterCommit(actor, saved);
+        return saved;
+    }
+
+    private Actor current() {
+        Actor actor = chatIdentity.current();
+        if (actor == null) throw new ChatException(DENIED);
+        return actor;
+    }
+
+    private Room memberRoom(Actor actor, String roomId, boolean forUpdate) {
+        requireText(roomId);
+        return chatRepository.memberRoom(actor, roomId, forUpdate).orElseThrow(() -> new ChatException(DENIED));
+    }
+
+    private ChatCardHandler handler(Content content) {
+        if ("TEXT".equals(content.type())) throw new ChatException(UNSUPPORTED_CARD);
+        List<ChatCardHandler> matches = chatCardHandlers.stream()
+                .filter(handler -> handler.supports(content.type(), content.version()))
+                .toList();
+        if (matches.size() != 1) throw new ChatException(UNSUPPORTED_CARD);
+        return matches.getFirst();
+    }
+
+    private static void requireText(String value) {
+        if (value == null || value.isBlank()) throw new ChatException(INVALID);
+    }
+
+    private void afterCommit(Actor actor, Change change) {
+        Changed signal = new Changed(actor.company(), change.roomId(), change.changeSeq());
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                // 커밋된 쓰기는 알림 실패로 취소할 수 없다. 구독자는 변경 순번으로 복구한다.
+                try {
+                    chatNotifier.notifyChange(signal);
+                } catch (RuntimeException failure) {
+                    System.getLogger(DefaultChatService.class.getName())
+                            .log(System.Logger.Level.WARNING, "채팅 변경 알림 전달 실패", failure);
+                }
+            }
+        });
+    }
+}

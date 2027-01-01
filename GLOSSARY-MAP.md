@@ -16,6 +16,7 @@
 | --- | --- | --- |
 | [components/authorization](components/authorization) | 역할·권한과 접근 제어 | [업무 지도](docs/design/map.md) |
 | [platform](platform) | 공통 라이브러리와 A2UI 페이지 검증·저장 | [공통 모듈](docs/ref/now-cm.md) · [A2UI 페이지 서비스](docs/ref/now-cm.md) · [화면 작성](docs/design/web.md) |
+| [components/chat](components/chat) | 1:1 대화와 카드 응답, 변경 순번에 따른 복구 | [채팅 PRD](docs/requirements/chat.md) · [데이터 모델](database/dbml/chat.dbml) |
 | [components/content](components/content) | 콘텐츠 관리 | [도메인 계약](components/content/GLOSSARY.md) · [용어·약어](docs/design/map.md) |
 | [components/company](components/company) | 회사 정보 관리 | [업무 지도](docs/design/map.md) |
 | [components/client](components/client) | 회사별 클라이언트 관리 | 별도 업무 지도 없음. [클라이언트 데이터 모델](database/dbml/ct.dbml) 참조 |

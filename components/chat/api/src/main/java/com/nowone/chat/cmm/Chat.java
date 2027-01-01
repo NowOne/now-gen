@@ -1,0 +1,69 @@
+package com.nowone.chat.cmm;
+
+import com.nowone.chat.service.ChatException;
+import java.util.List;
+
+/** 회사는 호스트 인증 문맥에서만 얻는다. 클라이언트 명령에는 발신자와 회사를 받지 않는다. */
+public final class Chat {
+    private Chat() {}
+
+    public record Actor(String company, String user) {
+        public Actor {
+            if (company == null || company.isBlank() || user == null || user.isBlank()) {
+                throw new ChatException(ChatException.Code.DENIED);
+            }
+        }
+    }
+
+    public record Room(String roomId, long messageSeq, long changeSeq) {}
+
+    public record Content(String type, int version, String body) {
+        public Content {
+            if (type == null || type.isBlank() || version <= 0 || body == null || body.isBlank()) {
+                throw new ChatException(ChatException.Code.INVALID);
+            }
+        }
+    }
+
+    public record Send(String roomId, String requestId, Content content) {}
+
+    public record Respond(String roomId, String messageId, String value) {}
+
+    public sealed interface Change permits Message, Answer {
+        /** 변경을 적용할 방을 식별한다. */
+        String roomId();
+        /** 원문과 응답을 같은 타임라인 항목에 연결한다. */
+        String messageId();
+        /** 방 안에서 메시지 생성과 응답에 공통으로 부여한 변경 순번이다. */
+        long changeSeq();
+    }
+
+    public record Message(
+            String messageId,
+            String roomId,
+            String sender,
+            String requestId,
+            long messageSeq,
+            long changeSeq,
+            Content content)
+            implements Change {}
+
+    public record Answer(String roomId, String messageId, String responder, String value, long changeSeq)
+            implements Change {}
+    /** answer는 응답이 없는 경우에만 null이다. */
+    public record Entry(Message message, Answer answer) {}
+
+    public record History(Room snapshot, List<Entry> entries) {
+        public History {
+            entries = List.copyOf(entries);
+        }
+    }
+    /** 마지막 항목 이후부터 같은 through까지 이어 읽는다. through는 첫 조회에서 고정한다. */
+    public record Changes(long through, List<Change> items) {
+        public Changes {
+            items = List.copyOf(items);
+        }
+    }
+
+    public record Changed(String company, String roomId, long changeSeq) {}
+}

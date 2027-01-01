@@ -89,6 +89,18 @@ class ContractTests(unittest.TestCase):
         checks.runtime(self.review)
         self.assertIn("unknown project unregistered", self.errors)
 
+    def test_optional_starter_checks_only_its_own_runtime_mapping(self):
+        """독립 스타터가 참조하는 저장소는 DBML과 대조하되 관리자 조립과 무관한 모듈은 포함하지 않는다."""
+        starter = "components/chat/starter"
+        storage = "components/chat/persistence-jpa"
+        other = "components/other/persistence-jpa"
+        graph = {checks.SERVER: {"base"}, starter: {storage, other}, storage: set(), other: set()}
+        scopes = checks.project_scopes(set(graph) | {"base"}, graph)
+        self.assertEqual(scopes[storage], "미포함")
+        self.assertEqual(checks.dbml_projects(scopes, graph), {checks.SERVER, "base", storage})
+        graph[starter].remove(storage)
+        self.assertNotIn(storage, checks.dbml_projects(scopes, graph))
+
     def test_runtime_counts_transitive_project_once(self):
         """순환 의존성이 있어도 직접 참조를 우선하고 프로젝트마다 한 번만 집계한다."""
         graph = {checks.SERVER: {"a", "b"}, "a": {"b", "c"}, "b": {"c"}, "c": {"a"}}

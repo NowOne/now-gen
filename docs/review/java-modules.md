@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,452개 · 메서드와 생성자 9,237개 · 동일 본문 후보 68개
+운영 파일 1,466개 · 메서드와 생성자 9,288개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -35,6 +35,10 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-am-graphql](../../components/authorization/graphql/build.gradle) | 25 | 107 | 2 | — |
 | [now-am-persistence-jpa](../../components/authorization/persistence-jpa/build.gradle) | 31 | 98 | 0 | [AmResourceJPAdapterRepository.updateToEntity](../../components/authorization/persistence-jpa/src/main/java/com/nowone/am/persistence/jpa/AmResourceJPAdapterRepository.java#L156) · 18 |
 | [now-am-starter](../../components/authorization/starter/build.gradle) | 1 | 10 | 0 | — |
+| [now-chat-api](../../components/chat/api/build.gradle) | 7 | 29 | 0 | [Chat.생성자](../../components/chat/api/src/main/java/com/nowone/chat/cmm/Chat.java#L21) · 5 |
+| [now-chat-application](../../components/chat/application/build.gradle) | 2 | 15 | 0 | [DefaultChatService.send](../../components/chat/application/src/main/java/com/nowone/chat/service/impl/DefaultChatService.java#L41) · 6 |
+| [now-chat-persistence-jpa](../../components/chat/persistence-jpa/build.gradle) | 4 | 4 | 0 | — |
+| [now-chat-starter](../../components/chat/starter/build.gradle) | 1 | 3 | 0 | — |
 | [now-ct-api](../../components/client/api/build.gradle) | 12 | 59 | 0 | [CtClientUser.isYn](../../components/client/api/src/main/java/com/nowone/ct/cmm/dto/CtClientUser.java#L102) · 1 |
 | [now-ct-application](../../components/client/application/build.gradle) | 8 | 43 | 0 | [DefaultCtClientService.add](../../components/client/application/src/main/java/com/nowone/ct/service/impl/DefaultCtClientService.java#L88) · 2 |
 | [now-ct-graphql](../../components/client/graphql/build.gradle) | 7 | 27 | 0 | — |

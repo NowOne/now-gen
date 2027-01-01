@@ -92,6 +92,19 @@ class DomainArchitectureTest {
                             "..graphql..",
                             "..starter..")
                     .check(classes);
+            if (domain.equals("now-chat")) {
+                noClasses()
+                        .should()
+                        .dependOnClassesThat()
+                        .resideInAnyPackage(
+                                "jakarta.servlet..",
+                                "jakarta.websocket..",
+                                "org.hibernate..",
+                                "org.springframework.session..",
+                                "com.nowone.web..",
+                                "com.nowone.solutions..")
+                        .check(classes);
+            }
             if (role.equals("api")) {
                 noClasses()
                         .should()
