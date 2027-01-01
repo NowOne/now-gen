@@ -62,6 +62,7 @@ now-msa/
 │   ├── transaction/ 공통 서비스와 트랜잭션 경계
 │   ├── security/   인증, 암호화, 토큰과 접근 제어
 │   ├── event/      이벤트 발행 계약
+│   ├── batch/      선택 설치형 분할 배치
 │   ├── scheduler/  선택 설치형 내장 스케줄러
 │   ├── cache/      캐시 계약과 기본 구현
 │   ├── web/        HTTP, MVC, A2UI 서비스
@@ -100,7 +101,7 @@ now-msa/
 └── docs/           개발자 가이드와 업무별 색인
 ```
 
-위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 107개 중 플랫폼 30개, 업무 56개, 어댑터 11개, UI 2개가 배포할 라이브러리다. 실행 앱 5개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
+위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 108개 중 플랫폼 31개, 업무 56개, 어댑터 11개, UI 2개가 배포할 라이브러리다. 실행 앱 5개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
 
 ### 폴더에서 실행 명령 찾기
 
@@ -224,7 +225,7 @@ dependencies {
 
 ### 버전과 계약만 사용하기
 
-[now-platform](../../gradle/platform/build.gradle)은 플랫폼 30개, 업무 56개, 어댑터 11개, UI 2개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
+[now-platform](../../gradle/platform/build.gradle)은 플랫폼 31개, 업무 56개, 어댑터 11개, UI 2개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
 
 ```groovy
 dependencies {

@@ -7,6 +7,7 @@ dependencies {
     implementation "org.springframework:spring-tx:${springVersion}"
     implementation "com.google.code.gson:gson:${gsonVersion}"
 
+    testImplementation project(":now-cm-batch")
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     testImplementation project(":now-share-persistence-jpa")
     testImplementation "org.modelmapper:modelmapper:${modelmapperVersion}"

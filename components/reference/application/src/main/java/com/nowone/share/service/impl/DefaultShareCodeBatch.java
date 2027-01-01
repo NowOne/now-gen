@@ -7,6 +7,7 @@ import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.BatchRunner;
 import com.nowone.cm.service.BatchTransactions;
 import com.nowone.cm.service.BatchTransactions.Outcome;
 import com.nowone.cm.service.CmAccessChecker;
@@ -52,7 +53,33 @@ public class DefaultShareCodeBatch implements ShareCodeBatch {
         return units.apply(platformTransactionManager, prepare(rows), validator(), shareCodeService::add);
     }
 
-    private List<ShareCode.DTO> prepare(List<ShareCode.DTO> rows) {
+    @Override
+    public BatchRunner.Run start(List<ShareCode.DTO> rows, BatchRunner runner) {
+        List<ShareCode.DTO> input = prepare(rows);
+        String schema = CmScopedHelper.ctx().getSchemaId();
+        Set<Key> keys = new HashSet<>();
+        for (ShareCode.DTO row : input)
+            if (!keys.add(new Key(row.getCodeType(), row.getCode())))
+                throw new CmException("rows", CmErrorCode.DATA_VALIDATE_ERROR);
+        return runner.start(
+                input.size(),
+                () -> {
+                    CmUserInfo actor = authorize();
+                    ShareCode.DTO first = input.getFirst();
+                    if (!schema.equals(CmScopedHelper.ctx().getSchemaId())
+                            || !actor.getCompOid().equals(first.getCompOid())
+                            || !actor.getOid().equals(first.getInsertUser()))
+                        throw new CmException(CmErrorCode.ACCESS_DENIED);
+                },
+                (from, to) -> BatchTransactions.<ShareCode.DTO>all()
+                        .apply(
+                                platformTransactionManager,
+                                input.subList(from, to),
+                                validator(),
+                                shareCodeService::add));
+    }
+
+    private CmUserInfo authorize() {
         CmRequestContext context = CmScopedHelper.ctx();
         CmUserInfo actor = loggedInfoService
                 .filter(LoggedInfoService::isLogin)
@@ -69,6 +96,11 @@ public class DefaultShareCodeBatch implements ShareCodeBatch {
                 || cmAccessChecker.isEmpty()
                 || !cmAccessChecker.get().check(actor.getOid(), "GQL:ShareCodeMutation.add"))
             throw new CmException(CmErrorCode.ACCESS_DENIED);
+        return actor;
+    }
+
+    private List<ShareCode.DTO> prepare(List<ShareCode.DTO> rows) {
+        CmUserInfo actor = authorize();
         if (rows == null || rows.isEmpty() || rows.size() > 100)
             throw new CmException("rows", CmErrorCode.DATA_VALIDATE_ERROR);
         // 개별 커밋을 시작하기 전에 마지막 행까지 검사한다. 등록자와 상태는 서버에서 정한다.

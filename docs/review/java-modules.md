@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,477개 · 메서드와 생성자 9,347개 · 동일 본문 후보 68개
+운영 파일 1,479개 · 메서드와 생성자 9,359개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -78,11 +78,12 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-hr-graphql](../../components/organization/graphql/build.gradle) | 18 | 93 | 0 | [DefaultHrUserGqlService.processList](../../components/organization/graphql/src/main/java/com/nowone/hr/graphql/service/impl/DefaultHrUserGqlService.java#L56) · 7 |
 | [now-hr-persistence-jpa](../../components/organization/persistence-jpa/build.gradle) | 16 | 78 | 0 | [HrUserJPAdapterRepository.updateToEntity](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java#L232) · 32 |
 | [now-hr-starter](../../components/organization/starter/build.gradle) | 1 | 10 | 0 | — |
-| [now-share-api](../../components/reference/api/build.gradle) | 42 | 211 | 0 | [ShareSetting.생성자](../../components/reference/api/src/main/java/com/nowone/share/cmm/dto/ShareSetting.java#L22) · 16 |
-| [now-share-application](../../components/reference/application/build.gradle) | 24 | 138 | 2 | [DefaultShareCodeBatch.prepare](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java#L55) · 18 |
+| [now-share-api](../../components/reference/api/build.gradle) | 42 | 212 | 0 | [ShareSetting.생성자](../../components/reference/api/src/main/java/com/nowone/share/cmm/dto/ShareSetting.java#L22) · 16 |
+| [now-share-application](../../components/reference/application/build.gradle) | 24 | 140 | 2 | [DefaultShareHistoryService.rollback](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareHistoryService.java#L82) · 15 |
 | [now-share-graphql](../../components/reference/graphql/build.gradle) | 31 | 120 | 4 | [DefaultShareGroupGqlService.project](../../components/reference/graphql/src/main/java/com/nowone/share/graphql/service/impl/DefaultShareGroupGqlService.java#L107) · 15 |
 | [now-share-persistence-jpa](../../components/reference/persistence-jpa/build.gradle) | 31 | 135 | 2 | [ShareGroupJPAdapterRepository.updateToEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/ShareGroupJPAdapterRepository.java#L159) · 14 |
 | [now-share-starter](../../components/reference/starter/build.gradle) | 1 | 2 | 0 | — |
+| [now-cm-batch](../../platform/batch/build.gradle) | 1 | 4 | 0 | [ChunkBatch.advance](../../platform/batch/src/main/java/com/nowone/cm/batch/ChunkBatch.java#L32) · 11 |
 | [now-cm-cache](../../platform/cache/build.gradle) | 12 | 75 | 0 | [AbstractCmCacheManager.clear](../../platform/cache/src/main/java/com/nowone/cm/cache/abst/AbstractCmCacheManager.java#L96) · 3 |
 | [now-cm-action](../../platform/core/action/build.gradle) | 13 | 37 | 0 | [AbstractActionRegistry.register](../../platform/core/action/src/main/java/com/nowone/cm/action/abst/AbstractActionRegistry.java#L20) · 4 |
 | [now-cm-cmm](../../platform/core/base/build.gradle) | 74 | 694 | 2 | [Base64ClrUtil.decodeRaw](../../platform/core/base/src/main/java/com/nowone/cm/util/Base64ClrUtil.java#L109) · 16 |
@@ -105,7 +106,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-sns](../../platform/security/sns/build.gradle) | 19 | 172 | 0 | [MsOIDCSnsAuthService.init](../../platform/security/sns/src/main/java/com/nowone/cm/sns/service/impl/MsOIDCSnsAuthService.java#L152) · 13 |
 | [now-cm-token](../../platform/security/token/build.gradle) | 1 | 4 | 0 | — |
 | [now-cm-token-jwt](../../platform/security/token-jwt/build.gradle) | 10 | 74 | 2 | [JwtKey.parse](../../platform/security/token-jwt/src/main/java/com/nowone/cm/token/jwt/dto/JwtKey.java#L230) · 15 |
-| [now-cm-service](../../platform/transaction/build.gradle) | 27 | 135 | 0 | [AbstractTreeService.processChangeParentOrder](../../platform/transaction/src/main/java/com/nowone/cm/service/abst/AbstractTreeService.java#L321) · 12 |
+| [now-cm-service](../../platform/transaction/build.gradle) | 28 | 140 | 0 | [AbstractTreeService.processChangeParentOrder](../../platform/transaction/src/main/java/com/nowone/cm/service/abst/AbstractTreeService.java#L321) · 12 |
 | [now-cm-a2ui-service](../../platform/web/a2ui/build.gradle) | 12 | 97 | 0 | [A2uiIndependentPage.validate](../../platform/web/a2ui/src/main/java/com/nowone/cm/a2ui/impl/A2uiIndependentPage.java#L38) · 34 |
 | [now-cm-web](../../platform/web/base/build.gradle) | 7 | 44 | 0 | [AbstractWebScriptCrypto.getKeyBundle](../../platform/web/base/src/main/java/com/nowone/web/cm/service/abst/AbstractWebScriptCrypto.java#L240) · 13 |
 | [now-cm-webmvc-boot](../../platform/web/boot/build.gradle) | 9 | 43 | 0 | [AbstractGlobalExceptionHandler.applyErrorStatus](../../platform/web/boot/src/main/java/com/nowone/web/mvc/spring/exception/AbstractGlobalExceptionHandler.java#L116) · 6 |

@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 142 · 부분 18 · 미구현 16 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 143 · 부분 18 · 미구현 15 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 23 | 17 | 16 | 0 | 0 |
+| 후속 | 56 | 24 | 17 | 15 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 142 | 18 | 16 | 0 | 5 |
+| 전체 | 181 | 143 | 18 | 15 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1166,10 +1166,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-075"></a>
-## REQ-075 · 배치 · 후속 · 미구현
+## REQ-075 · 배치 · 후속 · 충족
 
-- **미구현** · 분할 처리·진행률·체크포인트·재개를 지원하는 업무 배치 모듈이 없다.
-- 검토 근거 · [release.md](release.md)
+- **충족** · 예약 없는 공통 코드 다섯 행 중 두 행을 커밋한 뒤 40%에서 재개해 다섯 행을 한 번씩 저장했다. 타사·무권한 실행을 거절하고 예약에서 실패한 묶음만 재시도했다.
+- 모듈과 직접·간접 소비자 · [now-cm-batch](../ref/now-cm.md#now-cm-batch) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-share-application](../ref/now-share.md#now-share-application)
+- 구현 · [BatchRunner](../../platform/transaction/src/main/java/com/nowone/cm/service/BatchRunner.java) · [ChunkBatch](../../platform/batch/src/main/java/com/nowone/cm/batch/ChunkBatch.java) · [BatchTransactions](../../platform/transaction/src/main/java/com/nowone/cm/service/BatchTransactions.java) · [DefaultShareCodeBatch](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java)
+- 검사 · [ShareCodeConcurrentOrderTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java) · [JobConcurrencyTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobConcurrencyTest.java)
 
 
 <a id="req-076"></a>
