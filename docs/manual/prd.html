@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">67.4%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">68.0%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 122건</p>
+<p id="total">후속·제외 포함 181건 중 완료 123건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -154,7 +154,7 @@ details>*{display:block}
 <tr><td><a href="#flow-009">계정과 접근 권한</a></td><td>같은 역할인데 왜 접근이 거절될까?</td><td>009–013</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-014">회사 식별과 ID 관리</a></td><td>로그인한 사용자의 데이터는 어디서 읽을까?</td><td>014–017</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-018">사용자 상태와 세션</a></td><td>퇴직 처리 후 기존 접속은 어떻게 될까?</td><td>018–024</td><td><span class="충족">충족 7</span></td></tr>
-<tr><td><a href="#flow-025">감사와 보존</a></td><td>감사 기록을 저장하지 못하면 어떻게 할까?</td><td>025–027</td><td><span class="충족">충족 2</span> <span class="미구현">미구현 1</span></td></tr>
+<tr><td><a href="#flow-025">감사와 보존</a></td><td>감사 기록을 저장하지 못하면 어떻게 할까?</td><td>025–027</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-028">삭제와 이력 복원</a></td><td>과거 버전을 복원하면 이력은 어떻게 될까?</td><td>028–032</td><td><span class="충족">충족 4</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-033">모델과 필드 정의</a></td><td>규칙이 바뀌면 무엇을 수정할까?</td><td>033–036</td><td><span class="충족">충족 1</span> <span class="부분">부분 1</span> <span class="미구현">미구현 2</span></td></tr>
 <tr><td><a href="#flow-037">신규 업무 생성</a></td><td>직접 수정한 파일을 어떻게 보호할까?</td><td>037–039</td><td><span class="충족">충족 3</span></td></tr>
@@ -352,10 +352,9 @@ details>*{display:block}
 <p>MANDATORY 저장 실패 시 업무를 롤백한다. IMPORTANT는 내구성 있는 대체 저장소, NORMAL은 재시도, OPTIONAL은 로그를 사용한다. 접근 차단 등 보호 동작은 수행한다.</p>
 <details><summary>수락 조건 2건</summary><ul><li id="REQ-026.1"><b>REQ-026.1</b> 감사 저장 실패를 재현한다. MANDATORY는 업무 변경을 취소하고 접근 차단은 유지한다.</li><li id="REQ-026.2"><b>REQ-026.2</b> IMPORTANT는 내구성 있는 대체 기록, NORMAL은 재시도, OPTIONAL은 로그를 확인한다.</li></ul></details>
 </article>
-<article id="REQ-027" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-027">REQ-027</a> 보존</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-027"><span class="미구현">미구현</span></a> 5 후속 · 중 </div>
+<article id="REQ-027" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-027">REQ-027</a> 보존</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-027"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>도메인별 보존 기간과 보관·익명화·파기 정책을 둔다. 보존 명령이 있으면 대상 파기를 유예한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>도메인별 보존 기간과 보관·익명화·파기 정책, 보존 명령에 따른 파기 유예가 없다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-02.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-028">
@@ -1463,6 +1462,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="613d5a11aefdddf2344227392d1d2c9022ebf6a55aab2958da1d440bf7227141"></script>
+<script src="prd-live.js" data-version="9e78649f94d38ed44de85374173719a996cc07c737d75700ee553faeccc08e9d"></script>
 </body>
 </html>

@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 122 · 부분 30 · 미구현 24 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 123 · 부분 30 · 미구현 23 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 3 | 29 | 24 | 0 | 0 |
+| 후속 | 56 | 4 | 29 | 23 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 122 | 30 | 24 | 0 | 5 |
+| 전체 | 181 | 123 | 30 | 23 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -447,10 +447,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-027"></a>
-## REQ-027 · 보존 · 후속 · 미구현
+## REQ-027 · 보존 · 후속 · 충족
 
-- **미구현** · 도메인별 보존 기간과 보관·익명화·파기 정책, 보존 명령에 따른 파기 유예가 없다.
-- 검토 근거 · [product-02.md](product-02.md)
+- **충족** · 감사 이력의 이벤트 시각과 임시 첨부의 등록 시각을 회사·업무별 보존 기간과 비교한다. 만료 후 보관·익명화·파기 후보만 모의 판정하며 유효한 보존 명령과 초안 참조를 제외한다. H2에서 명령 발효·해제와 원본 보존을 검증했다.
+- 모듈과 직접·간접 소비자 · [now-cm-data](../ref/now-cm.md#now-cm-data) · [now-flm-application](../ref/now-flm.md#now-flm-application) · [now-flm-persistence-jpa](../ref/now-flm.md#now-flm-persistence-jpa) · [now-share-application](../ref/now-share.md#now-share-application)
+- 구현 · [RetentionPolicy](../../platform/data/model/src/main/java/com/nowone/cm/data/retention/RetentionPolicy.java) · [DefaultShareHistoryService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareHistoryService.java) · [DefaultFlmTemporaryCleanup](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmTemporaryCleanup.java) · [FlmFileItemJPAdapterRepository](../../components/file/persistence-jpa/src/main/java/com/nowone/flm/persistence/jpa/FlmFileItemJPAdapterRepository.java)
+- 검사 · [RetentionPolicyTest](../../platform/data/model/src/test/java/com/nowone/cm/data/retention/RetentionPolicyTest.java) · [ShareHistoryRollbackIntegrationTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareHistoryRollbackIntegrationTest.java) · [CmsAttachmentNoticeIntegrationTest#previewsTemporaryRetention](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java)
 
 
 <a id="req-028"></a>

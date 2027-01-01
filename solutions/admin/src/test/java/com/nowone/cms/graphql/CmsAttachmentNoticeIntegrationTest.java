@@ -4,12 +4,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.nowone.cm.context.CmRequestContext;
+import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.cm.data.retention.RetentionPolicy;
+import com.nowone.cm.data.retention.RetentionPolicy.Action;
+import com.nowone.cm.data.retention.RetentionPolicy.Hold;
+import com.nowone.cm.data.retention.RetentionPolicy.Target;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.event.abst.AbstractEvent;
 import com.nowone.cm.event.impl.JdbcNoticeCenter;
 import com.nowone.cm.event.impl.SpringEventPublisher;
+import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.AttachmentReadAccess;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
@@ -58,6 +65,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -237,6 +245,39 @@ class CmsAttachmentNoticeIntegrationTest {
         assertEquals(0, db.queryForObject("select count(*) from now_notice_outbox", Integer.class));
         assertEquals("TEMP", db.queryForObject("select biz_type from now_flm_attach", String.class));
         assertTrue(signals.isEmpty());
+    }
+
+    /** 만료 경계의 첨부에 보존 명령이 발효되면 파기 목록에서 제외하고 원본 파일과 행을 보존한다. */
+    @Test
+    void previewsTemporaryRetention() throws IOException {
+        upload();
+        Path file = Files.writeString(directory.resolve("file-key"), "example");
+        long inserted = db.queryForObject("select insert_time from now_flm_file_item where oid='item'", Long.class);
+        long expiry = inserted + 1000;
+        RetentionPolicy policy = new RetentionPolicy(
+                "company",
+                "FlmFileItem",
+                Duration.ofSeconds(1),
+                Action.DESTROY,
+                List.of(new Hold("item", expiry, expiry + 2)));
+        List<Map<String, Object>> before = db.queryForList("select * from now_flm_file_item");
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("req", "s", "other"))
+                .run(() -> assertThrows(CmException.class, () -> cleanup.previewRetention(policy, expiry, 10)));
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("req", "s", "company"))
+                .run(() -> {
+                    assertThrows(IllegalArgumentException.class, () -> cleanup.previewRetention(policy, expiry, 501));
+                    assertEquals(List.of(), tx.execute(status -> cleanup.previewRetention(policy, expiry - 1, 10)));
+                    assertEquals(List.of(), tx.execute(status -> cleanup.previewRetention(policy, expiry, 10)));
+                    assertEquals(List.of(), tx.execute(status -> cleanup.previewRetention(policy, expiry + 1, 10)));
+                    assertEquals(
+                            List.of(new Target("item", Action.DESTROY)),
+                            tx.execute(status -> cleanup.previewRetention(policy, expiry + 2, 10)));
+                    draftHeld = true;
+                    assertEquals(List.of(), tx.execute(status -> cleanup.previewRetention(policy, expiry + 2, 10)));
+                });
+        assertEquals(before, db.queryForList("select * from now_flm_file_item"));
+        assertEquals("example", Files.readString(file));
+        assertEquals(1, attachments.activeItems("group").size());
     }
 
     /** 작성자 위조·업무 롤백은 연결과 전달을 남기지 않는다. 커밋 뒤 같은 임시 첨부의 취소·재연결을 차단한다. */

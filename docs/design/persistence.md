@@ -44,6 +44,16 @@ DB의 `DECIMAL(p,s)`와 일치하도록 전체 자릿수와 저장 소수 자릿
 - 소속 변경은 동일 사용자·그룹의 중복을 확인한다. 수정 본인 제외와 다른 행 충돌을 나눈다. `HrGroupUserConcurrencyIntegrationTest`에서 동시 실행 결과를 확인한다.
 - `HrGroupUserEventListener`의 커밋 후 이력처럼 저장 후 발생하는 효과는 실패 전 발행과 최종 커밋을 분리해 관찰한다. `RegisteredEventListenerRollbackTest`, `RegisteredEventListenerAsyncTest`가 서버 연결 확인 후보이다.
 
+## 보존 정책 모의 실행
+
+[REQ-027](../requirements/coverage.md#req-027)의 [RetentionPolicy](../../platform/data/model/src/main/java/com/nowone/cm/data/retention/RetentionPolicy.java)는 신뢰할 수 있는 내부 호출자가 회사·업무별로 구성한다. 보존 기간은 양의 정수 밀리초로 표현할 수 있는 `Duration`이다. 만료 후 처리 방식은 보관(`ARCHIVE`), 익명화(`ANONYMIZE`), 파기(`DESTROY`) 중 하나를 지정한다. 운영 기본 기간은 없다.
+
+- 현재 회사 문맥에서 감사 이력은 `ShareHistoryService.previewRetention`으로 이력 OID 한 건의 이벤트 시각을 확인한다. 업무 이름은 `ShareHistory`다.
+- `attachment-cleanup` 프로필의 `FlmTemporaryCleanup.previewRetention`은 `FlmFileItem`의 등록 시각을 기준으로 기존 임시 업로드 후보 중 최대 1~500건을 검사한다. 보존 명령 대상은 파일 항목 OID다. 초안에서 그룹을 참조하면 계속 제외한다. 제한은 필터 적용 전 후보 수에 적용된다.
+- 판정 시각과 원본 시각은 epoch 밀리초다. 원본 시각이 없거나 0 이하면 제외한다. 원본 시각에 보존 기간을 더한 시점부터 만료로 본다. 보존 명령은 발효 시각부터 해제 직전까지 유효하며 해제 시각을 생략하면 계속 유효하다. 같은 대상에 하나라도 유효한 명령이 있으면 모든 처리 후보에서 제외한다.
+
+호출자는 해당 회사·업무에 속하는 전체 명령 목록을 제공한다. 명령을 확인하지 못한 경우 빈 목록으로 대체하지 않는다. 결과에는 OID와 예정 처리 방식만 담는다. 모의 실행은 명령을 저장하거나 실제 처리를 예약하지 않는다. 기존 `expireBefore`는 별도의 실제 정리 경로이며 모의 실행에 전달한 명령을 사용하지 않는다.
+
 ## 회사 분리
 
 [JpaConfig](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/JpaConfig.java)는 기본 스키마를 연결에서 읽고 식별자 해석기와 연결 공급자를 Hibernate에 등록한다. 생성 시 전달하는 매핑은 빈 맵이다. 회사 캐시가 자동으로 연결됐다고 추정하지 않는다.

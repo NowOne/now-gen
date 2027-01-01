@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.cm.data.retention.RetentionPolicy;
+import com.nowone.cm.data.retention.RetentionPolicy.Action;
+import com.nowone.cm.data.retention.RetentionPolicy.Hold;
+import com.nowone.cm.data.retention.RetentionPolicy.Target;
 import com.nowone.cm.util.ShaUtil;
 import com.nowone.share.cmm.dto.ShareHistory;
 import com.nowone.share.cmm.util.ShareHistoryChecksum;
@@ -13,11 +17,13 @@ import com.nowone.share.persistence.jpa.entity.ShareHistoryEntity;
 import com.nowone.share.persistence.jpa.repository.ShareHistoryJPARepository;
 import jakarta.persistence.EntityManager;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.Test;
@@ -84,6 +90,21 @@ class ShareHistoryRollbackIntegrationTest {
             em.flush();
             em.clear();
             assertEquals(3, versionQueries.size(), "원본 이력 3건의 버전 조회 횟수");
+            ScopedValue.where(CmScopedHelper.CTX, context).run(() -> {
+                RetentionPolicy policy = new RetentionPolicy(
+                        "company",
+                        "ShareHistory",
+                        Duration.ofMillis(2000),
+                        Action.DESTROY,
+                        List.of(new Hold("A", 2123, 2200L)));
+                assertTrue(service.previewRetention("B", policy, 2122).isEmpty());
+                assertEquals(Optional.of(new Target("B", Action.DESTROY)), service.previewRetention("B", policy, 2123));
+                assertTrue(service.previewRetention("A", policy, 2123).isEmpty());
+                assertEquals(Optional.of(new Target("A", Action.DESTROY)), service.previewRetention("A", policy, 2200));
+            });
+            em.flush();
+            em.clear();
+            assertEquals(3, jpa.count());
             versionQueries.clear();
             ScopedValue.where(CmScopedHelper.CTX, context).run(() -> service.rollback("A", "취소"));
             service.rollback("B", "취소");

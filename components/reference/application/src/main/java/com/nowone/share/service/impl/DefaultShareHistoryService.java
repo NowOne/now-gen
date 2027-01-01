@@ -17,6 +17,7 @@ import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.cm.data.retention.RetentionPolicy;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.abst.AbstractCmService;
@@ -29,6 +30,7 @@ import com.nowone.share.persistence.ShareHistoryRepository;
 import com.nowone.share.service.ShareHistoryService;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,6 +61,16 @@ public class DefaultShareHistoryService extends AbstractCmService<ShareHistory.D
         }
 
         return super.add(dto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<RetentionPolicy.Target> previewRetention(String oid, RetentionPolicy policy, long at) {
+        if (policy.cutoff("ShareHistory", at) <= 0) return Optional.empty();
+        if (oid == null || oid.isBlank()) throw new CmException(CmErrorCode.REQUIRED_ERROR);
+        ShareHistory.DTO history = repository.get(oid);
+        if (history == null) return Optional.empty();
+        return policy.preview("ShareHistory", history.getOid(), history.getEventTime(), at);
     }
 
     @Override

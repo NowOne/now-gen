@@ -10,8 +10,10 @@
 
 package com.nowone.share.service;
 
+import com.nowone.cm.data.retention.RetentionPolicy;
 import com.nowone.cm.service.CmService;
 import com.nowone.share.cmm.dto.ShareHistory;
+import java.util.Optional;
 
 /**
  * Interface
@@ -20,6 +22,9 @@ import com.nowone.share.cmm.dto.ShareHistory;
 public interface ShareHistoryService extends CmService<ShareHistory.DTO, String> {
 
     // 소스 생성후 추가된 메소드  =========================================================
+
+    /** 현재 회사의 감사 이력 한 건을 이벤트 시각 기준으로 모의 판정한다. 이력 내용은 반환하지 않는다. */
+    Optional<RetentionPolicy.Target> previewRetention(String oid, RetentionPolicy policy, long at);
 
     /** 다음 버전의 예상값을 조회한다. 번호를 예약하지 않으며 JPA 저장 시 실제 버전을 확정한다. */
     Integer getNextTargetVersion(String targetType, String targetOid);

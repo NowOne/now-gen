@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,409개 · 메서드와 생성자 8,876개 · 동일 본문 후보 68개
+운영 파일 1,410개 · 메서드와 생성자 8,885개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -50,8 +50,8 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cms-graphql](../../components/content/graphql/build.gradle) | 53 | 334 | 14 | [DefaultCmsWritingService.compose](../../components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsWritingService.java#L186) · 62 |
 | [now-cms-persistence-jpa](../../components/content/persistence-jpa/build.gradle) | 42 | 172 | 0 | [CmsContentRevisionJPAdapterRepository.updateToEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentRevisionJPAdapterRepository.java#L118) · 18 |
 | [now-cms-starter](../../components/content/starter/build.gradle) | 9 | 80 | 0 | [CmsSiteController.render](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java#L95) · 30 |
-| [now-flm-api](../../components/file/api/build.gradle) | 20 | 101 | 0 | [FlmConst.forUpload](../../components/file/api/src/main/java/com/nowone/flm/cmm/constant/FlmConst.java#L77) · 3 |
-| [now-flm-application](../../components/file/application/build.gradle) | 13 | 84 | 0 | [DefaultFlmAttachService.saveItem](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmAttachService.java#L155) · 34 |
+| [now-flm-api](../../components/file/api/build.gradle) | 20 | 102 | 0 | [FlmConst.forUpload](../../components/file/api/src/main/java/com/nowone/flm/cmm/constant/FlmConst.java#L77) · 3 |
+| [now-flm-application](../../components/file/application/build.gradle) | 13 | 85 | 0 | [DefaultFlmAttachService.saveItem](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmAttachService.java#L155) · 34 |
 | [now-flm-graphql](../../components/file/graphql/build.gradle) | 15 | 55 | 0 | [FlmFileFolderMutationGqlController.inputToDTO](../../components/file/graphql/src/main/java/com/nowone/flm/graphql/controller/FlmFileFolderMutationGqlController.java#L38) · 4 |
 | [now-flm-persistence-jpa](../../components/file/persistence-jpa/build.gradle) | 15 | 47 | 0 | [FlmFileItemJPAdapterRepository.updateToEntity](../../components/file/persistence-jpa/src/main/java/com/nowone/flm/persistence/jpa/FlmFileItemJPAdapterRepository.java#L146) · 29 |
 | [now-flm-starter](../../components/file/starter/build.gradle) | 0 | 0 | 0 | — |
@@ -67,8 +67,8 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-hr-graphql](../../components/organization/graphql/build.gradle) | 18 | 93 | 0 | [DefaultHrUserGqlService.processList](../../components/organization/graphql/src/main/java/com/nowone/hr/graphql/service/impl/DefaultHrUserGqlService.java#L56) · 7 |
 | [now-hr-persistence-jpa](../../components/organization/persistence-jpa/build.gradle) | 16 | 78 | 0 | [HrUserJPAdapterRepository.updateToEntity](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java#L232) · 32 |
 | [now-hr-starter](../../components/organization/starter/build.gradle) | 1 | 10 | 0 | — |
-| [now-share-api](../../components/reference/api/build.gradle) | 41 | 208 | 0 | [ShareSetting.생성자](../../components/reference/api/src/main/java/com/nowone/share/cmm/dto/ShareSetting.java#L22) · 16 |
-| [now-share-application](../../components/reference/application/build.gradle) | 23 | 131 | 2 | [DefaultShareHistoryService.rollback](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareHistoryService.java#L70) · 15 |
+| [now-share-api](../../components/reference/api/build.gradle) | 41 | 209 | 0 | [ShareSetting.생성자](../../components/reference/api/src/main/java/com/nowone/share/cmm/dto/ShareSetting.java#L22) · 16 |
+| [now-share-application](../../components/reference/application/build.gradle) | 23 | 132 | 2 | [DefaultShareHistoryService.rollback](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareHistoryService.java#L82) · 15 |
 | [now-share-graphql](../../components/reference/graphql/build.gradle) | 31 | 120 | 4 | [DefaultShareGroupGqlService.project](../../components/reference/graphql/src/main/java/com/nowone/share/graphql/service/impl/DefaultShareGroupGqlService.java#L107) · 15 |
 | [now-share-persistence-jpa](../../components/reference/persistence-jpa/build.gradle) | 31 | 135 | 2 | [ShareGroupJPAdapterRepository.updateToEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/ShareGroupJPAdapterRepository.java#L159) · 14 |
 | [now-share-starter](../../components/reference/starter/build.gradle) | 1 | 2 | 0 | — |
@@ -76,7 +76,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-action](../../platform/core/action/build.gradle) | 13 | 37 | 0 | [AbstractActionRegistry.register](../../platform/core/action/src/main/java/com/nowone/cm/action/abst/AbstractActionRegistry.java#L20) · 4 |
 | [now-cm-cmm](../../platform/core/base/build.gradle) | 74 | 694 | 2 | [Base64ClrUtil.decodeRaw](../../platform/core/base/src/main/java/com/nowone/cm/util/Base64ClrUtil.java#L109) · 16 |
 | [now-cm-validator](../../platform/core/validation/build.gradle) | 19 | 72 | 0 | [ContinueCountValidator.check](../../platform/core/validation/src/main/java/com/nowone/cm/validate/impl/ContinueCountValidator.java#L32) · 4 |
-| [now-cm-data](../../platform/data/model/build.gradle) | 17 | 230 | 0 | [SearchUtil.isWhere](../../platform/data/model/src/main/java/com/nowone/cm/data/search/SearchUtil.java#L255) · 39 |
+| [now-cm-data](../../platform/data/model/build.gradle) | 18 | 235 | 0 | [SearchUtil.isWhere](../../platform/data/model/src/main/java/com/nowone/cm/data/search/SearchUtil.java#L255) · 39 |
 | [now-cm-repository](../../platform/data/repository/build.gradle) | 3 | 25 | 0 | — |
 | [now-cm-event](../../platform/event/build.gradle) | 6 | 19 | 0 | [AbstractEventListener.on](../../platform/event/src/main/java/com/nowone/cm/event/abst/AbstractEventListener.java#L37) · 5 |
 | [now-cm-graphql-controller](../../platform/graphql/controller/build.gradle) | 6 | 34 | 0 | [AbstractBaseQueryGqlController.isDefaultEmpty](../../platform/graphql/controller/src/main/java/com/nowone/cm/graphql/controller/AbstractBaseQueryGqlController.java#L90) · 12 |
