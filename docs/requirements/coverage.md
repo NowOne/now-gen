@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 145 · 부분 17 · 미구현 14 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 146 · 부분 16 · 미구현 14 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 26 | 16 | 14 | 0 | 0 |
+| 후속 | 56 | 27 | 15 | 14 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 145 | 17 | 14 | 0 | 5 |
+| 전체 | 181 | 146 | 16 | 14 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1070,11 +1070,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-066"></a>
-## REQ-066 · 알림 양식 · 후속 · 부분
+## REQ-066 · 알림 양식 · 후속 · 충족
 
-- **부분** · 제목과 본문을 직접 보내고 수신함에서 조회한다. 회사별 양식, 언어·채널·변수, 시험 발송과 버전 복원이 없다.
+- **충족** · 기존 직접 알림을 유지하고 회사·언어·채널 양식과 변수 치환을 적용했다. H2에서 한 명에게만 시험 발송하고 이전 버전 복원 후 새 알림만 달라졌다. 회사·권한 위반은 저장과 발송 전에 거절했다.
 - 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service)
-- 검토 근거 · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeInbox.tsx](../../ui/runtime/src/domain/NoticeInbox.tsx)
+- 구현 · [NoticeTemplates](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeTemplates.java) · [JdbcNoticeTemplates](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeTemplates.java) · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
+- 검사 · [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)
 
 
 <a id="req-067"></a>

@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">80.1%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">80.7%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 145건</p>
+<p id="total">후속·제외 포함 181건 중 완료 146건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -164,7 +164,7 @@ details>*{display:block}
 <tr><td><a href="#flow-051">첨부와 파일 버전</a></td><td>업무 저장이 취소되면 첨부는 어떻게 될까?</td><td>051–055</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
 <tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 3</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
-<tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
+<tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
 <tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 3</span></td></tr>
@@ -610,10 +610,9 @@ details>*{display:block}
 <p class="question">누가 언제 알림을 받아야 할까?</p>
 <ol class="flow" aria-label="알림 수신과 확인 업무 흐름"><li>양식과 발송 시점 선택</li><li>수신자 중복 제거</li><li>채널별 전달</li><li>읽음과 명시적 확인 구분</li></ol>
 <p class="example"><b>확인 예시</b> 그룹과 직접 지정에 모두 포함된 사람을 한 번만 센다. 알림을 읽어도 실제 업무가 완료되지는 않는다.</p>
-<article id="REQ-066" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-066">REQ-066</a> 알림 양식</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-066"><span class="부분">부분</span></a> 5 후속 · 중 </div>
+<article id="REQ-066" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-066">REQ-066</a> 알림 양식</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-066"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>모듈 기본 양식에 솔루션·회사별 변경을 허용한다. 직접 메시지, 언어·채널·변수, 시험 발송과 버전 복원을 지원한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>제목과 본문을 직접 보내고 수신함에서 조회한다. 회사별 양식, 언어·채널·변수, 시험 발송과 버전 복원이 없다.</li></ul></div>
 </article>
 <article id="REQ-067" data-scope="출시" data-state="충족">
 <div class="bar"><h4><a href="#REQ-067">REQ-067</a> 수신자</h4><span class="출시">출시</span> <a href="../requirements/coverage.md#req-067"><span class="충족">충족</span></a> 3 업무 · 중 <a href="#AC-09">AC-09</a></div>
@@ -1440,6 +1439,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="d9450591c79d87991bc269b3f1a0a5cd4a3804be775c2dc0dc746199ae3bf14f"></script>
+<script src="prd-live.js" data-version="5077aff087762bb9a959e5183ead610fb4f73cfcd035923889e094e06cb24f9b"></script>
 </body>
 </html>

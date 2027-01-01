@@ -88,7 +88,7 @@ tags:
 - 사용 api→now-cm-event, api→now-cm-service
 - 참조 now-admin-mvc-server, now-approval-application, now-content
 - 간접 소비자 now-cms-application, now-cms-starter, now-hr-application, now-hr-starter
-- 구현 2개 [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [SpringEventPublisher](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/SpringEventPublisher.java)
+- 구현 3개 [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [JdbcNoticeTemplates](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeTemplates.java) · [SpringEventPublisher](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/SpringEventPublisher.java)
 - 검사 2개 [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)
 
 ## now-cm-data-jpa
