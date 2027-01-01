@@ -63,8 +63,8 @@ def describe(query, items, conditions, links, evidence):
             print(cid, "·", ", ".join(links.get(cid, [])) or "테스트 미연결")
         if cid in evidence:
             row = evidence[cid]
-            print(cid, row["status"], row["note"])
-            print("구현", ", ".join(row["source"]) or "—")
+            print(cid, row.get("scope", "출시"), row["status"], row["note"])
+            print("검토 근거", ", ".join(row["source"]) or "—")
             print("검사", ", ".join(row["tests"]) or "—")
 
 

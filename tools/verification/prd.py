@@ -12,7 +12,7 @@ DOCS = HERE.parents[1] / "docs"
 SOURCE = DOCS / "requirements"
 MANUAL = DOCS / "manual"
 BASE = "../requirements/"
-LABELS = {"충족": "완료", "부분": "진행", "미구현": "미구현", "미검증": "미검증", "후속": "후속", "제외": "제외"}
+LABELS = {"충족": "완료", "부분": "부분 구현", "미구현": "미구현", "미검증": "미검증", "해당 없음": "해당 없음"}
 
 
 def inline(text):
@@ -44,7 +44,7 @@ def index(items, conditions, chapters):
     return marked(SOURCE / "README.md", "\n".join(rows))
 
 
-def requirement(key, source, checks, state, notes):
+def requirement(key, source, checks, scope, state, notes):
     title, _, body = source.partition("\n")
     heading = escape(title.partition(" · ")[2] or key)
     parts = re.split(r"\n\s*\n", body.strip())
@@ -59,9 +59,9 @@ def requirement(key, source, checks, state, notes):
     links = " ".join(f'<a href="#{cid}">{cid}</a>' for cid in dict.fromkeys(re.findall(r"연결 기준 · (AC-\d+)", source)))
     gaps = "".join(f"<li>{inline(n)}</li>" for n in notes)
     criteria = "".join(f'<li id="{cid}"><b>{cid}</b> {inline(value)}</li>' for cid, value in checks)
-    lines = [f'<article id="{key}" data-state="{state}">',
+    lines = [f'<article id="{key}" data-scope="{scope}" data-state="{state}">',
              f'<div class="bar"><h4><a href="#{key}">{key}</a> {heading}</h4>'
-             f'<a href="{BASE}coverage.md#{key.lower()}"><span class="{state}">{state}</span></a> {phase} {links}</div>',
+             f'<span class="{scope}">{scope}</span> <a href="{BASE}coverage.md#{key.lower()}"><span class="{state}">{state}</span></a> {phase} {links}</div>',
              *text]
     if gaps:
         lines.append(f'<div class="gap"><b>남은 검증과 근거</b><ul>{gaps}</ul></div>')
@@ -136,28 +136,35 @@ def scenarios(titles, items):
     return "\n".join(lines)
 
 
+def release_scopes(groups, evidence):
+    return {key: evidence[ids[0]].get("scope", "출시") for key, ids in groups.items()}
+
+
 def manuals(items, conditions, chapters, groups, evidence, statuses, mapped):
     specs = json.loads((HERE / "prd-flows.json").read_text("utf-8"))
+    scopes = release_scopes(groups, evidence)
     articles = {}
     for key, ids in groups.items():
         checks = [(cid, conditions[cid]) for cid in ids if cid in conditions]
         notes = [evidence[c]["note"] for c in ids if evidence[c]["status"] in ("부분", "미구현", "미검증")]
-        articles[key] = requirement(key, items[key], checks, statuses[key], notes)
+        articles[key] = requirement(key, items[key], checks, scopes[key], statuses[key], notes)
     rows, sections = workflows(items, chapters, statuses, specs["flows"], articles)
-    counts = Counter(statuses.values())
+    counts = Counter(statuses[k] for k in items if scopes[k] == "출시")
     total = len(items)
-    active = total - counts["후속"] - counts["제외"]
+    active = sum(counts.values())
     done = counts["충족"]
     rate = percent(done, active)
     condition_rate = percent(len(mapped), len(conditions)) if conditions else '0%'
     progress = " · ".join(f"{LABELS[label]} {counts[label]}건" for label in LABELS
-                          if label not in ("후속", "제외") and (counts[label] or label in ("부분", "충족")))
-    overall = percent(done, total)
+                          if counts[label] or label in ("부분", "충족"))
+    overall_done = sum(state == "충족" for state in statuses.values())
+    overall = percent(overall_done, total)
     scoped = f"출시 대상 {active}건 · {progress}"
     with_checks = len({cid.partition(".")[0] for cid in conditions})
     values = dict(rows=rows, sections=sections, cases=scenarios(specs["cases"], items),
                   rate=rate, overall=overall, max=max(1, active), done=done, scope=scoped,
-                  total=f"후속·제외 포함 {total}건 중 완료 {done}건",
+                  ranges=" · ".join(f"{s} {n}건" for s, n in Counter(scopes.values()).items()),
+                  total=f"후속·제외 포함 {total}건 중 완료 {overall_done}건",
                   counts=f"제품 요구 {total}건 중 {with_checks}건에 수락 조건 {len(conditions)}개가 있다.")
     template = (HERE / "prd.html.in").read_text("utf-8")
     page = re.sub(r"\{\{(\w+)\}\}", lambda match: str(values[match[1]]), template)

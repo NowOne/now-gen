@@ -15,14 +15,20 @@ import prd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 WIKI = ROOT / "docs"
-STATES = ("충족", "부분", "미구현", "미검증", "후속", "제외")
+STATES = ("충족", "부분", "미구현", "미검증")
+SCOPES = ("출시", "후속", "제외")
 
 
 def inventory(expected, rows):
     result = {}
+    scopes = {}
     for row in rows:
         key = row["id"]
-        if key in result or key not in expected or row["status"] not in STATES or not row["note"].strip():
+        scope = row.get("scope", "출시")
+        allowed = ("해당 없음",) if scope == "제외" else STATES
+        if scope not in SCOPES or scopes.setdefault(key.partition(".")[0], scope) != scope:
+            raise ValueError(f"{key} 요구별 출시 범위 확인")
+        if key in result or key not in expected or row["status"] not in allowed or not row["note"].strip():
             raise ValueError(f"{key} 중복·번호·분류·근거 확인")
         if not all(isinstance(row[k], list) for k in ("tests", "source")):
             raise ValueError(key)
@@ -58,9 +64,20 @@ def resolve(name, index):
     return files[0]
 
 
+def scope_table(scopes, statuses):
+    lines = ["| 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    for label in (*SCOPES, "전체"):
+        counts = Counter(statuses[k] for k in scopes if label == "전체" or scopes[k] == label)
+        values = [str(counts[s]) for s in (*STATES, "해당 없음")]
+        lines.append(f"| {label} | {sum(counts.values())} | " + " | ".join(values) + " |")
+    return lines
+
+
 def summary(states):
     counts = Counter(states)
-    return " · ".join(f"{key} {counts[key]}" for key in STATES)
+    labels = (*STATES, "해당 없음") if counts["해당 없음"] else STATES
+    return " · ".join(f"{key} {counts[key]}" for key in labels)
 
 
 def result_key(ref, tests):
@@ -115,6 +132,7 @@ def generate():
         raise ValueError("\n".join(errors))
     evidence = inventory(expected, rows)
     statuses = {key: aggregate([evidence[c]["status"] for c in group]) for key, group in groups.items()}
+    scopes = prd.release_scopes(groups, evidence)
     suites = json.loads((HERE / "test/suites.json").read_text())
     if not suites.keys() <= conditions.keys():
         raise ValueError("추가 실행 대상의 조건 번호 확인")
@@ -138,10 +156,13 @@ def generate():
     lines = ["# 제품 요구 검증표", "", "[요구 색인](README.md) · [출시 기준](release.md)", "",
              f"제품 요구 {len(items)}개 · " + summary(statuses.values()), "",
              f"세부 조건 {len(conditions)}개 · " + summary(evidence[c]["status"] for c in conditions), "",
+             *scope_table(scopes, statuses), "",
+             "출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. "
+             "제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.", "",
              f"자동 실행기에 연결된 조건은 {len(mapped)}개다. 연결은 관련 회귀 시험을 찾았다는 뜻이다. "
              "브라우저·별도 스크립트·생성기 시험 등은 표의 근거를 함께 확인한다. "
              "판정은 구현과 검증 범위에 대한 검토 결과다. 실행 시점의 통과 여부는 해당 실행 결과에서 확인한다.", "",
-             "조건별 판정이 다르면 요구 전체를 부분으로 집계한다. 후속·제외 항목은 현 출시 범위에서 구분한다. "
+             "조건별 판정이 다르면 요구 전체를 부분으로 집계한다. "
              f"개별 조건이 없는 {len(expected - conditions.keys())}개 요구는 본문을 직접 대조한다.", "",
              "수정할 때는 `tools/verification/contracts/coverage-*.jsonl`의 근거를 갱신하고 "
              "`python -B tools/verification/acceptance.py --write`로 이 문서와 실행 목록, PRD와 개발자 가이드를 함께 갱신한다."]
@@ -150,7 +171,7 @@ def generate():
     owners = {ref: {module_dirs[parent] for parent in path.parents if parent in module_dirs}
               for (kind, ref), path in paths.items() if kind == "source"}
     for key, group in groups.items():
-        lines += ["", f'<a id="{key.lower()}"></a>', "## " + items[key].splitlines()[0] + " · " + statuses[key], ""]
+        lines += ["", f'<a id="{key.lower()}"></a>', "## " + items[key].splitlines()[0] + " · " + scopes[key] + " · " + statuses[key], ""]
         for cid in group:
             row = evidence[cid]
             if cid in conditions:
@@ -161,7 +182,7 @@ def generate():
                 labels = [f"[{name}](../ref/{atlas.module_page(name, atlas.MODULES[name])}.md#{name})"
                           for name in sorted(modules)]
                 lines += ["- 모듈과 직접·간접 소비자 · " + " · ".join(labels)]
-            for kind, label in (("source", "구현"), ("tests", "검사")):
+            for kind, label in (("source", "구현" if row["status"] == "충족" else "검토 근거"), ("tests", "검사")):
                 refs = [f"[{ref.split('/')[-1]}]({Path(os.path.relpath(paths[kind, ref], WIKI / 'requirements')).as_posix()})"
                         for ref in row[kind]]
                 if refs:

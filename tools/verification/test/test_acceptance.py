@@ -43,7 +43,15 @@ class AcceptanceTest(unittest.TestCase):
     def test_mixed_results_never_pass(self):
         self.assertEqual("부분", aggregate(["충족", "미구현"]))
         self.assertEqual("충족", aggregate(["충족", "충족"]))
-        self.assertEqual("후속", aggregate(["후속"]))
+
+    def test_scope_and_status_are_independent(self):
+        row = dict(id="A", scope="후속", status="부분", source=["a"], tests=[], note="일부 구현")
+        self.assertEqual("부분", inventory({"A"}, [row])["A"]["status"])
+        with self.assertRaisesRegex(ValueError, "출시 범위"):
+            inventory({"A.1", "A.2"}, [dict(row, id="A.1"), dict(row, id="A.2", scope="출시")])
+        for invalid in (dict(status="후속"), dict(scope="완료"), dict(scope="제외"), dict(status="해당 없음")):
+            with self.assertRaises(ValueError):
+                inventory({"A"}, [{**row, **invalid}])
 
     def test_rejects_stale_or_external_references(self):
         for name in ("../build.gradle", "/etc/passwd", "MissingTest", "tools/verification/acceptance.py#missing"):
@@ -56,11 +64,15 @@ class AcceptanceTest(unittest.TestCase):
         groups = {"REQ-181": ["REQ-181.1"]}
         conditions = {"REQ-181.1": "저장 후 다시 읽는다."}
         chapters = {"REQ-181": "product-10.md"}
-        for state, rate in (("부분", "0.0%"), ("충족", "100.0%"), ("후속", "—")):
-            evidence = {"REQ-181.1": {"status": state, "note": "확인 중"}}
+        for scope, state, rate in (("출시", "부분", "0.0%"), ("출시", "충족", "100.0%"),
+                                   ("후속", "충족", "—"), ("후속", "미구현", "—"), ("제외", "해당 없음", "—")):
+            evidence = {"REQ-181.1": {"scope": scope, "status": state, "note": "확인 중"}}
             html, guide = prd.manuals(items, conditions, chapters, groups, evidence,
                                       {"REQ-181": state}, {})
-            self.assertIn('id="REQ-181"', html)
+            self.assertIn(f'data-scope="{scope}" data-state="{state}"', html)
+            if scope == "후속" and state == "충족":
+                self.assertIn('id="overall">100.0%', html)
+                self.assertIn('출시 대상 0건 · 완료 0건', html)
             self.assertIn('id="REQ-181.1"', html)
             self.assertIn('입력 &lt;상세&gt;', html)
             self.assertIn('product-10.md', html)

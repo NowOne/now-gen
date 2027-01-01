@@ -34,7 +34,7 @@ span{display:inline-block;padding:2px 8px;border-radius:5px;font-size:.85rem;fon
 .충족{color:#075b50;background:#daf3eb}
 .부분{color:#834600;background:#fff0d8}
 .미구현,.미검증,.후속{color:#274f89;background:#e6efff}
-.제외{color:#515e6e;background:#e8edf0}
+.제외,.해당.없음{color:#515e6e;background:#e8edf0}
 [hidden]{display:none!important}
 form{margin:18px 0}
 input,select,button{font:inherit;border:1px solid #a6bcc9;border-radius:6px;padding:7px 10px;background:white;color:inherit;max-width:100%}
@@ -79,7 +79,7 @@ progress::-webkit-progress-bar{background:#e3ecf0}
 progress::-webkit-progress-value,.stack .충족{background:#00796c}
 .stack .부분{background:#dc8b20}
 .stack .미구현,.stack .미검증,.stack .후속{background:#4e7dbc}
-.stack .제외{background:#8796a3}
+.stack .해당.없음{background:#8796a3}
 #states{grid-template-columns:repeat(4,minmax(0,1fr))}
 #states button{color:var(--navy);padding:14px}
 #states button:hover,#states [aria-pressed=true]{outline:2px solid var(--teal)}
@@ -132,20 +132,22 @@ details>*{display:block}
 <p id="total">{{total}}</p>
 </div>
 </div>
+<p><b>출시 범위</b>　{{ranges}}</p>
 <div id="states" aria-label="전체 요구 상태별 조회"></div>
-<p>제품 검증표의 ‘충족’은 완료, ‘부분’은 진행으로 표시한다. 요구마다 같은 비중을 적용하고 완료 건수만 분자에 넣는다. 상태를 누르면 해당 요구만 조회할 수 있다.</p>
+<p>구현 상태는 출시와 후속을 함께 집계한다. 제외한 요구는 해당 없음으로 표시한다. 요구마다 같은 비중을 적용하고 완료 건수만 분자에 넣는다. 상태를 누르면 해당 요구만 조회할 수 있다.</p>
 <p>후속은 다음 단계의 목표이고 제외는 보류하거나 철회한 범위다. 같은 버전에서 출시 수락 시험과 배포·복구 기준을 모두 충족해야 한다.</p>
 <p>요구와 판정이 바뀌면 열어 둔 화면에도 자동 반영된다. <a href="../requirements/README.md">갱신 기준과 오류 확인</a></p>
 </div>
 <h2 id="index">업무별 요약</h2>
-<p>업무명을 선택하면 흐름도와 개별 요구로 이동한다. 업무별 완료율은 출시 대상 중 완료 비율이다. 검색과 상태 필터는 표의 건수와 아래 상세 목록에 적용된다.</p>
+<p>업무명을 선택하면 흐름도와 개별 요구로 이동한다. 업무별 완료율은 출시 대상 중 완료 비율이다. 검색과 출시 범위, 구현 상태 필터는 표의 건수와 아래 상세 목록에 적용된다.</p>
 <form role="search" hidden>
 <input type="search" aria-label="요구 번호 또는 업무 검색" placeholder="요구 번호 또는 검색어 입력">
-<select aria-label="검증표 판정"><option value="">전체 판정</option><option value="충족">완료</option><option value="부분">진행</option><option>미구현</option><option>미검증</option><option>후속</option><option>제외</option></select>
+<select name="scope" aria-label="출시 범위"><option value="">전체 범위</option><option>출시</option><option>후속</option><option>제외</option></select>
+<select name="status" aria-label="구현 상태"><option value="">전체 구현 상태</option><option value="충족">완료</option><option value="부분">부분 구현</option><option>미구현</option><option>미검증</option><option>해당 없음</option></select>
 <button type="reset">초기화</button><output aria-live="polite"></output>
 </form>
 <table aria-label="제품 요구사항 요약">
-<thead><tr><th scope="col">업무</th><th scope="col">개발 시 확인할 사항</th><th scope="col">요구 번호</th><th scope="col">상태별 건수</th><th scope="col">출시 범위 완료율</th></tr></thead>
+<thead><tr><th scope="col">업무</th><th scope="col">개발 시 확인할 사항</th><th scope="col">요구 번호</th><th scope="col">구현 상태별 건수</th><th scope="col">출시 범위 완료율</th></tr></thead>
 <tbody>
 {{rows}}
 </tbody>
@@ -168,13 +170,14 @@ details>*{display:block}
 function mountDashboard(previous) {
 const form = document.querySelector('form');
 const query = form.querySelector('input');
-const state = form.querySelector('select');
+const state = form.elements.status;
+const scope = form.elements.scope;
 const rows = document.querySelectorAll('tbody tr');
 const groups = Array.from(document.querySelectorAll('section'), (section, index) => ({
   section, row: rows[index], articles: Array.from(section.querySelectorAll('article'))
 }));
-const labels = {충족:'완료', 부분:'진행', 미구현:'미구현', 미검증:'미검증', 후속:'후속', 제외:'제외'};
-const inScope = a => !['후속','제외'].includes(a.dataset.state);
+const labels = {충족:'완료', 부분:'부분 구현', 미구현:'미구현', 미검증:'미검증', '해당 없음':'해당 없음'};
+const inScope = a => a.dataset.scope === '출시';
 const all = groups.flatMap(group => group.articles);
 const countByState = (articles, key) => articles.filter(a => a.dataset.state === key).length;
 const percent = (n, total) => total ? (100 * n / total).toFixed(1) + '%' : '—';
@@ -190,7 +193,7 @@ for (const [key, label] of Object.entries(labels)) {
   button.value = key;
   button.innerHTML = `<span class="${key}">${label}</span><strong>${count}건</strong><small>전체의 ${percent(count, all.length)}</small>`;
   button.addEventListener('click', () => {
-    query.value = '';
+    query.value = scope.value = '';
     state.value = state.value === key ? '' : key;
     filter();
     document.getElementById('index').scrollIntoView();
@@ -220,7 +223,7 @@ function filter() {
       const match = wholeGroup || text.includes(term);
       const details = article.querySelector('details');
       if (details) details.open = Boolean(term) && Array.from(details.querySelectorAll('li')).some(li => li.textContent.toLowerCase().includes(term));
-      article.hidden = !match || (state.value && state.value !== article.dataset.state);
+      article.hidden = !match || (scope.value && scope.value !== article.dataset.scope) || (state.value && state.value !== article.dataset.state);
       if (!article.hidden) count++;
     }
     row.hidden = section.hidden = count === 0;
@@ -245,12 +248,13 @@ form.hidden = false;
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', filter);
 form.addEventListener('reset', () => {
-  query.value = state.value = '';
+  query.value = scope.value = state.value = '';
   filter();
 });
 if (previous) {
   query.value = previous.term;
   state.value = previous.state;
+  scope.value = previous.scope;
 }
 filter();
 if (previous) {
@@ -262,7 +266,7 @@ if (previous) {
     query.focus({preventScroll:true});
     query.setSelectionRange(...previous.selection);
   } else if (previous.focus === 'SELECT') {
-    state.focus({preventScroll:true});
+    form.elements[previous.field].focus({preventScroll:true});
   }
 } else {
   reveal();
@@ -276,7 +280,9 @@ function updateDashboard(html) {
   const input = form.querySelector('input');
   const previous = {
     term: input.value,
-    state: form.querySelector('select').value,
+    state: form.elements.status.value,
+    scope: form.elements.scope.value,
+    field: document.activeElement.name,
     expanded: Array.from(document.querySelectorAll('article details[open]'), d => d.closest('article').id),
     focus: document.activeElement.tagName,
     selection: [input.selectionStart, input.selectionEnd]

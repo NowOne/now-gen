@@ -8,18 +8,27 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 119 · 부분 1 · 미구현 0 · 미검증 0 · 후속 56 · 제외 5
+제품 요구 181개 · 충족 119 · 부분 31 · 미구현 26 · 미검증 0 · 해당 없음 5
 
-세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0 · 후속 0 · 제외 0
+세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
+
+| 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
+|---|---:|---:|---:|---:|---:|---:|
+| 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
+| 후속 | 56 | 0 | 30 | 26 | 0 | 0 |
+| 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
+| 전체 | 181 | 119 | 31 | 26 | 0 | 5 |
+
+출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
 자동 실행기에 연결된 조건은 233개다. 연결은 관련 회귀 시험을 찾았다는 뜻이다. 브라우저·별도 스크립트·생성기 시험 등은 표의 근거를 함께 확인한다. 판정은 구현과 검증 범위에 대한 검토 결과다. 실행 시점의 통과 여부는 해당 실행 결과에서 확인한다.
 
-조건별 판정이 다르면 요구 전체를 부분으로 집계한다. 후속·제외 항목은 현 출시 범위에서 구분한다. 개별 조건이 없는 66개 요구는 본문을 직접 대조한다.
+조건별 판정이 다르면 요구 전체를 부분으로 집계한다. 개별 조건이 없는 66개 요구는 본문을 직접 대조한다.
 
 수정할 때는 `tools/verification/contracts/coverage-*.jsonl`의 근거를 갱신하고 `python -B tools/verification/acceptance.py --write`로 이 문서와 실행 목록, PRD와 개발자 가이드를 함께 갱신한다.
 
 <a id="req-001"></a>
-## REQ-001 · 제품 방향 · 충족
+## REQ-001 · 제품 방향 · 출시 · 충족
 
 - **충족** · 최소·업무 앱을 독립 구성하고 버전을 고정해 공급한다. 회사별 DB를 둔 독립 설치와 동일 관리자 인스턴스의 회사별 스키마 격리를 검증했다. 상용 SaaS 운영 규모는 측정하지 않았다.
 - 모듈과 직접·간접 소비자 · [now-cm-multi-tenant](../ref/now-inter.md#now-cm-multi-tenant) · [now-content](../ref/solutions.md#now-content)
@@ -28,7 +37,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-002"></a>
-## REQ-002 · 공급 방식 · 충족
+## REQ-002 · 공급 방식 · 출시 · 충족
 
 **REQ-002.1** 별도 프로젝트에서 로컬 소스로 조립하고 같은 버전의 사설 Maven 의존성으로도 실행 JAR을 만든다.
 
@@ -44,7 +53,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-003"></a>
-## REQ-003 · 맞춤화 · 충족
+## REQ-003 · 맞춤화 · 출시 · 충족
 
 - **충족** · MVC 기본 구성과 솔루션 교체 구현, 화면 설정을 공통 소스와 분리했다.
 - 모듈과 직접·간접 소비자 · [now-cm-a2ui-service](../ref/now-cm.md#now-cm-a2ui-service) · [now-minimal](../ref/solutions.md#now-minimal)
@@ -53,7 +62,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-004"></a>
-## REQ-004 · 대상 업무 · 충족
+## REQ-004 · 대상 업무 · 출시 · 충족
 
 - **충족** · 한 자료실 앱을 두 DB에 설치해 기관의 시민 민원 양식과 기업의 인사 자료를 등록했다. 읽기 전용 사용자와 반대 기관의 주소로 재조회해 노출 범위를 비교했다.
 - 모듈과 직접·간접 소비자 · [now-content](../ref/solutions.md#now-content)
@@ -62,7 +71,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-005"></a>
-## REQ-005 · 대상 사용자 · 충족
+## REQ-005 · 대상 사용자 · 출시 · 충족
 
 - **충족** · 아키텍트·플랫폼·솔루션 개발자의 조립과 구현 교체, 화면 개발자의 편집·복원, 운영자의 백업 복구, 관리자의 게시와 독자의 열람을 역할별 자동 시나리오로 검증했다. 실제 사용자 만족도와 장기 대상군은 측정하지 않았다.
 - 모듈과 직접·간접 소비자 · [now-cm-a2ui-service](../ref/now-cm.md#now-cm-a2ui-service) · [now-content](../ref/solutions.md#now-content)
@@ -71,7 +80,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-006"></a>
-## REQ-006 · 실행 구조 · 충족
+## REQ-006 · 실행 구조 · 출시 · 충족
 
 **REQ-006.1** 단일 서버에서 필요한 모듈을 실행 JAR 하나로 기동하고 업무를 조회한다.
 
@@ -89,7 +98,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-007"></a>
-## REQ-007 · 데이터 격리 · 충족
+## REQ-007 · 데이터 격리 · 출시 · 충족
 
 **REQ-007.1** 단일 회사는 기본 스키마에서 조회하고 다중 회사는 같은 업무 키로 각자 다른 결과를 받는다.
 
@@ -107,7 +116,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-008"></a>
-## REQ-008 · 모듈 선택 · 충족
+## REQ-008 · 모듈 선택 · 출시 · 충족
 
 **REQ-008.1** Core·Essential과 필수 HR을 포함해 기동한다. 포함된 기능의 메뉴와 설정이 보인다.
 
@@ -125,7 +134,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-009"></a>
-## REQ-009 · 사용자 모델 · 충족
+## REQ-009 · 사용자 모델 · 출시 · 충족
 
 **REQ-009.1** HR 포함 구성에서 기본 계정과 사람 없는 시스템 계정을 사용한다. 한 사람의 두 계정은 각자 부여된 역할로 동작한다.
 
@@ -143,7 +152,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-010"></a>
-## REQ-010 · 인증 수단 · 충족
+## REQ-010 · 인증 수단 · 출시 · 충족
 
 **REQ-010.1** 유효한 ID·비밀번호로 로그인하고 인증 확장 규약을 통해 시험용 인증 수단을 연결한다.
 
@@ -161,7 +170,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-011"></a>
-## REQ-011 · 복합 권한 · 충족
+## REQ-011 · 복합 권한 · 출시 · 충족
 
 **REQ-011.1** 역할에 허용된 기능이 부여 전·후·회수 후에 각각 거부·허용·거부된다.
 
@@ -179,7 +188,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-012"></a>
-## REQ-012 · 판정 순서 · 충족
+## REQ-012 · 판정 순서 · 출시 · 충족
 
 **REQ-012.1** 강제 차단과 허용, 개별 거부와 역할 허용이 겹치면 각각 거부한다. 명시적 허용만 있으면 허용한다.
 
@@ -197,7 +206,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-013"></a>
-## REQ-013 · 그룹 · 충족
+## REQ-013 · 그룹 · 출시 · 충족
 
 **REQ-013.1** 두 유형의 그룹 트리에 기간이 다른 소속을 등록해 각 기준일의 유효한 소속만 조회한다.
 
@@ -215,7 +224,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-014"></a>
-## REQ-014 · 회사 경계 · 충족
+## REQ-014 · 회사 경계 · 출시 · 충족
 
 **REQ-014.1** 같은 회사의 앱 A·B에 로그인하면 같은 회사 스키마에서 앱별 메뉴를 읽는다.
 
@@ -233,7 +242,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-015"></a>
-## REQ-015 · 통합 로그인 · 충족
+## REQ-015 · 통합 로그인 · 출시 · 충족
 
 **REQ-015.1** 회사 입력 없이 전역 ID로 로그인해 회사 OID 하나와 그 스키마를 확인한다.
 
@@ -251,7 +260,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-016"></a>
-## REQ-016 · 현행 대조 · 충족
+## REQ-016 · 현행 대조 · 출시 · 충족
 
 **REQ-016.1** 모듈별로 현재 구현과 요구를 비교해 유지·개선·신규·폐기 사유와 근거를 연결한다.
 
@@ -267,7 +276,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-017"></a>
-## REQ-017 · ID 재사용 · 충족
+## REQ-017 · ID 재사용 · 출시 · 충족
 
 **REQ-017.1** 퇴직·탈퇴한 ID로 신규 가입을 시도하면 기본 정책이 차단한다.
 
@@ -285,7 +294,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-018"></a>
-## REQ-018 · 사용자 상태 · 충족
+## REQ-018 · 사용자 상태 · 출시 · 충족
 
 **REQ-018.1** 업무 사용자를 사용 불가로 전환하면 연결 계정의 로그인 가능 상태도 바뀐다.
 
@@ -303,7 +312,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-019"></a>
-## REQ-019 · 접속 차단 · 충족
+## REQ-019 · 접속 차단 · 출시 · 충족
 
 **REQ-019.1** 두 기기 접속 중 사용자를 비활성화하면 관련 접속이 모두 종료된다.
 
@@ -321,7 +330,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-020"></a>
-## REQ-020 · 동시 로그인 · 충족
+## REQ-020 · 동시 로그인 · 출시 · 충족
 
 **REQ-020.1** 회사·계정·기기별 한도를 `login.duplicate.count.<device>`에서 우선 읽고 미설정 시 `login.duplicate.count`를 사용한다. USER와 ADMIN을 합산해 N번째를 허용하고 N+1번째는 `login.duplicate.exceed.method`에 따라 기존 접속 종료 또는 신규 거절한다.
 
@@ -339,7 +348,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-021"></a>
-## REQ-021 · 세션 시간 · 충족
+## REQ-021 · 세션 시간 · 출시 · 충족
 
 **REQ-021.1** Client의 `max_age`, `next_age`를 우선 사용하고 미설정 시 `login.max.age`, `login.next.age`를 사용해 초기 만료 시각을 설정한다. 유효한 요청에서 마지막 갱신 후 60초가 지나면 `nextExpiredTime`을 갱신하며 `maxExpiredTime`을 초과할 수 없다.
 
@@ -357,7 +366,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-022"></a>
-## REQ-022 · 비밀번호 · 충족
+## REQ-022 · 비밀번호 · 출시 · 충족
 
 **REQ-022.1** 사용자 변경과 관리자 직접 입력에 플랫폼·회사·계정 유형 정책을 적용한다. `fixed`·`random`은 생성기가 강도를 책임진다.
 
@@ -375,7 +384,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-023"></a>
-## REQ-023 · 잠금 · 충족
+## REQ-023 · 잠금 · 출시 · 충족
 
 **REQ-023.1** 두 사유로 잠근 계정에서 하나만 해제하면 로그인할 수 없다.
 
@@ -393,15 +402,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-024"></a>
-## REQ-024 · 추가 인증 · 후속
+## REQ-024 · MFA 기본 연동 인터페이스 · 후속 · 미구현
 
-- **후속** · 두 번째 인증 경로는 존재하지만 업무별 강제 MFA 하위 설정 검증은 후속 범위다.
-- 모듈과 직접·간접 소비자 · [security-impl](../ref/now-inter.md#security-impl)
-- 구현 · [SecurityAuthenticationProvider](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java)
+- **미구현** · 기존 2차 인증 호출부와 모의 구현이 있다. Spring Security 없이 동작하는 요청·결과 계약과 선택 소비자 주입 시험이 남았다. 실제 인증 연동은 제외한다.
+- 모듈과 직접·간접 소비자 · [common](../ref/now-inter.md#common) · [common-impl](../ref/now-inter.md#common-impl) · [security-impl](../ref/now-inter.md#security-impl)
+- 검토 근거 · [TwoFactorInterService](../../adapters/integration/common/src/main/java/com/nowone/common/inter/TwoFactorInterService.java) · [SecurityAuthenticationProvider](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java) · [AlwaysTrueTwoFactorInterService](../../adapters/integration/common-impl/src/main/java/com/nowone/common/service/impl/AlwaysTrueTwoFactorInterService.java)
 
 
 <a id="req-025"></a>
-## REQ-025 · 감사 · 충족
+## REQ-025 · 감사 · 출시 · 충족
 
 **REQ-025.1** 접속·로그인·업무 변경·연계 이벤트를 구분해 공통 감사 항목과 업무별 추가 정보를 추적한다.
 
@@ -419,7 +428,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-026"></a>
-## REQ-026 · 감사 실패 · 충족
+## REQ-026 · 감사 실패 · 출시 · 충족
 
 **REQ-026.1** 감사 저장 실패를 재현한다. MANDATORY는 업무 변경을 취소하고 접근 차단은 유지한다.
 
@@ -437,14 +446,14 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-027"></a>
-## REQ-027 · 보존 · 후속
+## REQ-027 · 보존 · 후속 · 미구현
 
-- **후속** · 보존 및 파기 유예의 도메인별 기간과 대상 확정이 필요하다.
-- 구현 · [product-02.md](product-02.md)
+- **미구현** · 도메인별 보존 기간과 보관·익명화·파기 정책, 보존 명령에 따른 파기 유예가 없다.
+- 검토 근거 · [product-02.md](product-02.md)
 
 
 <a id="req-028"></a>
-## REQ-028 · 삭제 · 충족
+## REQ-028 · 삭제 · 출시 · 충족
 
 **REQ-028.1** 대상 업무에 지정된 삭제 방식으로 처리한 뒤 목록·상세·보존 데이터를 비교한다.
 
@@ -462,14 +471,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-029"></a>
-## REQ-029 · 영구 삭제 · 후속
+## REQ-029 · 영구 삭제 · 후속 · 미구현
 
-- **후속** · 영구 삭제와 이중 승인, 보류 기준은 후속 범위다.
-- 구현 · [product-02.md](product-02.md)
+- **미구현** · 만료된 임시 첨부만 정리한다. 영구 삭제 방식과 이중 승인·보류를 선택하는 정책이 없다.
+- 모듈과 직접·간접 소비자 · [now-flm-application](../ref/now-flm.md#now-flm-application)
+- 검토 근거 · [DefaultFlmTemporaryCleanup](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmTemporaryCleanup.java)
 
 
 <a id="req-030"></a>
-## REQ-030 · 이력 복원 · 충족
+## REQ-030 · 이력 복원 · 출시 · 충족
 
 **REQ-030.1** ShareHistory에서 수정 전후 버전과 차이를 조회하고 허용된 버전으로 복원한다.
 
@@ -487,7 +497,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-031"></a>
-## REQ-031 · 기록 수준 · 충족
+## REQ-031 · 기록 수준 · 출시 · 충족
 
 **REQ-031.1** 기본 스냅샷과 NONE·SUMMARY·DIFF·HYBRID 설정에서 같은 변경을 수행해 저장된 상세 수준을 비교한다.
 
@@ -505,7 +515,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-032"></a>
-## REQ-032 · 정보 등급 · 충족
+## REQ-032 · 정보 등급 · 출시 · 충족
 
 **REQ-032.1** 다섯 등급의 표본 필드로 역할별 노출·마스킹·암호화·검색·이력·AI 전달 결과를 정책표와 비교한다.
 
@@ -523,7 +533,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-033"></a>
-## REQ-033 · 정의 원본 · 충족
+## REQ-033 · 정의 원본 · 출시 · 충족
 
 **REQ-033.1** 표본 필드의 구조·의미·업무 규칙·표현·환경값이 각각 DBML·메타데이터·Java·화면·설정에서 결정된다.
 
@@ -541,31 +551,31 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-034"></a>
-## REQ-034 · 사용자 필드 · 후속
+## REQ-034 · 사용자 필드 · 후속 · 부분
 
-- **후속** · 사용자 속성은 제공하나 정적 전환 절차는 후속이다.
-- 모듈과 직접·간접 소비자 · [now-hr-api](../ref/now-hr.md#now-hr-api) · [now-hr-application](../ref/now-hr.md#now-hr-application)
-- 구현 · [HrUserMeta](../../components/organization/api/src/main/java/com/nowone/hr/cmm/dto/HrUserMeta.java) · [HrUserMetaValidator](../../components/organization/application/src/main/java/com/nowone/hr/service/validator/HrUserMetaValidator.java)
+- **부분** · HR 사용자와 그룹에 속성을 추가할 수 있다. 범용 필드 정의와 검토 후 정적 모델로 전환하는 절차가 없다.
+- 모듈과 직접·간접 소비자 · [now-hr-application](../ref/now-hr.md#now-hr-application)
+- 검토 근거 · [DefaultHrUserMetaService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrUserMetaService.java) · [relations.ts](../../ui/runtime/src/domain/relations.ts)
 - 검사 · [DefaultHrUserMetaServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrUserMetaServiceTest.java)
 
 
 <a id="req-035"></a>
-## REQ-035 · 필드 변경 · 후속
+## REQ-035 · 필드 변경 · 후속 · 미구현
 
-- **후속** · 필드 변경 영향 분류와 버전별 승인 절차는 후속이다.
-- 구현 · [product-02.md](product-02.md)
+- **미구현** · 필드 변경이 기존 값·폼·검색·이력에 미치는 영향을 분류하고 버전과 승인을 적용하는 절차가 없다.
+- 검토 근거 · [product-02.md](product-02.md)
 
 
 <a id="req-036"></a>
-## REQ-036 · 동적 모델 · 후속
+## REQ-036 · 동적 모델 · 후속 · 미구현
 
-- **후속** · 정적 생성기를 사용하고 독립 동적 모델 저장 방식은 장기 검토한다.
+- **미구현** · 정적 모델 생성기를 사용한다. 선택 설치하는 동적 모델 실행·저장 모듈이 없다.
 - 모듈과 직접·간접 소비자 · [now-cm-gen](../ref/now-misc.md#now-cm-gen)
-- 구현 · [SourceGenMain](../../tools/ai/src/main/java/com/nowone/cm/gen/source/SourceGenMain.java)
+- 검토 근거 · [SourceGenMain](../../tools/ai/src/main/java/com/nowone/cm/gen/source/SourceGenMain.java)
 
 
 <a id="req-037"></a>
-## REQ-037 · 생성 경계 · 충족
+## REQ-037 · 생성 경계 · 출시 · 충족
 
 **REQ-037.1** 빈 대상에 최초 생성한 업무를 수정한 뒤 동일 대상으로 재요청하면 충돌이 표시된다.
 
@@ -583,7 +593,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-038"></a>
-## REQ-038 · 생성 범위 · 충족
+## REQ-038 · 생성 범위 · 출시 · 충족
 
 **REQ-038.1** MODEL·PERSISTENCE·SERVICE·API·FULL별로 지정한 계층만 생성하고 예제와 테스트를 실행한다.
 
@@ -601,7 +611,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-039"></a>
-## REQ-039 · 자동 검증 · 충족
+## REQ-039 · 자동 검증 · 출시 · 충족
 
 **REQ-039.1** 생성 미리보기에서 대상 파일과 누락 제약을 보여 주고 파일을 쓰지 않는다.
 
@@ -619,7 +629,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-040"></a>
-## REQ-040 · CMS · 충족
+## REQ-040 · CMS · 출시 · 충족
 
 **REQ-040.1** CMS 기능별 재사용·보완·재구축·폐기 근거를 확인하고 편집자와 방문자가 같은 URL에서 초안·검토·발행을 비교한다.
 
@@ -637,7 +647,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-041"></a>
-## REQ-041 · 화면 기술 · 충족
+## REQ-041 · 화면 기술 · 출시 · 충족
 
 **REQ-041.1** AI 서비스를 끈 상태에서 반응형 A2UI 목록을 조회하고 상세를 수정·저장·재조회한다.
 
@@ -653,7 +663,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-042"></a>
-## REQ-042 · Studio · 충족
+## REQ-042 · Studio · 출시 · 충족
 
 **REQ-042.1** 시각 편집과 JSON 편집에서 같은 화면을 저장·미리보기·게시한다. AI 입력을 켜면 같은 검증을 거친다.
 
@@ -671,7 +681,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-042-1"></a>
-## REQ-042-1 · 표현 형식 · 충족
+## REQ-042-1 · 표현 형식 · 출시 · 충족
 
 **REQ-042-1.1** 표준 A2UI 1.0 JSON 표본과 지원하는 공식 Express 입력의 변환 결과를 저장 후 다시 열어 데이터·이벤트·렌더링을 비교한다.
 
@@ -689,7 +699,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-043"></a>
-## REQ-043 · 동작 · 충족
+## REQ-043 · 동작 · 출시 · 충족
 
 **REQ-043.1** 표준 이벤트와 functionCall이 등록된 Action 하나로 연결되고 권한 있는 요청만 실행된다.
 
@@ -707,7 +717,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-044"></a>
-## REQ-044 · 데이터 · 충족
+## REQ-044 · 데이터 · 출시 · 충족
 
 **REQ-044.1** GraphQL 공급자의 모델 입력·결과를 화면에 연결한다. 선택 설치한 REST·맞춤 공급자도 같은 계약을 확인한다.
 
@@ -725,7 +735,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-045"></a>
-## REQ-045 · 개인화 · 충족
+## REQ-045 · 개인화 · 출시 · 충족
 
 **REQ-045.1** 같은 표시 항목에 플랫폼·솔루션·회사·역할·개인 값을 차례로 적용해 허용한 최종값을 확인한다.
 
@@ -743,7 +753,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-046"></a>
-## REQ-046 · 보기 · 충족
+## REQ-046 · 보기 · 출시 · 충족
 
 **REQ-046.1** 표준·공유·역할·개인 보기를 전환하고 허용된 개인 변경을 저장한 뒤 원래 보기로 복귀한다.
 
@@ -761,7 +771,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-047"></a>
-## REQ-047 · 반응형 · 충족
+## REQ-047 · 반응형 · 출시 · 충족
 
 **REQ-047.1** 좁은 화면과 넓은 화면에서 같은 폼을 열면 너비에 맞게 재배치되고 입력과 저장이 가능하다.
 
@@ -777,7 +787,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-048"></a>
-## REQ-048 · 디자인 · 충족
+## REQ-048 · 디자인 · 출시 · 충족
 
 **REQ-048.1** 공통 디자인 토큰에서 색상·글꼴·간격을 바꾸면 기존 UI 라이브러리와 A2UI에 지정한 값이 적용된다.
 
@@ -793,7 +803,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-049"></a>
-## REQ-049 · 현지화 · 충족
+## REQ-049 · 현지화 · 출시 · 충족
 
 **REQ-049.1** 언어와 지역을 바꾸면 같은 항목의 명칭과 숫자·날짜 표시가 목록과 폼에 일관되게 반영된다.
 
@@ -810,7 +820,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-050"></a>
-## REQ-050 · 접근성 · 충족
+## REQ-050 · 접근성 · 출시 · 충족
 
 **REQ-050.1** 키보드만으로 검색·편집·저장한다. 화면 읽기 프로그램으로 레이블과 오류를 식별한다.
 
@@ -826,7 +836,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-051"></a>
-## REQ-051 · 파일 모듈 · 충족
+## REQ-051 · 파일 모듈 · 출시 · 충족
 
 **REQ-051.1** 기존 now-flm의 호환 범위와 복원 대상을 기록하고 설치한 CMS에서 첨부를 확정·다운로드한다.
 
@@ -844,7 +854,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-052"></a>
-## REQ-052 · 저장소 · 충족
+## REQ-052 · 저장소 · 출시 · 충족
 
 **REQ-052.1** 로컬 저장소에 파일을 저장·조회하고 다운로드한 내용이 원본과 일치한다. 선택 저장소를 연결하면 같은 기준을 적용한다.
 
@@ -862,15 +872,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-053"></a>
-## REQ-053 · 버전 참조 · 후속
+## REQ-053 · 버전 참조 · 후속 · 부분
 
-- **후속** · 현재 파일 항목과 버전 번호가 있다. 고정·시점 버전 참조는 후속이다.
-- 모듈과 직접·간접 소비자 · [now-flm-application](../ref/now-flm.md#now-flm-application)
-- 구현 · [DefaultFlmFileService](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmFileService.java)
+- **부분** · 논리 파일과 버전을 구분하고 현재 버전을 관리한다. 고정 버전과 시점 스냅샷을 선택해 참조하는 기능이 없다.
+- 모듈과 직접·간접 소비자 · [now-flm-api](../ref/now-flm.md#now-flm-api) · [now-flm-application](../ref/now-flm.md#now-flm-application)
+- 검토 근거 · [DefaultFlmFileService](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmFileService.java) · [FlmFileItem](../../components/file/api/src/main/java/com/nowone/flm/cmm/dto/FlmFileItem.java)
 
 
 <a id="req-054"></a>
-## REQ-054 · 임시 파일 · 충족
+## REQ-054 · 임시 파일 · 출시 · 충족
 
 **REQ-054.1** TEMP 업로드 뒤 업무 저장 성공 시에만 연결된 첨부가 확정된다.
 
@@ -888,15 +898,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-055"></a>
-## REQ-055 · 중복 제거 · 후속
+## REQ-055 · 중복 제거 · 후속 · 부분
 
-- **후속** · 동일 소스의 해시 비교가 있다. 회사 단위 중복 제거 선택은 후속이다.
+- **부분** · 같은 소스의 해시가 같으면 새 버전을 만들지 않는다. 회사별 중복 저장 방지 선택은 지원하지 않는다.
 - 모듈과 직접·간접 소비자 · [now-flm-application](../ref/now-flm.md#now-flm-application)
-- 구현 · [DefaultFlmFileService](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmFileService.java)
+- 검토 근거 · [DefaultFlmFileService](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmFileService.java)
 
 
 <a id="req-056"></a>
-## REQ-056 · 파일 검사 · 충족
+## REQ-056 · 파일 검사 · 출시 · 충족
 
 **REQ-056.1** 검사 연동 시 정상·위험·미검사·판정 불가 결과를 나눠 상태와 허용 동작을 비교한다.
 
@@ -914,7 +924,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-057"></a>
-## REQ-057 · 파일 권한 · 충족
+## REQ-057 · 파일 권한 · 출시 · 충족
 
 **REQ-057.1** 업무 권한과 파일 정책을 조합해 목록·다운로드·미리보기·공유 각각의 허용 여부를 확인한다.
 
@@ -932,14 +942,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-058"></a>
-## REQ-058 · 공유 · 후속
+## REQ-058 · 공유 · 후속 · 미구현
 
-- **후속** · 공유 링크 발급·철회는 후속이다.
-- 구현 · [release.md](release.md)
+- **미구현** · 파일 접근 권한은 검사한다. 공유 대상 관리와 허용된 환경에서의 외부 공유 기능이 없다.
+- 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server)
+- 검토 근거 · [AdminFileAccessChecker](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/AdminFileAccessChecker.java)
 
 
 <a id="req-059"></a>
-## REQ-059 · 파일 처리 한계 · 충족
+## REQ-059 · 파일 처리 한계 · 출시 · 충족
 
 **REQ-059.1** 이미지 썸네일과 선택한 문서 변환 결과를 확인한다. 변환기를 빼도 기본 첨부가 동작한다.
 
@@ -957,14 +968,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-060"></a>
-## REQ-060 · 변환 · 후속
+## REQ-060 · 변환 · 후속 · 부분
 
-- **후속** · 원본 외 PDF 등 문서 미리보기의 개별 접근 검증은 후속이다.
-- 구현 · [release.md](release.md)
+- **부분** · 원본과 썸네일에 같은 접근 검사를 적용한다. 선택형 문서 변환기와 PDF 변환 결과의 접근 검증이 없다.
+- 모듈과 직접·간접 소비자 · [now-cm-webmvc-upload](../ref/now-inter.md#now-cm-webmvc-upload)
+- 검토 근거 · [DefaultFileDownloadController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/DefaultFileDownloadController.java)
 
 
 <a id="req-061"></a>
-## REQ-061 · 알림 · 충족
+## REQ-061 · 알림 · 출시 · 충족
 
 **REQ-061.1** 앱 안에서 수신자가 실시간 알림을 받고 재접속 후 알림 센터에서 같은 항목을 조회한다.
 
@@ -982,7 +994,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-062"></a>
-## REQ-062 · 중요도 · 충족
+## REQ-062 · 중요도 · 출시 · 충족
 
 **REQ-062.1** CRITICAL·REQUIRED·NORMAL·OPTIONAL별로 허용된 설정을 바꾼 뒤 실제 수신 여부를 비교한다.
 
@@ -1000,7 +1012,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-063"></a>
-## REQ-063 · 전달 · 충족
+## REQ-063 · 전달 · 출시 · 충족
 
 **REQ-063.1** 업무 커밋과 함께 Outbox 레코드가 남으며 브로커 없이 재기동 후 발송된다.
 
@@ -1018,7 +1030,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-064"></a>
-## REQ-064 · 이벤트 처리 · 충족
+## REQ-064 · 이벤트 처리 · 출시 · 충족
 
 **REQ-064.1** now-cm-event의 동기·커밋 후·복구 가능한 비동기·Outbox 경로마다 처리 시점과 추적 식별자를 확인한다.
 
@@ -1036,7 +1048,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-065"></a>
-## REQ-065 · 이벤트 내용 · 충족
+## REQ-065 · 이벤트 내용 · 출시 · 충족
 
 **REQ-065.1** 발생 시점의 최소 사실만 저장하고 발송 시 대상·권한·필요성을 재평가한다.
 
@@ -1054,15 +1066,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-066"></a>
-## REQ-066 · 알림 양식 · 후속
+## REQ-066 · 알림 양식 · 후속 · 부분
 
-- **후속** · 기본 알림 DTO의 양식 필드는 있다. 회사별 템플릿과 버전 관리는 후속이다.
-- 모듈과 직접·간접 소비자 · [now-cm-cmm](../ref/now-cm.md#now-cm-cmm)
-- 구현 · [Notice](../../platform/core/base/src/main/java/com/nowone/cm/dto/Notice.java)
+- **부분** · 제목과 본문을 직접 보내고 수신함에서 조회한다. 회사별 양식, 언어·채널·변수, 시험 발송과 버전 복원이 없다.
+- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service)
+- 검토 근거 · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeInbox.tsx](../../ui/runtime/src/domain/NoticeInbox.tsx)
 
 
 <a id="req-067"></a>
-## REQ-067 · 수신자 · 충족
+## REQ-067 · 수신자 · 출시 · 충족
 
 **REQ-067.1** 사용자·그룹·회사 수신 대상을 중복 지정해도 자격 있는 사람마다 한 건씩 도착한다.
 
@@ -1080,15 +1092,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-068"></a>
-## REQ-068 · 확인 · 후속
+## REQ-068 · 확인 · 후속 · 미구현
 
-- **후속** · 전달 상태와 확인·상위 보고의 구분은 후속이다.
+- **미구현** · 전달 상태를 기록하고 수신함을 제공한다. 읽음·명시적 확인·기한 내 확인·상위 보고를 구분하지 않는다.
 - 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring)
-- 구현 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
+- 검토 근거 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeInbox.tsx](../../ui/runtime/src/domain/NoticeInbox.tsx)
 
 
 <a id="req-069"></a>
-## REQ-069 · 발송 시점 · 충족
+## REQ-069 · 발송 시점 · 출시 · 충족
 
 **REQ-069.1** 즉시 발송과 예약 발송을 구분하고 예약 시각 직전과 도달 시점을 비교한다.
 
@@ -1106,76 +1118,78 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-070"></a>
-## REQ-070 · 스케줄러 · 후속
+## REQ-070 · 스케줄러 · 후속 · 부분
 
-- **후속** · CMS 전용 워커를 제공한다. 공통 스케줄러는 1.0 이후 대상이다.
+- **부분** · CMS 예약 발행과 웹훅을 주기적으로 실행한다. 독립 공통 모듈, 분산 실행과 외부 스케줄러 연동이 없다.
 - 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 구현 · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java)
+- 검토 근거 · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java)
 - 검사 · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java)
 
 
 <a id="req-071"></a>
-## REQ-071 · 작업 정의 · 후속
+## REQ-071 · 작업 정의 · 후속 · 미구현
 
-- **후속** · 임의 명령 대신 등록 작업만 허용하는 범용 관리자 예약 UI는 후속이다.
-- 구현 · [release.md](release.md)
+- **미구현** · CMS 워커의 작업은 고정돼 있다. 허용 작업·인수를 등록하고 관리자가 예약하는 기능이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java)
 
 
 <a id="req-072"></a>
-## REQ-072 · 누락 일정 · 후속
+## REQ-072 · 누락 일정 · 후속 · 미구현
 
-- **후속** · 누락된 일정의 처리 정책 선택은 공통 스케줄러 도입 시 검토한다.
-- 구현 · [release.md](release.md)
+- **미구현** · 처리 시점이 지난 예약을 조회하지만 작업별 누락 일정 재개 방식을 선택할 수 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
 
 
 <a id="req-073"></a>
-## REQ-073 · 동시 실행 · 후속
+## REQ-073 · 동시 실행 · 후속 · 부분
 
-- **후속** · CMS 작업 단위 선점은 검증했다. 범용 병렬·대기·병합 정책은 후속이다.
+- **부분** · CMS 예약 작업을 선점해 중복 실행을 제한한다. 범위별 대기·병합·병렬 실행 정책이 없다.
 - 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 구현 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
+- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
 - 검사 · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java)
 
 
 <a id="req-074"></a>
-## REQ-074 · 실패 복구 · 후속
+## REQ-074 · 실패 복구 · 후속 · 부분
 
-- **후속** · 웹훅 복구 및 알림 단위 재시도가 있다. 공통 배치 처리 정책은 후속이다.
+- **부분** · 웹훅 지연 재시도, 알림별 실패 기록과 발행 선점 만료 복구가 있다. 공통 작업의 부분 성공과 실패 단위별 복구 정책이 없다.
 - 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 구현 · [DefaultCmsWebhookEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventService.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
+- 검토 근거 · [DefaultCmsWebhookEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventService.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
 - 검사 · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
 
 
 <a id="req-075"></a>
-## REQ-075 · 배치 · 후속
+## REQ-075 · 배치 · 후속 · 미구현
 
-- **후속** · 범용 배치의 청크·체크포인트는 1.0 이후 대상이다.
-- 구현 · [release.md](release.md)
+- **미구현** · 분할 처리·진행률·체크포인트·재개를 지원하는 업무 배치 모듈이 없다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-076"></a>
-## REQ-076 · 처리 단위 · 후속
+## REQ-076 · 처리 단위 · 후속 · 미구현
 
-- **후속** · 일괄 적재 단위와 사전 검증은 공통 배치 도입 이후 대상이다.
-- 구현 · [release.md](release.md)
+- **미구현** · 배치 트랜잭션 단위 선택과 업무 데이터를 바꾸지 않는 사전 검증 모드가 없다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-077"></a>
-## REQ-077 · 입출력 · 후속
+## REQ-077 · 입출력 · 후속 · 미구현
 
-- **후속** · 공통 XLSX·CSV 왕복 처리는 대량 처리의 후속 범위다.
-- 구현 · [release.md](release.md)
+- **미구현** · 메타데이터 기반 XLSX·CSV 양식과 가져오기·내보내기, 매핑·검증·오류 보고가 없다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-078"></a>
-## REQ-078 · 대상 식별 · 후속
+## REQ-078 · 대상 식별 · 후속 · 미구현
 
-- **후속** · 대량 처리의 복합 키와 쓰기 모드 구분은 후속이다.
-- 구현 · [release.md](release.md)
+- **미구현** · 대량 입력의 복합 키 식별과 INSERT·UPDATE·UPSERT·INSERT_IGNORE·VALIDATE_ONLY 모드 구분이 없다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-079"></a>
-## REQ-079 · 값 변경 · 충족
+## REQ-079 · 값 변경 · 출시 · 충족
 
 **REQ-079.1** 기존 값이 있는 필드에서 누락·빈 입력은 보존, SET은 지정값, CLEAR는 제거, DEFAULT는 기본값으로 다시 조회된다.
 
@@ -1193,7 +1207,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-080"></a>
-## REQ-080 · 동시 수정 · 충족
+## REQ-080 · 동시 수정 · 출시 · 충족
 
 **REQ-080.1** 같은 버전을 읽은 두 사용자가 차례로 저장하면 늦은 요청에 충돌과 비교 정보가 표시된다.
 
@@ -1211,44 +1225,44 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-081"></a>
-## REQ-081 · 버전 없는 입력 · 후속
+## REQ-081 · 버전 없는 입력 · 후속 · 부분
 
-- **후속** · HR에서 잠금 후 재조회한다. 버전 없는 외부 입력의 공통 정책은 후속이다.
-- 모듈과 직접·간접 소비자 · [now-hr-persistence-jpa](../ref/now-hr.md#now-hr-persistence-jpa)
-- 구현 · [HrUserJPAdapterRepository](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java)
+- **부분** · HR은 잠금 후 원본을 다시 읽고 변경 필드를 비교한다. 버전 없는 외부 입력의 업무별 승인·신뢰 필드 제한 정책이 없다.
+- 모듈과 직접·간접 소비자 · [now-hr-application](../ref/now-hr.md#now-hr-application) · [now-hr-persistence-jpa](../ref/now-hr.md#now-hr-persistence-jpa)
+- 검토 근거 · [DefaultHrUserService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrUserService.java) · [HrUserJPAdapterRepository](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java)
 - 검사 · [DefaultHrUserServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrUserServiceTest.java)
 
 
 <a id="req-082"></a>
-## REQ-082 · 필드 소유권 · 제외
+## REQ-082 · 필드 소유권 · 제외 · 해당 없음
 
-- **제외** · 연계 필드 소유권 항목은 제품 1.0의 외부 연계 보류 대상이다.
-- 구현 · [release.md](release.md)
+- **해당 없음** · 연계 필드 소유권 항목은 제품 1.0의 외부 연계 보류 대상이다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-083"></a>
-## REQ-083 · 외부 삭제 · 제외
+## REQ-083 · 외부 삭제 · 제외 · 해당 없음
 
-- **제외** · 외부 원본의 누락·삭제 구분 항목은 제품 1.0의 외부 연계 보류 대상이다.
-- 구현 · [release.md](release.md)
+- **해당 없음** · 외부 원본의 누락·삭제 구분 항목은 제품 1.0의 외부 연계 보류 대상이다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-084"></a>
-## REQ-084 · 외부 시스템 · 제외
+## REQ-084 · 외부 시스템 · 제외 · 해당 없음
 
-- **제외** · 외부 커넥터 모듈 항목은 제품 1.0의 외부 연계 보류 대상이다.
-- 구현 · [release.md](release.md)
+- **해당 없음** · 외부 커넥터 모듈 항목은 제품 1.0의 외부 연계 보류 대상이다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-085"></a>
-## REQ-085 · 범용 변환 · 제외
+## REQ-085 · 범용 변환 · 제외 · 해당 없음
 
-- **제외** · 외부 연계용 매핑·변환 엔진 항목은 제품 1.0의 외부 연계 보류 대상이다.
-- 구현 · [release.md](release.md)
+- **해당 없음** · 외부 연계용 매핑·변환 엔진 항목은 제품 1.0의 외부 연계 보류 대상이다.
+- 검토 근거 · [release.md](release.md)
 
 
 <a id="req-086"></a>
-## REQ-086 · 조건 검색 · 충족
+## REQ-086 · 조건 검색 · 출시 · 충족
 
 **REQ-086.1** 기존 SearchParam과 같은 조건을 중첩 AND·OR로 표현해 결과를 비교하고 저장한 검색을 다시 적용한다.
 
@@ -1266,7 +1280,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-087"></a>
-## REQ-087 · 통합 검색 · 충족
+## REQ-087 · 통합 검색 · 출시 · 충족
 
 **REQ-087.1** 메뉴 검색에서 허용된 메뉴만 찾아 실행할 수 있고 검색어가 없거나 일치하지 않으면 결과를 구별한다.
 
@@ -1282,7 +1296,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-088"></a>
-## REQ-088 · 메뉴와 화면 · 충족
+## REQ-088 · 메뉴와 화면 · 출시 · 충족
 
 **REQ-088.1** 같은 화면을 서로 다른 메뉴와 Client에 연결하고 각각 AmResource로 허용 여부를 확인한다.
 
@@ -1300,7 +1314,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-089"></a>
-## REQ-089 · 메뉴 기본값 · 충족
+## REQ-089 · 메뉴 기본값 · 출시 · 충족
 
 **REQ-089.1** 새 메뉴는 비공개다. PUBLIC·AUTHENTICATED·PERMISSION·INHERIT·HIDDEN·CUSTOM별 노출과 실제 호출 결과를 대조한다.
 
@@ -1318,7 +1332,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-090"></a>
-## REQ-090 · 애플리케이션 · 충족
+## REQ-090 · 애플리케이션 · 출시 · 충족
 
 **REQ-090.1** 동일 계정으로 앱 A·B를 번갈아 열어 CtClient와 URI·사용자·자원 연결에 맞는 메뉴·테마·배치를 확인한다.
 
@@ -1336,7 +1350,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-091"></a>
-## REQ-091 · Client 접근 · 충족
+## REQ-091 · Client 접근 · 출시 · 충족
 
 **REQ-091.1** 공개·인증 조건과 회사·사용자·그룹·역할·권한·맞춤 조건을 조합해 허용된 계정만 진입한다.
 
@@ -1354,7 +1368,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-092"></a>
-## REQ-092 · 일반 로그인 · 충족
+## REQ-092 · 일반 로그인 · 출시 · 충족
 
 **REQ-092.1** 일반 로그인은 요청한 Client의 시작 URL로 이동하고 주소만 없으면 시스템 기본 URL로 이동한다.
 
@@ -1372,7 +1386,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-093"></a>
-## REQ-093 · Client 결정 · 충족
+## REQ-093 · Client 결정 · 출시 · 충족
 
 **REQ-093.1** 도메인과 경로를 각각 바꿔 매핑된 Client를 식별하고 미매칭 요청에서 설정한 기본 Client를 사용한다.
 
@@ -1390,7 +1404,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-094"></a>
-## REQ-094 · 기본 Client 설정 · 충족
+## REQ-094 · 기본 Client 설정 · 출시 · 충족
 
 **REQ-094.1** `ssx.default.client.oid`에 client0002를 지정한다. → 요청이 client0002로 해석된다.
 
@@ -1436,7 +1450,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-095"></a>
-## REQ-095 · 식별 실패 · 충족
+## REQ-095 · 식별 실패 · 출시 · 충족
 
 **REQ-095.1** 미등록·비활성·권한 없는 Client를 각각 지정하면 세 경우 모두 진입이 거부된다.
 
@@ -1454,7 +1468,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-096"></a>
-## REQ-096 · 로그아웃 범위 · 충족
+## REQ-096 · 로그아웃 범위 · 출시 · 충족
 
 **REQ-096.1** 두 접속에서 현재 세션 로그아웃은 한쪽만, 전체 로그아웃은 양쪽을 종료한다.
 
@@ -1472,7 +1486,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-097"></a>
-## REQ-097 · 로그아웃 이동 · 충족
+## REQ-097 · 로그아웃 이동 · 출시 · 충족
 
 **REQ-097.1** 로그아웃 시 CtClientUri의 LOGOUT 주소로 이동하고 미설정 시 시스템 기본 경로를 사용한다.
 
@@ -1490,7 +1504,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-098"></a>
-## REQ-098 · 설정 우선순위 · 충족
+## REQ-098 · 설정 우선순위 · 출시 · 충족
 
 **REQ-098.1** 플랫폼·회사·Client·역할 또는 사용자 유형에 서로 다른 값을 지정해 허용된 편의 설정의 적용 순서를 확인한다.
 
@@ -1508,7 +1522,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-099"></a>
-## REQ-099 · 설정 소유자 · 충족
+## REQ-099 · 설정 소유자 · 출시 · 충족
 
 **REQ-099.1** XML·YAML 시작 설정과 소유 모듈별 운영 설정을 구분해 관리 화면에서 값과 출처를 확인한다.
 
@@ -1526,7 +1540,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-100"></a>
-## REQ-100 · 기본값 · 충족
+## REQ-100 · 기본값 · 출시 · 충족
 
 **REQ-100.1** 초기에는 모듈 기본값을 읽고 관리자가 바꾼 항목만 DB에 저장한다.
 
@@ -1544,7 +1558,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-101"></a>
-## REQ-101 · 설정 정의 · 충족
+## REQ-101 · 설정 정의 · 출시 · 충족
 
 **REQ-101.1** META-INF/now/config.json 정의 하나로 관리 UI의 형식 검사와 Java 접근 결과가 일치한다.
 
@@ -1562,7 +1576,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-102"></a>
-## REQ-102 · 설정 키 · 충족
+## REQ-102 · 설정 키 · 출시 · 충족
 
 **REQ-102.1** 모듈 키와 ssx.default.* 공통 키를 등록하고 화면 그룹을 옮겨도 같은 키로 기존 값을 조회한다.
 
@@ -1580,7 +1594,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-103"></a>
-## REQ-103 · 캐시 수명 · 충족
+## REQ-103 · 캐시 수명 · 출시 · 충족
 
 **REQ-103.1** 로컬 만료를 예시로 5분으로 설정한다. 커밋 후 해당 항목이 갱신되고 롤백 후 이전 값이 유지된다.
 
@@ -1598,7 +1612,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-104"></a>
-## REQ-104 · 캐시 구성 · 충족
+## REQ-104 · 캐시 구성 · 출시 · 충족
 
 **REQ-104.1** Caffeine과 SolidCache 각각으로 저장·조회·무효화·만료를 확인한다.
 
@@ -1616,16 +1630,16 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-105"></a>
-## REQ-105 · 캐시 운영 · 후속
+## REQ-105 · 캐시 운영 · 후속 · 부분
 
-- **후속** · 권한 변경 시 사용자별 무효화는 구현되어 있다. 관리자 선택 초기화와 통계·감사는 후속 범위다.
+- **부분** · 권한 캐시 무효화와 키별 조회가 있다. 관리자 범위 지정 초기화, 감사와 통계가 없다.
 - 모듈과 직접·간접 소비자 · [now-am-application](../ref/now-am.md#now-am-application)
-- 구현 · [DefaultAmCacheInvalidationService](../../components/authorization/application/src/main/java/com/nowone/am/service/impl/DefaultAmCacheInvalidationService.java)
+- 검토 근거 · [DefaultAmCacheInvalidationService](../../components/authorization/application/src/main/java/com/nowone/am/service/impl/DefaultAmCacheInvalidationService.java) · [cache.ts](../../ui/runtime/src/domain/cache.ts)
 - 검사 · [DefaultAmCacheInvalidationServiceTest](../../components/authorization/application/src/test/java/com/nowone/am/service/impl/DefaultAmCacheInvalidationServiceTest.java)
 
 
 <a id="req-106"></a>
-## REQ-106 · 코드 참조 · 충족
+## REQ-106 · 코드 참조 · 출시 · 충족
 
 **REQ-106.1** 운영 코드는 ShareCode OID로, 고정 코드는 enum 값으로 저장·조회한다.
 
@@ -1643,7 +1657,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-107"></a>
-## REQ-107 · 비활성 코드 · 충족
+## REQ-107 · 비활성 코드 · 출시 · 충족
 
 **REQ-107.1** 코드를 비활성화하면 신규 선택 목록에서 빠지고 기존 데이터와 이력의 명칭은 유지된다.
 
@@ -1661,13 +1675,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-108"></a>
-## REQ-108 · 코드 배포 · 후속
+## REQ-108 · 코드 배포 · 후속 · 미구현
 
-- **후속** · 5단계 후속인 코드 권한 분류와 codes.json 배포는 현재 검증 대상에서 분리한다.
+- **미구현** · 공통 코드 등록·수정은 있다. 유형별 변경 권한과 운영 변경을 보존하는 codes.json 배포가 없다.
+- 모듈과 직접·간접 소비자 · [now-share-application](../ref/now-share.md#now-share-application)
+- 검토 근거 · [DefaultShareCodeService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeService.java)
 
 
 <a id="req-109"></a>
-## REQ-109 · 코드와 그룹 · 충족
+## REQ-109 · 코드와 그룹 · 출시 · 충족
 
 **REQ-109.1** 평면 분류를 ShareCode로, 부모·자식이 있는 분류를 ShareGroup으로 저장해 다시 조회한다.
 
@@ -1685,7 +1701,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-110"></a>
-## REQ-110 · 계층 상태 · 충족
+## REQ-110 · 계층 상태 · 출시 · 충족
 
 **REQ-110.1** 상위 노드를 비활성화하면 하위 노드의 실효 사용이 제한되고 원래 itemStatus는 유지된다.
 
@@ -1703,7 +1719,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-111"></a>
-## REQ-111 · 이동 · 충족
+## REQ-111 · 이동 · 출시 · 충족
 
 **REQ-111.1** 같은 유형 내 이동 후 대상과 모든 자손의 경로가 새 부모와 일치한다.
 
@@ -1721,7 +1737,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-112"></a>
-## REQ-112 · 삭제 · 충족
+## REQ-112 · 삭제 · 출시 · 충족
 
 **REQ-112.1** 자식 없는 노드와 비활성 자식만 있는 노드를 각각 삭제해 후자는 기본 거부됨을 확인한다.
 
@@ -1739,15 +1755,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-113"></a>
-## REQ-113 · 복원 · 후속
+## REQ-113 · 복원 · 후속 · 미구현
 
-- **후속** · 이력 복구와 별도로 동일 삭제 묶음의 트리 전체 복원이 후속 범위다.
+- **미구현** · 수정 이력은 되돌릴 수 있다. 같은 삭제 묶음의 트리를 원래 위치나 대체 위치로 복원하는 기능이 없다.
 - 모듈과 직접·간접 소비자 · [now-share-application](../ref/now-share.md#now-share-application)
-- 구현 · [DefaultShareHistoryService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareHistoryService.java)
+- 검토 근거 · [DefaultShareHistoryService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareHistoryService.java)
 
 
 <a id="req-114"></a>
-## REQ-114 · 조회 · 충족
+## REQ-114 · 조회 · 출시 · 충족
 
 **REQ-114.1** 전체 조회 결과를 지연·깊이 제한·혼합·경로·하위 트리·페이지별 조회 결과와 같은 범위로 비교한다.
 
@@ -1765,7 +1781,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-115"></a>
-## REQ-115 · 트리 권한 · 충족
+## REQ-115 · 트리 권한 · 출시 · 충족
 
 **REQ-115.1** 상위는 볼 수 없고 하위만 허용된 사용자로 자식 승격·경로 제한·하위 숨김과 적용한 맞춤 정책을 확인한다.
 
@@ -1783,7 +1799,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-116"></a>
-## REQ-116 · 그리드 공통화 · 충족
+## REQ-116 · 그리드 공통화 · 출시 · 충족
 
 **REQ-116.1** 같은 CmGrid 호출로 DataTables와 Tabulator에서 조회·선택·갱신하고 A2UI로 전달한 결과를 비교한다.
 
@@ -1799,7 +1815,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-117"></a>
-## REQ-117 · 그리드 선택 · 충족
+## REQ-117 · 그리드 선택 · 출시 · 충족
 
 **REQ-117.1** 기본 일반 목록은 DataTables, 편집 중심 화면은 Tabulator로 열린다.
 
@@ -1816,7 +1832,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-118"></a>
-## REQ-118 · 편집 방식 · 충족
+## REQ-118 · 편집 방식 · 출시 · 충족
 
 **REQ-118.1** 폼·모달에서 입력한 내용은 명시적으로 저장한 뒤 재조회하면 반영된다.
 
@@ -1832,7 +1848,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-119"></a>
-## REQ-119 · 페이지 전환 · 충족
+## REQ-119 · 페이지 전환 · 출시 · 충족
 
 **REQ-119.1** 편집 중 페이지를 바꿔 확인·차단·유지·자동 저장 정책별 이동 결과와 편집값을 확인한다.
 
@@ -1850,27 +1866,28 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-120"></a>
-## REQ-120 · 다중 선택 · 후속
+## REQ-120 · 다중 선택 · 후속 · 부분
 
-- **후속** · 권한 선택기는 여러 항목을 고를 수 있다. 페이지를 넘는 선택과 선택 제외는 후속이다.
-- 구현 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx)
+- **부분** · 선택기에서 복수 OID를 선택한다. 검색 결과 전체 선택과 페이지 간 선택·제외 목록 관리는 없다.
+- 검토 근거 · [Picker.tsx](../../ui/runtime/src/domain/Picker.tsx)
 
 
 <a id="req-121"></a>
-## REQ-121 · 일괄 동작 · 후속
+## REQ-121 · 일괄 동작 · 후속 · 미구현
 
-- **후속** · 폴더 이동 등 개별 명령을 제공하며 공통 일괄 명령은 후속이다.
-- 구현 · [Actions.tsx](../../ui/runtime/src/domain/Actions.tsx)
+- **미구현** · 개별 명령만 지원한다. 공통 일괄 동작과 배치 연결, 실행 직전 대상별 자격 재판정이 없다.
+- 검토 근거 · [Actions.tsx](../../ui/runtime/src/domain/Actions.tsx)
 
 
 <a id="req-122"></a>
-## REQ-122 · 실행 자격 · 후속
+## REQ-122 · 실행 자격 · 후속 · 미구현
 
-- **후속** · 공통 일괄 동작의 행별 실행 자격 판정은 후속이다.
+- **미구현** · 일괄 작업에서 전체 충족·유효 대상 선별·확인 후 실행을 선택하는 정책이 없다.
+- 검토 근거 · [Actions.tsx](../../ui/runtime/src/domain/Actions.tsx)
 
 
 <a id="req-123"></a>
-## REQ-123 · 폼 · 충족
+## REQ-123 · 폼 · 출시 · 충족
 
 **REQ-123.1** 같은 모델을 CmCrud와 A2UI의 자동·부분 맞춤·전용 폼으로 열어 저장 후 다시 읽는다.
 
@@ -1887,7 +1904,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-124"></a>
-## REQ-124 · 검증 · 충족
+## REQ-124 · 검증 · 출시 · 충족
 
 **REQ-124.1** DBML과 도메인 제약의 유효 경계값은 통과하고 위반 입력은 화면에 해당 위치가 표시된다.
 
@@ -1905,7 +1922,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-125"></a>
-## REQ-125 · 오류 수집 · 충족
+## REQ-125 · 오류 수집 · 출시 · 충족
 
 **REQ-125.1** 독립적인 여러 필드·행·열 오류를 한 번에 제출하면 각 위치와 사유가 함께 반환된다.
 
@@ -1923,7 +1940,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-126"></a>
-## REQ-126 · 오류 안내 · 충족
+## REQ-126 · 오류 안내 · 출시 · 충족
 
 **REQ-126.1** 서버 기본 메시지와 화면 재정의 메시지를 각각 확인하고 errorId·correlationId로 원인 로그를 찾는다.
 
@@ -1941,7 +1958,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-127"></a>
-## REQ-127 · 메시지 관리 · 충족
+## REQ-127 · 메시지 관리 · 출시 · 충족
 
 **REQ-127.1** 모듈 언어 JSON으로 서버와 화면에 같은 문구가 나오고 운영자가 바꾼 문구만 DB에 남는다.
 
@@ -1959,7 +1976,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-128"></a>
-## REQ-128 · 언어 선택 · 충족
+## REQ-128 · 언어 선택 · 출시 · 충족
 
 **REQ-128.1** 로그인 전 세션·브라우저·Client·시스템, 로그인 후 세션·사용자·Client·회사·브라우저·기본값 순으로 설정을 하나씩 제거해 비교한다.
 
@@ -1976,7 +1993,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-129"></a>
-## REQ-129 · 날짜와 시간 · 충족
+## REQ-129 · 날짜와 시간 · 출시 · 충족
 
 **REQ-129.1** 같은 epoch 밀리초를 사용자·Client·회사·시스템 시간대 순으로 표시하고 다시 저장해 같은 시점인지 확인한다.
 
@@ -1993,20 +2010,21 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-130"></a>
-## REQ-130 · 표시 형식 · 후속
+## REQ-130 · 표시 형식 · 후속 · 부분
 
-- **후속** · 선택값과 시각을 표시한다. 통화와 맞춤 포매터 카탈로그는 후속이다.
-- 구현 · [policy.ts](../../ui/runtime/src/domain/policy.ts)
+- **부분** · 지역별 정수·시간과 선택값을 표시한다. 통화·맞춤 포매터 목록과 계층별 적용 정책이 없다.
+- 검토 근거 · [policy.ts](../../ui/runtime/src/domain/policy.ts) · [preferences.ts](../../ui/runtime/src/domain/preferences.ts)
 
 
 <a id="req-131"></a>
-## REQ-131 · 정밀도 · 후속
+## REQ-131 · 정밀도 · 후속 · 미구현
 
-- **후속** · 고정밀 연산과 표시·저장 단계별 반올림은 후속이다.
+- **미구현** · 정수 표시와 별도로 업무별 계산·저장·표시 정밀도와 반올림을 구분하는 정책이 없다.
+- 검토 근거 · [preferences.ts](../../ui/runtime/src/domain/preferences.ts)
 
 
 <a id="req-132"></a>
-## REQ-132 · 정규화 · 충족
+## REQ-132 · 정규화 · 출시 · 충족
 
 **REQ-132.1** 허용된 입력만 규칙에 따라 정규화한 뒤 검증한 값이 저장된다.
 
@@ -2023,7 +2041,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-133"></a>
-## REQ-133 · 기본값 · 충족
+## REQ-133 · 기본값 · 출시 · 충족
 
 **REQ-133.1** 신규 화면의 표시 초기값, 요청 누락 시 자동값, 서버 강제값을 다른 값으로 지정해 저장 결과를 비교한다.
 
@@ -2041,14 +2059,14 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-134"></a>
-## REQ-134 · 조건부 폼 · 후속
+## REQ-134 · 조건부 폼 · 후속 · 부분
 
-- **후속** · 권한 주체 유형 연동 등 조건부 폼이 있다. 조건과 계산 의존성의 공통 선언은 후속이다.
-- 구현 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx)
+- **부분** · 권한 주체 유형에 따라 필드 표시와 값을 변경한다. 활성화·필수 조건과 계산 의존성을 공통으로 선언할 수 없다.
+- 검토 근거 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx)
 
 
 <a id="req-135"></a>
-## REQ-135 · 숨김·비활성 · 충족
+## REQ-135 · 숨김·비활성 · 출시 · 충족
 
 **REQ-135.1** 값이 있는 필드를 숨기거나 비활성화한 뒤 저장해 기존 값이 유지되는지 확인한다.
 
@@ -2065,7 +2083,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-136"></a>
-## REQ-136 · 복합 폼 · 충족
+## REQ-136 · 복합 폼 · 출시 · 충족
 
 **REQ-136.1** 상위 폼과 상세 그리드·트리를 수정해 독립·일괄·단계별·맞춤 저장의 확정 범위를 비교한다.
 
@@ -2083,7 +2101,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-137"></a>
-## REQ-137 · 임시 저장 · 충족
+## REQ-137 · 임시 저장 · 출시 · 충족
 
 **REQ-137.1** CMS 기존 초안으로 수동 저장과 설정한 자동 임시 저장을 재현하고 편집자가 다시 연다.
 
@@ -2101,7 +2119,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-138"></a>
-## REQ-138 · 초안 식별 · 충족
+## REQ-138 · 초안 식별 · 출시 · 충족
 
 **REQ-138.1** 신규 초안 둘은 다른 OID를 갖고 같은 사용자·같은 원본을 반복 수정하면 기본적으로 한 초안만 갱신된다.
 
@@ -2119,7 +2137,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-139"></a>
-## REQ-139 · 복원 검증 · 충족
+## REQ-139 · 복원 검증 · 출시 · 충족
 
 **REQ-139.1** 화면·모델·업무 대상·원본·초안 버전이 호환되면 허용된 초안이 복원된다.
 
@@ -2137,153 +2155,168 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-140"></a>
-## REQ-140 · 단계형 입력 · 후속
+## REQ-140 · 단계형 입력 · 후속 · 미구현
 
-- **후속** · 분기·중단·재개를 포함한 단계형 입력은 후속이다.
+- **미구현** · 초안 저장과 별개로 조건 분기·단계별 검증·중단 후 재개를 지원하는 단계형 폼이 없다.
+- 검토 근거 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx) · [DraftBar.tsx](../../ui/runtime/src/domain/DraftBar.tsx)
 
 
 <a id="req-141"></a>
-## REQ-141 · 범위 · 후속
+## REQ-141 · 범위 · 후속 · 미구현
 
-- **후속** · 승인 요청 공통 계약 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **미구현** · CMS 심사와 HR 승인 연동 지점이 있다. 여러 업무가 공유하는 승인 요청·결정 계약과 모듈은 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-hr-api](../ref/now-hr.md#now-hr-api)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [HrProfileApproval](../../components/organization/api/src/main/java/com/nowone/hr/service/HrProfileApproval.java)
 
 
 <a id="req-142"></a>
-## REQ-142 · 대상 버전 · 후속
+## REQ-142 · 대상 버전 · 후속 · 부분
 
-- **후속** · 승인 대상 버전 고정 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS가 예약 리비전을 고정하고 심사 대기 중 수정을 제한한다. 업무별 잠금·재승인·필드 변경 정책이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
 
 
 <a id="req-143"></a>
-## REQ-143 · 승인자 · 후속
+## REQ-143 · 승인자 · 후속 · 부분
 
-- **후속** · 승인 후보 해석과 자기 승인 차단 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS 일반 심사는 자기 승인을 차단한다. 관리자 즉시 발행은 예외이며 역할·그룹별 공통 승인 후보 해석이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsContentGuard](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsContentGuard.java)
 
 
 <a id="req-144"></a>
-## REQ-144 · 승인 충족 · 후속
+## REQ-144 · 승인 충족 · 후속 · 부분
 
-- **후속** · 복수 승인자 정족수 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS는 한 명의 승인으로 처리한다. 전원·지정 인원·그룹별 정족수와 비율 정책이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java)
 
 
 <a id="req-145"></a>
-## REQ-145 · 반려 · 후속
+## REQ-145 · 반려 · 후속 · 부분
 
-- **후속** · 공통 반려 사유와 재요청 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS는 반려 사유를 요구하고 작성 상태로 돌려 이력을 남긴다. 복수 반려 수와 거부권 정책이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsContentGuard](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsContentGuard.java)
 
 
 <a id="req-146"></a>
-## REQ-146 · 기한 · 후속
+## REQ-146 · 기한 · 후속 · 미구현
 
-- **후속** · 기한 초과 처리 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **미구현** · 예약 발행 시각만 다룬다. 승인 기한 만료·알림·상위 보고·재배정 정책이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java)
 
 
 <a id="req-147"></a>
-## REQ-147 · 승인과 반영 · 후속
+## REQ-147 · 승인과 반영 · 후속 · 부분
 
-- **후속** · 승인과 업무 반영 경계 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS는 승인 후 즉시 또는 예약 발행한다. 업무 공통 실행 결과 관리와 수동·맞춤 반영 방식이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
 
 
 <a id="req-148"></a>
-## REQ-148 · 취소 · 후속
+## REQ-148 · 취소 · 후속 · 부분
 
-- **후속** · 승인 회수와 취소 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS는 예약 취소와 공개 해제를 구분한다. 공통 요청 회수·승인 철회·보상 처리 절차가 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
 
 
 <a id="req-149"></a>
-## REQ-149 · 승인함 · 후속
+## REQ-149 · 승인함 · 후속 · 미구현
 
-- **후속** · 승인함 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **미구현** · 콘텐츠별 심사 이력은 조회할 수 있다. 여러 업무를 모아 요약·미리보기·상세 이동을 제공하는 승인함이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
 
 
 <a id="req-150"></a>
-## REQ-150 · 증빙 · 후속
+## REQ-150 · 증빙 · 후속 · 부분
 
-- **후속** · 증빙 관리 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS는 심사자·의견·이전과 이후 상태를 저장한다. 업무별 증빙 수준 선택과 공통 절차 이력 관리가 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-api](../ref/now-cms.md#now-cms-api) · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java) · [CmsContentReview](../../components/content/api/src/main/java/com/nowone/cms/cmm/dto/CmsContentReview.java)
 
 
 <a id="req-151"></a>
-## REQ-151 · 변경 대기 · 후속
+## REQ-151 · 변경 대기 · 후속 · 부분
 
-- **후속** · 승인 대기 중 원본 변경 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS는 작업중 리비전과 서비스중 리비전을 분리해 발행 전까지 기존 공개본을 유지한다. 업무별 변경 대기 방식 선택이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
 
 
 <a id="req-152"></a>
-## REQ-152 · 중복 요청 · 후속
+## REQ-152 · 중복 요청 · 후속 · 부분
 
-- **후속** · 중복 요청 억제 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS는 심사 상태와 활성 예약을 확인해 중복 요청을 제한한다. 독립적인 동작·필드별 병렬 요청 정책이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java) · [CmsContentGuard](../../components/content/application/src/main/java/com/nowone/cms/service/util/CmsContentGuard.java)
 
 
 <a id="req-153"></a>
-## REQ-153 · 적용 정책 · 후속
+## REQ-153 · 적용 정책 · 후속 · 부분
 
-- **후속** · 적용 정책 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **부분** · CMS 콘텐츠 유형과 HR 프로필 필드별 승인 조건이 있다. 동작별 공통 승인 유형과 상위 정책에 따른 회사별 변경 제한이 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-hr-application](../ref/now-hr.md#now-hr-application)
+- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java) · [DefaultHrProfileService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrProfileService.java)
 
 
 <a id="req-154"></a>
-## REQ-154 · 정책 변경 · 후속
+## REQ-154 · 정책 변경 · 후속 · 미구현
 
-- **후속** · 정책 변경 이력 기능은 1.0 이후 범위다. 현행 CMS 심사와 분리한다.
-- 구현 · [release.md](release.md)
+- **미구현** · 예약 리비전과 승인 상태는 확인한다. 요청 당시 정책 버전 보존과 실행 직전 강제 조건·당사자 권한 재검사가 없다.
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 검토 근거 · [CmsPublicationPolicy](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java)
 
 
 <a id="req-155"></a>
-## REQ-155 · 대시보드 · 후속
+## REQ-155 · 대시보드 · 후속 · 미구현
 
-- **후속** · 대시보드 조립 기능은 1.0 이후 범위다.
-- 구현 · [release.md](release.md)
+- **미구현** · Dashboard_FlmAttach는 파일 업로드 화면이다. 회사·역할·개인별 업무 대시보드를 구성하는 기능이 없다.
+- 검토 근거 · [screens.json](../../ui/runtime/src/data/screens.json) · [Panel.tsx](../../ui/runtime/src/Panel.tsx)
 
 
 <a id="req-156"></a>
-## REQ-156 · 위젯 정의 · 후속
+## REQ-156 · 위젯 정의 · 후속 · 부분
 
-- **후속** · 대시보드 위젯 계약 기능은 1.0 이후 범위다.
-- 구현 · [release.md](release.md)
+- **부분** · A2UI 위젯에 컴포넌트·작업·데이터 연결을 정의한다. 대시보드용 템플릿과 포매터를 조합하는 위젯 카탈로그가 없다.
+- 검토 근거 · [schema.ts](../../ui/runtime/src/schema.ts) · [studioCompiler.ts](../../ui/runtime/src/domain/studioCompiler.ts)
 
 
 <a id="req-157"></a>
-## REQ-157 · 기본 배치 · 후속
+## REQ-157 · 기본 배치 · 후속 · 미구현
 
-- **후속** · 기본 배치와 개인 변경 병합 기능은 1.0 이후 범위다.
-- 구현 · [release.md](release.md)
+- **미구현** · 화면 표시 설정은 있지만 위젯 배치 등급, 개인 변경 병합, 충돌 재배치와 복원 정책이 없다.
+- 검토 근거 · [schema.ts](../../ui/runtime/src/schema.ts) · [views.ts](../../ui/runtime/src/domain/views.ts)
 
 
 <a id="req-158"></a>
-## REQ-158 · 갱신 · 후속
+## REQ-158 · 갱신 · 후속 · 부분
 
-- **후속** · 주기·표시 시점 갱신 기능은 1.0 이후 범위다.
-- 구현 · [release.md](release.md)
+- **부분** · 패널 진입과 수동 재조회를 지원한다. 주기·가시성·이벤트별 갱신과 최소 주기 관리가 없다.
+- 검토 근거 · [Panel.tsx](../../ui/runtime/src/Panel.tsx) · [refreshRecords.ts](../../ui/runtime/src/network/refreshRecords.ts)
 
 
 <a id="req-159"></a>
-## REQ-159 · 조회 실패 · 후속
+## REQ-159 · 조회 실패 · 후속 · 부분
 
-- **후속** · 위젯 실패 격리 기능은 1.0 이후 범위다.
-- 구현 · [release.md](release.md)
+- **부분** · 패널별 쿼리와 오류 표시가 분리돼 있다. 점진적 재시도, 이전 값 유지·만료와 자동 갱신 중단·재개 정책이 없다.
+- 검토 근거 · [Panel.tsx](../../ui/runtime/src/Panel.tsx) · [main.tsx](../../ui/runtime/src/main.tsx)
 
 
 <a id="req-160"></a>
-## REQ-160 · 조건 연결 · 후속
+## REQ-160 · 조건 연결 · 후속 · 부분
 
-- **후속** · 위젯 사이 조건 연결 기능은 1.0 이후 범위다.
-- 구현 · [release.md](release.md)
+- **부분** · 상위 선택을 하위 조회 조건과 연결하고 앞서 정의한 위젯만 참조한다. 공통 조건 매핑과 범용 교차 필터가 없다.
+- 검토 근거 · [schema.ts](../../ui/runtime/src/schema.ts) · [main.tsx](../../ui/runtime/src/main.tsx) · [relations.ts](../../ui/runtime/src/domain/relations.ts)
 
 
 <a id="req-161"></a>
-## REQ-161 · 화면 이동 · 충족
+## REQ-161 · 화면 이동 · 출시 · 충족
 
 **REQ-161.1** Action Catalog에 등록한 메뉴·페이지·모달·새 탭·패널·인라인·단계별 이동과 맞춤 동작에서 허용한 조건만 전달한다.
 
@@ -2299,7 +2332,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-162"></a>
-## REQ-162 · 상태 전달 · 충족
+## REQ-162 · 상태 전달 · 출시 · 충족
 
 **REQ-162.1** AUTO에서 공개 인수와 탭 상태를 분리하고 민감하거나 큰 값은 URL에 원문 없이 서버 임시 참조로 복원한다.
 
@@ -2317,7 +2350,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-163"></a>
-## REQ-163 · 로그인 이후 · 충족
+## REQ-163 · 로그인 이후 · 출시 · 충족
 
 **REQ-163.1** 필수 인증·암호 변경 후 허용된 업무 링크, 재인증 전 화면, 앱 시작 주소, 기본 주소 순으로 각각 앞 후보를 제거하며 확인한다.
 
@@ -2335,7 +2368,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-164"></a>
-## REQ-164 · 만료와 복원 · 충족
+## REQ-164 · 만료와 복원 · 출시 · 충족
 
 **REQ-164.1** 만료 전 안내 후 기존 화면을 가리고 동일 사용자·회사·Client 재인증 시 권한과 버전을 다시 확인한다.
 
@@ -2353,7 +2386,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-165"></a>
-## REQ-165 · 브라우저 탭 · 충족
+## REQ-165 · 브라우저 탭 · 출시 · 충족
 
 **REQ-165.1** 같은 세션의 두 탭에서 인증·만료·연장·로그아웃·권한 변경은 동기화하고 검색·입력·이동은 독립적으로 유지한다.
 
@@ -2370,7 +2403,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-166"></a>
-## REQ-166 · 중복 편집 · 충족
+## REQ-166 · 중복 편집 · 출시 · 충족
 
 **REQ-166.1** 두 편집자가 같은 버전을 열어도 장시간 DB 잠금 없이 작업하고 저장 때마다 버전을 확인한다.
 
@@ -2388,7 +2421,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-167"></a>
-## REQ-167 · 이탈 보호 · 충족
+## REQ-167 · 이탈 보호 · 출시 · 충족
 
 **REQ-167.1** 폼·그리드·트리·첨부 변경 후 이동하면 기본 확인이 뜨고 원복·저장 성공 뒤에는 사라진다.
 
@@ -2404,34 +2437,35 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-168"></a>
-## REQ-168 · 실행 취소 · 후속
+## REQ-168 · 실행 취소 · 후속 · 부분
 
-- **후속** · CRUD 폼은 원래대로 버튼으로 복구한다. 다단계 실행 취소는 후속이다.
-- 구현 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx)
+- **부분** · CRUD 원상 복구와 본문 편집기 실행 취소·다시 실행을 제공한다. 공통 다단계 이력과 붙여넣기·비밀값 관리가 없다.
+- 검토 근거 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx) · [BodyEditor.tsx](../../ui/runtime/src/domain/BodyEditor.tsx)
 
 
 <a id="req-169"></a>
-## REQ-169 · 단축키 · 후속
+## REQ-169 · 단축키 · 후속 · 부분
 
-- **후속** · 단축키에서 입력기 조합과 모달 상태를 확인한다. 개별 재지정은 후속이다.
-- 구현 · [main.tsx](../../ui/runtime/src/main.tsx)
+- **부분** · Ctrl·Cmd+K와 Escape를 처리하고 한글 조합과 모달을 확인한다. 계층별 단축키 우선순위와 개인별 변경 기능이 없다.
+- 검토 근거 · [main.tsx](../../ui/runtime/src/main.tsx)
 
 
 <a id="req-170"></a>
-## REQ-170 · 명령 팔레트 · 후속
+## REQ-170 · 명령 팔레트 · 후속 · 부분
 
-- **후속** · 허가 메뉴 검색 명령을 제공한다. 화면별 전체 명령 팔레트는 후속이다.
-- 구현 · [main.tsx](../../ui/runtime/src/main.tsx)
+- **부분** · 단축키로 허가된 메뉴를 검색하고 이동한다. 현재 화면의 실행 가능 명령 검색과 승인 절차 연동이 없다.
+- 검토 근거 · [main.tsx](../../ui/runtime/src/main.tsx)
 
 
 <a id="req-171"></a>
-## REQ-171 · 즐겨찾기 · 후속
+## REQ-171 · 즐겨찾기 · 후속 · 미구현
 
-- **후속** · 회사·사용자·Client별 즐겨찾기 저장은 후속이다.
+- **미구현** · 사용자·회사·Client별 즐겨찾기를 서버에 저장하고 순서·고정·삭제·권한 재검사를 관리하는 기능이 없다.
+- 검토 근거 · [main.tsx](../../ui/runtime/src/main.tsx)
 
 
 <a id="req-172"></a>
-## REQ-172 · 최종 화면 방식 · 충족
+## REQ-172 · 최종 화면 방식 · 출시 · 충족
 
 **REQ-172.1** 메뉴를 연속 선택해도 pushPage가 현재 업무 화면을 전환하고 내부 탭은 늘어나지 않는다.
 
@@ -2447,7 +2481,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-173"></a>
-## REQ-173 · 생명주기 단순화 · 충족
+## REQ-173 · 생명주기 단순화 · 출시 · 충족
 
 **REQ-173.1** 화면 진입과 종료를 반복해 해제된 화면의 요청과 이벤트가 정리되는지 확인한다.
 
@@ -2463,15 +2497,15 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-174"></a>
-## REQ-174 · 중복 탭 정책 · 제외
+## REQ-174 · 중복 탭 정책 · 제외 · 해당 없음
 
-- **제외** · 내부 탭 중복 정책은 철회되었다. 현재 작업 영역을 하나만 사용한다.
-- 구현 · [main.tsx](../../ui/runtime/src/main.tsx)
+- **해당 없음** · 내부 탭 중복 정책은 철회되었다. 현재 작업 영역을 하나만 사용한다.
+- 검토 근거 · [main.tsx](../../ui/runtime/src/main.tsx)
 - 검사 · [browser.mjs](../../ui/runtime/test/browser.mjs)
 
 
 <a id="req-175"></a>
-## REQ-175 · 환경설정 · 충족
+## REQ-175 · 환경설정 · 출시 · 충족
 
 **REQ-175.1** 설치된 모듈의 프로필·보안·화면·언어·알림 등 설정이 한 화면에 나타나고 개인화 초기화가 적용된다.
 
@@ -2489,7 +2523,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-176"></a>
-## REQ-176 · 프로필 수정 · 충족
+## REQ-176 · 프로필 수정 · 출시 · 충족
 
 **REQ-176.1** 회사별로 본인·관리자 수정 필드와 승인 대상을 바꿔 허용된 값만 반영되는지 확인한다.
 
@@ -2507,7 +2541,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-177"></a>
-## REQ-177 · 연락처 인증 · 충족
+## REQ-177 · 연락처 인증 · 출시 · 충족
 
 **REQ-177.1** 새 연락처가 인증되면 필수 용도의 값을 교체한다. 취소·만료 전후에는 기존 값이 유지된다.
 
@@ -2525,7 +2559,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-178"></a>
-## REQ-178 · 배포 · 충족
+## REQ-178 · 배포 · 출시 · 충족
 
 **REQ-178.1** 별도 CMS 프로젝트에서 플랫폼 수정 없이 고정 버전으로 실행 JAR을 빌드·배포하고 외부 설정과 DB 이력을 확인한다.
 
@@ -2543,7 +2577,7 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-179"></a>
-## REQ-179 · 품질 · 충족
+## REQ-179 · 품질 · 출시 · 충족
 
 **REQ-179.2** 해당 품질 항목별로 부하 조건과 관찰값을 남기고 성능 목표 미달과 측정 불가를 구분한다.
 
@@ -2553,9 +2587,9 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-180"></a>
-## REQ-180 · 개발 순서 · 부분
+## REQ-180 · 개발 순서 · 출시 · 부분
 
 - **부분** · 고정 후보의 독립 조립과 PostgreSQL 시험 배포·이전 버전 복귀를 확인했다. verify.26은 AI 모의시험과 Android 검증을 포함한 CMS AC-01~12를 충족했다. 플랫폼 1.0 최종 판정이 남았다.
 - 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-content](../ref/solutions.md#now-content)
-- 구현 · [build.gradle](../../solutions/admin/build.gradle) · [build.gradle](../../solutions/sample/build.gradle)
+- 검토 근거 · [build.gradle](../../solutions/admin/build.gradle) · [build.gradle](../../solutions/sample/build.gradle)
 - 검사 · [ContentApplicationTest](../../solutions/sample/src/test/java/com/nowone/solutions/content/ContentApplicationTest.java) · [CmsContentTransactionIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsContentTransactionIntegrationTest.java) · [check-solution-runtime.py](../../tools/verification/check-solution-runtime.py)
