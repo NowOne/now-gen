@@ -170,7 +170,8 @@ tags:
 - 사용 api→now-cm-action, api→now-cm-cmm
 - 참조 common, now-login-graphql
 - 간접 소비자 common-impl, now-admin-mvc-server, now-login-starter, security-impl, web-admin-impl, web-common, web-common-impl
-- 구현 5개 [PasswordGenCmAction](../../platform/security/login-support/src/main/java/com/nowone/common/action/PasswordGenCmAction.java) · [ConfigInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/ConfigInterService.java) · [ConfigValues](../../platform/security/login-support/src/main/java/com/nowone/common/inter/ConfigValues.java) · [CryptoUtilInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/CryptoUtilInterService.java) · [PasswordInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/PasswordInterService.java)
+- 구현 8개 [PasswordGenCmAction](../../platform/security/login-support/src/main/java/com/nowone/common/action/PasswordGenCmAction.java) · [ConfigInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/ConfigInterService.java) · [ConfigValues](../../platform/security/login-support/src/main/java/com/nowone/common/inter/ConfigValues.java) · [CryptoUtilInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/CryptoUtilInterService.java) · [MfaInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/MfaInterService.java) · [MfaRequest](../../platform/security/login-support/src/main/java/com/nowone/common/inter/MfaRequest.java) · [MfaResult](../../platform/security/login-support/src/main/java/com/nowone/common/inter/MfaResult.java) · [PasswordInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/PasswordInterService.java)
+- 검사 1개 [MfaInterServiceTest](../../platform/security/login-support/src/test/java/com/nowone/common/inter/MfaInterServiceTest.java)
 
 ## now-cm-passwd
 

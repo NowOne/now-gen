@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">65.7%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">66.3%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 119건</p>
+<p id="total">후속·제외 포함 181건 중 완료 120건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -153,7 +153,7 @@ details>*{display:block}
 <tr><td><a href="#flow-006">최소 서버와 회사 격리</a></td><td>어떤 모듈로 서버를 시작할까?</td><td>006–008</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-009">계정과 접근 권한</a></td><td>같은 역할인데 왜 접근이 거절될까?</td><td>009–013</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-014">회사 식별과 ID 관리</a></td><td>로그인한 사용자의 데이터는 어디서 읽을까?</td><td>014–017</td><td><span class="충족">충족 4</span></td></tr>
-<tr><td><a href="#flow-018">사용자 상태와 세션</a></td><td>퇴직 처리 후 기존 접속은 어떻게 될까?</td><td>018–024</td><td><span class="충족">충족 6</span> <span class="미구현">미구현 1</span></td></tr>
+<tr><td><a href="#flow-018">사용자 상태와 세션</a></td><td>퇴직 처리 후 기존 접속은 어떻게 될까?</td><td>018–024</td><td><span class="충족">충족 7</span></td></tr>
 <tr><td><a href="#flow-025">감사와 보존</a></td><td>감사 기록을 저장하지 못하면 어떻게 할까?</td><td>025–027</td><td><span class="충족">충족 2</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-028">삭제와 이력 복원</a></td><td>과거 버전을 복원하면 이력은 어떻게 될까?</td><td>028–032</td><td><span class="충족">충족 4</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-033">모델과 필드 정의</a></td><td>규칙이 바뀌면 무엇을 수정할까?</td><td>033–036</td><td><span class="충족">충족 1</span> <span class="부분">부분 1</span> <span class="미구현">미구현 2</span></td></tr>
@@ -330,12 +330,11 @@ details>*{display:block}
 <p>잠금 사유와 해제 조건을 분리한다. 하나가 해제돼도 남은 사유가 있으면 로그인할 수 없다.</p>
 <details><summary>수락 조건 2건</summary><ul><li id="REQ-023.1"><b>REQ-023.1</b> 두 사유로 잠근 계정에서 하나만 해제하면 로그인할 수 없다.</li><li id="REQ-023.2"><b>REQ-023.2</b> 남은 사유의 해제 조건까지 충족하고 다른 제한이 없을 때만 로그인이 성공한다.</li></ul></details>
 </article>
-<article id="REQ-024" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-024">REQ-024</a> MFA 기본 연동 인터페이스</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-024"><span class="미구현">미구현</span></a> 5 후속 · 상 </div>
+<article id="REQ-024" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-024">REQ-024</a> MFA 기본 연동 인터페이스</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-024"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>자체 로그인과 업무 서비스가 추가 인증을 요청하고 결과를 받을 수 있도록 순수 Java 인터페이스와 요청·결과 타입을 제공한다. Spring Security를 사용하는 애플리케이션도 같은 인터페이스를 생성자로 주입받아 호출할 수 있다.</p>
 <p>의존 방향은 소비자 → MFA 계약이다. MFA 계약은 Spring Security에 직접 또는 전이 의존하지 않으며 인증 객체·필터·보안 컨텍스트·HTTP 세션을 요구하지 않는다. Spring Security 없이 계약을 컴파일·실행·시험하고, 별도 소비자 시험에서 동일한 테스트용 구현체의 주입을 확인한다.</p>
 <p>인증 필요 여부는 호출자가 결정한다. 기본 미사용 시 기존 로그인은 유지한다. 인증을 요청했으나 제공자가 없으면 사용 불가를 반환하고, 필수 인증을 요청한 호출자는 보호 동작을 진행하지 않는다. 실제 인증 수단 선정·제공자 연동·인증값 검증과 역할별 강제 정책 구현은 이번 범위에서 제외한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>기존 2차 인증 호출부와 모의 구현이 있다. Spring Security 없이 동작하는 요청·결과 계약과 선택 소비자 주입 시험이 남았다. 실제 인증 연동은 제외한다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-01.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-025">
@@ -1466,6 +1465,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="cb303a9d0b6e08893a9495ae3cd0c20c0f8aa686bf2e8e124444ab0e27f73e56"></script>
+<script src="prd-live.js" data-version="33976ee10715b706c76edc90ae05ba69e27dd1fffec2471ba50fdcc80ac1aece"></script>
 </body>
 </html>

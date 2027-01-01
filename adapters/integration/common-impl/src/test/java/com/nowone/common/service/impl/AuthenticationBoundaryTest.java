@@ -26,13 +26,17 @@ class AuthenticationBoundaryTest {
                 .isEqualTo("+/8=");
     }
 
-    /** 현재 인증 제공자의 문자열과 값이 없는 요청은 모의 구현에서 검증 성공으로 처리하지 않는다. */
+    /** 문자열·문자 배열은 입력만으로 인증할 수 없으므로 빈 요청과 함께 모의 구현에서 거부한다. */
     @Test
     void placeholderRejectsUnsupportedValues() {
         AlwaysTrueTwoFactorInterService service = new AlwaysTrueTwoFactorInterService();
         CmmDTO.Holder request =
                 CmmDTO.Holder.builder().data(CmParam.TWO_FACTOR_VALUE, "sample").build();
         assertThat(service.checkValue(request)).isFalse();
+        assertThat(service.checkValue(CmmDTO.Holder.builder()
+                        .data(CmParam.TWO_FACTOR_VALUE, "sample".toCharArray())
+                        .build()))
+                .isFalse();
         assertThat(service.checkValue(CmmDTO.Holder.builder().build())).isFalse();
     }
 }
