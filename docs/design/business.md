@@ -99,9 +99,29 @@ now.scheduler.enabled=true
 now.scheduler.job=cms.publish
 ```
 
-`company`는 발행을 허용할 실제 회사 OID로 바꾼다. 주기는 작업 완료 후 다음 실행까지 기다리는 밀리초다. 실행할 회사와 건수는 기존 워커 설정에서만 가져온다. 내장 모듈은 [등록 계약](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java)을 통해 받은 Java 작업 중 하나를 예약한다. 현재 등록 작업은 `cms.publish` 하나다. 워커가 꺼져 있거나 회사가 없거나 건수가 양수가 아니면 등록되지 않는다. 내장 실행을 켠 상태에서 미등록 작업, 스크립트, 추가 인수를 지정하면 시작에 실패한다.
+`company`는 발행을 허용할 실제 회사 OID로 바꾼다. 주기는 작업 완료 후 다음 실행까지 기다리는 밀리초다. 실행할 회사와 건수는 기존 워커 설정에서만 가져온다. 내장 모듈은 [등록 계약](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java)을 통해 받은 Java 작업 중 하나를 예약한다. 현재 시작 설정으로 선택할 작업은 `cms.publish` 하나다. 워커가 꺼져 있거나 회사가 없거나 건수가 양수가 아니면 등록되지 않는다. 내장 실행을 켠 상태에서 미등록 작업, 스크립트, 추가 인수를 지정하면 시작에 실패한다.
 
-`now.scheduler.enabled=false`로 재시작하거나 선택 모듈을 제외해 빌드하면 기존 CMS 트리거로 돌아간다. 워커 설정은 유지한다. 두 실행 방식은 한 앱에서 동시에 등록되지 않는다. 웹훅은 기존 방식으로 실행한다. 이 선택은 단일 앱에 적용되며 여러 서버 사이의 실행 조정과 외부 스케줄러 연동은 지원하지 않는다.
+`now.scheduler.enabled=false`로 재시작하거나 선택 모듈을 제외해 빌드하면 기존 CMS 트리거로 돌아간다. 워커 설정은 유지한다. 두 실행 방식은 한 앱에서 동시에 등록되지 않는다. 웹훅은 아래 관리자 예약을 설정하지 않으면 기존 방식으로 실행한다. 이 선택은 단일 앱에 적용되며 여러 서버 사이의 실행 조정과 외부 스케줄러 연동은 지원하지 않는다.
+
+#### 관리자가 웹훅 예약하기
+
+위와 같이 내장 모듈을 포함한 관리자 서버에서 한 회사의 스키마와 서버 전용 영구 저장 경로를 지정한다. 웹훅만 관리할 때는 `now.scheduler.job`을 생략한다. 예약 발행도 내장 모듈에서 실행하려면 위 발행 설정을 함께 사용한다.
+
+```properties
+now.scheduler.enabled=true
+now.scheduler.company=company
+now.scheduler.directory=./data/schedules
+now.cms.webhook.worker.enabled=true
+now.cms.webhook.worker.limit=100
+```
+
+해당 회사에서 ADMIN 역할과 환경 설정 관리 권한(`/adm/share-config`)을 가진 사용자가 로그인한 뒤 다음 API를 사용한다.
+
+1. `GET /adm/api/scheduler/jobs`로 작업 이름, 종류, 인수별 상한과 현재 예약을 조회한다. 첫 예약 전에는 웹훅을 전달하지 않는다.
+2. `PUT /adm/api/scheduler/jobs/cms.webhook`에 JSON 본문 `{"delayMillis":60000,"arguments":{"limit":3}}`을 보내면 1분 뒤부터 최대 3건씩 처리하고 매회 완료 후 1분을 기다린다. 간격은 1초부터 24시간까지 밀리초 정수로 지정한다. 성공하면 HTTP 204를 반환한다.
+
+개발자는 시작 시 `JobScheduler.Managed.register`로 작업 이름, 종류(Java·이벤트·알림·API·배치·워크플로), 필수 정수 인수별 상한과 실행 함수를 등록한다. 웹훅은 `limit`만 1부터 워커 상한까지 받는다. 등록하지 않은 작업·인수, 스크립트 또는 범위를 벗어난 값은 거절하고 기존 예약을 보존한다. 유효한 변경은 회사별 작업 파일을 원자적으로 교체한 뒤 적용한다. 재시작하면 저장값을 다시 검사하고 첫 주기부터 시작한다. 관리자 예약 설정을 제거하면 활성 워커는 기존 자동 실행으로 돌아간다.
+
 
 
 ### 방문자 사이트

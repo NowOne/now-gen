@@ -141,6 +141,12 @@ tags:
 - `PostMapping "/contact/cancel"`
 - `PostMapping "/contact/confirm"`
 
+## AdminScheduleController
+
+[AdminScheduleController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/AdminScheduleController.java)
+- `GetMapping "/adm/api/scheduler/jobs"`
+- `PutMapping "/adm/api/scheduler/jobs/{name}"`
+
 ## AdminSessionController
 
 [AdminSessionController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/AdminSessionController.java)

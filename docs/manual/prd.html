@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">68.0%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">68.5%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 123건</p>
+<p id="total">후속·제외 포함 181건 중 완료 124건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -165,7 +165,7 @@ details>*{display:block}
 <tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 3</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
-<tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="부분">부분 3</span> <span class="미구현">미구현 2</span></td></tr>
+<tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 1</span> <span class="부분">부분 3</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="미구현">미구현 4</span></td></tr>
 <tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-082">외부 연계 보류</a></td><td>파일 입력과 외부 동기화의 경계는 어디일까?</td><td>082–085</td><td><span class="해당 없음">해당 없음 4</span></td></tr>
@@ -640,12 +640,11 @@ details>*{display:block}
 <article id="REQ-070" data-scope="후속" data-state="부분">
 <div class="bar"><h4><a href="#REQ-070">REQ-070</a> 스케줄러</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-070"><span class="부분">부분</span></a> 5 후속 · 중 </div>
 <p>선택 모듈로 내장 실행부터 시작한다. 이후 분산 실행과 외부 스케줄러 연동을 지원한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>1단계에서 내장 모듈 선택 설치, CMS 예약 발행 단일 트리거 전환과 복귀, 미등록 작업·스크립트·추가 인수 거부를 검증했다. 웹훅은 기존 방식을 유지한다. 분산 실행과 외부 스케줄러 연동은 후속 범위다.</li></ul></div>
+<div class="gap"><b>남은 검증과 근거</b><ul><li>1단계에서 내장 모듈 선택 설치, CMS 예약 발행 단일 트리거 전환과 복귀, 미등록 작업·스크립트·추가 인수 거부를 검증했다. 웹훅은 관리자 예약을 설정하지 않으면 기존 방식을 유지한다. 분산 실행과 외부 스케줄러 연동은 후속 범위다.</li></ul></div>
 </article>
-<article id="REQ-071" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-071">REQ-071</a> 작업 정의</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-071"><span class="미구현">미구현</span></a> 5 후속 · 상 </div>
+<article id="REQ-071" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-071">REQ-071</a> 작업 정의</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-071"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>개발자가 실행 작업과 허용 인수를 등록한다. 관리자는 등록된 Java 작업, 이벤트, 알림, API, 배치, 워크플로를 예약한다. 임의 스크립트 실행은 허용하지 않는다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS 워커의 작업은 고정돼 있다. 허용 작업·인수를 등록하고 관리자가 예약하는 기능이 없다.</li></ul></div>
 </article>
 <article id="REQ-072" data-scope="후속" data-state="미구현">
 <div class="bar"><h4><a href="#REQ-072">REQ-072</a> 누락 일정</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-072"><span class="미구현">미구현</span></a> 5 후속 · 중 </div>
@@ -1462,6 +1461,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="1b2cdb894e5056f44eeec7b1e8af5497c10c69e871d85e031349ff54eb234ae1"></script>
+<script src="prd-live.js" data-version="415570041fec7aa26f3a1a897f4deae4440cc6bc1f5f2e29f78b19fc7d4d53a3"></script>
 </body>
 </html>

@@ -44,7 +44,7 @@ public class CmsContentPubEventWorker implements SchedulingConfigurer {
             @Value("${now.cms.pub-event.worker.limit:100}") int limit,
             @Value("${now.cms.pub-event.worker.fixed-delay:60000}") String fixedDelay,
             Optional<JobScheduler> jobScheduler) {
-        this.jobScheduler = jobScheduler;
+        this.jobScheduler = jobScheduler.filter(scheduler -> scheduler.selects("cms.publish"));
         this.delay = DurationFormatterUtils.detectAndParse(fixedDelay);
         this.cmsContentPubEventService = cmsContentPubEventService;
         this.compOids = Arrays.stream(compOids.split(","))

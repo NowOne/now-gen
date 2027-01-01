@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 123 · 부분 30 · 미구현 23 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 124 · 부분 30 · 미구현 22 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 4 | 29 | 23 | 0 | 0 |
+| 후속 | 56 | 5 | 29 | 22 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 123 | 30 | 23 | 0 | 5 |
+| 전체 | 181 | 124 | 30 | 22 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1123,18 +1123,19 @@ tags: [요구사항, 검증, 충족도]
 <a id="req-070"></a>
 ## REQ-070 · 스케줄러 · 후속 · 부분
 
-- **부분** · 1단계에서 내장 모듈 선택 설치, CMS 예약 발행 단일 트리거 전환과 복귀, 미등록 작업·스크립트·추가 인수 거부를 검증했다. 웹훅은 기존 방식을 유지한다. 분산 실행과 외부 스케줄러 연동은 후속 범위다.
+- **부분** · 1단계에서 내장 모듈 선택 설치, CMS 예약 발행 단일 트리거 전환과 복귀, 미등록 작업·스크립트·추가 인수 거부를 검증했다. 웹훅은 관리자 예약을 설정하지 않으면 기존 방식을 유지한다. 분산 실행과 외부 스케줄러 연동은 후속 범위다.
 - 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-cm-scheduler](../ref/now-cm.md#now-cm-scheduler) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-cms-application](../ref/now-cms.md#now-cms-application)
 - 검토 근거 · [JobScheduler](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java) · [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java) · [build.gradle](../../solutions/admin/build.gradle)
 - 검사 · [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java) · [CmsSchedulerTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsSchedulerTest.java) · [CmsPubEventWorkerIntegrationTest#embeddedTriggerPublishesDueContent](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java)
 
 
 <a id="req-071"></a>
-## REQ-071 · 작업 정의 · 후속 · 미구현
+## REQ-071 · 작업 정의 · 후속 · 충족
 
-- **미구현** · CMS 워커의 작업은 고정돼 있다. 허용 작업·인수를 등록하고 관리자가 예약하는 기능이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java)
+- **충족** · 개발자가 등록한 여섯 종류의 작업과 정수 인수만 예약한다. CMS 웹훅에서 회사·관리 권한, 저장·재시작·실제 실행, 미등록 작업·인수·스크립트 거절과 기존 예약 보존을 검증한다.
+- 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-cm-scheduler](../ref/now-cm.md#now-cm-scheduler) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 구현 · [JobScheduler](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java) · [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java) · [AdminScheduleController](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/AdminScheduleController.java)
+- 검사 · [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java) · [CmsWebhookWorkerIntegrationTest#waitsForAdminSchedule](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [CmsWebhookWorkerIntegrationTest#restoresApprovedWebhook](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [AdminScheduleControllerTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/AdminScheduleControllerTest.java) · [CmsSchedulerTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsSchedulerTest.java)
 
 
 <a id="req-072"></a>

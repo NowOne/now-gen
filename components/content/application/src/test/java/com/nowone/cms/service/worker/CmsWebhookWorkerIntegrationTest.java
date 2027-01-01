@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.event.EventPublisher;
+import com.nowone.cm.service.JobScheduler;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsWebhook;
 import com.nowone.cms.cmm.dto.CmsWebhookEvent;
@@ -27,6 +28,7 @@ import jakarta.persistence.EntityManagerFactory;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -188,6 +190,79 @@ class CmsWebhookWorkerIntegrationTest {
             assertDoesNotThrow(worker::run);
         }
         verify(cmsWebhookEventService, times(2)).processDue(100);
+    }
+
+    /** 거절 후 재시작해도 마지막으로 허용한 예약의 상한만큼 실제 DB에서 전달한다. */
+    @Test
+    void restoresApprovedWebhook(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws Exception {
+        CmsWebhookEvent.DTO first = service.enqueue("CONTENT_PUBLISHED", "first");
+        CmsWebhookEvent.DTO second = service.enqueue("CONTENT_PUBLISHED", "second");
+        CmsWebhookEventService delivery = mock(CmsWebhookEventService.class);
+        try (AnnotationConfigApplicationContext worker = managedContext(directory, delivery)) {
+            JobScheduler.Managed jobs = worker.getBean(JobScheduler.Managed.class);
+            jobs.schedule("company", "cms.webhook", new JobScheduler.Schedule(60000, Map.of("limit", 2)));
+            jobs.schedule("company", "cms.webhook", new JobScheduler.Schedule(1000, Map.of("limit", 1)));
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> jobs.schedule(
+                            "company", "cms.webhook", new JobScheduler.Schedule(1000, Map.of("limit", 11))));
+        }
+        CompletableFuture<Integer> completed = new CompletableFuture<>();
+        when(delivery.processDue(1)).thenAnswer(call -> {
+            int count = service.processDue(1);
+            completed.complete(count);
+            return count;
+        });
+        try (AnnotationConfigApplicationContext worker = managedContext(directory, delivery)) {
+            assertEquals(1, completed.get(10, TimeUnit.SECONDS));
+        }
+        assertEquals(
+                1,
+                List.of(first, second).stream()
+                        .filter(event -> "SUCCESS"
+                                .equals(cmsWebhookEventRepository
+                                        .get(event.getOid())
+                                        .getStatus()))
+                        .count());
+        verify(cmsWebhookDeliverer, times(1)).deliver(any());
+    }
+
+    /** 관리자 예약 모드에서 등록만 한 웹훅은 관리자가 저장하기 전에 기존 트리거로 전달하면 안 된다. */
+    @Test
+    void waitsForAdminSchedule(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) {
+        CmsWebhookEventService delivery = mock(CmsWebhookEventService.class);
+        try (AnnotationConfigApplicationContext worker = managedContext(directory, delivery)) {
+            assertEquals(
+                    0,
+                    worker.getBean(org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor.class)
+                            .getScheduledTasks()
+                            .size());
+            verifyNoInteractions(delivery);
+        }
+    }
+
+    private AnnotationConfigApplicationContext managedContext(
+            java.nio.file.Path directory, CmsWebhookEventService delivery) {
+        AnnotationConfigApplicationContext worker = new AnnotationConfigApplicationContext();
+        worker.getEnvironment()
+                .getPropertySources()
+                .addFirst(new MapPropertySource(
+                        "managed",
+                        Map.of(
+                                "now.scheduler.enabled",
+                                "true",
+                                "now.scheduler.company",
+                                "company",
+                                "now.scheduler.directory",
+                                directory.toString(),
+                                "now.cms.webhook.worker.enabled",
+                                "true",
+                                "now.cms.webhook.worker.limit",
+                                "10")));
+        worker.registerBean(CmsWebhookEventService.class, () -> delivery);
+        worker.register(com.nowone.cm.scheduler.EmbeddedScheduler.class, CmsWebhookWorker.class);
+        worker.refresh();
+        return worker;
     }
 
     /** Boot 자동설정 없이 @Value를 실바인딩하고 스케줄 자동 실행은 활성화하지 않는다. */
