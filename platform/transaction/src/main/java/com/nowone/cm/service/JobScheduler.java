@@ -1,10 +1,12 @@
 package com.nowone.cm.service;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** 실행 앱이 선택한 스케줄러에 업무 모듈이 시작 시점에 제공하는 작업이다. */
 public interface JobScheduler {
@@ -97,7 +99,32 @@ public interface JobScheduler {
     /** 실행 함수는 외부로 반환하지 않는다. 아직 예약하지 않은 작업의 schedule은 null이다. */
     record Entry(Definition definition, Schedule schedule) {}
 
+    enum Resume {
+        SKIP,
+        FIRE_ONCE,
+        FIRE_ALL,
+        LATEST_ONLY,
+        MANUAL,
+        CUSTOM
+    }
+
+    @FunctionalInterface
+    interface TimedJob {
+        /** 누락 복구 시 대상 시각을, 정규 실행 시 예정 시각을 전달한다. */
+        void run(String company, Map<String, Integer> arguments, Instant target);
+    }
+
     interface Managed {
+        /** 개발자가 지정한 재개 방식으로 등록한다. CUSTOM에서만 누락 시각을 선택할 함수를 제공한다. */
+        default boolean register(Definition definition, Resume resume, Predicate<Instant> selector, TimedJob job) {
+            throw new UnsupportedOperationException("누락 일정 처리를 지원하지 않습니다.");
+        }
+
+        /** 지정 회사의 보류된 MANUAL 예약을 시간순으로 재개한다. */
+        default void resume(String company, String name) {
+            throw new UnsupportedOperationException("수동 재개를 지원하지 않습니다.");
+        }
+
         /** 관리 기능이 켜진 경우에만 개발자 정의와 콜백을 등록하고 기존 트리거를 대체한다. */
         boolean register(Definition definition, BiConsumer<String, Map<String, Integer>> callback);
 

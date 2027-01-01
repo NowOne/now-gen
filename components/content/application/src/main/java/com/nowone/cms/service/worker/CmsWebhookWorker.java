@@ -53,7 +53,9 @@ public class CmsWebhookWorker implements SchedulingConfigurer {
                                 Map.of("limit", limit),
                                 JobScheduler.Concurrency.DEFAULT,
                                 CmsConst.WebhookRetry.schedule(CmsConst.Webhook.DEFAULT_RETRY_COUNT)),
-                        (company, args) -> {
+                        JobScheduler.Resume.FIRE_ONCE,
+                        null,
+                        (company, args, target) -> {
                             CmRequestContext context =
                                     new CmRequestContext("cms-webhook-" + UUID.randomUUID(), null, company, company);
                             try {

@@ -227,8 +227,8 @@ tags:
 - 사용 api→now-cm-service
 - 참조 now-admin-mvc-server, now-cms-application
 - 간접 소비자 now-cms-starter, now-content
-- 구현 3개 [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [JobClaims](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/JobClaims.java) · [RetryTrigger](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/RetryTrigger.java)
-- 검사 3개 [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java) · [JobConcurrencyTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobConcurrencyTest.java) · [JobRetryTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobRetryTest.java)
+- 구현 4개 [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [JobClaims](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/JobClaims.java) · [ResumeTrigger](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/ResumeTrigger.java) · [RetryTrigger](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/RetryTrigger.java)
+- 검사 4개 [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java) · [JobConcurrencyTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobConcurrencyTest.java) · [JobResumeTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobResumeTest.java) · [JobRetryTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobRetryTest.java)
 
 ## now-cm-service
 

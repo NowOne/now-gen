@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 140 · 부분 18 · 미구현 18 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 141 · 부분 18 · 미구현 17 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 21 | 17 | 18 | 0 | 0 |
+| 후속 | 56 | 22 | 17 | 17 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 140 | 18 | 18 | 0 | 5 |
+| 전체 | 181 | 141 | 18 | 17 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1139,11 +1139,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-072"></a>
-## REQ-072 · 누락 일정 · 후속 · 미구현
+## REQ-072 · 누락 일정 · 후속 · 충족
 
-- **미구현** · 처리 시점이 지난 예약을 조회하지만 작업별 누락 일정 재개 방식을 선택할 수 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
+- **충족** · 누락 세 회차에 대해 여섯 재개 방식별 실행 횟수와 대상 시각을 대조했다. 중복 선점·중단 후 복구·항목 실패·재시도 한도와 CMS 웹훅의 한 번 조회, 거절 시 보존 및 재기동 후 중복 방지를 확인했다.
+- 모듈과 직접·간접 소비자 · [now-cm-scheduler](../ref/now-cm.md#now-cm-scheduler) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 구현 · [JobScheduler](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java) · [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [ResumeTrigger](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/ResumeTrigger.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java)
+- 검사 · [JobResumeTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobResumeTest.java) · [JobConcurrencyTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobConcurrencyTest.java) · [JobRetryTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobRetryTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [CmsWebhookDeliveryIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsWebhookDeliveryIntegrationTest.java)
 
 
 <a id="req-073"></a>

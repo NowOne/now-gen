@@ -222,20 +222,30 @@ class CmsWebhookWorkerIntegrationTest {
         verify(cmsWebhookEventService, times(2)).processDue(100);
     }
 
-    /** 거절 후 재시작해도 마지막으로 허용한 예약의 상한만큼 실제 DB에서 전달한다. */
-    @Test
-    void restoresApprovedWebhook(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws Exception {
+    /** 정규 기동과 세 회차 누락 모두 거절 전 상한만큼 DB에서 한 번 전달하고 재기동 시 반복하지 않는다. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void restoresApprovedWebhook(boolean missed, @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory)
+            throws Exception {
         CmsWebhookEvent.DTO first = service.enqueue("CONTENT_PUBLISHED", "first");
         CmsWebhookEvent.DTO second = service.enqueue("CONTENT_PUBLISHED", "second");
         CmsWebhookEventService delivery = mock(CmsWebhookEventService.class);
         try (AnnotationConfigApplicationContext worker = managedContext(directory, delivery)) {
             JobScheduler.Managed jobs = worker.getBean(JobScheduler.Managed.class);
             jobs.schedule("company", "cms.webhook", new JobScheduler.Schedule(60000, Map.of("limit", 2)));
-            jobs.schedule("company", "cms.webhook", new JobScheduler.Schedule(1000, Map.of("limit", 1)));
+            jobs.schedule(
+                    "company", "cms.webhook", new JobScheduler.Schedule(missed ? 60000 : 1000, Map.of("limit", 1)));
             assertThrows(
                     IllegalArgumentException.class,
                     () -> jobs.schedule(
                             "company", "cms.webhook", new JobScheduler.Schedule(1000, Map.of("limit", 11))));
+        }
+        if (missed) {
+            // 정규 주기 60초 중 세 회차가 지난 상태로 재기동한다.
+            java.nio.file.Files.writeString(
+                    directory.resolve("company/cms.webhook.properties"),
+                    "nextMillis=" + (System.currentTimeMillis() - 121000) + "\n",
+                    java.nio.file.StandardOpenOption.APPEND);
         }
         CompletableFuture<Integer> completed = new CompletableFuture<>();
         when(delivery.processDue(1)).thenAnswer(call -> {
@@ -246,6 +256,10 @@ class CmsWebhookWorkerIntegrationTest {
         try (AnnotationConfigApplicationContext worker = managedContext(directory, delivery)) {
             assertEquals(1, completed.get(10, TimeUnit.SECONDS));
         }
+        if (missed)
+            try (AnnotationConfigApplicationContext restarted = managedContext(directory, delivery)) {
+                verify(delivery, after(300).times(1)).processDue(1);
+            }
         assertEquals(
                 1,
                 List.of(first, second).stream()
