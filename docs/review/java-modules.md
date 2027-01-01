@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,444개 · 메서드와 생성자 9,169개 · 동일 본문 후보 68개
+운영 파일 1,445개 · 메서드와 생성자 9,181개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -50,7 +50,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-corp-persistence-jpa-entity-schema](../../components/company/persistence-jpa/entity-schema/build.gradle) | 3 | 0 | 0 | — |
 | [now-corp-starter](../../components/company/starter/build.gradle) | 0 | 0 | 0 | — |
 | [now-cms-api](../../components/content/api/build.gradle) | 60 | 437 | 0 | [CmsSceneValidator.validateObject](../../components/content/api/src/main/java/com/nowone/cms/cmm/util/CmsSceneValidator.java#L448) · 18 |
-| [now-cms-application](../../components/content/application/build.gradle) | 51 | 486 | 0 | [DefaultCmsStaffAccess.decide](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsStaffAccess.java#L81) · 30 |
+| [now-cms-application](../../components/content/application/build.gradle) | 51 | 487 | 0 | [DefaultCmsStaffAccess.decide](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsStaffAccess.java#L81) · 30 |
 | [now-cms-approval](../../components/content/approval/build.gradle) | 2 | 32 | 0 | [CmsPublicationAction.validate](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java#L266) · 14 |
 | [now-cms-graphql](../../components/content/graphql/build.gradle) | 53 | 334 | 14 | [DefaultCmsWritingService.compose](../../components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsWritingService.java#L186) · 62 |
 | [now-cms-persistence-jpa](../../components/content/persistence-jpa/build.gradle) | 42 | 172 | 0 | [CmsContentRevisionJPAdapterRepository.updateToEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentRevisionJPAdapterRepository.java#L118) · 18 |
@@ -88,7 +88,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-graphql-controller](../../platform/graphql/controller/build.gradle) | 6 | 34 | 0 | [AbstractBaseQueryGqlController.isDefaultEmpty](../../platform/graphql/controller/src/main/java/com/nowone/cm/graphql/controller/AbstractBaseQueryGqlController.java#L90) · 12 |
 | [now-cm-graphql](../../platform/graphql/schema/build.gradle) | 7 | 23 | 1 | [CmGraphQLException.getExtensionsMap](../../platform/graphql/schema/src/main/java/com/nowone/cm/graphql/exception/CmGraphQLException.java#L91) · 6 |
 | [now-cm-graphql-service](../../platform/graphql/service/build.gradle) | 4 | 27 | 0 | [AbstractSolidCacheGqlService.get](../../platform/graphql/service/src/main/java/com/nowone/cm/graphql/service/abst/AbstractSolidCacheGqlService.java#L46) · 3 |
-| [now-cm-scheduler](../../platform/scheduler/build.gradle) | 1 | 15 | 0 | [EmbeddedScheduler.install](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java#L128) · 9 |
+| [now-cm-scheduler](../../platform/scheduler/build.gradle) | 2 | 23 | 0 | [EmbeddedScheduler.install](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java#L145) · 9 |
 | [now-cm-access](../../platform/security/access/build.gradle) | 3 | 9 | 0 | [SolutionAccounts.toUser](../../platform/security/access/src/main/java/com/nowone/solutions/access/SolutionAccounts.java#L37) · 5 |
 | [now-cm-client](../../platform/security/client/build.gradle) | 6 | 142 | 0 | [ClientHttpApi.call](../../platform/security/client/src/main/java/com/nowone/cm/client/ClientHttpApi.java#L275) · 16 |
 | [now-cm-crypto](../../platform/security/crypto/build.gradle) | 48 | 641 | 0 | [DefaultPortableKeyCryptor.hasLegacyStructure](../../platform/security/crypto/src/main/java/com/nowone/cm/crypto/service/impl/DefaultPortableKeyCryptor.java#L87) · 16 |
@@ -100,7 +100,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-sns](../../platform/security/sns/build.gradle) | 19 | 172 | 0 | [MsOIDCSnsAuthService.init](../../platform/security/sns/src/main/java/com/nowone/cm/sns/service/impl/MsOIDCSnsAuthService.java#L152) · 13 |
 | [now-cm-token](../../platform/security/token/build.gradle) | 1 | 4 | 0 | — |
 | [now-cm-token-jwt](../../platform/security/token-jwt/build.gradle) | 10 | 74 | 2 | [JwtKey.parse](../../platform/security/token-jwt/src/main/java/com/nowone/cm/token/jwt/dto/JwtKey.java#L230) · 15 |
-| [now-cm-service](../../platform/transaction/build.gradle) | 24 | 113 | 0 | [AbstractTreeService.processChangeParentOrder](../../platform/transaction/src/main/java/com/nowone/cm/service/abst/AbstractTreeService.java#L321) · 12 |
+| [now-cm-service](../../platform/transaction/build.gradle) | 24 | 116 | 0 | [AbstractTreeService.processChangeParentOrder](../../platform/transaction/src/main/java/com/nowone/cm/service/abst/AbstractTreeService.java#L321) · 12 |
 | [now-cm-a2ui-service](../../platform/web/a2ui/build.gradle) | 12 | 97 | 0 | [A2uiIndependentPage.validate](../../platform/web/a2ui/src/main/java/com/nowone/cm/a2ui/impl/A2uiIndependentPage.java#L38) · 34 |
 | [now-cm-web](../../platform/web/base/build.gradle) | 7 | 44 | 0 | [AbstractWebScriptCrypto.getKeyBundle](../../platform/web/base/src/main/java/com/nowone/web/cm/service/abst/AbstractWebScriptCrypto.java#L240) · 13 |
 | [now-cm-webmvc-boot](../../platform/web/boot/build.gradle) | 9 | 43 | 0 | [AbstractGlobalExceptionHandler.applyErrorStatus](../../platform/web/boot/src/main/java/com/nowone/web/mvc/spring/exception/AbstractGlobalExceptionHandler.java#L116) · 6 |

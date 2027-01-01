@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 138 · 부분 20 · 미구현 18 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 139 · 부분 19 · 미구현 18 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 19 | 19 | 18 | 0 | 0 |
+| 후속 | 56 | 20 | 18 | 18 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 138 | 20 | 18 | 0 | 5 |
+| 전체 | 181 | 139 | 19 | 18 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1147,12 +1147,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-073"></a>
-## REQ-073 · 동시 실행 · 후속 · 부분
+## REQ-073 · 동시 실행 · 후속 · 충족
 
-- **부분** · CMS 예약 작업을 선점해 중복 실행을 제한한다. 범위별 대기·병합·병렬 실행 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
-- 검사 · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java)
+- **충족** · 단일 JVM에서 회사·작업 조합을 기본으로 전역·회사·작업·업무 키별 선점을 검증했다. 두 실행자의 건너뛰기·대기·병합·병렬 처리, 대기 한도, 실패 후 해제, 재시작 및 예약 교체를 확인했다.
+- 모듈과 직접·간접 소비자 · [now-cm-scheduler](../ref/now-cm.md#now-cm-scheduler) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 구현 · [JobScheduler](../../platform/transaction/src/main/java/com/nowone/cm/service/JobScheduler.java) · [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [JobClaims](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/JobClaims.java) · [CmsContentPubEventWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java) · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
+- 검사 · [JobConcurrencyTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobConcurrencyTest.java) · [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java) · [CmsSchedulerTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsSchedulerTest.java) · [CmsPubEventWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [AdminScheduleControllerTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/AdminScheduleControllerTest.java)
 
 
 <a id="req-074"></a>

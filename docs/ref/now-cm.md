@@ -227,8 +227,8 @@ tags:
 - 사용 api→now-cm-service
 - 참조 now-admin-mvc-server, now-cms-application
 - 간접 소비자 now-cms-starter, now-content
-- 구현 1개 [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java)
-- 검사 1개 [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java)
+- 구현 2개 [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [JobClaims](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/JobClaims.java)
+- 검사 2개 [EmbeddedSchedulerTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/EmbeddedSchedulerTest.java) · [JobConcurrencyTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobConcurrencyTest.java)
 
 ## now-cm-service
 

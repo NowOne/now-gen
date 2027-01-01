@@ -14,6 +14,7 @@ import graphql.schema.GraphQLInputObjectField;
 import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLSchema;
+import graphql.schema.GraphQLTypeUtil;
 import graphql.schema.idl.SchemaParser;
 import graphql.schema.idl.UnExecutableSchemaGenerator;
 import java.io.IOException;
@@ -102,7 +103,7 @@ class CmsContentGraphQlContractTest {
             assertEquals(
                     List.of("oid:String!", "draftRevOid:String!", "updateTime:Long!"),
                     command.getArguments().stream()
-                            .map(arg -> arg.getName() + ":" + graphql.schema.GraphQLTypeUtil.simplePrint(arg.getType()))
+                            .map(arg -> arg.getName() + ":" + GraphQLTypeUtil.simplePrint(arg.getType()))
                             .toList());
         }
         assertTrue(fieldNames(schema.getObjectType("CmsContentQuery")).contains("history"));
@@ -157,17 +158,39 @@ class CmsContentGraphQlContractTest {
         assertNotNull(queryType.getFieldDefinition("reviews"));
     }
 
+    /** 기존 심사는 결재 대상을 생략할 수 있으며 처리자와 전이 상태는 서버에서만 정한다. */
     @Test
-    void 리뷰_요청_입력은_콘텐츠_oid와_피드백만_담는다() {
-        GraphQLInputObjectType inputType = (GraphQLInputObjectType) schema.getType("CmsContentReviewRequest");
-        assertNotNull(inputType);
+    void 리뷰_요청은_콘텐츠와_의견_및_선택적_결재_대상만_받는다() {
+        assertEquals(
+                Set.of("cntOid:String!", "feedback:String", "reviewTarget:CmsReviewTargetInput"),
+                inputFields("CmsContentReviewRequest"));
+    }
 
-        Set<String> fields = inputType.getFieldDefinitions().stream()
-                .map(GraphQLInputObjectField::getName)
+    /** 발행 관리에서 조회한 요청·리비전·버전을 모두 그대로 승인·반려 입력으로 전달할 수 있어야 한다. */
+    @Test
+    void 결재_대상의_조회와_입력은_동일한_필수_필드를_사용한다() {
+        GraphQLObjectType publication = (GraphQLObjectType) schema.getType("CmsPublication");
+        assertNotNull(publication);
+        GraphQLFieldDefinition field = publication.getFieldDefinition("reviewTarget");
+        assertNotNull(field);
+        assertEquals("CmsReviewTarget", GraphQLTypeUtil.simplePrint(field.getType()));
+        GraphQLObjectType target = (GraphQLObjectType) schema.getType("CmsReviewTarget");
+        assertNotNull(target);
+        Set<String> expected = Set.of("approvalOid:String!", "draftRevOid:String!", "version:Long!");
+        assertEquals(
+                expected,
+                target.getFieldDefinitions().stream()
+                        .map(item -> item.getName() + ":" + GraphQLTypeUtil.simplePrint(item.getType()))
+                        .collect(Collectors.toSet()));
+        assertEquals(expected, inputFields("CmsReviewTargetInput"));
+    }
+
+    private Set<String> inputFields(String typeName) {
+        GraphQLInputObjectType input = (GraphQLInputObjectType) schema.getType(typeName);
+        assertNotNull(input);
+        return input.getFieldDefinitions().stream()
+                .map(field -> field.getName() + ":" + GraphQLTypeUtil.simplePrint(field.getType()))
                 .collect(Collectors.toSet());
-
-        // 리뷰 처리자와 이전/결과 상태는 서버가 계산하므로 입력 타입에 담지 않는다.
-        assertEquals(Set.of("cntOid", "feedback"), fields);
     }
 
     @Test

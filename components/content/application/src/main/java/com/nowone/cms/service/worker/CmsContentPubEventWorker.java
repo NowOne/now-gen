@@ -58,7 +58,7 @@ public class CmsContentPubEventWorker implements SchedulingConfigurer {
     @jakarta.annotation.PostConstruct
     void registerJob() {
         if (enabled && !compOids.isEmpty() && limit > 0) {
-            jobScheduler.ifPresent(scheduler -> scheduler.register("cms.publish", this::run, delay));
+            jobScheduler.ifPresent(scheduler -> scheduler.register("cms.publish", compOids, this::publish, delay));
         }
     }
 
@@ -73,14 +73,15 @@ public class CmsContentPubEventWorker implements SchedulingConfigurer {
         if (!enabled || compOids.isEmpty()) {
             return;
         }
-        for (String compOid : compOids) {
-            CmRequestContext context =
-                    new CmRequestContext("cms-pub-event-" + UUID.randomUUID(), null, compOid, compOid);
-            try {
-                ScopedValue.where(CmScopedHelper.CTX, context).run(() -> cmsContentPubEventService.processDue(limit));
-            } catch (RuntimeException exception) {
-                log.warn("CMS 발행 회사 건너뜀: compOid={}", compOid, exception);
-            }
+        compOids.forEach(this::publish);
+    }
+
+    private void publish(String compOid) {
+        CmRequestContext context = new CmRequestContext("cms-pub-event-" + UUID.randomUUID(), null, compOid, compOid);
+        try {
+            ScopedValue.where(CmScopedHelper.CTX, context).run(() -> cmsContentPubEventService.processDue(limit));
+        } catch (RuntimeException exception) {
+            log.warn("CMS 발행 회사 건너뜀: compOid={}", compOid, exception);
         }
     }
 }

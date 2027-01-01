@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">76.2%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">76.8%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 138건</p>
+<p id="total">후속·제외 포함 181건 중 완료 139건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -165,7 +165,7 @@ details>*{display:block}
 <tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 3</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
-<tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 1</span> <span class="부분">부분 3</span> <span class="미구현">미구현 1</span></td></tr>
+<tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 2</span> <span class="부분">부분 2</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="미구현">미구현 4</span></td></tr>
 <tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-082">외부 연계 보류</a></td><td>파일 입력과 외부 동기화의 경계는 어디일까?</td><td>082–085</td><td><span class="해당 없음">해당 없음 4</span></td></tr>
@@ -651,10 +651,9 @@ details>*{display:block}
 <p>SKIP, FIRE_ONCE, FIRE_ALL, LATEST_ONLY, MANUAL, CUSTOM 중 작업에 맞는 재개 방식을 정한다.</p>
 <div class="gap"><b>남은 검증과 근거</b><ul><li>처리 시점이 지난 예약을 조회하지만 작업별 누락 일정 재개 방식을 선택할 수 없다.</li></ul></div>
 </article>
-<article id="REQ-073" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-073">REQ-073</a> 동시 실행</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-073"><span class="부분">부분</span></a> 5 후속 · 상 </div>
+<article id="REQ-073" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-073">REQ-073</a> 동시 실행</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-073"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>회사와 작업 단위를 기본으로 한다. 전역·회사·작업·업무 키 범위에서 건너뛰기, 대기, 병합, 병렬 실행을 정한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>CMS 예약 작업을 선점해 중복 실행을 제한한다. 범위별 대기·병합·병렬 실행 정책이 없다.</li></ul></div>
 </article>
 <article id="REQ-074" data-scope="후속" data-state="부분">
 <div class="bar"><h4><a href="#REQ-074">REQ-074</a> 실패 복구</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-074"><span class="부분">부분</span></a> 5 후속 · 중 </div>
@@ -1447,6 +1446,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="9a285dfe3b7dcb9ad83929b38295f9a9eaa200d6d8c6414796d46b09393e5161"></script>
+<script src="prd-live.js" data-version="1f323a05ee8a88ed40d254e07df44c16bc0562783ee9bb2de184b31cb0794cb0"></script>
 </body>
 </html>

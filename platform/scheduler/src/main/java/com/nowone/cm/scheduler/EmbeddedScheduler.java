@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -68,7 +69,23 @@ public class EmbeddedScheduler
 
     @Override
     public void register(String name, Runnable task, Duration delay) {
-        if (name == null || name.isBlank() || task == null || delay == null || delay.isNegative() || delay.isZero())
+        Objects.requireNonNull(task);
+        addJob(name, () -> JobClaims.run(settings.company(), name, Map.of(), Concurrency.DEFAULT, task), delay);
+    }
+
+    @Override
+    public void register(String name, List<String> companies, Consumer<String> task, Duration delay) {
+        List<String> targets = List.copyOf(companies);
+        Objects.requireNonNull(task);
+        addJob(
+                name,
+                () -> targets.forEach(company ->
+                        JobClaims.run(company, name, Map.of(), Concurrency.DEFAULT, () -> task.accept(company))),
+                delay);
+    }
+
+    private void addJob(String name, Runnable task, Duration delay) {
+        if (name == null || name.isBlank() || delay == null || delay.isNegative() || delay.isZero())
             throw new IllegalArgumentException("작업 이름과 실행 주기를 확인하세요.");
         if (registered.containsKey(name) || jobs.putIfAbsent(name, new Job(task, delay)) != null)
             throw new IllegalStateException("중복된 예약 작업입니다.");
@@ -150,12 +167,17 @@ public class EmbeddedScheduler
     }
 
     private void execute(Registered job, Schedule schedule) {
-        // 교체 중 대기했던 이전 회차는 건너뛰고 업무 호출 동안에는 관리 잠금을 잡지 않는다.
-        synchronized (this) {
-            Active current = active.get(job.definition().name());
-            if (current == null || current.schedule() != schedule) return;
-        }
-        job.callback().accept(settings.company(), schedule.arguments());
+        Definition definition = job.definition();
+        if (!current(definition.name(), schedule)) return;
+        JobClaims.run(settings.company(), definition.name(), schedule.arguments(), definition.concurrency(), () -> {
+            // 대기 중 교체되거나 종료된 회차는 실행하지 않는다. 업무 호출은 관리 잠금 밖에서 한다.
+            if (current(definition.name(), schedule)) job.callback().accept(settings.company(), schedule.arguments());
+        });
+    }
+
+    private synchronized boolean current(String name, Schedule schedule) {
+        Active current = active.get(name);
+        return current != null && current.schedule() == schedule;
     }
 
     @Override

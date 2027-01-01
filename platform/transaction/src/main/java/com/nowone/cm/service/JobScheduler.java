@@ -4,11 +4,18 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /** 실행 앱이 선택한 스케줄러에 업무 모듈이 시작 시점에 제공하는 작업이다. */
 public interface JobScheduler {
     /** 개발자가 고정한 이름과 실행 함수, 완료 후 대기 시간을 등록한다. 외부 인수는 받지 않는다. */
     void register(String name, Runnable task, Duration delay);
+
+    /** 여러 회사를 순회하는 작업을 등록한다. 내장 실행기는 회사마다 별도로 선점한다. */
+    default void register(String name, List<String> companies, Consumer<String> task, Duration delay) {
+        List<String> targets = List.copyOf(companies);
+        register(name, () -> targets.forEach(task), delay);
+    }
 
     /** 설정으로 선택하지 않은 기존 작업은 자체 트리거를 유지한다. */
     default boolean selects(String name) {
@@ -24,12 +31,49 @@ public interface JobScheduler {
         WORKFLOW
     }
 
+    enum Scope {
+        COMPANY_JOB,
+        GLOBAL,
+        COMPANY,
+        JOB,
+        BUSINESS_KEY
+    }
+
+    enum Overlap {
+        SKIP,
+        WAIT,
+        MERGE,
+        PARALLEL
+    }
+
+    /** 업무 키는 회사 내에서 공유할 필수 인수명이다. 대기 한도는 실행 중인 한 건을 제외한 선점 단위별 수치다. */
+    record Concurrency(Scope scope, Overlap overlap, String keyArgument, int queueLimit, long waitMillis) {
+        public static final Concurrency DEFAULT = new Concurrency(Scope.COMPANY_JOB, Overlap.SKIP, null, 0, 0);
+
+        public Concurrency {
+            if (scope == null || overlap == null || (scope == Scope.BUSINESS_KEY) != (keyArgument != null))
+                throw new IllegalArgumentException("선점 범위와 업무 키를 확인하세요.");
+            if (overlap == Overlap.WAIT || overlap == Overlap.MERGE) {
+                if (queueLimit < 1 || waitMillis < 1 || waitMillis > 86400000)
+                    throw new IllegalArgumentException("대기 건수와 제한 시간을 확인하세요.");
+            } else if (queueLimit != 0 || waitMillis != 0)
+                throw new IllegalArgumentException("대기하지 않는 작업에는 대기 한도를 지정할 수 없습니다.");
+        }
+    }
+
     /** 등록된 각 인수는 1부터 개발자가 지정한 상한까지의 필수 정수다. */
-    record Definition(String name, Kind kind, Map<String, Integer> limits) {
+    record Definition(String name, Kind kind, Map<String, Integer> limits, Concurrency concurrency) {
+        public Definition(String name, Kind kind, Map<String, Integer> limits) {
+            this(name, kind, limits, Concurrency.DEFAULT);
+        }
+
         public Definition {
             if (name == null || !name.matches("[a-z][a-z0-9.-]{0,79}") || kind == null)
                 throw new IllegalArgumentException("작업 정의를 확인하세요.");
             limits = Map.copyOf(limits);
+            if (concurrency == null
+                    || concurrency.scope() == Scope.BUSINESS_KEY && !limits.containsKey(concurrency.keyArgument()))
+                throw new IllegalArgumentException("등록된 필수 인수에서 업무 키를 선택하세요.");
             limits.forEach((key, max) -> {
                 if (!key.matches("[a-z][a-zA-Z0-9]{0,39}") || max < 1)
                     throw new IllegalArgumentException("허용 인수를 확인하세요.");
