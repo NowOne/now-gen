@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.event.EventPublisher;
+import com.nowone.cm.service.JobRun;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsWebhook;
 import com.nowone.cms.cmm.dto.CmsWebhookEvent;
@@ -191,6 +192,37 @@ class CmsWebhookDeliveryIntegrationTest {
         assertEquals("SUCCESS", cmsWebhookEventRepository.get(valid.getOid()).getStatus());
     }
 
+    /** 성공 커밋 뒤 다음 항목에서 실행이 끊겨도 만료된 건만 한도 내에서 지연 재예약한다. */
+    @Test
+    void interruptedDeliveryRespectsBudget() {
+        CmsWebhookEvent.DTO done = enqueue("first");
+        assertEquals(1, service.processDue(1));
+        CmsWebhookEvent.DTO lost = enqueue("second");
+        assertNotNull(service.claim(lost.getOid()));
+        expire(lost.getOid());
+        long recoveredAt = System.currentTimeMillis();
+        assertEquals(0, service.processDue(10));
+        CmsWebhookEvent.DTO pending = cmsWebhookEventRepository.get(lost.getOid());
+        assertEquals("PENDING", pending.getStatus());
+        assertEquals(1, pending.getRetryCount());
+        assertTrue(pending.getScheduledTime() >= recoveredAt + CmsConst.WebhookRetry.delayMillis(1));
+        assertEquals(0, service.processDue(10));
+        cmsWebhookEventRepository.edit(pending.toBuilder().scheduledTime(0L).build());
+        assertNotNull(service.claim(lost.getOid()));
+        expire(lost.getOid());
+        assertEquals(0, service.processDue(10));
+        assertEquals("FAILED", cmsWebhookEventRepository.get(lost.getOid()).getStatus());
+        assertEquals("SUCCESS", cmsWebhookEventRepository.get(done.getOid()).getStatus());
+        verify(cmsWebhookDeliverer, times(1)).deliver(any());
+    }
+
+    private void expire(String oid) {
+        CmsWebhookEvent.DTO current = cmsWebhookEventRepository.get(oid);
+        cmsWebhookEventRepository.edit(current.toBuilder()
+                .scheduledTime(System.currentTimeMillis() - CmsConst.WebhookRetry.STALE_THRESHOLD_MILLIS - 1000)
+                .build());
+    }
+
     /** processDue가 고아를 조회·회수한 뒤 정상 전달하며 오류 이력은 최신 결과로 바뀐다. */
     @Test
     void 고아_회수_뒤_재전달한다() {
@@ -199,8 +231,89 @@ class CmsWebhookDeliveryIntegrationTest {
                 .status("DELIVERING")
                 .scheduledTime(System.currentTimeMillis() - CmsConst.WebhookRetry.STALE_THRESHOLD_MILLIS - 1000)
                 .build());
+        assertEquals(0, service.processDue(1));
+        CmsWebhookEvent.DTO retry = cmsWebhookEventRepository.get(event.getOid());
+        assertEquals("PENDING", retry.getStatus());
+        assertEquals(1, retry.getRetryCount());
+        assertNull(service.claim(event.getOid()));
+        cmsWebhookEventRepository.edit(retry.toBuilder().scheduledTime(0L).build());
         assertEquals(1, service.processDue(1));
         assertEquals("SUCCESS", cmsWebhookEventRepository.get(event.getOid()).getStatus());
+        assertNull(cmsWebhookEventRepository.get(event.getOid()).getErrorMessage());
+    }
+
+    /** HTTP 전달 도중 중단되면 커밋된 성공은 유지하고 복구 후 실패한 항목만 같은 멱등 키로 보낸다. */
+    @Test
+    void resumesOnlyInterruptedItem() {
+        CmsWebhookEvent.DTO done = enqueue("done");
+        service.processDue(1);
+        CmsWebhookEvent.DTO interrupted = enqueue("interrupted");
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        when(cmsWebhookDeliverer.deliver(any())).thenAnswer(call -> {
+            CmsWebhookDeliverer.Request request = call.getArgument(0);
+            keys.add(request.headers().get("Idempotency-Key"));
+            if (keys.size() == 1) throw new java.io.IOError(new java.io.IOException("전송 중단"));
+            return new CmsWebhookDeliverer.Result(200, "ok", null);
+        });
+        assertThrows(java.io.IOError.class, () -> service.processDue(10));
+        assertEquals(
+                "DELIVERING",
+                cmsWebhookEventRepository.get(interrupted.getOid()).getStatus());
+        assertEquals(0, service.processDue(10));
+        expire(interrupted.getOid());
+        assertEquals(0, service.processDue(10));
+        CmsWebhookEvent.DTO retry = cmsWebhookEventRepository.get(interrupted.getOid());
+        cmsWebhookEventRepository.edit(retry.toBuilder().scheduledTime(0L).build());
+        assertEquals(1, service.processDue(10));
+        assertEquals(0, service.processDue(10));
+        assertEquals(List.of(interrupted.getOid(), interrupted.getOid()), keys);
+        assertEquals("SUCCESS", cmsWebhookEventRepository.get(done.getOid()).getStatus());
+        assertEquals(
+                "SUCCESS", cmsWebhookEventRepository.get(interrupted.getOid()).getStatus());
+        verify(cmsWebhookDeliverer, times(3)).deliver(any());
+    }
+
+    /** 회수 후 두 번째 실행자가 다시 선점하면 첫 실행자의 늦은 성공과 실패 모두 무시한다. */
+    @Test
+    void ignoresLateCompletion() {
+        CmsWebhookEvent.DTO event = enqueue("late");
+        CmsWebhookEvent.DTO old = service.claim(event.getOid());
+        long now = old.getScheduledTime() + CmsConst.WebhookRetry.STALE_THRESHOLD_MILLIS;
+        assertNull(service.recoverStale(event.getOid(), now));
+        CmsWebhookEvent.DTO retry = service.recoverStale(event.getOid(), now + 1);
+        assertNull(service.recoverStale(event.getOid(), now + 2));
+        cmsWebhookEventRepository.edit(retry.toBuilder().scheduledTime(0L).build());
+        CmsWebhookEvent.DTO current = service.claim(event.getOid());
+        CmsWebhookDeliverer.Result ok = new CmsWebhookDeliverer.Result(200, "ok", null);
+        assertEquals(JobRun.Item.SKIPPED, service.finish(old, ok, false));
+        assertEquals(
+                JobRun.Item.SKIPPED, service.finish(old, new CmsWebhookDeliverer.Result(503, null, "error"), true));
+        assertEquals("DELIVERING", cmsWebhookEventRepository.get(event.getOid()).getStatus());
+        assertEquals(JobRun.Item.SUCCESS, service.finish(current, ok, false));
+        assertEquals(JobRun.Item.SKIPPED, service.finish(current, ok, false));
+    }
+
+    /** 성공과 실패가 섞이면 부분 성공으로 집계하고 성공한 건은 재전송하지 않는다. */
+    @Test
+    void partialSuccess() {
+        CmsWebhookEvent.DTO bad = enqueue("bad");
+        CmsWebhookEvent.DTO good = enqueue("good");
+        when(cmsWebhookDeliverer.deliver(any())).thenAnswer(call -> {
+            CmsWebhookDeliverer.Request request = call.getArgument(0);
+            return new CmsWebhookDeliverer.Result("bad".equals(request.body()) ? 503 : 200, null, null);
+        });
+        JobRun partial = service.processBatch(10);
+        assertEquals(JobRun.Status.PARTIAL, partial.status());
+        assertEquals(new JobRun(1, 1, 0, 0, 0), partial);
+        assertEquals(0, service.processDue(10));
+        CmsWebhookEvent.DTO retry = cmsWebhookEventRepository.get(bad.getOid());
+        cmsWebhookEventRepository.edit(retry.toBuilder().scheduledTime(0L).build());
+        JobRun failed = service.processBatch(10);
+        assertEquals(JobRun.Status.FAILED, failed.status());
+        assertEquals(1, failed.failed());
+        assertEquals("SUCCESS", cmsWebhookEventRepository.get(good.getOid()).getStatus());
+        assertEquals(0, service.processDue(10));
+        verify(cmsWebhookDeliverer, times(3)).deliver(any());
     }
 
     /** 업무 회사 속성이 다르더라도 단일 스키마의 구독 대상으로 이벤트를 생성한다. */

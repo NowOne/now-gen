@@ -3,6 +3,7 @@ package com.nowone.cms.service.worker;
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.service.JobScheduler;
+import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.service.CmsWebhookEventService;
 import java.util.Map;
 import java.util.Optional;
@@ -46,11 +47,21 @@ public class CmsWebhookWorker implements SchedulingConfigurer {
         if (!enabled || limit <= 0 || managed.isEmpty()) return;
         delegated = managed.get()
                 .register(
-                        new JobScheduler.Definition("cms.webhook", JobScheduler.Kind.API, Map.of("limit", limit)),
+                        new JobScheduler.Definition(
+                                "cms.webhook",
+                                JobScheduler.Kind.API,
+                                Map.of("limit", limit),
+                                JobScheduler.Concurrency.DEFAULT,
+                                CmsConst.WebhookRetry.schedule(CmsConst.Webhook.DEFAULT_RETRY_COUNT)),
                         (company, args) -> {
                             CmRequestContext context =
                                     new CmRequestContext("cms-webhook-" + UUID.randomUUID(), null, company, company);
-                            ScopedValue.where(CmScopedHelper.CTX, context).run(() -> deliver(args.get("limit")));
+                            try {
+                                ScopedValue.where(CmScopedHelper.CTX, context)
+                                        .run(() -> cmsWebhookEventService.processDue(args.get("limit")));
+                            } catch (RuntimeException failure) {
+                                throw new IllegalStateException("웹훅 워커 회차 실패");
+                            }
                         });
     }
 

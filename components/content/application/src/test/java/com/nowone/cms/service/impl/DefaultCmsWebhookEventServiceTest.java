@@ -8,6 +8,7 @@ import com.nowone.cm.data.search.SearchColumn;
 import com.nowone.cm.data.search.SearchParam;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.JobRun;
 import com.nowone.cms.cmm.constant.CmsConst;
 import com.nowone.cms.cmm.dto.CmsWebhook;
 import com.nowone.cms.cmm.dto.CmsWebhookEvent;
@@ -241,9 +242,12 @@ class DefaultCmsWebhookEventServiceTest {
                         .status("DELIVERING")
                         .scheduledTime(System.currentTimeMillis() - CmsConst.WebhookRetry.STALE_THRESHOLD_MILLIS - 1000)
                         .build());
-        service.recoverStale(event.getOid(), System.currentTimeMillis());
-        assertEquals("FAILED", rows.get(event.getOid()).getStatus());
-        service.retry(event.getOid());
+        long now = System.currentTimeMillis();
+        service.recoverStale(event.getOid(), now);
+        assertEquals(
+                now + CmsConst.WebhookRetry.delayMillis(1),
+                rows.get(event.getOid()).getScheduledTime());
+        assertEquals(1, rows.get(event.getOid()).getRetryCount());
         assertEquals("PENDING", rows.get(event.getOid()).getStatus());
         assertEquals("고아 DELIVERING 회수", rows.get(event.getOid()).getErrorMessage());
         assertEquals(List.of("PENDING", "FAILED", "PENDING"), transitions);
@@ -262,6 +266,24 @@ class DefaultCmsWebhookEventServiceTest {
                         .scheduledTime(System.currentTimeMillis() + 60000)
                         .build());
         assertNull(service.claim(event.getOid()));
+    }
+
+    /** 선점 중 저장소 오류는 경합에 따른 정상 제외와 구분하며 후속 성공은 유지한다. */
+    @Test
+    void failedClaimIsNotSuccess() {
+        CmsWebhookEvent.DTO unreachable = enqueue("first");
+        CmsWebhookEvent.DTO good = enqueue("second");
+        doThrow(new IllegalStateException("일시적 저장소 장애"))
+                .when(cmsWebhookEventRepository)
+                .findByOidForUpdate(unreachable.getOid());
+        JobRun run = service.processBatch(10);
+        assertEquals(JobRun.Status.PARTIAL, run.status());
+        assertEquals(1, run.processed());
+        assertEquals(0, run.skipped());
+        assertEquals(1, run.claimErrors());
+        assertEquals("PENDING", rows.get(unreachable.getOid()).getStatus());
+        assertEquals("SUCCESS", rows.get(good.getOid()).getStatus());
+        assertEquals(JobRun.Status.FAILED, service.processBatch(10).status());
     }
 
     /** 처리 상한과 webhook 조건 조회를 검증한다. 회사 속성은 조회 격리 조건이 아니다. */

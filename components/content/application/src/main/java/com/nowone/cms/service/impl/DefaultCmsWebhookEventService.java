@@ -21,6 +21,8 @@ import com.nowone.cm.data.search.SortOrderType;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.JobRetry;
+import com.nowone.cm.service.JobRun;
 import com.nowone.cm.service.abst.AbstractCmService;
 import com.nowone.cm.util.StringCheck;
 import com.nowone.cms.cmm.constant.CmsConst;
@@ -35,6 +37,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -120,54 +123,63 @@ public class DefaultCmsWebhookEventService
                 .isEmpty();
     }
 
-    /** 외부 트랜잭션을 중단하여 선점·결과·예약을 각각 독립 커밋한다. HTTP 중에는 DB 잠금을 유지하지 않는다. */
+    /** 기존 워커의 반환값은 실제 선점한 항목 수로 유지한다. */
     @Override
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public int processDue(int limit) {
-        if (limit <= 0) {
-            return 0;
-        }
+        JobRun run = processBatch(limit);
+        if (run.status() != JobRun.Status.SUCCESS)
+            log.warn(
+                    "웹훅 회차 결과={} 성공={} 재예약={} 실패={} 선점오류={}",
+                    run.status(),
+                    run.succeeded(),
+                    run.retrying(),
+                    run.failed(),
+                    run.claimErrors());
+        return run.processed();
+    }
+
+    /** HTTP 중 DB 잠금을 잡지 않고 선점과 결과를 각각 별도 트랜잭션에 기록한다. */
+    @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public JobRun processBatch(int limit) {
+        if (limit <= 0) return new JobRun(0, 0, 0, 0, 0);
         CmsWebhookDelivery self = defaultCmsWebhookEventServiceProvider.getObject();
         long now = System.currentTimeMillis();
+        int recoveryErrors = 0;
         for (CmsWebhookEvent.DTO stale : list(SearchParam.builder()
                 .addColumn("status", "DELIVERING")
                 .addColumn("scheduledTime", now - CmsConst.WebhookRetry.STALE_THRESHOLD_MILLIS, OpType.LT)
                 .limit(limit)
                 .build())) {
             try {
-                if (self.recoverStale(stale.getOid(), now) != null) {
-                    // 고아 실패도 먼저 독립 커밋한 뒤 별도 트랜잭션으로 재예약한다.
-                    self.retry(stale.getOid());
-                }
+                self.recoverStale(stale.getOid(), now);
             } catch (RuntimeException exception) {
                 // 원문 예외에는 전달 정보가 섞일 수 있어 식별자만 기록한다.
+                recoveryErrors++;
                 log.warn("웹훅 고아 회수 실패: oid={}", stale.getOid());
             }
         }
-        int processed = 0;
-        // 고아 재예약 트랜잭션이 끝난 시각을 기준으로 즉시 예약도 이번 배치에 포함한다.
-        for (CmsWebhookEvent.DTO candidate : dueCandidates(System.currentTimeMillis(), limit)) {
-            boolean claimed = false;
+        JobRun run = JobRun.process(dueCandidates(System.currentTimeMillis(), limit), candidate -> {
+            CmsWebhookEvent.DTO event;
             try {
-                CmsWebhookEvent.DTO event = self.claim(candidate.getOid());
-                if (event == null) {
-                    continue;
-                }
-                claimed = true;
-                processed++;
-                deliverClaimed(self, event);
-            } catch (RuntimeException exception) {
-                log.warn("웹훅 건별 처리 실패: oid={}", candidate.getOid());
-                if (claimed) {
-                    try {
-                        self.completeFailure(candidate.getOid(), 0, null, "웹훅 전달 처리 중 예외 발생");
-                    } catch (RuntimeException recordingException) {
-                        log.warn("웹훅 실패 기록 실패: oid={}", candidate.getOid());
-                    }
-                }
+                event = self.claim(candidate.getOid());
+            } catch (RuntimeException failure) {
+                log.warn("웹훅 선점 실패: oid={}", candidate.getOid());
+                return JobRun.Item.CLAIM_ERROR;
             }
-        }
-        return processed;
+            if (event == null) return JobRun.Item.SKIPPED;
+            try {
+                return deliverClaimed(self, event);
+            } catch (RuntimeException failure) {
+                // 결과 저장 중 장애가 발생하면 커밋 여부를 추측하지 않고 선점 만료 후 다시 확인한다.
+                log.warn("웹훅 건별 처리 실패: oid={}", event.getOid());
+                return JobRun.Item.FAILED;
+            }
+        });
+        if (recoveryErrors == 0) return run;
+        return new JobRun(
+                run.succeeded(), run.retrying(), run.failed(), run.skipped(), run.claimErrors() + recoveryErrors);
     }
 
     /** NULL/기한 경과를 분리한 SearchParam 두 조회를 병합해 OR 없이 전역 처리 상한을 지킨다. */
@@ -193,26 +205,22 @@ public class DefaultCmsWebhookEventService
     }
 
     /** 저장 원문은 서명 계산에만 사용하고 응답·로그·이벤트·예외 메시지에 노출하지 않는다. */
-    private void deliverClaimed(CmsWebhookDelivery self, CmsWebhookEvent.DTO event) {
+    private JobRun.Item deliverClaimed(CmsWebhookDelivery self, CmsWebhookEvent.DTO event) {
         // 조회 응답에서 secret을 제외하는 규칙(GLOSSARY §5.4.6)을 지키면서 서명을 계산하려면 저장 원문이 필요하다.
         // 전달 파이프라인은 내부 경로이므로 persistence SPI를 직접 읽되 그 값을 조회 응답·로그·이벤트·예외에 노출하지 않는다.
         CmsWebhook.DTO webhook = cmsWebhookRepository.get(event.getWebhookOid());
         if (webhook == null || !"ENABLED".equals(webhook.getItemStatus())) {
-            self.completeFailure(event.getOid(), 0, null, "웹훅이 없거나 비활성 상태입니다");
-            return;
+            return self.finish(event, new CmsWebhookDeliverer.Result(0, null, "웹훅이 없거나 비활성 상태입니다"), false);
         }
         if (event.getPayload() == null || event.getPayload().isBlank()) {
-            self.completeFailure(event.getOid(), 0, null, "payload가 없습니다");
-            return;
+            return self.finish(event, new CmsWebhookDeliverer.Result(0, null, "payload가 없습니다"), false);
         }
         if (!mayDeliver(event.getPayload())) {
-            self.completeFailure(event.getOid(), 0, null, "제한된 웹훅 필드");
-            return;
+            return self.finish(event, new CmsWebhookDeliverer.Result(0, null, "제한된 웹훅 필드"), false);
         }
         CmsWebhookDeliverer cmsWebhookDeliverer = cmsWebhookDelivererProvider.getIfAvailable();
         if (cmsWebhookDeliverer == null) {
-            self.completeFailure(event.getOid(), 0, null, "웹훅 전달 포트가 없습니다");
-            return;
+            return self.finish(event, new CmsWebhookDeliverer.Result(0, null, "웹훅 전달 포트가 없습니다"), false);
         }
         Map<String, String> headers = new LinkedHashMap<>(CmsWebhookGuard.buildHeaders(
                 webhook.getWebhookSecret(),
@@ -235,15 +243,14 @@ public class DefaultCmsWebhookEventService
             result = new CmsWebhookDeliverer.Result(0, null, "웹훅 전송 중 예외 발생");
         }
         if (result.statusCode() >= 200 && result.statusCode() < 300 && result.errorMessage() == null) {
-            self.completeSuccess(event.getOid(), result.statusCode(), result.body());
+            return self.finish(event, result, false);
         } else {
             String error = result.errorMessage() == null ? "HTTP 전달 실패" : result.errorMessage();
             if (webhook.getWebhookSecret() != null
                     && !webhook.getWebhookSecret().isEmpty()) {
                 error = error.replace(webhook.getWebhookSecret(), "[제외]");
             }
-            self.completeFailure(event.getOid(), result.statusCode(), result.body(), error);
-            self.reschedule(event.getOid(), CmsWebhookGuard.normalizeRetryCount(webhook.getRetryCount()));
+            return self.finish(event, new CmsWebhookDeliverer.Result(result.statusCode(), result.body(), error), true);
         }
     }
 
@@ -269,7 +276,10 @@ public class DefaultCmsWebhookEventService
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public CmsWebhookEvent.DTO completeSuccess(String oid, int statusCode, String responseBody) {
-        CmsWebhookEvent.DTO event = locked(oid);
+        return success(locked(oid), statusCode, responseBody);
+    }
+
+    private CmsWebhookEvent.DTO success(CmsWebhookEvent.DTO event, int statusCode, String responseBody) {
         CmsWebhookGuard.validateTransition(event.getStatus(), "SUCCESS");
         return repository.edit(event.toBuilder()
                 .status("SUCCESS")
@@ -284,7 +294,11 @@ public class DefaultCmsWebhookEventService
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public CmsWebhookEvent.DTO completeFailure(String oid, int statusCode, String responseBody, String errorMessage) {
-        CmsWebhookEvent.DTO event = locked(oid);
+        return failure(locked(oid), statusCode, responseBody, errorMessage);
+    }
+
+    private CmsWebhookEvent.DTO failure(
+            CmsWebhookEvent.DTO event, int statusCode, String responseBody, String errorMessage) {
         CmsWebhookGuard.validateTransition(event.getStatus(), "FAILED");
         return repository.edit(event.toBuilder()
                 .status("FAILED")
@@ -304,32 +318,44 @@ public class DefaultCmsWebhookEventService
         return reserve(locked(oid), System.currentTimeMillis());
     }
 
-    /** FAILED 커밋 뒤 별도 트랜잭션에서 다음 n회 재시도를 지수 백오프로 예약한다. */
+    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public CmsWebhookEvent.DTO reschedule(String oid, int maximumRetries) {
-        CmsWebhookEvent.DTO event = locked(oid);
-        if (!"FAILED".equals(event.getStatus()) || retries(event) >= maximumRetries) {
-            return event;
+    public JobRun.Item finish(CmsWebhookEvent.DTO claim, CmsWebhookDeliverer.Result result, boolean retryable) {
+        CmsWebhookEvent.DTO current = locked(claim.getOid());
+        // 선점 시각이 같아도 회수 후 재시도 번호가 다르면 이전 워커의 응답이다.
+        if (!"DELIVERING".equals(current.getStatus())
+                || retries(current) != retries(claim)
+                || !Objects.equals(current.getScheduledTime(), claim.getScheduledTime())) return JobRun.Item.SKIPPED;
+        if (result.statusCode() >= 200 && result.statusCode() < 300 && result.errorMessage() == null) {
+            success(current, result.statusCode(), result.body());
+            return JobRun.Item.SUCCESS;
         }
-        return reserve(event, System.currentTimeMillis() + CmsConst.WebhookRetry.delayMillis(retries(event) + 1));
+        CmsWebhookEvent.DTO failed = failure(current, result.statusCode(), result.body(), result.errorMessage());
+        return retryable
+                        && "PENDING"
+                                .equals(automaticRetry(failed, System.currentTimeMillis())
+                                        .getStatus())
+                ? JobRun.Item.RETRY
+                : JobRun.Item.FAILED;
     }
 
-    /** 잠금 획득 후에도 임계·상태를 재검사하고 금지된 DELIVERING→PENDING 직행을 피한다. */
+    /** 선점 회수와 다음 예약 사이에 프로세스가 중단돼도 두 변경이 함께 커밋되거나 함께 취소된다. */
+    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public CmsWebhookEvent.DTO recoverStale(String oid, long now) {
         CmsWebhookEvent.DTO event = locked(oid);
         if (!"DELIVERING".equals(event.getStatus())
                 || event.getScheduledTime() == null
-                || event.getScheduledTime() >= now - CmsConst.WebhookRetry.STALE_THRESHOLD_MILLIS) {
-            return null;
-        }
-        CmsWebhookGuard.validateTransition(event.getStatus(), "FAILED");
-        return repository.edit(event.toBuilder()
-                .status("FAILED")
-                .responseStatusCode(0)
-                .responseBody(null)
-                .errorMessage("고아 DELIVERING 회수")
-                .build());
+                || event.getScheduledTime() >= now - CmsConst.WebhookRetry.STALE_THRESHOLD_MILLIS) return null;
+        return automaticRetry(failure(event, 0, null, "고아 DELIVERING 회수"), now);
+    }
+
+    private CmsWebhookEvent.DTO automaticRetry(CmsWebhookEvent.DTO failed, long now) {
+        CmsWebhook.DTO hook = cmsWebhookRepository.get(failed.getWebhookOid());
+        if (hook == null || !"ENABLED".equals(hook.getItemStatus())) return failed;
+        JobRetry retry = CmsConst.WebhookRetry.schedule(CmsWebhookGuard.normalizeRetryCount(hook.getRetryCount()));
+        long delay = retry.nextDelay(retries(failed));
+        return delay == 0 ? failed : reserve(failed, now + delay);
     }
 
     /** 모든 재예약은 허용된 FAILED→PENDING 전이를 사용하며 직전 결과를 유지한다. */

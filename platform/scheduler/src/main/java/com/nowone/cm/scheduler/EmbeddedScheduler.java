@@ -154,8 +154,13 @@ public class EmbeddedScheduler
         Active previous = active.get(name);
         if (previous != null && previous.schedule().equals(schedule)) return;
         Duration delay = Duration.ofMillis(schedule.delayMillis());
+        Runnable callback = () -> execute(job, schedule);
         ScheduledTask next = Objects.requireNonNull(
-                registrar.scheduleFixedDelayTask(new FixedDelayTask(() -> execute(job, schedule), delay, delay)));
+                job.definition().retry().maxRetries() == 0
+                        ? registrar.scheduleFixedDelayTask(new FixedDelayTask(callback, delay, delay))
+                        : registrar.scheduleTriggerTask(new RetryTrigger(
+                                        callback, delay, job.definition().retry())
+                                .task()));
         try {
             if (persist) save(file(name), schedule);
         } catch (RuntimeException failure) {

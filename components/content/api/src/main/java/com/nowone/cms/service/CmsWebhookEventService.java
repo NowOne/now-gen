@@ -11,6 +11,7 @@
 package com.nowone.cms.service;
 
 import com.nowone.cm.service.CmService;
+import com.nowone.cm.service.JobRun;
 import com.nowone.cms.cmm.dto.CmsWebhookEvent;
 import java.util.List;
 
@@ -25,6 +26,9 @@ public interface CmsWebhookEventService extends CmService<CmsWebhookEvent.DTO, S
 
     /** due 후보를 건별로 선점·전달하며 성공 여부와 무관한 처리 건수를 반환한다. */
     int processDue(int limit);
+
+    /** 이번 회차의 성공·지연 재시도·실패·선점 제외 건수를 반환한다. 후보 조회 실패는 예외로 전파한다. */
+    JobRun processBatch(int limit);
 
     /** PENDING 행을 잠금으로 DELIVERING 선점한다. 이미 선점되었으면 null을 반환한다. */
     CmsWebhookEvent.DTO claim(String oid);

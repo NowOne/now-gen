@@ -8,6 +8,7 @@
 
 package com.nowone.cms.cmm.constant;
 
+import com.nowone.cm.service.JobRetry;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -747,22 +748,12 @@ public final class CmsConst {
          * @return 대기 시간 (millis)
          */
         public static long delayMillis(int retryCount) {
-            if (retryCount < 1) {
-                return BASE_DELAY_MILLIS;
-            }
+            return schedule(Integer.MAX_VALUE).nextDelay(Math.max(1, retryCount) - 1);
+        }
 
-            long delay = BASE_DELAY_MILLIS;
-
-            for (int i = 1; i < retryCount; i++) {
-                // 오버플로를 막기 위해 상한을 먼저 확인한다.
-                if (delay >= MAX_DELAY_MILLIS / 2) {
-                    return MAX_DELAY_MILLIS;
-                }
-
-                delay = delay * 2;
-            }
-
-            return Math.min(delay, MAX_DELAY_MILLIS);
+        /** 구독별 재시도 한도와 공통 지수 대기를 조합한다. */
+        public static JobRetry schedule(int maxRetries) {
+            return new JobRetry(maxRetries, BASE_DELAY_MILLIS, MAX_DELAY_MILLIS);
         }
     }
 }

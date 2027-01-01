@@ -61,8 +61,12 @@ public interface JobScheduler {
         }
     }
 
-    /** 등록된 각 인수는 1부터 개발자가 지정한 상한까지의 필수 정수다. */
-    record Definition(String name, Kind kind, Map<String, Integer> limits, Concurrency concurrency) {
+    /** 인수는 1부터 지정한 상한까지의 필수 정수다. retry는 콜백의 회차 예외에만 적용한다. */
+    record Definition(String name, Kind kind, Map<String, Integer> limits, Concurrency concurrency, JobRetry retry) {
+        public Definition(String name, Kind kind, Map<String, Integer> limits, Concurrency concurrency) {
+            this(name, kind, limits, concurrency, JobRetry.NONE);
+        }
+
         public Definition(String name, Kind kind, Map<String, Integer> limits) {
             this(name, kind, limits, Concurrency.DEFAULT);
         }
@@ -71,7 +75,8 @@ public interface JobScheduler {
             if (name == null || !name.matches("[a-z][a-z0-9.-]{0,79}") || kind == null)
                 throw new IllegalArgumentException("작업 정의를 확인하세요.");
             limits = Map.copyOf(limits);
-            if (concurrency == null
+            if (retry == null
+                    || concurrency == null
                     || concurrency.scope() == Scope.BUSINESS_KEY && !limits.containsKey(concurrency.keyArgument()))
                 throw new IllegalArgumentException("등록된 필수 인수에서 업무 키를 선택하세요.");
             limits.forEach((key, max) -> {

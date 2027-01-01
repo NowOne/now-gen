@@ -161,7 +161,7 @@ class CmsWebhookWorkerIntegrationTest {
         assertEquals("SUCCESS", cmsWebhookEventRepository.get(good.getOid()).getStatus());
     }
 
-    /** 서비스가 제공하는 고아 회수도 트리거 경유 시 실제로 실행된다. */
+    /** 재시도 한도가 0이면 만료된 선점은 실패로 남고 관리자 수동 재시도만 전달한다. */
     @Test
     void 고아_전달을_회수한다() {
         CmsWebhookEvent.DTO event = service.enqueue("CONTENT_PUBLISHED", "{}");
@@ -173,7 +173,37 @@ class CmsWebhookWorkerIntegrationTest {
                 workerContext(Map.of("now.cms.webhook.worker.enabled", "true"), service)) {
             workerContext.getBean(CmsWebhookWorker.class).run();
         }
+        assertEquals("FAILED", cmsWebhookEventRepository.get(event.getOid()).getStatus());
+        assertEquals(0, cmsWebhookEventRepository.get(event.getOid()).getRetryCount());
+        verifyNoInteractions(cmsWebhookDeliverer);
+        service.retry(event.getOid());
+        assertEquals(1, service.processDue(1));
         assertEquals("SUCCESS", cmsWebhookEventRepository.get(event.getOid()).getStatus());
+    }
+
+    /** 워커를 중단하고 새 컨텍스트로 시작해도 완료한 항목은 보존하고 만료된 마지막 선점만 정리한다. */
+    @Test
+    void restartPreservesCommittedSuccess() {
+        Map<String, Object> settings = Map.of("now.cms.webhook.worker.enabled", "true");
+        CmsWebhookEvent.DTO done = service.enqueue("CONTENT_PUBLISHED", "first");
+        CmsWebhookEvent.DTO interrupted;
+        try (AnnotationConfigApplicationContext before = workerContext(settings, service)) {
+            CmsWebhookWorker worker = before.getBean(CmsWebhookWorker.class);
+            worker.run();
+            interrupted = service.enqueue("CONTENT_PUBLISHED", "second");
+            when(cmsWebhookDeliverer.deliver(any())).thenThrow(new java.io.IOError(new java.io.IOException("전송 중단")));
+            assertThrows(java.io.IOError.class, worker::run);
+        }
+        CmsWebhookEvent.DTO lost = cmsWebhookEventRepository.get(interrupted.getOid());
+        assertEquals("DELIVERING", lost.getStatus());
+        cmsWebhookEventRepository.edit(lost.toBuilder().scheduledTime(0L).build());
+        try (AnnotationConfigApplicationContext after = workerContext(settings, service)) {
+            after.getBean(CmsWebhookWorker.class).run();
+        }
+        assertEquals("SUCCESS", cmsWebhookEventRepository.get(done.getOid()).getStatus());
+        assertEquals(
+                "FAILED", cmsWebhookEventRepository.get(interrupted.getOid()).getStatus());
+        verify(cmsWebhookDeliverer, times(2)).deliver(any());
     }
 
     /** 배치 진입 자체의 예외도 삼켜 다음 스케줄 호출이 계속 가능하고 기본 limit은 100이다. */

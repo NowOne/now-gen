@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 139 · 부분 19 · 미구현 18 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 140 · 부분 18 · 미구현 18 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 20 | 18 | 18 | 0 | 0 |
+| 후속 | 56 | 21 | 17 | 18 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 139 | 19 | 18 | 0 | 5 |
+| 전체 | 181 | 140 | 18 | 18 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1156,12 +1156,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-074"></a>
-## REQ-074 · 실패 복구 · 후속 · 부분
+## REQ-074 · 실패 복구 · 후속 · 충족
 
-- **부분** · 웹훅 지연 재시도, 알림별 실패 기록과 발행 선점 만료 복구가 있다. 공통 작업의 부분 성공과 실패 단위별 복구 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 검토 근거 · [DefaultCmsWebhookEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventService.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [DefaultCmsContentPubEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java)
-- 검사 · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
+- **충족** · 회차 예외와 개별 항목 실패를 분리했다. 중복 선점·부분 성공·웹훅 전송 중단과 워커 재시작·만료 회수·늦은 응답 무시 및 한도 내 지수 대기를 검증했다.
+- 모듈과 직접·간접 소비자 · [now-cm-scheduler](../ref/now-cm.md#now-cm-scheduler) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-cms-application](../ref/now-cms.md#now-cms-application)
+- 구현 · [JobRetry](../../platform/transaction/src/main/java/com/nowone/cm/service/JobRetry.java) · [JobRun](../../platform/transaction/src/main/java/com/nowone/cm/service/JobRun.java) · [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java) · [RetryTrigger](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/RetryTrigger.java) · [CmsWebhookWorker](../../components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java) · [DefaultCmsWebhookEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventService.java)
+- 검사 · [JobRetryTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobRetryTest.java) · [JobConcurrencyTest](../../platform/scheduler/src/test/java/com/nowone/cm/scheduler/JobConcurrencyTest.java) · [DefaultCmsWebhookEventServiceTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventServiceTest.java) · [CmsWebhookDeliveryIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsWebhookDeliveryIntegrationTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java)
 
 
 <a id="req-075"></a>
