@@ -107,7 +107,9 @@ async function main() {
   const browser = await chromium.connectOverCDP('http://127.0.0.1:19220')
   try {
     const context = browser.contexts()[0]
-    const page = context.pages()[0] ?? await context.newPage()
+    // 가상 기기를 다시 열면 첫 번째 탭이 백그라운드에 있어 화면 캡처가 멈출 수 있다.
+    const page = await context.newPage()
+    await page.bringToFront()
     page.setDefaultTimeout(15000)
     result.version = browser.version()
     result.agent = await page.evaluate(() => navigator.userAgent)

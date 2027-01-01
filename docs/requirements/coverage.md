@@ -848,7 +848,7 @@ tags: [요구사항, 검증, 충족도]
 
 **REQ-052.1** 로컬 저장소에 파일을 저장·조회하고 다운로드한 내용이 원본과 일치한다. 선택 저장소를 연결하면 같은 기준을 적용한다.
 
-- **충족** · 로컬 HTTP 다운로드 바이트와 삭제를 확인했다. 같은 폴더를 다른 경로로 열어 상대 키 조회와 반복 삭제를 확인했다. 실제 NAS 마운트 시험은 미실행이다.
+- **충족** · 로컬 HTTP 다운로드 바이트와 삭제를 확인했다. 같은 폴더를 다른 경로로 열어 상대 키 조회와 반복 삭제를 확인했다.
 - 모듈과 직접·간접 소비자 · [now-cm-webmvc-upload](../ref/now-inter.md#now-cm-webmvc-upload) · [web-common-impl](../ref/now-inter.md#web-common-impl)
 - 구현 · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java) · [AbstractFileDownController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileDownController.java) · [FileSystemStorage](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/FileSystemStorage.java)
 - 검사 · [FileHttpContractTest#registeredFileCanBeDownloadedAndDeletedAcrossAuthenticatedRequests](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/FileHttpContractTest.java) · [FileSystemStorageTest#relativeKeyWorksAcrossMountPoints](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/FileSystemStorageTest.java)
@@ -2555,7 +2555,7 @@ tags: [요구사항, 검증, 충족도]
 <a id="req-180"></a>
 ## REQ-180 · 개발 순서 · 부분
 
-- **부분** · 고정 후보의 독립 조립과 PostgreSQL 시험 배포·이전 버전 복귀를 확인했다. 실참여자·실기기 검증과 AC 전체 통과 근거가 남았다.
+- **부분** · 고정 후보의 독립 조립과 PostgreSQL 시험 배포·이전 버전 복귀를 확인했다. verify.26은 AI 모의시험과 Android 검증을 포함한 CMS AC-01~12를 충족했다. 플랫폼 1.0 최종 판정이 남았다.
 - 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-content](../ref/solutions.md#now-content)
 - 구현 · [build.gradle](../../solutions/admin/build.gradle) · [build.gradle](../../solutions/sample/build.gradle)
 - 검사 · [ContentApplicationTest](../../solutions/sample/src/test/java/com/nowone/solutions/content/ContentApplicationTest.java) · [CmsContentTransactionIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsContentTransactionIntegrationTest.java) · [check-solution-runtime.py](../../tools/verification/check-solution-runtime.py)

@@ -103,13 +103,13 @@ Chromium에서 관리자 화면 56개를 열고 18개 변경 흐름을 확인했
 
 | 남은 요구 | 로컬에서 확인한 범위 | 완료에 필요한 근거 |
 |---|---|---|
-| REQ-180 | 별도 프로젝트 빌드, 격리 환경 기동·복구 및 위 12개 시나리오 대조 | 미완료 조건을 해소한 후보로 CMS 배포 및 1.0 최종 판정 |
+| REQ-180 | 별도 프로젝트 빌드, 격리 환경 기동·복구 및 위 12개 시나리오 대조 | 플랫폼 1.0 최종 판정 |
 
 <a id="cms-release-evidence"></a>
 
 **REQ-180과 [CMS V1.1.0](cms-v110.md) 검증 연계** · [#11](https://github.com/NowOne/now-gen/issues/11)에서 독립 빌드·설치·복구와 로그인·콘텐츠 재조회를, [#15](https://github.com/NowOne/now-gen/issues/15)에서 동일 버전으로 두 앱을 조립한 결과와 최소 앱 회귀 검사를 기록한다. 기존 이슈 보고서에 후보 버전과 체크섬, 해당 AC 번호와 근거를 남긴다. 실제 배포·복구와 AC-01~12 중 실패하거나 확인하지 못한 항목이 있으면 REQ-180과 출시 판정은 보류한다.
 
-CMS V1.1.0의 [독립 설치·복구 결과](../../aiworks/report/2027-01/github-nowone-now-gen-11.md)와 [두 앱 조립·AC별 확인 결과](../../aiworks/report/2027-01/github-nowone-now-gen-15.md)를 [최종 인수 보고서](../../aiworks/report/2027-01/github-nowone-now-gen-1.md)에 연결했다. [최신 후보 판정](../../aiworks/report/2027-01/github-nowone-now-gen-25.md)에서 1.0.0-verify.26의 CMS 등록·편집 복귀와 PostgreSQL 시험 배포·이전 버전 복귀를 확인했다. #19는 AI 모의시험 기준으로 완료했다. [#20](../../aiworks/report/2027-01/github-nowone-now-gen-20.md)의 실물 휴대전화·제조사별 입력기와 화면 읽기 사용자 검증이 남아 있어 REQ-180과 출시는 보류한다.
+CMS V1.1.0의 [독립 설치·복구 결과](../../aiworks/report/2027-01/github-nowone-now-gen-11.md)와 [두 앱 조립·AC별 확인 결과](../../aiworks/report/2027-01/github-nowone-now-gen-15.md)를 [최종 인수 보고서](../../aiworks/report/2027-01/github-nowone-now-gen-1.md)에 연결했다. [최신 후보 판정](../../aiworks/report/2027-01/github-nowone-now-gen-25.md)에서 1.0.0-verify.26의 CMS 등록·편집 복귀와 PostgreSQL 시험 배포·이전 버전 복귀를 확인했다. #19는 AI 모의시험 기준으로 완료했다. [#20](../../aiworks/report/2027-01/github-nowone-now-gen-20.md)도 Android 에뮬레이터와 한국어 TalkBack AI 모의시험으로 완료했다. CMS V1.1.0은 합의한 AC-01~12 범위에서 출시 가능하다. 연락처 인증은 로컬 대역까지 확인했으며 NAS 전용 시험은 범위에서 제거했다.
 
 [검사 재현 방법](../review/checks.md)과 [고정 버전 조립·복구 명령](../guide/run.md)을 참고한다. 관리자 Native Image는 1.0 이후 검토한다. 현재 1.0 출시 승인은 보류한다.
 

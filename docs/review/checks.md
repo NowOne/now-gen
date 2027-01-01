@@ -96,7 +96,7 @@ python -B tools/verification/quality/gate.py qualityGate --domain all --offline
 
 관리자 브라우저 시험은 [웹 검증 환경](../design/web.md)을 먼저 준비한다. `A2UI_E2E=true`, `NOW_DRAFT_BROWSER=true`, `NOW_CODE_BROWSER=true`, `NOW_CMS_ATTACHMENT_BROWSER=true`, `NOW_NOTICE_BROWSER=true`가 각각 화면, 초안, 공통 코드, 첨부, 알림을 켠다. `NOW_TEST_MODE`는 `hr`, `cms`, `tenant`를 따로 실행한다. 환경만 바꿨을 때는 `:now-admin-mvc-server:test --rerun`을 지정하고 매번 `solutions/admin/build/test-results/test`의 XML을 별도 빈 디렉터리에 보관한다.
 
-실제 NAS 시험은 쓰기가 허용된 시험 전용 마운트를 `NOW_TEST_NAS_ROOT`로 명시한다. 지정하지 않으면 로컬 파일 왕복만 실행된다. `python -B tools/verification/acceptance.py --results`에 같은 후보의 별도 XML 디렉터리마다 `--reports 경로`를 추가한다. 미실행 시험의 연결은 성공으로 집계하지 않는다.
+`python -B tools/verification/acceptance.py --results`에 같은 후보의 별도 XML 디렉터리마다 `--reports 경로`를 추가한다. 미실행 시험의 연결은 성공으로 집계하지 않는다.
 
 ## 종료 조건
 

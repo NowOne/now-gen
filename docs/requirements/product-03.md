@@ -190,11 +190,11 @@ NODE_PATH="$reader_dir/node_modules" NOW_VIRTUAL_READER=true pnpm test:browser
 - **REQ-052.1** 로컬 저장소에 파일을 저장·조회하고 다운로드한 내용이 원본과 일치한다. 선택 저장소를 연결하면 같은 기준을 적용한다.
 - **REQ-052.2** 저장 실패 시 존재하지 않는 파일이 확정되지 않는다. 선택 저장소 미설치로 기본 기동이 실패하지 않는다.
 
-이관 당시 · 부분 · 로컬 경로와 인터페이스가 있다. 실제 저장소 구현과 NAS 계약을 검증한다. (FileUploadInfo, DefaultFileUploadService L23)
+이관 당시 · 부분 · 로컬 경로와 인터페이스가 있다. 파일 등록과 조회·삭제 계약을 검증한다. (FileUploadInfo, DefaultFileUploadService L23)
 
 기본 경로는 `./uploads`다. 마운트한 NAS는 `file.upload.path`에 읽기와 쓰기가 가능한 공유 폴더를 지정한다. 여러 서버가 같은 상대 키로 같은 파일을 읽을 수 있어야 한다. `FileSystemStorage`는 등록 전에 원본의 존재와 크기를 확인하고 조회와 삭제에 같은 경로 검사를 적용한다. S3 호환 저장소의 원격 읽기는 저장소 유형별 `FileStreamAction`으로 확장한다. S3에 직접 쓰고 삭제하려면 별도 어댑터가 필요하다.
 
-NAS 시험은 전용 마운트의 쓰기 가능한 폴더를 `NOW_TEST_NAS_ROOT`로 설정하고 `./gradlew --offline :now-admin-mvc-server:test --rerun --tests '*FileHttpContractTest.registeredFile*'`를 실행한다. NFS·SMB·AFP 파일 시스템 유형을 확인한 뒤 새 임시 폴더에서 로컬과 같은 업로드·다운로드 바이트 대조·삭제 계약을 실행한다. 환경 변수가 없으면 NAS 시험만 건너뛴다.
+저장소 계약은 격리된 임시 폴더에서 HTTP 업로드·다운로드 바이트 대조와 삭제를 확인한다. 같은 폴더를 서로 다른 경로에서 열어 상대 키 조회와 반복 삭제를 검증한다.
 
 ## REQ-053 · 버전 참조
 

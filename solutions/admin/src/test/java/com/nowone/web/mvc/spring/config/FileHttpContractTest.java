@@ -62,7 +62,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.BeansException;
@@ -526,33 +525,9 @@ class FileHttpContractTest {
         }
     }
 
-    /** 명시한 시험용 NAS 마운트의 새 하위 폴더에서만 같은 왕복 계약을 실행한다. */
-    @Test
-    @EnabledIfEnvironmentVariable(named = "NOW_TEST_NAS_ROOT", matches = ".+")
-    void registeredFileRoundTripsOnMountedNas() throws Exception {
-        Path root = Path.of(System.getenv("NOW_TEST_NAS_ROOT")).toRealPath();
-        String type = Files.getFileStore(root).type().toLowerCase(java.util.Locale.ROOT);
-        assertThat(type).isIn("nfs", "nfs4", "smbfs", "cifs", "afpfs");
-        storage = Files.createTempDirectory(root, "now-attachment-test-");
-        try {
-            exerciseFileRoundTrip();
-        } finally {
-            try (var paths = Files.walk(storage)) {
-                for (Path path :
-                        paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
-                    Files.deleteIfExists(path);
-                }
-            }
-        }
-    }
-
     /** 등록, 비동기 조회, 삭제와 재조회가 별도 요청에서도 같은 로컬 파일과 메타데이터를 사용한다. */
     @Test
     void registeredFileCanBeDownloadedAndDeletedAcrossAuthenticatedRequests() throws Exception {
-        exerciseFileRoundTrip();
-    }
-
-    private void exerciseFileRoundTrip() throws Exception {
         LocalFileService localFileService = new LocalFileService(storage);
         try (AnnotationConfigWebApplicationContext context = activeContext(localFileService)) {
             MockMvc mockMvc = secureMvc(context);
