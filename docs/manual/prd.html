@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">79.0%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">79.6%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 143건</p>
+<p id="total">후속·제외 포함 181건 중 완료 144건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -166,7 +166,7 @@ details>*{display:block}
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
-<tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="충족">충족 2</span> <span class="미구현">미구현 2</span></td></tr>
+<tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-082">외부 연계 보류</a></td><td>파일 입력과 외부 동기화의 경계는 어디일까?</td><td>082–085</td><td><span class="해당 없음">해당 없음 4</span></td></tr>
 <tr><td><a href="#flow-086">검색과 메뉴</a></td><td>검색 결과에서 실행까지 어떤 권한을 볼까?</td><td>086–089</td><td><span class="충족">충족 4</span></td></tr>
@@ -677,10 +677,9 @@ details>*{display:block}
 <p>메타데이터 기반 XLSX·CSV 양식, 가져오기·내보내기, 검증과 권한을 제공한다. P1 매핑·오류 보고서·비동기, P2 복합 시트와 추가 형식을 지원한다.</p>
 <div class="gap"><b>남은 검증과 근거</b><ul><li>메타데이터 기반 XLSX·CSV 양식과 가져오기·내보내기, 매핑·검증·오류 보고가 없다.</li></ul></div>
 </article>
-<article id="REQ-078" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-078">REQ-078</a> 대상 식별</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-078"><span class="미구현">미구현</span></a> 5 후속 · 중 </div>
+<article id="REQ-078" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-078">REQ-078</a> 대상 식별</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-078"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>OID, 업무 복합 키 또는 모델별 식별 규칙을 쓴다. INSERT, UPDATE, UPSERT, INSERT_IGNORE, VALIDATE_ONLY를 구분한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>대량 입력의 복합 키 식별과 INSERT·UPDATE·UPSERT·INSERT_IGNORE·VALIDATE_ONLY 모드 구분이 없다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-04.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-079">
@@ -1442,6 +1441,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="561d4c47d4b54e09388b32be857f582dab718e4f275fd7f1c55bb67cf2d13346"></script>
+<script src="prd-live.js" data-version="15b5c208064238c82efd34a57910ba03a0d0eeacf086b6a29b4341f05ab12253"></script>
 </body>
 </html>

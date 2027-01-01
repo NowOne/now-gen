@@ -10,6 +10,7 @@ import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.BatchRunner;
 import com.nowone.cm.service.BatchTransactions;
 import com.nowone.cm.service.BatchTransactions.Outcome;
+import com.nowone.cm.service.BulkWrite;
 import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.share.cmm.dto.ShareCode;
@@ -79,7 +80,68 @@ public class DefaultShareCodeBatch implements ShareCodeBatch {
                                 shareCodeService::add));
     }
 
+    @Override
+    public List<BulkWrite.Result> write(List<ShareCode.DTO> rows, BulkWrite.Mode mode) {
+        CmUserInfo actor = authorize("GQL:ShareCodeQuery.list");
+        switch (mode) {
+            case INSERT, INSERT_IGNORE -> authorize("GQL:ShareCodeMutation.add");
+            case UPDATE -> authorize("GQL:ShareCodeMutation.edit");
+            case UPSERT, VALIDATE_ONLY -> {
+                authorize("GQL:ShareCodeMutation.add");
+                authorize("GQL:ShareCodeMutation.edit");
+            }
+        }
+        List<ShareCode.DTO> input = prepare(rows, actor, true);
+        return BulkWrite.apply(
+                platformTransactionManager,
+                input,
+                mode,
+                row -> resolve(row, mode),
+                shareCodeService::add,
+                shareCodeService::edit);
+    }
+
+    private BulkWrite.Target<Key, ShareCode.DTO> resolve(ShareCode.DTO row, BulkWrite.Mode mode) {
+        String type = row.getCodeType();
+        String code = row.getCode();
+        ShareCode.DTO before;
+        if (row.getOid() != null && !row.getOid().isBlank()) {
+            before = shareCodeService.get(row.getOid());
+            if (before == null
+                    || type != null && !type.equals(before.getCodeType())
+                    || code != null && !code.equals(before.getCode())) return null;
+            type = before.getCodeType();
+            code = before.getCode();
+        } else {
+            if (type == null || type.isBlank() || code == null || code.isBlank()) return null;
+            List<ShareCode.DTO> matches = shareCodeService.list(SearchParam.builder()
+                    .isOr(false)
+                    .addColumn("codeType", type)
+                    .addColumn("code", code)
+                    .build());
+            if (matches.size() > 1) return null;
+            before = matches.isEmpty() ? null : matches.getFirst();
+            if (before != null && (!type.equals(before.getCodeType()) || !code.equals(before.getCode()))) return null;
+        }
+        if (!ShareCodeRules.issues(row, before == null, 1).isEmpty()) return null;
+        if (before == null && row.getUpdateTime() != null) return null;
+        if (before != null && mode != BulkWrite.Mode.INSERT_IGNORE) {
+            if (row.getUpdateTime() == null || !row.getUpdateTime().equals(before.getUpdateTime())) return null;
+            row = row.toBuilder()
+                    .oid(before.getOid())
+                    .itemStatus(null)
+                    .insertUser(null)
+                    .updateUser(row.getInsertUser())
+                    .build();
+        }
+        return new BulkWrite.Target<>(new Key(type, code), before != null, row);
+    }
+
     private CmUserInfo authorize() {
+        return authorize("GQL:ShareCodeMutation.add");
+    }
+
+    private CmUserInfo authorize(String permission) {
         CmRequestContext context = CmScopedHelper.ctx();
         CmUserInfo actor = loggedInfoService
                 .filter(LoggedInfoService::isLogin)
@@ -94,24 +156,32 @@ public class DefaultShareCodeBatch implements ShareCodeBatch {
                 || actor.getCompOid().isBlank()
                 || !actor.getCompOid().equals(context.getCompOid())
                 || cmAccessChecker.isEmpty()
-                || !cmAccessChecker.get().check(actor.getOid(), "GQL:ShareCodeMutation.add"))
+                || !cmAccessChecker.get().check(actor.getOid(), permission))
             throw new CmException(CmErrorCode.ACCESS_DENIED);
         return actor;
     }
 
     private List<ShareCode.DTO> prepare(List<ShareCode.DTO> rows) {
-        CmUserInfo actor = authorize();
+        return prepare(rows, authorize(), false);
+    }
+
+    private List<ShareCode.DTO> prepare(List<ShareCode.DTO> rows, CmUserInfo actor, boolean identify) {
         if (rows == null || rows.isEmpty() || rows.size() > 100)
             throw new CmException("rows", CmErrorCode.DATA_VALIDATE_ERROR);
         // 개별 커밋을 시작하기 전에 마지막 행까지 검사한다. 등록자와 상태는 서버에서 정한다.
         return rows.stream()
                 .<ShareCode.DTO>map(row -> {
-                    if (row == null || row.getOid() != null && !row.getOid().isBlank())
+                    if (row == null
+                            || !identify
+                                    && row.getOid() != null
+                                    && !row.getOid().isBlank())
                         throw new CmException("rows", CmErrorCode.DATA_VALIDATE_ERROR);
                     if (row.getCompOid() != null && !actor.getCompOid().equals(row.getCompOid()))
                         throw new CmException(CmErrorCode.ACCESS_DENIED);
                     return ShareCode.DTO
                             .builder()
+                            .oid(identify ? strip(row.getOid()) : null)
+                            .updateTime(identify ? row.getUpdateTime() : null)
                             .codeType(strip(row.getCodeType()))
                             .code(strip(row.getCode()))
                             .codeName(row.getCodeName())

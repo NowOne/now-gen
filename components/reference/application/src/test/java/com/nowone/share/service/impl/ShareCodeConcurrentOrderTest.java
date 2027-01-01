@@ -15,6 +15,8 @@ import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.BatchRunner;
 import com.nowone.cm.service.BatchTransactions;
 import com.nowone.cm.service.BatchTransactions.Outcome;
+import com.nowone.cm.service.BulkWrite.Mode;
+import com.nowone.cm.service.BulkWrite.Result;
 import com.nowone.cm.service.JobRetry;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.share.cmm.dto.ShareCode;
@@ -61,6 +63,10 @@ class ShareCodeConcurrentOrderTest {
     private final CmRequestContext company = new CmRequestContext("request", "session", "A", "A");
 
     private DefaultShareCodeBatch batch(boolean allowed) {
+        return batch(allowed, List.of("GQL:ShareCodeMutation.add"));
+    }
+
+    private DefaultShareCodeBatch batch(boolean allowed, List<String> paths) {
         LoggedInfoService login = mock(LoggedInfoService.class);
         when(login.isLogin()).thenReturn(true);
         when(login.loginUser())
@@ -69,8 +75,7 @@ class ShareCodeConcurrentOrderTest {
                 tx.getTransactionManager(),
                 service,
                 Optional.of(login),
-                Optional.of(
-                        (actor, path) -> allowed && actor.equals("actor") && path.equals("GQL:ShareCodeMutation.add")));
+                Optional.of((actor, path) -> allowed && actor.equals("actor") && paths.contains(path)));
     }
 
     /** 테스트마다 별도 H2 테이블을 만들고 각 요청이 독립 트랜잭션을 사용하도록 구성한다. */
@@ -105,6 +110,88 @@ class ShareCodeConcurrentOrderTest {
 
     private List<String> stored() {
         return jdbc.queryForList("SELECT code FROM now_share_code ORDER BY code", String.class);
+    }
+
+    /** 같은 복합 키의 존재 여부만 바꿔 다섯 모드의 실제 저장과 요청 안 중복 거절을 대조한다. */
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(Mode.class)
+    void bulkModes(Mode mode) {
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            DefaultShareCodeBatch codes = batch(
+                    true,
+                    List.of("GQL:ShareCodeMutation.add", "GQL:ShareCodeMutation.edit", "GQL:ShareCodeQuery.list"));
+            ShareCode.DTO existing = tx.execute(s -> service.add(row("A", "a")));
+            ShareCode.DTO change = row("A", "a").toBuilder()
+                    .updateTime(existing.getUpdateTime())
+                    .codeName("new")
+                    .build();
+            ShareCode.DTO fresh = row("B", "a");
+            assertEquals(
+                    List.of(Result.INVALID, Result.INVALID),
+                    codes.write(List.of(change, change.toBuilder().code(" a ").build()), mode));
+            assertEquals(List.of(Result.INVALID, Result.INVALID), codes.write(List.of(fresh, fresh), mode));
+            assertEquals(List.of(Result.INVALID), codes.write(List.of(row("", "x")), mode));
+            assertThrows(CmException.class, () -> batch(false).write(List.of(change), mode));
+            assertThrows(
+                    CmException.class,
+                    () -> codes.write(
+                            List.of(change, fresh.toBuilder().compOid("B").build()), mode));
+            assertEquals(List.of("a"), stored());
+            assertEquals("a", service.get(existing.getOid()).getCodeName());
+            Result expected = switch (mode) {
+                case INSERT -> Result.INVALID;
+                case INSERT_IGNORE -> Result.IGNORED;
+                case UPDATE, UPSERT -> Result.UPDATED;
+                case VALIDATE_ONLY -> Result.VALID;
+            };
+            assertEquals(List.of(expected), codes.write(List.of(change), mode));
+            assertEquals(
+                    expected == Result.UPDATED ? "new" : "a",
+                    service.get(existing.getOid()).getCodeName());
+            Result created =
+                    mode == Mode.UPDATE ? Result.INVALID : mode == Mode.VALIDATE_ONLY ? Result.VALID : Result.INSERTED;
+            assertEquals(List.of(created), codes.write(List.of(fresh), mode));
+            assertEquals(created == Result.INSERTED ? 2 : 1, stored().size());
+            verify(publisher, times(1 + (created == Result.INSERTED ? 1 : 0) + (expected == Result.UPDATED ? 1 : 0)))
+                    .publish(any());
+        });
+    }
+
+    /** OID와 업무 키가 충돌하거나 이전 버전을 다시 보내는 수정은 같은 요청의 신규 행까지 보존한다. */
+    @Test
+    void bulkIdentity() {
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            DefaultShareCodeBatch codes = batch(
+                    true,
+                    List.of("GQL:ShareCodeMutation.add", "GQL:ShareCodeMutation.edit", "GQL:ShareCodeQuery.list"));
+            ShareCode.DTO original = tx.execute(s -> service.add(row("A", "first")));
+            ShareCode.DTO patch = ShareCode.DTO
+                    .builder()
+                    .oid(original.getOid())
+                    .updateTime(original.getUpdateTime())
+                    .codeName("next")
+                    .build();
+            assertEquals(
+                    List.of(Result.INVALID),
+                    codes.write(List.of(patch.toBuilder().code("other").build()), Mode.UPSERT));
+            assertEquals(List.of(Result.INVALID), codes.write(List.of(row("A", "first")), Mode.UPDATE));
+            assertThrows(
+                    CmException.class,
+                    () -> batch(true, List.of("GQL:ShareCodeQuery.list", "GQL:ShareCodeMutation.add"))
+                            .write(List.of(patch), Mode.UPDATE));
+            assertEquals(
+                    List.of(Result.INVALID),
+                    codes.write(List.of(patch.toBuilder().oid("missing").build()), Mode.UPSERT));
+            assertEquals(
+                    List.of(Result.INVALID, Result.INVALID),
+                    codes.write(List.of(patch, original.toBuilder().oid(null).build()), Mode.UPDATE));
+            assertEquals(List.of(Result.UPDATED), codes.write(List.of(patch), Mode.UPDATE));
+            assertEquals(
+                    List.of(Result.NOT_APPLIED, Result.INVALID),
+                    codes.write(List.of(row("A", "second"), patch), Mode.UPSERT));
+            assertEquals(List.of("first"), stored());
+            assertEquals("next", service.get(original.getOid()).getCodeName());
+        });
     }
 
     /** 홀수 행을 두 건씩 처리해 중단 직후 진행률과 다른 회사의 재개 거부, 마지막 단건 커밋을 확인한다. */

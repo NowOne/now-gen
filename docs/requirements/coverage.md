@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 143 · 부분 18 · 미구현 15 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 144 · 부분 18 · 미구현 14 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 24 | 17 | 15 | 0 | 0 |
+| 후속 | 56 | 25 | 17 | 14 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 143 | 18 | 15 | 0 | 5 |
+| 전체 | 181 | 144 | 18 | 14 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1191,10 +1191,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-078"></a>
-## REQ-078 · 대상 식별 · 후속 · 미구현
+## REQ-078 · 대상 식별 · 후속 · 충족
 
-- **미구현** · 대량 입력의 복합 키 식별과 INSERT·UPDATE·UPSERT·INSERT_IGNORE·VALIDATE_ONLY 모드 구분이 없다.
-- 검토 근거 · [release.md](release.md)
+- **충족** · 공통 코드 OID와 유형·코드 복합 키로 다섯 모드의 저장과 검증을 확인했다. 입력 중복, 키 불일치, 버전 누락·충돌, 타사와 무권한 요청은 기존 행을 보존했다.
+- 모듈과 직접·간접 소비자 · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-share-api](../ref/now-share.md#now-share-api) · [now-share-application](../ref/now-share.md#now-share-application)
+- 구현 · [BulkWrite](../../platform/transaction/src/main/java/com/nowone/cm/service/BulkWrite.java) · [BatchTransactions](../../platform/transaction/src/main/java/com/nowone/cm/service/BatchTransactions.java) · [ShareCodeBatch](../../components/reference/api/src/main/java/com/nowone/share/service/ShareCodeBatch.java) · [DefaultShareCodeBatch](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java) · [DefaultShareCodeService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeService.java)
+- 검사 · [ShareCodeConcurrentOrderTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java)
 
 
 <a id="req-079"></a>

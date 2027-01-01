@@ -70,7 +70,7 @@ public final class BatchTransactions<T> {
                 .toList());
     }
 
-    private static TransactionTemplate transaction(PlatformTransactionManager manager) {
+    static TransactionTemplate transaction(PlatformTransactionManager manager) {
         TransactionTemplate tx = new TransactionTemplate(manager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         return tx;
