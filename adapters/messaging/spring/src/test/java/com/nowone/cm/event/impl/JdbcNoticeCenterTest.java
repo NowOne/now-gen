@@ -2,12 +2,17 @@ package com.nowone.cm.event.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.nowone.cm.context.CmRequestContext;
+import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.service.NoticeAudience;
 import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.service.NoticeCenter.Level;
 import com.nowone.cm.service.NoticeCenter.Message;
+import com.nowone.cm.service.NoticeTemplates.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.h2.jdbcx.JdbcDataSource;
@@ -39,6 +44,60 @@ class JdbcNoticeCenterTest {
 
     private Message message(String id, Level level, long due) {
         return new Message("company", id, level, "제목", "본문", due);
+    }
+
+    /** 같은 이벤트를 두 회사와 세 언어·채널 조합에 보내 우선순위, 단일 시험 수신자와 복원 이후 발송을 확인한다. */
+    @Test
+    void templateVersions() {
+        NoticeAudience audience = (company, user, event) -> !"foreign".equals(user);
+        NoticeCenter center = center(audience);
+        Key ko = new Key("order", "ko", "inbox");
+        Key en = new Key("order", "en", "inbox");
+        Key mobile = new Key("order", "ko", "mobile");
+        List<Defaults> defaults = List.of(
+                new Defaults(ko, new Text("기본", "{name}"), false),
+                new Defaults(ko, new Text("솔루션", "{name}"), true),
+                new Defaults(en, new Text("Order", "{name}"), false),
+                new Defaults(mobile, new Text("모바일", "{name}"), false));
+        Map<String, String> values = Map.of("name", "$1");
+        JdbcNoticeTemplates templates =
+                new JdbcNoticeTemplates(source, center, audience, defaults, Optional.of((company, action) -> true));
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "A", "A"))
+                .run(() -> {
+                    assertEquals(1, templates.save("A", ko, new Text("첫째", "{name}")));
+                    templates.test("A", ko, values, "u1");
+                    assertEquals("첫째", center.inbox("A", "u1", 10).getFirst().title());
+                    assertTrue(center.inbox("A", "u2", 10).isEmpty());
+                    assertEquals(2, templates.save("A", ko, new Text("둘째", "{name}")));
+                    templates.send("A", ko, values, "event", Level.NORMAL, List.of("u2"));
+                    assertEquals(3, templates.restore("A", ko, 1));
+                    templates.send("A", ko, values, "next", Level.NORMAL, List.of("u2"));
+                    templates.send("A", en, values, "event", Level.NORMAL, List.of("u2"));
+                    templates.send("A", mobile, values, "event", Level.NORMAL, List.of("u2"));
+                    List<Message> messages = center.inbox("A", "u2", 10);
+                    assertEquals(
+                            List.of("Order", "둘째", "모바일", "첫째"),
+                            messages.stream().map(Message::title).sorted().toList());
+                    assertTrue(messages.stream().allMatch(m -> "$1".equals(m.body())));
+                    assertThrows(SecurityException.class, () -> templates.restore("B", ko, 1));
+                    assertThrows(SecurityException.class, () -> templates.test("A", ko, values, "foreign"));
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> templates.save("A", ko, new Text("bad", "{unknown}")));
+                    assertThrows(IllegalArgumentException.class, () -> templates.test("A", ko, Map.of(), "u2"));
+                    JdbcNoticeTemplates denied =
+                            new JdbcNoticeTemplates(source, center, audience, defaults, Optional.empty());
+                    assertThrows(SecurityException.class, () -> denied.save("A", ko, new Text("금지", "{name}")));
+                    assertThrows(SecurityException.class, () -> denied.test("A", ko, values, "u1"));
+                    assertEquals(3, db.queryForObject("select count(*) from now_notice_template", Integer.class));
+                    assertEquals(5, db.queryForObject("select count(*) from now_notice_outbox", Integer.class));
+                });
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "B", "B"))
+                .run(() -> {
+                    templates.send("B", ko, values, "event", Level.NORMAL, List.of("u2"));
+                    assertEquals("솔루션", center.inbox("B", "u2", 10).getFirst().title());
+                    assertThrows(IllegalArgumentException.class, () -> templates.restore("B", ko, 1));
+                });
     }
 
     /** 실제 업무 트랜잭션을 롤백하면 알림과 실시간 이벤트가 전혀 남지 않는다. */

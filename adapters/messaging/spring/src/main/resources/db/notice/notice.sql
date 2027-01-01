@@ -31,3 +31,13 @@ CREATE TABLE now_notice_attempt (
     FOREIGN KEY (company_oid,event_id,recipient_oid)
         REFERENCES now_notice_outbox(company_oid,event_id,recipient_oid)
 );
+CREATE TABLE now_notice_template (
+    company_oid VARCHAR(50) NOT NULL,
+    event_type VARCHAR(40) NOT NULL,
+    language_tag VARCHAR(16) NOT NULL,
+    channel_name VARCHAR(16) NOT NULL,
+    revision INTEGER NOT NULL,
+    title VARCHAR(250) NOT NULL,
+    body VARCHAR(2000) NOT NULL,
+    PRIMARY KEY (company_oid,event_type,language_tag,channel_name,revision)
+);

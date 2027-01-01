@@ -468,3 +468,12 @@ REQ-026의 [설정 변경 감사](../../components/reference/application/src/mai
 ### 논리 파일 다운로드
 
 파일 관리 권한과 폴더 소유권을 링크를 열 때마다 확인한다. 논리 파일이 `F`이면 최신본은 `GET /api/files/download/F`, 고정본은 `GET /api/files/download/F/version/2`, 시점본은 `GET /api/files/download/F/at/1800000000000`으로 받는다. 시각은 등록 시각 기준 epoch 밀리초다. 같은 시각이면 버전 번호가 큰 쪽을 선택한다. 시점 이전에 등록된 항목이 없거나 지정한 항목이 비활성이면 다른 버전으로 대체하지 않는다. 같은 해시의 재등록은 기존과 같이 메타데이터만 갱신한다.
+
+### 회사별 알림 양식
+
+`notice-jdbc`의 [설치 SQL](../../adapters/messaging/spring/src/main/resources/db/notice/notice.sql)에서 기존 DB에는 `now_notice_template`만 추가한다. 앱에서 [NoticeTemplates](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeTemplates.java)의 Defaults 빈으로 이벤트·언어·채널별 모듈 양식을 등록한다. 같은 키의 솔루션 양식은 solution을 true로 둔다. 회사에 저장된 마지막 버전, 솔루션, 모듈 순으로 선택한다. 언어와 채널은 정확히 일치해야 한다.
+
+- 앱이 로그인과 MANAGE·TEST·SEND 권한을 판정하는 Access 빈을 제공한다. 빈이 없거나 요청 회사와 바인딩한 회사가 다르면 거절한다.
+- 제목과 본문의 `{name}` 같은 변수 집합은 모듈이 정한다. 발송에는 동일한 이름의 값을 전부 전달한다. 값 안의 변수는 다시 해석하지 않는다.
+- save와 restore는 기존 이력을 유지하며 새 버전 번호를 반환한다. 0을 복원하면 현재 기본 양식을 복사한다. 동시 저장으로 버전이 중복되면 실패한 요청에서 다시 확인한다.
+- test는 자격이 있는 한 명에게만 보낸다. send는 이벤트·언어·채널과 발송 ID를 조합한 키로 내부 알림함에 적재한다. 채널은 문구 선택에 사용하며 외부 문자·메일 전송망은 포함하지 않는다. 직접 메시지는 기존 NoticeCenter.enqueue를 사용한다.
