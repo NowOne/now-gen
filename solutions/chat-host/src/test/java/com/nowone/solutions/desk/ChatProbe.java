@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.*;
 /** 시험 JAR에만 포함한다. 임시 DB의 커밋 결과와 전달 신호를 별도로 관찰한다. */
 @RestController
 public class ChatProbe {
+    private final org.springframework.context.ApplicationContext applicationContext;
     private final JdbcTemplate jdbcTemplate;
     private final List<Changed> events = new CopyOnWriteArrayList<>();
 
-    ChatProbe(JdbcTemplate jdbcTemplate) {
+    ChatProbe(JdbcTemplate jdbcTemplate, org.springframework.context.ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
         this.jdbcTemplate = jdbcTemplate;
         jdbcTemplate.execute(
                 "alter table now_chat_message add constraint if not exists rollback_send check (request_id <> 'rollback')");
@@ -88,6 +90,8 @@ public class ChatProbe {
     @GetMapping("/api/probe")
     Map<String, Object> probe() {
         return Map.of(
+                "notifiers",
+                applicationContext.getBeanNamesForType(com.nowone.chat.service.ChatNotifier.class),
                 "answers",
                 jdbcTemplate.queryForObject("select count(*) from now_chat_card_response", Integer.class),
                 "rooms",
