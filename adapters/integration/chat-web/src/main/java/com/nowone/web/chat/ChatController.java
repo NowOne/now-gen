@@ -19,9 +19,10 @@ public class ChatController {
     ChatController(
             ChatSession chatSession,
             ChatService chatService,
-            List<ChatCardView> chatCardViews,
+            List<ChatCardProvider> chatCardProviders,
             List<com.nowone.chat.service.ChatCardHandler> chatCardHandlers) {
-        this.chatCardViews = chatCardViews.stream()
+        this.chatCardViews = chatCardProviders.stream()
+                .map(ChatCardProvider::view)
                 .filter(view -> chatCardHandlers.stream()
                                 .filter(h -> h.supports(view.type(), view.version()))
                                 .count()
