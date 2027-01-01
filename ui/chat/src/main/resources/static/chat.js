@@ -1,3 +1,6 @@
+import {card} from './card.js'
+let views = []
+const entriesById = new Map()
 const $ = selector => document.querySelector(selector)
 const me = $('#me'), timeline = $('#timeline'), form = $('form'), input = $('#body')
 let actor, room
@@ -6,6 +9,8 @@ function compose() {
   const draft = pending.get(room)
   input.value = draft?.content.body || ''
   input.readOnly = !!draft
+  $('#kind').disabled = !!draft
+  $('#kind').value = draft?.content.type || 'TEXT'
   $('#send').disabled = false
   $('#send').textContent = draft ? '재시도' : '보내기'
   $('#notice').textContent = draft ? '전송 결과를 확인하지 못했습니다.' : ''
@@ -28,6 +33,8 @@ function error() { $('#notice').textContent = '대화를 불러오지 못했습�
 async function home() {
   const data = await api('home')
   actor = data.actor
+  views = data.cards
+  $('#kind').replaceChildren(new Option('메시지','TEXT'), ...views.map(v=>new Option(v.label,v.type)))
   me.textContent = actor.company + ' · ' + actor.user
   me.dataset.csrf = data.csrf
   $('#peers').replaceChildren(...data.peers.map(peer => {
@@ -56,7 +63,22 @@ function row({message, answer}) {
   item.dataset.seq = message.messageSeq
   const mine = message.sender === actor.user
   if (mine) item.className = 'mine'
-  item.append(element('small', mine ? '나' : message.sender), element('p', message.content.body))
+  entriesById.set(message.messageId, {message,answer,item})
+  item.append(element('small', mine ? '나' : message.sender))
+  if (message.content.type === 'TEXT') item.append(element('p',message.content.body))
+  else {
+    const definition = views.find(v=>v.type===message.content.type && v.version===message.content.version)
+    item.append(card({message,answer},definition,mine,async value=>{
+      const stream = active
+      try {
+        await api('respond',{roomId:message.roomId,messageId:message.messageId,value})
+        if (stream===active) $('#notice').textContent = ''
+      } catch (failure) {
+        if (stream===active) $('#notice').textContent = failure.status===409 ? '먼저 저장된 답을 표시합니다.' : '응답을 저장하지 못했습니다.'
+      }
+      await reconcile(stream)
+    }))
+  }
   return item
 }
 let view = 0, loading = false, oldest = 0
@@ -90,6 +112,7 @@ function stop() {
 function denied() {
   stop()
   ++view
+  entriesById.clear()
   pending.clear()
   document.body.replaceChildren(element('p','접근 권한이 없습니다. 다시 로그인하세요.'))
   const link = element('a','로그인')
@@ -100,6 +123,9 @@ function apply(item) {
   if (item.messageSeq) {
     appendEntries([{message:item}])
     if (!oldest) oldest = item.messageSeq
+  } else {
+    const entry = entriesById.get(item.messageId)
+    if (entry && !entry.answer) entry.item.replaceWith(row({message:entry.message,answer:item}))
   }
 }
 async function reconcile(stream = active) {
@@ -177,6 +203,7 @@ async function enter(id, label) {
   oldest = 0
   room = id
   form.hidden = true
+  entriesById.clear()
   timeline.replaceChildren()
   const history = await api('history?roomId=' + encodeURIComponent(id))
   if (stamp !== view) return
@@ -202,7 +229,10 @@ form.onsubmit = async event => {
     $('#notice').textContent = '내용을 입력하세요.'
     return
   }
-  const command = pending.get(id) || {roomId:id, requestId:crypto.randomUUID(), content:{type:'TEXT', version:1, body:input.value}}
+  const type = $('#kind').value
+  const version = views.find(v=>v.type===type)?.version || 1
+  const command = pending.get(id) || {roomId:id, requestId:crypto.randomUUID(), content:{type,version,body:input.value}}
+  $('#kind').disabled = true
   pending.set(id, command)
   $('#send').disabled = true
   input.readOnly = true

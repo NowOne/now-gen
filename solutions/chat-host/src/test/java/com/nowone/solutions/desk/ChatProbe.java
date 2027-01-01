@@ -52,9 +52,22 @@ public class ChatProbe {
         events.add(changed);
     }
 
+    @PostMapping("/api/rejectAnswer")
+    void rejectAnswer() {
+        jdbcTemplate.execute(
+                "alter table now_chat_card_response add constraint reject_answer check (change_seq<>101) nocheck");
+    }
+
+    @PostMapping("/api/allowAnswer")
+    void allowAnswer() {
+        jdbcTemplate.execute("alter table now_chat_card_response drop constraint reject_answer");
+    }
+
     @GetMapping("/api/probe")
     Map<String, Object> probe() {
         return Map.of(
+                "answers",
+                jdbcTemplate.queryForObject("select count(*) from now_chat_card_response", Integer.class),
                 "rooms",
                 jdbcTemplate.queryForList("select oid,message_seq,change_seq from now_chat_room order by oid"),
                 "members",
