@@ -64,14 +64,7 @@ class CmsInstallAcceptanceTest {
         }
         org.junit.jupiter.api.Assumptions.assumeTrue("both".equals(selection) || role.equals(selection));
         Path jar = Path.of(System.getenv("NOW_CMS_JAR")).toAbsolutePath();
-        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
-        try (java.io.InputStream input = new java.security.DigestInputStream(Files.newInputStream(jar), digest)) {
-            input.transferTo(java.io.OutputStream.nullOutputStream());
-        }
-        assertEquals(
-                "2b8b5333699d1539857066b49d75fa679b23b31e76d84971cfb55ed1aaaa96ac",
-                HexFormat.of().formatHex(digest.digest()),
-                "#11 후보 불일치");
+        verifyJar(jar, "2b8b5333699d1539857066b49d75fa679b23b31e76d84971cfb55ed1aaaa96ac");
         evidence = Files.createDirectories(
                 Path.of("../../build/accept12").toAbsolutePath().normalize());
         Map<String, String> users = new HashMap<>();
@@ -84,6 +77,48 @@ class CmsInstallAcceptanceTest {
             port = socket.getLocalPort();
         }
         run(home, jar, users, port, false, "usability-" + role);
+    }
+
+    private static void verifyJar(Path jar, String expected) throws Exception {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.InputStream input = new java.security.DigestInputStream(Files.newInputStream(jar), digest)) {
+            input.transferTo(java.io.OutputStream.nullOutputStream());
+        }
+        assertEquals(expected, HexFormat.of().formatHex(digest.digest()), "CMS 후보 불일치");
+    }
+
+    /** 시험용 계정·게시판을 준비한다. 화면 폭과 입력 방식에 따른 손실·중복을 확인하며 기기 시험 때는 별도 DB만 남긴다. */
+    @Test
+    @EnabledIfEnvironmentVariable(named = "NOW_CMS_MOBILE", matches = "browser|fixture")
+    void mobile(@TempDir Path directory) throws Exception {
+        boolean fixture = "fixture".equals(System.getenv("NOW_CMS_MOBILE"));
+        Path root = Files.createDirectories(
+                Path.of("../../build/accept20").toAbsolutePath().normalize());
+        evidence = Files.createTempDirectory(root, fixture ? "device-" : "mobile-");
+        Path home = fixture ? Files.createDirectory(evidence.resolve("home")) : directory;
+        Map<String, String> users = new HashMap<>();
+        try (E2eData data = E2eData.cmsInstall(home, url(home))) {
+            users.putAll(accounts(data));
+            CmsStaffAcceptanceTest.staffAccounts(data, users);
+            data.jdbc().update("""
+                insert into now_cms_board(oid,board_type,board_name,dept_oid,write_yn,comment_yn,sort_order,node_depth,full_path,item_status,insert_user,update_user,insert_time,update_time)
+                values('free20','STAFF','자유게시판',null,'Y','Y',25,0,'/free20','ENABLED','sysuseroid','sysuseroid',1,1)
+                """);
+        }
+        if (fixture) {
+            Files.writeString(
+                    evidence.resolve("accounts.json"),
+                    new tools.jackson.databind.json.JsonMapper().writeValueAsString(users),
+                    StandardOpenOption.CREATE_NEW);
+            return;
+        }
+        Path jar = Path.of(System.getenv("NOW_CMS_JAR")).toAbsolutePath();
+        verifyJar(jar, System.getenv("NOW_CMS_SHA256"));
+        int port;
+        try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            port = socket.getLocalPort();
+        }
+        run(home, jar, users, port, false, "mobile20");
     }
 
     /** A에서 승인한 문서와 파일을 B에서 같은 계약으로 열고, 소속 회수 후 차단과 다시 기동한 A의 독립성을 검증한다. */
@@ -206,7 +241,7 @@ class CmsInstallAcceptanceTest {
         boolean portal = "portal15".equals(scenario);
         String jdbc = portal ? portalUrl(home) : url(home);
         Path log = evidence.resolve(portal ? "portal-server.log" : restored ? "restored.log" : "jar-server.log");
-        Process server = new ProcessBuilder(
+        ProcessBuilder launch = new ProcessBuilder(
                         ProcessHandle.current().info().command().orElseThrow(),
                         "-Dh2.bindAddress=127.0.0.1",
                         "-jar",
@@ -233,8 +268,14 @@ class CmsInstallAcceptanceTest {
                         portal ? "--now.portal.reader-board=reader15" : "--spring.main.banner-mode=off")
                 .directory(home.toFile())
                 .redirectErrorStream(true)
-                .redirectOutput(log.toFile())
-                .start();
+                .redirectOutput(log.toFile());
+        if ("mobile20".equals(scenario)) {
+            // Windows 프로세스 인수의 인용 부호 처리와 무관하게 JSON을 그대로 전달한다.
+            launch.environment().put("SSX_WEB_DRAFTS", """
+                    {"cms-content":{"model":"CmsContent","schema":"1","fields":["cntTitle","cntBody"],"autoSeconds":2}}
+                    """.strip());
+        }
+        Process server = launch.start();
         try {
             NowJsViteJarTest.awaitServer(server, URI.create(origin + "/adm"));
             browse(origin, accounts, restored, scenario, home);

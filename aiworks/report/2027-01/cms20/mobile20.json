@@ -1,0 +1,266 @@
+{
+  "method": "Chromium 모바일 문맥, 터치·화면 크기 전환·CDP 한글 조합 모의",
+  "cases": [
+    {
+      "role": "admin",
+      "width": 320,
+      "screens": [
+        {
+          "step": "글 목록",
+          "width": 320,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "가로 편집",
+          "width": 780,
+          "height": 320,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 재시도",
+          "width": 320,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "draft": "자동 저장 실패 후 동일 원고 재시도(v1), 조합 중(v2)·확정 후(v3) 원고 대조",
+      "publish": 1
+    },
+    {
+      "role": "admin",
+      "width": 360,
+      "screens": [
+        {
+          "step": "글 목록",
+          "width": 360,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "가로 편집",
+          "width": 780,
+          "height": 360,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 재시도",
+          "width": 360,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "draft": "자동 저장 실패 후 동일 원고 재시도(v1), 조합 중(v2)·확정 후(v3) 원고 대조",
+      "publish": 1
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "screens": [
+        {
+          "step": "글 목록",
+          "width": 390,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "가로 편집",
+          "width": 780,
+          "height": 390,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 재시도",
+          "width": 390,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "draft": "자동 저장 실패 후 동일 원고 재시도(v1), 조합 중(v2)·확정 후(v3) 원고 대조",
+      "publish": 1
+    },
+    {
+      "role": "admin",
+      "width": 412,
+      "screens": [
+        {
+          "step": "글 목록",
+          "width": 412,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "가로 편집",
+          "width": 780,
+          "height": 412,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 재시도",
+          "width": 412,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "draft": "자동 저장 실패 후 동일 원고 재시도(v1), 조합 중(v2)·확정 후(v3) 원고 대조",
+      "publish": 1
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "screens": [
+        {
+          "step": "글 목록",
+          "width": 768,
+          "height": 1024,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "가로 편집",
+          "width": 1024,
+          "height": 768,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 재시도",
+          "width": 768,
+          "height": 1024,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "draft": "자동 저장 실패 후 동일 원고 재시도(v1), 조합 중(v2)·확정 후(v3) 원고 대조",
+      "publish": 1
+    },
+    {
+      "role": "staff",
+      "width": 320,
+      "screens": [
+        {
+          "step": "가로 작성",
+          "width": 780,
+          "height": 320,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 댓글",
+          "width": 320,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "comments": "게시글·댓글·답글 등록 및 수정, 댓글 연결 실패 후 재시도와 재조회"
+    },
+    {
+      "role": "staff",
+      "width": 360,
+      "screens": [
+        {
+          "step": "가로 작성",
+          "width": 780,
+          "height": 360,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 댓글",
+          "width": 360,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "comments": "게시글·댓글·답글 등록 및 수정, 댓글 연결 실패 후 재시도와 재조회"
+    },
+    {
+      "role": "staff",
+      "width": 390,
+      "screens": [
+        {
+          "step": "가로 작성",
+          "width": 780,
+          "height": 390,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 댓글",
+          "width": 390,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "comments": "게시글·댓글·답글 등록 및 수정, 댓글 연결 실패 후 재시도와 재조회"
+    },
+    {
+      "role": "staff",
+      "width": 412,
+      "screens": [
+        {
+          "step": "가로 작성",
+          "width": 780,
+          "height": 412,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 댓글",
+          "width": 412,
+          "height": 780,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "comments": "게시글·댓글·답글 등록 및 수정, 댓글 연결 실패 후 재시도와 재조회"
+    },
+    {
+      "role": "staff",
+      "width": 768,
+      "screens": [
+        {
+          "step": "가로 작성",
+          "width": 1024,
+          "height": 768,
+          "overflow": 0,
+          "touch": 1
+        },
+        {
+          "step": "세로 댓글",
+          "width": 768,
+          "height": 1024,
+          "overflow": 0,
+          "touch": 1
+        }
+      ],
+      "pass": true,
+      "comments": "게시글·댓글·답글 등록 및 수정, 댓글 연결 실패 후 재시도와 재조회"
+    }
+  ],
+  "browser": "159.0.8154.113"
+}

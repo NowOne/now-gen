@@ -1,5 +1,55 @@
 import assert from 'node:assert/strict'
 
+// 긴 제목으로 만든 공개 주소가 본문 위에 표시되는 시점은 네트워크 응답에 따라 달라진다.
+async function mobileBodyFocus(page,url) {
+  await page.route('**/adm/api/drafts/list',route=>route.fulfill({json:[]}))
+  await page.setViewportSize({width:320,height:720})
+  let release
+  const gate=new Promise(resolve=>{release=resolve})
+  await page.route('**/api/cms/navigation/address',async route=>{
+    await gate
+    await route.fulfill({json:{section:'/notices',available:true}})
+  })
+  await page.route('**/graphql',route=>{
+    if(route.request().postDataJSON().operationName!=='editorCmsContent') return route.fallback()
+    return route.fulfill({json:{data:{cmsContent:{item:{
+      canSave:true,canPublish:true,canReview:true,canRoute:true,boards:[{oid:'notice',name:'공지'}],taxons:[],taxonOids:[]
+    }}}}})
+  })
+  const title=page.locator('#edit-cntTitle')
+  const body=page.locator('#edit-cntBody')
+  async function checkBody(){
+    assert.ok(await body.evaluate(el=>{
+      const box=el.getBoundingClientRect()
+      return el===document.activeElement && el.contains(document.elementFromPoint(
+        box.left+box.width/2,box.top+box.height/2))
+    }),'320px 본문 키보드 초점 중심 노출')
+  }
+  await page.goto(url)
+  await page.getByRole('button',{name:'새 글 쓰기',exact:true}).click()
+  await page.getByRole('button',{name:'바로 게시',exact:true}).click()
+  await page.locator('#title-error').waitFor()
+  assert.ok(await title.evaluate(el=>el===document.activeElement))
+  const heading='문화관 토요일 개장 모바일 공지 '+'야외 정원과 어린이 문화 교실 이용 안내 '.repeat(4).trim()
+  await page.keyboard.insertText(heading)
+  async function tabTo(target,key) {
+    for(let i=0;i<24;i++) {
+      await page.keyboard.press(key)
+      if(await target.evaluate(el=>el===document.activeElement)) return
+    }
+    assert.fail('키보드로 편집기 입력란에 접근할 수 없습니다.')
+  }
+  await tabTo(body,'Tab')
+  release()
+  await page.getByLabel('대표 주소 경로').waitFor()
+  await checkBody()
+  // 주소가 이미 펼쳐진 상태에서도 제목부터 다시 탭으로 이동한다.
+  await tabTo(title,'Shift+Tab')
+  await tabTo(body,'Tab')
+  await checkBody()
+  assert.equal(await title.inputValue(),heading)
+}
+
 export async function drafts(server,browser) {
   const page=await browser.newPage({locale:'ko-KR'})
   page.setDefaultTimeout(4500)
@@ -213,6 +263,7 @@ export async function drafts(server,browser) {
     await dialog.waitFor({state:'hidden'})
     assert.equal(contents,1)
     assert.equal(links,2)
+    await mobileBodyFocus(page,url)
     assert.deepEqual(errors,[])
     console.log('PASS isolated CMS editor drafts, manual, automatic, revision conflict')
   } finally {await page.close()}
