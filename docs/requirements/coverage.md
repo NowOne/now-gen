@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 119 · 부분 31 · 미구현 26 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 120 · 부분 31 · 미구현 25 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 0 | 30 | 26 | 0 | 0 |
+| 후속 | 56 | 1 | 30 | 25 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 119 | 31 | 26 | 0 | 5 |
+| 전체 | 181 | 120 | 31 | 25 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -402,11 +402,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-024"></a>
-## REQ-024 · MFA 기본 연동 인터페이스 · 후속 · 미구현
+## REQ-024 · MFA 기본 연동 인터페이스 · 후속 · 충족
 
-- **미구현** · 기존 2차 인증 호출부와 모의 구현이 있다. Spring Security 없이 동작하는 요청·결과 계약과 선택 소비자 주입 시험이 남았다. 실제 인증 연동은 제외한다.
-- 모듈과 직접·간접 소비자 · [common](../ref/now-inter.md#common) · [common-impl](../ref/now-inter.md#common-impl) · [security-impl](../ref/now-inter.md#security-impl)
-- 검토 근거 · [TwoFactorInterService](../../adapters/integration/common/src/main/java/com/nowone/common/inter/TwoFactorInterService.java) · [SecurityAuthenticationProvider](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java) · [AlwaysTrueTwoFactorInterService](../../adapters/integration/common-impl/src/main/java/com/nowone/common/service/impl/AlwaysTrueTwoFactorInterService.java)
+- **충족** · login-support의 순수 Java 계약은 Spring Security 없이 실행된다. 자체 호출과 선택 소비자의 생성자 주입, 미사용·실패·만료·미연결 및 기존 검증기 경로를 시험했다. 실제 인증 연동은 제외한다.
+- 모듈과 직접·간접 소비자 · [common](../ref/now-inter.md#common) · [common-impl](../ref/now-inter.md#common-impl) · [login-support](../ref/now-cm.md#login-support) · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [security-impl](../ref/now-inter.md#security-impl)
+- 구현 · [MfaInterService](../../platform/security/login-support/src/main/java/com/nowone/common/inter/MfaInterService.java) · [MfaRequest](../../platform/security/login-support/src/main/java/com/nowone/common/inter/MfaRequest.java) · [MfaResult](../../platform/security/login-support/src/main/java/com/nowone/common/inter/MfaResult.java) · [SecurityAuthenticationProvider](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java) · [SecurityConfig.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/SecurityConfig.java) · [TwoFactorInterService](../../adapters/integration/common/src/main/java/com/nowone/common/inter/TwoFactorInterService.java) · [AlwaysTrueTwoFactorInterService](../../adapters/integration/common-impl/src/main/java/com/nowone/common/service/impl/AlwaysTrueTwoFactorInterService.java)
+- 검사 · [MfaInterServiceTest](../../platform/security/login-support/src/test/java/com/nowone/common/inter/MfaInterServiceTest.java) · [SecurityMfaTest](../../adapters/integration/security-impl/src/test/java/com/nowone/web/mvc/spring/security/SecurityMfaTest.java) · [AuthenticationBoundaryTest](../../adapters/integration/common-impl/src/test/java/com/nowone/common/service/impl/AuthenticationBoundaryTest.java) · [CompanyLoginTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/CompanyLoginTest.java)
 
 
 <a id="req-025"></a>
