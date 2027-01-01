@@ -59,12 +59,36 @@ function row({message, answer}) {
   item.append(element('small', mine ? '나' : message.sender), element('p', message.content.body))
   return item
 }
+let view = 0, loading = false, oldest = 0
+timeline.onscroll = async () => {
+  if (timeline.scrollTop > 10 || loading || oldest <= 1) return
+  const stamp = view
+  loading = true
+  try {
+    const {entries} = await api('history?roomId='+encodeURIComponent(room)+'&before='+oldest)
+    if (stamp !== view) return
+    const height = timeline.scrollHeight
+    timeline.prepend(...entries.map(row))
+    oldest = entries[0]?.message.messageSeq || 0
+    timeline.scrollTop += timeline.scrollHeight - height
+  } catch { if (stamp === view) error() }
+  finally { if (stamp === view) loading = false }
+}
+function appendEntries(entries) {
+  const follow = timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 30
+  timeline.append(...entries.map(row))
+  if (follow) timeline.scrollTop = timeline.scrollHeight
+}
 async function enter(id, label) {
+  const stamp = ++view
+  loading = false
+  oldest = 0
   room = id
   form.hidden = true
   timeline.replaceChildren()
   const history = await api('history?roomId=' + encodeURIComponent(id))
-  if (room !== id) return
+  if (stamp !== view) return
+  oldest = history.entries[0]?.message.messageSeq || 0
   $('#title').textContent = label
   for (const item of document.querySelectorAll('[data-room]')) item.classList.toggle('active', item.dataset.room === room)
   $('#notice').textContent = ''
@@ -89,8 +113,11 @@ form.onsubmit = async event => {
     const message = await api('send', command)
     pending.delete(id)
     if (room !== id) return
-    if (!timeline.querySelector('[data-id="'+message.messageId+'"]')) timeline.append(row({message}))
-    timeline.scrollTop = timeline.scrollHeight
+    const last = Number(timeline.lastElementChild?.dataset.seq || 0)
+    if (message.messageSeq > last) {
+      const {entries} = await api('history?roomId='+encodeURIComponent(id)+'&after='+last)
+      if (room === id) appendEntries(entries)
+    }
     compose()
   } catch (failure) {
     if (room !== id) return

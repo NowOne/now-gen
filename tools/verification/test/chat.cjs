@@ -152,9 +152,52 @@ async function concurrent(browser,{url}){
     assert.equal(await p.locator('[data-room]').count(),1)
     assert.deepEqual(await p.locator('article').evaluateAll(rows=>rows.map(r=>r.dataset.id)),db.ids)
   }
+  const requests=[]
+  a.on('request',req=>{if(req.url().includes('before='))requests.push(req.url())})
+  await a.evaluate(()=>{for(let i=0;i<3;i++) document.querySelector('#timeline').dispatchEvent(new Event('scroll'))})
+  await delay(200)
+  assert.deepEqual(requests,[])
   console.log('S01 S02 S03',id,db.ids.length,db.events.length)
 }
+const seqs=(start,count)=>Array.from({length:count},(_,i)=>start+i)
+async function bench(browser,{url}){
+  const [a,b]=await Promise.all(['a','b'].map(u=>login(browser,url,u)))
+  const {roomId:room}=await ok(a,'open',{peer:'b'})
+  await ok(a,'seed',{room})
+  console.log(require('node:os').cpus()[0].model,Math.round(require('node:os').totalmem()/2**30),'GiB')
+  for(const end of [100000,50000,50,75050]){
+    const plan=await a.evaluate(async url=>(await fetch(url)).text(),'api/plan?room='+room+'&end='+end)
+    console.log(end,plan.match(/PUBLIC\.\w+_INDEX_\w+|scanCount: \d+/g))
+    assert.match(plan,/INDEX_/)
+    assert.ok(+plan.match(/scanCount: (\d+)/)[1]<=52,plan)
+    const route='history?roomId='+room+(end===100000?'':end===75050?'&after=75000':'&before='+(end+1))
+    const times=[]
+    for(let i=-2;i<20;i++){
+      const t=performance.now()
+      const {entries}=await ok(b,route)
+      if(i>=0)times.push(performance.now()-t)
+      assert.deepEqual(entries.map(e=>e.message.messageId),seqs(end-49,50).map(n=>'m'+n))
+    }
+    times.sort((x,y)=>x-y)
+    console.log('ms',end,((times[9]+times[10])/2).toFixed(2),times[18].toFixed(2))
+  }
+  await a.reload()
+  await a.click('[data-room]')
+  await a.waitForSelector('[data-seq="99951"]')
+  await a.evaluate(()=>document.querySelector('#timeline').scrollTop=0)
+  await a.waitForSelector('[data-seq="99901"]')
+  const anchor=a.locator('[data-seq="99951"]')
+  const top=await anchor.evaluate(e=>e.offsetTop-e.parentElement.scrollTop)
+  await ok(b,'send',send(room,'more','새 기록'))
+  await a.fill('#body','마지막')
+  await a.click('#send')
+  await a.waitForSelector('[data-seq="100002"]')
+  assert.equal(await anchor.evaluate(e=>e.offsetTop-e.parentElement.scrollTop),top)
+  assert.deepEqual(await a.locator('article').evaluateAll(nodes=>nodes.map(n=>+n.dataset.seq)),seqs(99901,102))
+  console.log('S14 OK')
+}
 async function main(){
+  if(process.argv[2]==='history')return run('chat-host','/desk',bench)
   if(process.argv[2]==='writes')return run('chat-host','/desk',concurrent)
   for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,first)
 }

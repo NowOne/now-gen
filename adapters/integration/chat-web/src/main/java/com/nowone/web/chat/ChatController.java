@@ -42,8 +42,21 @@ public class ChatController {
     }
 
     @GetMapping("/history")
-    History history(@RequestParam String roomId, @RequestParam(required = false) Long before) {
-        return chatSession.inCompany(() -> chatService.history(roomId, before, 50));
+    History history(
+            @RequestParam String roomId,
+            @RequestParam(required = false) Long before,
+            @RequestParam(required = false) Long after) {
+        if (after != null && (before != null || after < 0 || after > Long.MAX_VALUE - 51))
+            throw new ChatException(ChatException.Code.INVALID);
+        return chatSession.inCompany(() -> {
+            if (after == null) return chatService.history(roomId, before, 50);
+            History page = chatService.history(roomId, after + 51, 50);
+            return new History(
+                    page.snapshot(),
+                    page.entries().stream()
+                            .filter(e -> e.message().messageSeq() > after)
+                            .toList());
+        });
     }
 
     @ExceptionHandler(ChatException.class)
