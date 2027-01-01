@@ -1,12 +1,39 @@
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from acceptance import aggregate, inventory, resolve
+from acceptance import aggregate, inventory, refresh, resolve
 
 
 class AcceptanceTest(unittest.TestCase):
+    def test_checkout_newlines_do_not_trigger_rewrites(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "coverage.md"
+            original = b"---\r\ntitle: demo\r\n---\r\nfirst\r\nsecond\r\n"
+            path.write_bytes(original)
+            outputs = {path: "---\r\ntitle: demo\r\n---\r\nfirst\nsecond\n"}
+            with patch("acceptance.generate", return_value=(outputs, set(), ())), patch("builtins.print"):
+                refresh(False)
+                refresh(True)
+                self.assertEqual(original, path.read_bytes())
+                for change in ("first \nsecond", "first\n\nsecond", "first\nchanged"):
+                    outputs[path] = original.decode().replace("first\r\nsecond", change)
+                    with self.assertRaisesRegex(ValueError, "coverage.md"):
+                        refresh(False)
+
+    def test_live_script_keeps_blank_lines_after_windows_checkout(self):
+        import prd
+        page = "<main>PRD</main></body>"
+        guide = "<!-- PRD:BEGIN -->panel<!-- PRD:END -->\n\n</body>"
+        expected = prd.live_pages(page, guide)
+        saved = expected[prd.MANUAL / "now-gen.html"]
+        for newline in ("\n", "\r\n"):
+            actual = prd.live_pages(page, saved.replace("\n", newline))
+            self.assertEqual(expected, {p: text.replace("\r\n", "\n") for p, text in actual.items()})
+
     def test_missing_duplicate_or_unproved_condition_fails(self):
         row = dict(id="A", status="충족", source=["a"], tests=["b"], note="근거")
         for rows in ([], [row, row], [dict(row, tests=[])], [dict(row, status="완료")]):

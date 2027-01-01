@@ -155,7 +155,7 @@ class RegressionTest(unittest.TestCase):
 
     def test_medium_am_pilot_requires_only_gate_cases(self):
         selected = ["now-am"]
-        pilot = metrics.read_run(regression.PILOT)["runs"]["full1"]
+        pilot = regression.pilot_runs()["full1"]
         classes = {cls: module for module, names in regression.domains.bindings(selected, "gate").items()
                    for cls in names}
         modules = {case: classes[case.split("/")[0].split("$")[0]] for case in pilot["cases"]

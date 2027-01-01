@@ -13,7 +13,14 @@ class BaselineTest(unittest.TestCase):
                                 capture_output=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(result.stdout.splitlines()), 7)
-        self.assertIn("m6_357", result.stdout)
+        self.assertEqual(result.stdout.splitlines()[1:], [
+            "m4_262,1058,812,0,NA,NA,NA",
+            "m4_263,1195,830,0,NA,NA,NA",
+            "m5_276,615,1980,0,NA,NA,NA",
+            "m5_277,2019,2090,0,NA,NA,NA",
+            "m6_354,885,3749,0,NA,NA,NA",
+            "m6_357,790,5811,1,NA,NA,NA",
+        ])
 
     def test_count_and_clock(self):
         from report_baseline import measure

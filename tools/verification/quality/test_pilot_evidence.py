@@ -1,16 +1,16 @@
 """시범 비교 보고서의 수치와 원문 근거를 함께 검증한다."""
 
+import io
 import json
 import statistics
+import subprocess
 import unittest
+import zipfile
 from collections import Counter
-from pathlib import Path
 
 import benchmark
 import metrics
-
-REPORTS = Path(__file__).resolve().parents[3] / "aiworks/report/2026_12"
-PILOT = REPORTS / "task_m4_267"
+import regression
 
 
 def read(path):
@@ -18,8 +18,25 @@ def read(path):
 
 
 class PilotEvidenceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # 원본을 작업 폴더에 복사하지 않고 검증 대상만 한 번에 읽는다.
+        reports = "aiworks/report/2026_12"
+        spec = "tools/verification/quality/benchmark.json"
+        data = subprocess.check_output([
+            "git", "archive", "--format=zip", regression.PILOT_REVISION, "--", spec,
+            f"{reports}/task_m4_260/run1.json", f"{reports}/task_m4_260/run2.json",
+            f"{reports}/task_m4_265/pilot.json", f"{reports}/task_m4_267",
+        ], cwd=benchmark.ROOT)
+        archive = zipfile.ZipFile(io.BytesIO(data))
+        cls.addClassCleanup(archive.close)
+        root = zipfile.Path(archive)
+        cls.reports = root / reports
+        cls.pilot = cls.reports / "task_m4_267"
+        cls.spec = read(root / spec)
+
     def test_same_conditions_and_case_outcomes(self):
-        before, after = (PILOT / side for side in ("before", "after"))
+        before, after = (self.pilot / side for side in ("before", "after"))
         old, new = (read(folder / "manifest.json") for folder in (before, after))
         self.assertNotEqual(old["commit"], new["commit"])
         for key in ("commands", "scopes", "environment"):
@@ -29,7 +46,7 @@ class PilotEvidenceTest(unittest.TestCase):
             baseline = None
             for folder, manifest in ((before, old), (after, new)):
                 for index in (1, 2):
-                    run = metrics.read_run(folder / f"{group}{index}.json")
+                    run = metrics.parse_run((folder / f"{group}{index}.json").read_text(encoding="utf-8"))
                     command = read(folder / run["run_id"] / "command.json")
                     self.assertEqual(command["command"], manifest["commands"][group])
                     self.assertEqual(command["exit_code"], 0 if group == "A" else 1)
@@ -67,29 +84,32 @@ class PilotEvidenceTest(unittest.TestCase):
                     self.assertEqual(cases, baseline)
 
     def test_detection_and_benchmark(self):
-        first, second = (read(REPORTS / f"task_m4_260/run{i}.json") for i in (1, 2))
+        first, second = (read(self.reports / f"task_m4_260/run{i}.json") for i in (1, 2))
         for item in (first, second):
             coverage = {c["type"]: (int(c["covered"]), int(c["missed"])) for c in item["coverage"]}
             self.assertEqual(coverage["LINE"], (27, 0))
             self.assertEqual(coverage["BRANCH"], (20, 2))
             self.assertEqual(Counter(m["status"] for m in item["mutations"]), {"KILLED": 18})
-        pilot = read(REPORTS / "task_m4_265/pilot.json")
+        pilot = read(self.reports / "task_m4_265/pilot.json")
+        self.assertEqual(self.spec["weights"], benchmark.SPEC["weights"])
+        self.assertEqual(self.spec["budget"], benchmark.SPEC["budget"])
         self.assertEqual(benchmark.compare(pilot["runs"], "rules"), pilot["summary"])
         self.assertEqual(len(pilot["runs"]), 6)
         for item in pilot["runs"]:
-            self.assertEqual(item["settings"]["spec"], benchmark.digest(benchmark.SPEC))
+            self.assertEqual(item["settings"]["spec"], benchmark.digest(self.spec))
             result = benchmark.grade(dict(item, state="SUBMITTED"), item["decision"])
             self.assertEqual((result["state"], result["score"]), (item["state"], item["score"]))
+
     def test_comparison_values_and_observation(self):
-        comparison = read(PILOT / "comparison.json")
+        comparison = read(self.pilot / "comparison.json")
         for group in ("A", "B"):
             pairs = []
             for n in (1, 2):
-                old, new = (read(PILOT / side / f"{group}{n}.json") for side in ("before", "after"))
+                old, new = (read(self.pilot / side / f"{group}{n}.json") for side in ("before", "after"))
                 pairs.append(metrics.compare(old, new))
             self.assertEqual(pairs, comparison[group]["paired"])
             for side in ("before", "after"):
-                rows = [read(PILOT / side / f"{group}{n}.json") for n in (1, 2)]
+                rows = [read(self.pilot / side / f"{group}{n}.json") for n in (1, 2)]
                 seconds = [(metrics.timestamp(r["finished_at"]) - metrics.timestamp(r["started_at"])).total_seconds()
                            for r in rows]
                 data = comparison[group][side]
@@ -97,7 +117,8 @@ class PilotEvidenceTest(unittest.TestCase):
                 self.assertAlmostEqual(data["mean"], statistics.mean(seconds))
                 self.assertAlmostEqual(data["variance"], statistics.variance(seconds))
                 self.assertEqual(data["counts"], metrics.summarize(rows[0])["counts"])
-        report = read(PILOT / "observation.json")
+        report = read(self.pilot / "observation.json")
+        self.assertEqual(report["runs"], regression.pilot_runs())
         self.assertEqual(report["before"], report["after"])
         self.assertEqual(report["python"], 0)
         runs = report["runs"]

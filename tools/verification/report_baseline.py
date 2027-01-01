@@ -6,7 +6,8 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REVISION = "646f79e3b71003cfb362499f68dae8907a520d8e"
+# 이전 저장소의 이력 대신 계획서와 결과보고서 6쌍이 함께 보존된 최초 커밋을 고정한다.
+REVISION = "1a8de9a605a2149c5340936d417eaac9d95c6c6d"
 SAMPLES = ("m4_262", "m4_263", "m5_276", "m5_277", "m6_354", "m6_357")
 
 

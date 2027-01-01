@@ -1,3 +1,5 @@
+import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -68,3 +70,9 @@ class BenchmarkTest(unittest.TestCase):
             for task in b.SPEC["tasks"]:
                 folder = b.prepare(task["id"], tmp)
                 self.assertEqual(set(b.snapshot(folder)), {"request.json", task["source"]})
+                request = json.loads((folder / "request.json").read_text(encoding="utf-8"))
+                self.assertEqual(request["base"], b.SPEC["base"])
+                if task["id"] != "AM-10":
+                    original = subprocess.check_output(
+                        ["git", "show", request["base"] + ":" + task["source"]], cwd=b.ROOT)
+                    self.assertEqual((folder / task["source"]).read_bytes(), original)

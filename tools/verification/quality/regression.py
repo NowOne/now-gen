@@ -24,7 +24,9 @@ from collect_am import ROOT, environment, native, save, timestamp
 from verification_report import validate_report
 
 OUTPUT = results.OUTPUT
-PILOT = ROOT / "aiworks/report/2026_12/task_m4_267/observation.json"
+# 문서 정리 이전에 기록한 AM 관측값과 당시의 과제 명세를 함께 참조한다.
+PILOT_REVISION = "1a8de9a605a2149c5340936d417eaac9d95c6c6d"
+PILOT = "aiworks/report/2026_12/task_m4_267/observation.json"
 LEVELS = {"baseline": "full", "quick": "quick", "gate": "gate", "full1": "full", "full2": "full"}
 CODES = {"PASS": 0, "KNOWN": 0, "FAIL": 1, "BLOCKED": 2}
 
@@ -35,6 +37,10 @@ def affects_am(path):
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT).decode("utf-8").strip()
+
+
+def pilot_runs():
+    return metrics.parse_run(git("show", f"{PILOT_REVISION}:{PILOT}"))["runs"]
 
 
 def changes(base):
@@ -153,7 +159,7 @@ def stage_verdict(report, baseline, stage):
 def assess(report, baseline, stage=None):
     runs = report["runs"]
     selected = report.get("domains", ["now-am"])
-    pilot = metrics.read_run(PILOT)["runs"] if "now-am" in selected else None
+    pilot = pilot_runs() if "now-am" in selected else None
     risk = report.get("risk", "HIGH")
     prior = "PASS"
     if report["phase"] == "final":

@@ -180,7 +180,9 @@ def generate():
 
 def refresh(write):
     outputs, java, totals = generate()
-    changed = [p for p, text in outputs.items() if not p.exists() or prd.okf.read(p) != text]
+    # Git 체크아웃에 따른 CRLF 차이만 비교에서 제외하고 원본과 생성 결과는 그대로 둔다.
+    changed = [p for p, text in outputs.items()
+               if not p.exists() or prd.okf.read(p).replace("\r\n", "\n") != text.replace("\r\n", "\n")]
     if changed and not write:
         raise ValueError("갱신 필요 " + ", ".join(p.name for p in changed))
     for path in changed:

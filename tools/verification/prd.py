@@ -182,7 +182,7 @@ def live_pages(page, guide):
 
     def attach(text):
         # 이전 출력에서 읽은 가이드의 태그를 한 번만 교체한다.
-        text = re.sub(r'<script src="prd-live.js" data-version="[a-f0-9]+"></script>\n?', '', text)
+        text = re.sub(r'<script src="prd-live\.js" data-version="[a-f0-9]+"></script>(?:\r?\n)?', '', text)
         return text.replace("</body>", tag + "\n</body>")
 
     return {
