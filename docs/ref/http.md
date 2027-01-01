@@ -73,6 +73,7 @@ tags:
 
 [DefaultFileDownloadController.java](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/DefaultFileDownloadController.java)
 - `GetMapping "/api/files/download/{fileId}"`
+- `GetMapping "/api/files/download/{fileId}/{selector}/{value}"`
 - `GetMapping "/api/files/thumb/{fileId}"`
 - `GetMapping "/api/files/view/{fileId}"`
 - `GetMapping "/api/files/stream/{fileId}"`

@@ -30,4 +30,7 @@ public interface FlmFileInterService {
     FlmFileItem.DTO removeAttach(FlmFileItem.DTO dto);
 
     FlmFileItem.DTO getAttachItem(String itemOid);
+
+    /** 접근이 확인된 논리 파일의 고정 버전 또는 등록 시각까지의 마지막 항목을 조회한다. */
+    FlmFileItem.DTO revision(String fileOid, Integer version, Long at);
 }

@@ -44,6 +44,27 @@ class FileScanPolicyTest {
                 20);
     }
 
+    /** 회사가 다르면 과거 항목을 조회하지 않으며 같은 회사여도 위험 판정을 다시 적용한다. */
+    @Test
+    void revisionRequiresCompanyAndScan() {
+        DefaultFileUploadService adapter = service(input -> FileScanner.Result.CLEAN);
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "s", "other", "B"))
+                .run(() -> assertNull(adapter.revision("file", 1, null)));
+        verifyNoInteractions(files);
+        when(files.revision("file", 1, null))
+                .thenReturn(FlmFileItem.DTO
+                        .builder()
+                        .fileOid("file")
+                        .scanStatus("INFECTED")
+                        .build());
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "s", "corp", "A"))
+                .run(() -> assertThrows(IllegalArgumentException.class, () -> adapter.revision("file", 1, null)));
+    }
+
     /** 저장 후 원본이 사라지거나 잘린 경우 검사기 없이도 일반 파일과 첨부 등록을 모두 중단한다. */
     @Test
     void rejectsMissingOrTruncatedFileBeforeRegistration() throws IOException {

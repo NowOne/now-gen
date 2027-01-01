@@ -51,6 +51,11 @@ public class DefaultFlmFileInterService implements FlmFileInterService {
     }
 
     @Override
+    public FlmFileItem.DTO revision(String fileOid, Integer version, Long at) {
+        return flmFileService.revision(fileOid, version, at);
+    }
+
+    @Override
     public FlmFile.DTO getFile(String fileOid) {
         return flmFileService.get(fileOid);
     }

@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 144 · 부분 18 · 미구현 14 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 145 · 부분 17 · 미구현 14 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 25 | 17 | 14 | 0 | 0 |
+| 후속 | 56 | 26 | 16 | 14 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 144 | 18 | 14 | 0 | 5 |
+| 전체 | 181 | 145 | 17 | 14 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -875,11 +875,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-053"></a>
-## REQ-053 · 버전 참조 · 후속 · 부분
+## REQ-053 · 버전 참조 · 후속 · 충족
 
-- **부분** · 논리 파일과 버전을 구분하고 현재 버전을 관리한다. 고정 버전과 시점 스냅샷을 선택해 참조하는 기능이 없다.
-- 모듈과 직접·간접 소비자 · [now-flm-api](../ref/now-flm.md#now-flm-api) · [now-flm-application](../ref/now-flm.md#now-flm-application)
-- 검토 근거 · [DefaultFlmFileService](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmFileService.java) · [FlmFileItem](../../components/file/api/src/main/java/com/nowone/flm/cmm/dto/FlmFileItem.java)
+- **충족** · 새 버전 등록 시 이전 항목을 보존한다. 최신·버전 번호·등록 시각별 원본 바이트, 권한 회수, 타사 문맥과 위험 판정 거절을 확인했다.
+- 모듈과 직접·간접 소비자 · [now-cm-webmvc-upload](../ref/now-inter.md#now-cm-webmvc-upload) · [now-flm-api](../ref/now-flm.md#now-flm-api) · [now-flm-application](../ref/now-flm.md#now-flm-application) · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [DefaultFlmFileService](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmFileService.java) · [FlmFileItem](../../components/file/api/src/main/java/com/nowone/flm/cmm/dto/FlmFileItem.java) · [DefaultFileDownloadController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/DefaultFileDownloadController.java) · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java)
+- 검사 · [FlmUploadPolicyTest](../../components/file/application/src/test/java/com/nowone/flm/service/impl/FlmUploadPolicyTest.java) · [AttachmentConversionTest](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/controller/AttachmentConversionTest.java) · [FileScanPolicyTest](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/service/impl/FileScanPolicyTest.java)
 
 
 <a id="req-054"></a>
