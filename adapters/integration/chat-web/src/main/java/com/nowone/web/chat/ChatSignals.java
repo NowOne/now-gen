@@ -1,0 +1,156 @@
+package com.nowone.web.chat;
+
+import com.nowone.chat.cmm.Chat.*;
+import com.nowone.chat.persistence.ChatRepository;
+import com.nowone.cm.context.CmRequestContext;
+import com.nowone.cm.context.CmScopedHelper;
+import jakarta.annotation.PreDestroy;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpSession;
+import jakarta.websocket.*;
+import jakarta.websocket.server.*;
+import java.io.IOException;
+import java.util.*;
+import java.util.concurrent.*;
+import org.springframework.boot.context.event.ApplicationStartedEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** 각 연결은 최초 세션의 회사와 방에 고정한다. 알림에는 순번만 싣는다. */
+public class ChatSignals {
+    private final ChatRepository chatRepository;
+    private final ChatSession chatSession;
+    private final ServletContext servletContext;
+    private final TransactionTemplate read;
+    private final Set<Subscription> clients = ConcurrentHashMap.newKeySet();
+    private final ScheduledExecutorService delivery = Executors.newSingleThreadScheduledExecutor();
+
+    ChatSignals(
+            ChatRepository chatRepository,
+            ChatSession chatSession,
+            ServletContext servletContext,
+            PlatformTransactionManager platformTransactionManager) {
+        this.chatRepository = chatRepository;
+        this.chatSession = chatSession;
+        this.servletContext = servletContext;
+        this.read = new TransactionTemplate(platformTransactionManager);
+        read.setReadOnly(true);
+    }
+
+    @EventListener(ApplicationStartedEvent.class)
+    public void start() throws DeploymentException {
+        ServerContainer container = (ServerContainer) servletContext.getAttribute(ServerContainer.class.getName());
+        ServerEndpointConfig.Configurator config = new ServerEndpointConfig.Configurator() {
+            @Override
+            public void modifyHandshake(
+                    ServerEndpointConfig config, HandshakeRequest request, HandshakeResponse response) {
+                String expected = (request.getRequestURI().getScheme().equals("wss") ? "https" : "http") + "://"
+                        + request.getRequestURI().getRawAuthority();
+                if (request.getHeaders().getOrDefault("Origin", List.of()).equals(List.of(expected))
+                        && request.getHttpSession() != null) {
+                    config.getUserProperties().put("http", request.getHttpSession());
+                }
+            }
+
+            @Override
+            public <T> T getEndpointInstance(Class<T> type) {
+                return type.cast(new Channel());
+            }
+        };
+        container.addEndpoint(ServerEndpointConfig.Builder.create(Channel.class, "/signal/{room}")
+                .configurator(config)
+                .build());
+        delivery.scheduleWithFixedDelay(() -> clients.forEach(client -> client.check(null)), 2, 2, TimeUnit.SECONDS);
+    }
+
+    public class Channel extends Endpoint {
+        private Subscription subscription;
+
+        @Override
+        public void onOpen(Session session, EndpointConfig config) {
+            HttpSession http = (HttpSession) config.getUserProperties().get("http");
+            try {
+                Actor actor = identify(http);
+                subscription = new Subscription(
+                        session, http, actor, session.getPathParameters().get("room"));
+                clients.add(subscription);
+                subscription.check("ready");
+            } catch (RuntimeException denied) {
+                close(session);
+            }
+        }
+
+        @Override
+        public void onClose(Session session, CloseReason reason) {
+            if (subscription != null) clients.remove(subscription);
+        }
+    }
+
+    private Actor identify(HttpSession http) {
+        SecurityContext security =
+                (SecurityContext) http.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        if (!security.getAuthentication().isAuthenticated()) throw new IllegalStateException();
+        return chatSession.resolve(http, security.getAuthentication().getName());
+    }
+
+    private class Subscription {
+        final Session session;
+        final HttpSession http;
+        final Actor actor;
+        final String room;
+
+        Subscription(Session session, HttpSession http, Actor actor, String room) {
+            this.session = session;
+            this.http = http;
+            this.actor = actor;
+            this.room = room;
+        }
+
+        synchronized void check(String signal) {
+            try {
+                if (session.isOpen() && actor.equals(identify(http))) {
+                    CmRequestContext ctx =
+                            new CmRequestContext(session.getId(), http.getId(), actor.company(), actor.company());
+                    boolean allowed = ScopedValue.where(CmScopedHelper.CTX, ctx)
+                            .call(() -> read.execute(status -> chatRepository
+                                    .memberRoom(actor, room, false)
+                                    .isPresent()));
+                    if (allowed && actor.equals(identify(http))) {
+                        if (signal != null) session.getAsyncRemote().sendText(signal);
+                        return;
+                    }
+                }
+            } catch (RuntimeException expired) {
+                // 세션이 사라지거나 자격을 확인할 수 없으면 연결을 폐기한다.
+            }
+            clients.remove(this);
+            close(session);
+        }
+    }
+
+    private void close(Session session) {
+        try {
+            session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "denied"));
+        } catch (IOException | IllegalStateException closed) {
+            /* 이미 닫힌 연결 */
+        }
+    }
+
+    @EventListener
+    public void changed(Changed changed) {
+        // 쓰기 트랜잭션의 연결을 점유한 채 다음 연결을 기다리지 않는다.
+        delivery.execute(() -> {
+            for (Subscription client : clients)
+                if (client.actor.company().equals(changed.company()) && client.room.equals(changed.roomId()))
+                    client.check(Long.toString(changed.changeSeq()));
+        });
+    }
+
+    @PreDestroy
+    void stop() {
+        delivery.shutdownNow();
+    }
+}

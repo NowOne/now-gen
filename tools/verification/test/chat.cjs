@@ -8,7 +8,7 @@ const path = require('node:path')
 const {mkdtempSync} = fs
 const {tmpdir} = require('node:os')
 const {setTimeout: delay} = require('node:timers/promises')
-const password = '$2a$05$L1bUyRDx6zcxZHS6KcJkueW/oiS9mIi/Fdt2/Hm7URkNECiDXfIKK'
+const password = '$2a$10$dH/7ZYSVG5mzkkGAMRgY7eDq7i9DAUOLMFLXE8pw39mhkY0jrlqJ.'
 const config = ['a','b','c','x'].flatMap((user,i)=>[
   '--solution.access.accounts['+i+'].username='+user,
   '--solution.access.accounts['+i+'].password='+password,
@@ -24,7 +24,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   const child = spawn('java',['-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c','--now.chat.companies[OTHERCO]=x', ...config, ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c','--now.chat.companies[OTHERCO]=x', ...config, ...(process.argv[2]==='recovery'?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -86,7 +86,7 @@ async function run(folder,base,scenario){
     server=await launch(folder,base,dir,0,[],scenario!==first)
     await scenario(browser,server,dir)
   }catch(e){
-    for(const ctx of browser.contexts())for(const page of ctx.pages())console.error(page.url(),(await page.locator('body').innerText({timeout:1000}).catch(()=>'' )).slice(-280))
+    for(const ctx of browser.contexts())for(const page of ctx.pages())console.error(page.url(),(await page.locator('body').innerText({timeout:1000}).catch(()=>'' )).slice(-65))
     console.error(server?.log().split('\n').filter(l=>/ERROR|Exception|WARN/.test(l)).slice(-10))
     throw e
   }finally{
@@ -114,6 +114,7 @@ async function concurrent(browser,{url}){
   await a.reload()
   await a.click('[data-room]')
   let cmd,original
+  await a.route('**/api/changes?*',route=>route.abort())
   await a.route('**/api/send',async route=>{
     cmd=route.request().postDataJSON()
     original=await (await route.fetch()).json()
@@ -124,6 +125,7 @@ async function concurrent(browser,{url}){
   await a.waitForSelector('#notice:not(:empty)')
   assert.equal(await a.inputValue('#body'),'같은 문장')
   assert.equal(await a.locator('article').count(),0)
+  await a.unroute('**/api/changes?*')
   const retried=a.waitForRequest('**/api/send')
   await a.click('#send')
   assert.deepEqual((await retried).postDataJSON(),cmd)
@@ -196,7 +198,105 @@ async function bench(browser,{url}){
   assert.deepEqual(await a.locator('article').evaluateAll(nodes=>nodes.map(n=>+n.dataset.seq)),seqs(99901,102))
   console.log('S14 OK')
 }
+const connected=p=>p.waitForFunction(()=>document.querySelector('#state')?.textContent==='연결됨')
+async function visit(p){
+  await p.reload()
+  await p.click('[data-room]')
+  await connected(p)
+}
+async function at(p,n){
+  await p.waitForSelector('[data-seq="'+n+'"]',{timeout:20000})
+}
+async function same(p,ids){
+  await at(p,ids.length)
+  assert.deepEqual(await p.locator('article').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),ids)
+}
+async function recovery(browser,server,dir){
+  const [a,b]=await Promise.all(['a','b'].map(u=>login(browser,server.url,u)))
+  const {roomId:id}=await ok(a,'open',{peer:'b'})
+  await Promise.all([visit(a),visit(b)])
+  const crash=once(server.child,'exit')
+  await ok(a,'crash',{})
+  const req=a.waitForRequest('**/api/send')
+  await a.fill('#body','커밋 직후')
+  await a.click('#send')
+  const cmd=(await req).postDataJSON()
+  assert.equal((await crash)[0],87)
+  await a.waitForSelector('#notice:not(:empty)')
+  assert.equal(await b.locator('article').count(),0)
+  Object.assign(server,await launch('chat-host','/desk',dir,server.port,[],true))
+  await at(b,1)
+  await Promise.all([connected(a),connected(b)])
+  const retried=a.waitForResponse('**/api/send')
+  await a.click('#send')
+  const response=await retried
+  assert.equal(response.status(),200)
+  await a.waitForFunction(()=>document.querySelector('#send').textContent==='보내기')
+  const saved=(await ok(a,'history?roomId='+id)).entries[0].message
+  assert.equal(saved.requestId,cmd.requestId)
+  let db=await ok(a,'probe')
+  assert.deepEqual(db.ids,[saved.messageId])
+  assert.equal(db.events.length,0)
+  await same(a,db.ids); await same(b,db.ids)
+  console.log('S04',saved.messageId)
+  const pages=[]
+  let block=true
+  await b.route('**/api/changes?*',async route=>{
+    const params=new URL(route.request().url()).searchParams
+    const after=+params.get('after')
+    pages.push([after,+params.get('through')])
+    if(block && after>=51)return route.abort()
+    await route.continue()
+  })
+  await b.context().setOffline(true)
+  for(let i=0;i<105;i+=5)await Promise.all(seqs(i,5).map(n=>ok(a,'send',send(id,'delay'+n,'누락 '+n))))
+  await b.context().setOffline(false)
+
+  for(let i=0;i<100&&!pages.some(([k])=>k===51);i++)await delay(100)
+  assert.ok(pages.some(([k,t])=>k===51&&t===106),JSON.stringify(pages))
+  await b.context().setOffline(true)
+  await ok(a,'send',send(id,'late','추가'))
+  block=false
+  await b.context().setOffline(false)
+  db=await ok(a,'probe')
+  await same(b,db.ids)
+  assert.ok(pages.filter(([k])=>k===51).length>=2)
+  console.log('S05',JSON.stringify(pages.slice(-8)))
+  const c=await login(browser,server.url,'b'), d=await login(browser,server.url,'b')
+  const frames=[]
+  await c.routeWebSocket('**/signal/**',socket=>{
+    const target=socket.connectToServer()
+    target.onMessage(frame=>{
+      if(frame==='ready')return socket.send(frame)
+      frames.push(frame)
+      if(frames.length===2)for(const value of [frame,frame,frames[0]])socket.send(value)
+    })
+  })
+  await Promise.all([visit(c),visit(d)])
+  await d.context().setOffline(true)
+  for(const key of ['one','two'])await ok(a,'send',send(id,key,key))
+  await at(c,109)
+  await delay(250)
+  const start=performance.now()
+  await ok(b,'send',send(id,'lost','유실'))
+  await at(c,110)
+  assert.deepEqual(frames.map(Number),[108,109,110])
+  console.log('S06 3000ms',Math.round(performance.now()-start))
+  await d.context().setOffline(false)
+  const tail=async(p,n)=>{
+    await at(p,n)
+    const rendered=await p.locator('article').evaluateAll(rows=>rows.map(r=>r.dataset.id))
+    assert.ok(rendered.length>=50)
+    assert.deepEqual(rendered,(await ok(a,'probe')).ids.slice(-rendered.length))
+  }
+  for(const p of [b,c,d])await tail(p,110)
+  await c.close()
+  await ok(d,'send',send(id,'last','마지막'))
+  await tail(b,111); await tail(d,111)
+  console.log('S07 OK')
+}
 async function main(){
+  if(process.argv[2]==='recovery')return run('chat-host','/desk',recovery)
   if(process.argv[2]==='history')return run('chat-host','/desk',bench)
   if(process.argv[2]==='writes')return run('chat-host','/desk',concurrent)
   for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,first)

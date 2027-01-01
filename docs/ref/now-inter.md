@@ -20,7 +20,7 @@ tags:
 - 사용 api→now-cm-access, implementation→now-chat-api, implementation→now-cm-multi-tenant
 - 참조 now-chat, now-chat-host
 - 간접 소비자 없음
-- 구현 4개 [ChatController](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java) · [ChatSession](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSession.java) · [ChatWeb](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatWeb.java) · [EmployeeDirectory](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/EmployeeDirectory.java)
+- 구현 5개 [ChatController](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java) · [ChatSession](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSession.java) · [ChatSignals](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSignals.java) · [ChatWeb](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatWeb.java) · [EmployeeDirectory](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/EmployeeDirectory.java)
 
 ## common
 

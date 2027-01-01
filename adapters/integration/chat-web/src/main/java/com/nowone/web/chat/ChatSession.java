@@ -23,6 +23,10 @@ public class ChatSession implements ChatIdentity {
         String user = httpServletRequest.getRemoteUser();
         if (user == null || httpServletRequest.getSession(false) == null)
             throw new ChatException(ChatException.Code.DENIED);
+        return resolve(httpServletRequest.getSession(false), user);
+    }
+
+    Actor resolve(jakarta.servlet.http.HttpSession session, String user) {
         List<String> allowed = employeeDirectory.companiesOf(user);
         if (allowed.isEmpty()) throw new ChatException(ChatException.Code.DENIED);
         return new Actor(allowed.getFirst(), user);
