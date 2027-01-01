@@ -528,7 +528,8 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
         </div>
       ) : postList ? (
         <PostGrid widget={w} route={s.route} rows={rows} rights={rights} trash={trash} writable={canWrite}
-          edit={row=>invoke('update',row)} tools={tools} done={message=>{setNotice(message);refresh()}}/>
+          edit={row=>invoke('update',row)} publication={row=>jump('command-publicationCmsContent',row)}
+          tools={tools} done={message=>{setNotice(message);refresh()}}/>
       ) : tree ? (
         <Tree rows={rows} w={w} selected={selected} select={row=>jump('select',row)} tools={tools} />
       ) : list ? (

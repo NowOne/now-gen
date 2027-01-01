@@ -106,13 +106,14 @@ type GridProps = {
   widget:Widget
   route:string
   edit:(row:Row)=>void
+  publication:(row:Row)=>void
   tools:(row:Row)=>ReactNode
   trash:boolean
   writable:boolean
   rights?:Page
   done:(message:string)=>void
 }
-export function PostGrid({rows,widget,route,edit,tools,trash,writable,rights,done}:GridProps) {
+export function PostGrid({rows,widget,route,edit,publication,tools,trash,writable,rights,done}:GridProps) {
   const [confirm,ask] = useState<{row:Row;mode:'stop'|'trash'|'recover'}>()
   const action = useMutation({
     mutationFn:async ({name,vars,message}:{name:string;vars:Row;message:string})=>{
@@ -139,6 +140,8 @@ export function PostGrid({rows,widget,route,edit,tools,trash,writable,rights,don
           <fieldset className="flex flex-wrap gap-1" disabled={action.isPending}>
             {canEdit && <Button onClick={()=>edit(row)}>{t('수정','Edit')}</Button>}
             {writable && !trash && <>
+              {rights?.canPublish && state?.draftRevOid && state.draftRevOid!==state.liveRevOid && !state.event &&
+                <Button onClick={()=>publication(row)}>{t('예약·발행 관리','Schedule and publish')}</Button>}
               {state?.canRetry && <Button onClick={()=>action.mutate({name:'requeueCmsContentPubEvent',vars:{oid:state.event?.oid},
                 message:t('예약 발행을 다시 요청했습니다.','Retry queued.')})}>{t('다시 시도','Retry')}</Button>}
               {state?.canCancel && <Button title={t('예약만 취소하고 현재 공개본은 유지합니다.','Keep the current publication.')} onClick={()=>action.mutate({name:'cancelCmsContentPubEvent',vars:{oid:state.event?.oid},
