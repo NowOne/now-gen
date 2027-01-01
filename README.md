@@ -1,5 +1,7 @@
 # now-msa
 
+[플랫폼 1.0.0 릴리즈 노트](RELEASE_NOTES.md)
+
 Java 25와 Spring Boot 4.1.2 기반의 공통 컴포넌트와 실행 앱을 제공한다. [개발자 가이드](docs/manual/now-gen.html)에서 실행 구성을 선택하면 포함되는 기능과 빌드 명령을 확인할 수 있다.
 
 ## 소스 찾기

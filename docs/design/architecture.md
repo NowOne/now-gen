@@ -196,8 +196,8 @@ flowchart TB
 ```groovy
 dependencies {
     runtimeOnly enforcedPlatform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
-    runtimeOnly 'com.nowone:now-admin-mvc-server-minimal:1.0.0-SNAPSHOT'
-    runtimeOnly 'com.nowone:now-cms-starter:1.0.0-SNAPSHOT'
+    runtimeOnly 'com.nowone:now-admin-mvc-server-minimal:1.0.0'
+    runtimeOnly 'com.nowone:now-cms-starter:1.0.0'
 }
 ```
 
@@ -216,7 +216,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation platform('com.nowone:now-platform:1.0.0-SNAPSHOT')
+    implementation platform('com.nowone:now-platform:1.0.0')
     implementation 'com.nowone:now-cm-data-jpa'
 }
 ```
@@ -243,7 +243,7 @@ dependencies {
 
 ### 별도 소비 프로젝트 검증
 
-다음 명령은 임시 파일 저장소에만 발행하고 [소비 프로젝트](../../tools/verification/consumer-compile-check/build.gradle)에서 JPA 예제를 컴파일한다. BOM의 86개 라이브러리를 API와 실행에 각각 단독으로 불러와 172개 구성을 확인하고 7개 구성의 필수·금지 의존과 8개 스타터의 공개·실행 의존을 추가로 검사한다. 두 번째 명령은 첫 번째가 성공했을 때 실행한다.
+다음 명령은 임시 파일 저장소에만 발행하고 [소비 프로젝트](../../tools/verification/consumer-compile-check/build.gradle)에서 JPA 예제를 컴파일한다. BOM의 86개 라이브러리를 API와 실행에 각각 단독으로 불러와 172개 구성을 확인하고 8개 구성의 필수·금지 의존과 8개 스타터의 공개·실행 의존을 추가로 검사한다. 두 번째 명령은 첫 번째가 성공했을 때 실행한다.
 
 ```powershell
 $repo = Join-Path $PWD "build/verification-$([guid]::NewGuid())"

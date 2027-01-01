@@ -65,7 +65,7 @@ $env:CHROME_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 $env:NOW_EVIDENCE = "$PWD/build/isolated-browser"
 $env:NOW_UPDATE_BASELINE = 'no'
 # build.gradle의 현재 버전에 맞춰 전체판 하나만 지정한다. 이전 버전이나 최소판을 함께 선택하면 경로가 깨진다.
-$env:NOWJS_TEST_JAR = (Resolve-Path -LiteralPath 'solutions/admin/build/libs/now-admin-mvc-server-1.0.0-SNAPSHOT.jar').Path
+$env:NOWJS_TEST_JAR = (Resolve-Path -LiteralPath 'solutions/admin/build/libs/now-admin-mvc-server-1.0.0.jar').Path
 $env:NOWJS_TEST_EVIDENCE = "$PWD/build/isolated-jar"
 $env:NOWJS_TEST_VARIANT = 'admin'
 $env:NOWJS_TEST_CONTEXT_PATH = '/adminapp'

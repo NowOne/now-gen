@@ -3,14 +3,14 @@
 `now-cm-data-jpa`가 공개 시그니처로 노출하는 Spring Data·Jakarta Persistence 타입이
 **소비자의 컴파일 클래스패스**에 포함되는지 검증하는 최소 소비 프로젝트다.
 
-- 의존은 `com.nowone:now-cm-data-jpa:1.0.0-SNAPSHOT` **하나만** 선언한다.
+- 의존은 `com.nowone:now-cm-data-jpa:1.0.0` **하나만** 선언한다.
   `spring-data-jpa`나 `jakarta.persistence-api`를 직접 선언하지 않는다.
   직접 선언하면 계약 검증이 무의미해지기 때문이다.
 - 저장소 본 빌드(`settings.gradle`)에는 포함되지 않는다.
 
 ## 격리된 저장소에서 조합 검증
 
-`docs/design/architecture.md`의 별도 소비 프로젝트 검증 명령을 사용한다. `-PplatformRepository`를 지정하면 `com.nowone`은 그 저장소에서만 해석한다. `verifyComponents`는 BOM으로 버전을 선택한 JPA 소비 예제를 컴파일하고 BOM의 모든 컴포넌트를 API·실행 클래스패스에 각각 단독으로 불러온다. 이 중 7개 구성에는 필수·금지 의존 규칙도 적용한다. 클라이언트의 공개 타입과 실행 구현, HTTP·REST의 서비스 분리, 권한·콘텐츠·파일의 업무 경계를 비교한다.
+`docs/design/architecture.md`의 별도 소비 프로젝트 검증 명령을 사용한다. `-PplatformRepository`를 지정하면 `com.nowone`은 그 저장소에서만 해석한다. `verifyComponents`는 BOM으로 버전을 선택한 JPA 소비 예제를 컴파일하고 BOM의 모든 컴포넌트를 API·실행 클래스패스에 각각 단독으로 불러온다. 이 중 8개 구성에는 필수·금지 의존 규칙도 적용한다. 클라이언트의 공개 타입과 실행 구현, HTTP·REST의 서비스 분리, 권한·콘텐츠·파일의 업무 경계를 비교한다.
 
 ## 기존 단일 JPA 컴파일 검증
 

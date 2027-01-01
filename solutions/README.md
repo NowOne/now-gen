@@ -33,11 +33,11 @@ export SOLUTION_ACCESS_ACCOUNTS_0_PASSWORD="$(htpasswd -nBC 12 editor | cut -d: 
 같은 터미널에서 아래 명령 중 하나를 선택한다. 기본 주소는 `127.0.0.1:8080`이다. 앱을 바꿀 때는 실행 중인 앱을 종료하거나 실행 인수에 `--server.port=8081`을 추가한다.
 
 ```sh
-java -jar solutions/minimal/build/libs/now-minimal-1.0.0-SNAPSHOT.jar
+java -jar solutions/minimal/build/libs/now-minimal-1.0.0.jar
 ```
 
 ```sh
-java -jar solutions/sample/build/libs/now-content-1.0.0-SNAPSHOT.jar --spring.profiles.active=demo
+java -jar solutions/sample/build/libs/now-content-1.0.0.jar --spring.profiles.active=demo
 ```
 
 자료실의 `demo` 프로필은 프로세스마다 새 메모리 H2를 사용한다. 종료하면 자료가 사라진다. 기본 프로필은 `CONTENT_DATABASE_URL`과 준비된 CMS·파일 스키마를 요구하고 스키마 일치 여부를 검증한다. DB에 맞는 JDBC 드라이버는 [앱 빌드](sample/build.gradle)에 추가한다. 기본 JAR에는 H2 드라이버가 들어 있다. 단일 회사 전용 DB를 전제로 하며 여러 회사가 같은 DB를 공유하는 구성은 이 예제의 범위에 포함되지 않는다.
@@ -104,7 +104,7 @@ for app in minimal sample; do
   mkdir -p "$work/app/$app"
   cp -R "solutions/$app/build.gradle" "solutions/$app/src" "$work/app/$app/"
 done
-./gradlew -p "$work/app" "-PplatformRepository=$work/repo" -PplatformVersion=1.0.0-SNAPSHOT build
+./gradlew -p "$work/app" "-PplatformRepository=$work/repo" -PplatformVersion=1.0.0 build
 ```
 
-복사 없이 원본에서 배포 좌표를 시험하려면 위의 파일 저장소를 준비한 뒤 `./gradlew -p solutions "-PplatformRepository=$work/repo" -PplatformVersion=1.0.0-SNAPSHOT build`로 실행한다. 이 경우 HTTP 시험 도구는 `tools/verification/http`에서 가져온다. 별도 저장소에서는 Gradle 9.1.0으로 마지막 명령을 실행한다. [설정](settings.gradle)은 `com.nowone`만 지정 저장소에서 받도록 제한한다. 원본에서는 [루트 빌드](../build.gradle)가 직접 프로젝트를 연결한다. [독립 빌드](build.gradle)의 `platformModule`은 독립 저장소에서 `now-platform`의 버전을 따른다. `test-support`는 두 앱의 HTTP 테스트에서만 사용하며 실행 JAR에는 포함하지 않는다. 인증이 필요한 저장소는 사용자 Gradle 설정의 `platformRepositoryUsername`과 `platformRepositoryPassword`를 사용한다.
+복사 없이 원본에서 배포 좌표를 시험하려면 위의 파일 저장소를 준비한 뒤 `./gradlew -p solutions "-PplatformRepository=$work/repo" -PplatformVersion=1.0.0 build`로 실행한다. 이 경우 HTTP 시험 도구는 `tools/verification/http`에서 가져온다. 별도 저장소에서는 Gradle 9.1.0으로 마지막 명령을 실행한다. [설정](settings.gradle)은 `com.nowone`만 지정 저장소에서 받도록 제한한다. 원본에서는 [루트 빌드](../build.gradle)가 직접 프로젝트를 연결한다. [독립 빌드](build.gradle)의 `platformModule`은 독립 저장소에서 `now-platform`의 버전을 따른다. `test-support`는 두 앱의 HTTP 테스트에서만 사용하며 실행 JAR에는 포함하지 않는다. 인증이 필요한 저장소는 사용자 Gradle 설정의 `platformRepositoryUsername`과 `platformRepositoryPassword`를 사용한다.

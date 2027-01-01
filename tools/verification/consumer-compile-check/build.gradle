@@ -11,7 +11,7 @@ plugins {
 }
 
 def platformRepo = providers.gradleProperty('platformRepository')
-def platformVersion = providers.gradleProperty('platformVersion').getOrElse('1.0.0-SNAPSHOT')
+def platformVersion = providers.gradleProperty('platformVersion').getOrElse('1.0.0')
 repositories {
     if (platformRepo.present) {
         exclusiveContent {
@@ -51,7 +51,8 @@ def scenarios = [
     restApi: ['now-cm-restclient-service', Usage.JAVA_API, ['now-cm-data'], ['now-cm-service']],
     httpApi: ['now-cm-http-service', Usage.JAVA_API, ['now-cm-action'], ['now-cm-event']],
     access: ['now-am-persistence-jpa', Usage.JAVA_RUNTIME, ['now-am-api'], ['now-hr-persistence-jpa']],
-    content: ['now-cms-application', Usage.JAVA_RUNTIME, ['now-cms-api'], ['common', 'now-hr-api']],
+    contentApi: ['now-cms-application', Usage.JAVA_API, ['now-cms-api'], ['common', 'now-hr-api']],
+    contentRuntime: ['now-cms-application', Usage.JAVA_RUNTIME, ['now-cms-api', 'now-hr-api'], ['common', 'now-hr-application']],
     files: ['now-flm-application', Usage.JAVA_RUNTIME, ['now-share-api'], ['common', 'now-hr-api']]
 ]
 

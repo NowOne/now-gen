@@ -12,13 +12,13 @@
 
 ```powershell
 .\gradlew.bat :now-admin-mvc-server:minimalBootJar
-java -jar solutions/admin/build/libs/now-admin-mvc-server-1.0.0-SNAPSHOT-minimal.jar --server.address=127.0.0.1
+java -jar solutions/admin/build/libs/now-admin-mvc-server-1.0.0-minimal.jar --server.address=127.0.0.1
 ```
 
 조립과 로그인·보호된 HR 조회, 화면에 필요한 스크립트 제공을 확인하려면 다음 명령을 사용한다. 검증 프로세스는 루프백 임의 포트와 메모리 H2에서 실행하고, 시험용 비밀번호를 생성해 사용한다.
 
 ```powershell
-python -B tools/verification/check-hr-minimal-server.py solutions/admin/build/libs/now-admin-mvc-server-1.0.0-SNAPSHOT-minimal.jar
+python -B tools/verification/check-hr-minimal-server.py solutions/admin/build/libs/now-admin-mvc-server-1.0.0-minimal.jar
 ```
 
 전체 관리자 배포에는 기존 `bootJar`를 사용한다.

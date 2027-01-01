@@ -7,13 +7,13 @@
 ```powershell
 $gradleHome = Join-Path $env:TEMP ("now-msa-consumer-home-" + [Guid]::NewGuid())
 gradle --gradle-user-home $gradleHome bootJar `
-  -PplatformVersion=1.0.0-SNAPSHOT `
+  -PplatformVersion=1.0.0 `
   "-PplatformRepository=$env:NOW_MSA_MAVEN_URL"
 ```
 
 `NOW_MSA_MAVEN_URL`에는 해당 버전을 제공하는 승인된 사설 Maven 주소를 지정한다. 인증이 필요하면 Gradle 프로젝트 속성 `platformRepositoryUsername`과 `platformRepositoryPassword`를 안전한 환경 설정으로 공급한다. 소비 프로젝트는 `com.nowone`을 지정 저장소에서만 찾고, 공개 의존성을 Maven Central에서 찾는다. 배포 저장소에는 HTTPS를 사용한다. 승인된 HTTP 시험 저장소를 확인할 때만 `-PallowInsecurePlatformRepository=true`를 추가한다.
 
-오류 메시지에는 조회한 버전과 누락된 모듈 좌표가 표시된다. 빌드가 성공하면 `build/reports/platform-runtime.txt`에서 해결한 플랫폼 구성 전체를 확인한다. `1.0.0-SNAPSHOT`은 현재 플랫폼 버전이다. 시점 간 동일한 게시물을 다시 써야 하는 배포에는 사설 저장소의 불변 릴리스 버전을 지정한다.
+오류 메시지에는 조회한 버전과 누락된 모듈 좌표가 표시된다. 빌드가 성공하면 `build/reports/platform-runtime.txt`에서 해결한 플랫폼 구성 전체를 확인한다. `1.0.0`은 현재 플랫폼 버전이다. 시점 간 동일한 게시물을 다시 써야 하는 배포에는 사설 저장소의 불변 릴리스 버전을 지정한다.
 
 ```powershell
 java -jar build/libs/now-msa-minimal-consumer.jar --server.address=127.0.0.1
@@ -30,7 +30,7 @@ java -jar build/libs/now-msa-minimal-consumer.jar --server.address=127.0.0.1
 ## 같은 버전의 로컬 소스로 빌드
 
 ```powershell
-gradle bootJar -PplatformVersion=1.0.0-SNAPSHOT "-PplatformCheckout=$env:NOW_MSA_SOURCE"
+gradle bootJar -PplatformVersion=1.0.0 "-PplatformCheckout=$env:NOW_MSA_SOURCE"
 ```
 
 `NOW_MSA_SOURCE`에 해당 버전의 플랫폼 체크아웃을 지정한다. 이 경우 Gradle 복합 빌드로 같은 최소 서버 구성을 선택한다. 소비 프로젝트의 소스와 설정은 그대로 사용한다.

@@ -10,7 +10,7 @@ ext.springBootVersion = org.springframework.boot.gradle.plugin.SpringBootPlugin.
 
 allprojects {
     group = 'com.nowone'
-    version = '1.0.0-SNAPSHOT'
+    version = '1.0.0'
 
     repositories {
         maven { url = uri('https://repo.spring.io/milestone') }

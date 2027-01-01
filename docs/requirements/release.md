@@ -82,7 +82,7 @@ tags: [요구사항, 출시, 품질]
 
 #### 단일 서버 조회 측정
 
-`python -B tools/verification/check-hr-minimal-server.py solutions/admin/build/libs/now-admin-mvc-server-1.0.0-SNAPSHOT-minimal.jar --measure`로 재현한다. macOS ARM64, 메모리 16GB, OpenJDK 25, 단일 JVM과 격리 H2의 HR 24건을 사용했다. 사용자 1명, 동시 HTTP 클라이언트 1개 또는 4개, 각각 세션 1개 또는 2개다. 클라이언트마다 10회 예열 후 조건별 120회 응답과 OID·건수·중복을 대조했다. 빌드와 병행했으며 캐시 적중률은 수집하지 않았다.
+`python -B tools/verification/check-hr-minimal-server.py solutions/admin/build/libs/now-admin-mvc-server-1.0.0-minimal.jar --measure`로 재현한다. macOS ARM64, 메모리 16GB, OpenJDK 25, 단일 JVM과 격리 H2의 HR 24건을 사용했다. 사용자 1명, 동시 HTTP 클라이언트 1개 또는 4개, 각각 세션 1개 또는 2개다. 클라이언트마다 10회 예열 후 조건별 120회 응답과 OID·건수·중복을 대조했다. 빌드와 병행했으며 캐시 적중률은 수집하지 않았다.
 
 | 조회 | 클라이언트 | p95 | 초당 요청 | 오류 |
 |---|---:|---:|---:|---:|
@@ -111,7 +111,7 @@ Chromium에서 관리자 화면 56개를 열고 18개 변경 흐름을 확인했
 
 CMS V1.1.0의 [독립 설치·복구 결과](../../aiworks/report/2027-01/github-nowone-now-gen-11.md)와 [두 앱 조립·AC별 확인 결과](../../aiworks/report/2027-01/github-nowone-now-gen-15.md)를 [최종 인수 보고서](../../aiworks/report/2027-01/github-nowone-now-gen-1.md)에 연결했다. [최신 후보 판정](../../aiworks/report/2027-01/github-nowone-now-gen-25.md)에서 1.0.0-verify.26의 CMS 등록·편집 복귀와 PostgreSQL 시험 배포·이전 버전 복귀를 확인했다. #19는 AI 모의시험 기준으로 완료했다. [#20](../../aiworks/report/2027-01/github-nowone-now-gen-20.md)도 Android 에뮬레이터와 한국어 TalkBack AI 모의시험으로 완료했다. CMS V1.1.0은 합의한 AC-01~12 범위에서 출시 가능하다. 연락처 인증은 로컬 대역까지 확인했으며 NAS 전용 시험은 범위에서 제거했다.
 
-[검사 재현 방법](../review/checks.md)과 [고정 버전 조립·복구 명령](../guide/run.md)을 참고한다. 관리자 Native Image는 1.0 이후 검토한다. 현재 1.0 출시 승인은 보류한다.
+[검사 재현 방법](../review/checks.md)과 [고정 버전 조립·복구 명령](../guide/run.md)을 참고한다. 관리자 Native Image는 1.0 이후 검토한다. [플랫폼 1.0 최종 판정](../../aiworks/report/2027-01/platform-10-final.md)에서 REQ-180 충족과 출시 가능을 확정했다. 정식 버전의 전환 방법은 [1.0.0 릴리즈 노트](../../RELEASE_NOTES.md)를 참고한다.
 
 ### 7.2 로그인 이동 판정 예시
 
