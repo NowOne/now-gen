@@ -27,7 +27,7 @@ tags:
 
 [solutions/sample](../../solutions/sample/build.gradle)
 - **신규** · 저장소 밖에서 최소 앱과 자료실을 조립하고 동일한 HTTP 계약을 확인한다. [REQ-001](../requirements/coverage.md#req-001) · [REQ-002](../requirements/coverage.md#req-002) · [REQ-004](../requirements/coverage.md#req-004) · [REQ-178](../requirements/coverage.md#req-178)
-- 사용 implementation→now-cm-access, implementation→now-cm-event-spring, implementation→now-cms-application, implementation→now-cms-persistence-jpa, implementation→now-flm-application, implementation→now-flm-persistence-jpa, testImplementation→test-support
+- 사용 implementation→now-cm-access, implementation→now-cm-event-spring, implementation→now-cms-api, runtimeOnly→now-cms-application, runtimeOnly→now-cms-persistence-jpa, implementation→now-flm-application, implementation→now-flm-persistence-jpa, testImplementation→test-support
 - 참조 없음
 - 간접 소비자 없음
 - 구현 5개 [ContentApplication](../../solutions/sample/src/main/java/com/nowone/solutions/content/ContentApplication.java) · [ContentComponents](../../solutions/sample/src/main/java/com/nowone/solutions/content/ContentComponents.java) · [DefaultSpaceService](../../solutions/sample/src/main/java/com/nowone/solutions/content/DefaultSpaceService.java) · [SpaceController](../../solutions/sample/src/main/java/com/nowone/solutions/content/SpaceController.java) · [SpaceService](../../solutions/sample/src/main/java/com/nowone/solutions/content/SpaceService.java)

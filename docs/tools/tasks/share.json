@@ -1,0 +1,169 @@
+{
+  "domain": "share",
+  "screenPrefix": "share-",
+  "modules": ["now-share-api", "now-share-application", "now-share-graphql", "now-share-persistence-jpa", "now-share-starter"],
+  "consumers": ["now-admin-mvc-server"],
+  "groups": {
+    "설정": {
+      "tests": [
+        "SensitiveFieldsTest",
+        "ShareConfigDefinitionsTest",
+        "ShareGraphqlSchemaTest",
+        "ShareMessageIntegrationTest",
+        "ShareModelCacheIntegrationTest",
+        "ShareModelCacheReloadTest",
+        "ShareServerKeyConcurrentVersionTest",
+        "ShareSettingsIntegrationTest",
+        "AdminMessageControllerTest"
+      ]
+    },
+    "분류": {
+      "tests": [
+        "DefaultShareGroupServiceTest",
+        "ShareCodeConcurrentOrderTest",
+        "ShareCodeRowValidationTest",
+        "ShareDbCacheGroupQueryTest",
+        "ShareGroupEventListenerTest",
+        "ShareGroupLockContractTest",
+        "ShareGroupTreeIntegrationTest",
+        "ShareGroupVisibilityTest"
+      ]
+    },
+    "이력": {
+      "tests": [
+        "DefaultShareEventHistoryInterServiceTest",
+        "DefaultShareHistoryServiceTest",
+        "EventSerializationCostMeasurementTest",
+        "ShareGroupEventListenerTest",
+        "ShareHistoryConcurrentVersionTest",
+        "ShareHistoryRollbackIntegrationTest",
+        "ShareHistoryTargetVersionTest",
+        "ShareLargeValueDialectTest",
+        "ProtectedHistoryAccessTest"
+      ]
+    },
+    "캐시": {
+      "tests": [
+        "DefaultShareDbCacheGqlServiceTest",
+        "DefaultSharePersistCacheInterServiceTest",
+        "DefaultShareSolidCacheGqlServiceTest",
+        "ShareCacheKeyContractTest",
+        "ShareCacheTtlContractTest",
+        "ShareCacheTtlDelegationTest",
+        "ShareDbCacheConsumeContractTest",
+        "ShareDbCacheConsumeConversionTest",
+        "ShareDbCacheGroupQueryTest",
+        "ShareModelCacheIntegrationTest",
+        "ShareModelCacheReloadTest",
+        "SharePersistCacheConsumeDelegationTest",
+        "ShareSolidCacheJpaLoggingTest",
+        "ShareSolidCacheJsonContractTest",
+        "ShareSolidCacheLoggingTest",
+        "CacheConfigTest"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "name": "환경 설정",
+      "aliases": ["share-config", "공통 설정"],
+      "req": "REQ-098",
+      "group": "설정",
+      "locations": ["DefaultShareConfigService.definitions", "DefaultShareConfigService.add", "DefaultShareConfigService.edit", "DefaultShareConfigService.remove", "DefaultShareModelInterService.getConfig"],
+      "quick": ["ShareConfigDefinitionsTest"]
+    },
+    {
+      "name": "서버 키",
+      "aliases": ["share-serverkey", "서버 키 교체"],
+      "req": "REQ-098",
+      "group": "설정",
+      "locations": ["DefaultShareServerKeyService.add", "DefaultShareServerKeyService.enable", "DefaultShareServerKeyService.expire"],
+      "quick": ["ShareServerKeyConcurrentVersionTest"]
+    },
+    {
+      "name": "공통 코드",
+      "aliases": ["share-code", "코드 관리"],
+      "req": "REQ-106",
+      "group": "분류",
+      "locations": ["DefaultShareCodeService.add", "DefaultShareCodeService.edit", "DefaultShareCodeService.remove", "DefaultShareCodeService.requireSelectable", "DefaultShareModelInterService.getCodeMap"],
+      "quick": ["ShareCodeRowValidationTest", "ShareCodeConcurrentOrderTest"]
+    },
+    {
+      "name": "IP 필터",
+      "aliases": ["share-ipfilter", "IP 차단"],
+      "req": "REQ-019",
+      "group": "설정",
+      "locations": [
+        "DefaultShareIpFilterService.add",
+        "DefaultShareIpFilterService.edit",
+        "DefaultShareIpFilterService.remove",
+        "DefaultShareModelInterService.listIpFilter",
+        "DefaultShareModelInterService.listCommonIpFilter"
+      ],
+      "quick": ["ShareModelCacheReloadTest"]
+    },
+    {
+      "name": "인증 코드",
+      "aliases": ["share-authcode"],
+      "req": "REQ-010",
+      "group": "설정",
+      "locations": ["DefaultShareAuthCodeInterService.add", "DefaultShareAuthCodeInterService.get", "DefaultShareAuthCodeInterService.edit"],
+      "quick": ["SensitiveFieldsTest"]
+    },
+    {
+      "name": "공통 그룹",
+      "aliases": ["share-group"],
+      "req": "REQ-109",
+      "group": "분류",
+      "locations": [
+        "DefaultShareGroupService.add",
+        "DefaultShareGroupService.edit",
+        "DefaultShareGroupService.remove",
+        "DefaultShareGroupService.removeWithChildren",
+        "DefaultShareGroupService.changeParentOrder",
+        "DefaultShareGroupService.changeUseYn"
+      ],
+      "quick": ["DefaultShareGroupServiceTest"]
+    },
+    {
+      "name": "변경 이력",
+      "aliases": ["share-history", "이력 복원", "롤백"],
+      "req": "REQ-030",
+      "group": "이력",
+      "locations": ["DefaultShareHistoryService.add", "DefaultShareHistoryService.changes", "DefaultShareHistoryService.rollback"],
+      "quick": ["ShareHistoryRollbackIntegrationTest"]
+    },
+    {
+      "name": "이벤트 이력",
+      "aliases": ["감사 이력"],
+      "req": "REQ-025",
+      "group": "이력",
+      "locations": ["DefaultShareEventHistoryInterService.addEvent", "DefaultShareEventHistoryInterService.getNextTargetVersion", "DefaultShareEventHistoryInterService.listEvent"],
+      "quick": ["DefaultShareEventHistoryInterServiceTest"]
+    },
+    {
+      "name": "고정 캐시",
+      "aliases": ["share-solidcache"],
+      "req": "REQ-103",
+      "group": "캐시",
+      "locations": ["DefaultShareSolidCacheInterService.get", "DefaultShareSolidCacheInterService.put", "DefaultShareSolidCacheInterService.evict", "DefaultShareSolidCacheInterService.removeByGroup"],
+      "quick": ["ShareSolidCacheJsonContractTest"]
+    },
+    {
+      "name": "DB 캐시",
+      "aliases": ["share-dbcache", "영속 캐시"],
+      "req": "REQ-103",
+      "group": "캐시",
+      "locations": ["DefaultSharePersistCacheInterService.get", "DefaultSharePersistCacheInterService.set", "DefaultSharePersistCacheInterService.removeAndGet", "DefaultShareDbCacheService.removeAndGetValueByKey"],
+      "quick": ["DefaultSharePersistCacheInterServiceTest"]
+    },
+    {
+      "name": "메시지",
+      "aliases": ["다국어 메시지"],
+      "req": "REQ-127",
+      "group": "설정",
+      "locations": ["DefaultShareMessageService.messages", "DefaultShareMessageService.change"],
+      "quick": ["ShareMessageIntegrationTest"]
+    }
+  ]
+}

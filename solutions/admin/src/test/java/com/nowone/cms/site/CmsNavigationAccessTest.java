@@ -25,7 +25,7 @@ class CmsNavigationAccessTest {
         CmsSiteController.Settings settings = new CmsSiteController.Settings("company", null, null, null);
         CmsRouteService routes = mock(CmsRouteService.class);
         SiteNavigation navigation =
-                new SiteNavigation(new ObjectMapper(), directory, settings, mock(CmsBoardService.class), routes);
+                new DefaultSiteNavigation(new ObjectMapper(), directory, settings, mock(CmsBoardService.class), routes);
         LoggedInfoService login = mock(LoggedInfoService.class);
         when(login.loginUser())
                 .thenReturn(

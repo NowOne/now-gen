@@ -25,7 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/adm/api/cms/navigation")
 public class CmsNavigationController {
     private static final String KEY = CmsNavigationController.class.getName();
-    private final SiteNavigation navigation;
+    private final SiteNavigation siteNavigation;
     private final CmsSiteController.Settings settings;
     private final LoggedInfoService loggedInfoService;
     private final CmAccessChecker cmAccessChecker;
@@ -33,13 +33,13 @@ public class CmsNavigationController {
     private final CmsRouteService cmsRouteService;
 
     public CmsNavigationController(
-            SiteNavigation navigation,
+            SiteNavigation siteNavigation,
             CmsSiteController.Settings settings,
             LoggedInfoService loggedInfoService,
             @Qualifier("cmAccessChecker") CmAccessChecker cmAccessChecker,
             @Qualifier("gqlAmAccessChecker") CmAccessChecker gqlAmAccessChecker,
             CmsRouteService cmsRouteService) {
-        this.navigation = navigation;
+        this.siteNavigation = siteNavigation;
         this.settings = settings;
         this.loggedInfoService = loggedInfoService;
         this.cmAccessChecker = cmAccessChecker;
@@ -79,7 +79,7 @@ public class CmsNavigationController {
                 || !settings.company().equals(CmScopedHelper.ctx().getCompOid())) return new Availability(null, false);
         actor(false);
         SiteNavigation.Target target =
-                navigation.boards().get(address.board() == null ? "pages" : "board:" + address.board());
+                siteNavigation.boards().get(address.board() == null ? "pages" : "board:" + address.board());
         if (target == null) return new Availability(null, false);
         return new Availability(
                 target.path(),
@@ -99,13 +99,13 @@ public class CmsNavigationController {
     @GetMapping
     Editor editor() throws IOException {
         actor(true);
-        return new Editor(navigation.read(), navigation.choices());
+        return new Editor(siteNavigation.read(), siteNavigation.choices());
     }
 
     @PostMapping("/preview")
     Preview preview(@RequestBody SiteNavigation.Menu menu, HttpSession session) {
         String user = actor(true);
-        Preview preview = new Preview(UUID.randomUUID().toString(), navigation.preview(menu));
+        Preview preview = new Preview(UUID.randomUUID().toString(), siteNavigation.preview(menu));
         session.setAttribute(KEY, new Pending(settings.company(), user, menu, preview));
         return preview;
     }
@@ -117,10 +117,10 @@ public class CmsNavigationController {
                 || !pending.company().equals(settings.company())
                 || !pending.user().equals(user)
                 || !pending.preview().token().equals(apply.token())
-                || !pending.preview().links().equals(navigation.preview(pending.menu())))
+                || !pending.preview().links().equals(siteNavigation.preview(pending.menu())))
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         session.removeAttribute(KEY);
-        navigation.apply(pending.menu());
+        siteNavigation.apply(pending.menu());
         return Map.of("applied", true);
     }
 }

@@ -14,25 +14,25 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Profile("http-upload")
 public class EditorFileController {
-    private final EditorFiles files;
+    private final EditorMedia editorMedia;
 
-    public EditorFileController(EditorFiles files) {
-        this.files = files;
+    public EditorFileController(EditorMedia editorMedia) {
+        this.editorMedia = editorMedia;
     }
 
     @GetMapping("/adm/api/cms/media")
-    public ResponseEntity<List<EditorFiles.Info>> images(@RequestParam(defaultValue = "") String name) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(files.images(name));
+    public ResponseEntity<List<EditorMedia.Info>> images(@RequestParam(defaultValue = "") String name) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(editorMedia.images(name));
     }
 
     @GetMapping("/adm/api/cms/media/{id}")
-    public ResponseEntity<EditorFiles.Info> info(@PathVariable String id) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(files.info(id));
+    public ResponseEntity<EditorMedia.Info> info(@PathVariable String id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(editorMedia.info(id));
     }
 
     @GetMapping("/adm/api/cms/media/{id}/thumb")
     public ResponseEntity<?> thumbnail(@PathVariable String id) {
-        AttachmentMedia.File file = files.thumbnail(id);
+        AttachmentMedia.File file = editorMedia.thumbnail(id);
         if (!file.image()) return ResponseEntity.notFound().build();
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

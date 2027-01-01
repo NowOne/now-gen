@@ -32,7 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
 /** 첨부 그룹마다 단일 원본만 허용한다. 회사 스키마, 업무 권한과 검사 상태를 매번 확인한다. */
 @Service
 @Profile("http-upload")
-public class EditorFiles implements AttachmentMedia {
+public class EditorFiles implements AttachmentMedia, EditorMedia {
     private final FlmAttachService groups;
     private final FlmAttachRepository repository;
     private final FlmFileItemService items;
@@ -147,17 +147,18 @@ public class EditorFiles implements AttachmentMedia {
         }
     }
 
-    public record Info(String id, String name, long size, boolean image, boolean temporary) {}
-
+    @Override
     public Info info(String id) {
         File file = editor(id, actor());
         return new Info(id, file.name(), file.size(), file.image(), file.temporary());
     }
 
+    @Override
     public File thumbnail(String id) {
         return editor(id, actor());
     }
 
+    @Override
     public List<Info> images(String name) {
         String user = actor();
         return items

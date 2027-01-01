@@ -256,7 +256,7 @@ public class CmsPreviewController {
                 .bodyFormat(grant.target().boardOid() == null ? draft.format() : "HTML")
                 .build();
         SitePage view = new SitePage(request.getContextPath() + "/site", settings);
-        java.util.List<SiteFiles.Asset> assets = new java.util.ArrayList<>();
+        java.util.List<SiteMedia.Asset> assets = new java.util.ArrayList<>();
         String handle = java.util.UUID.randomUUID().toString();
         String prefix = request.getContextPath() + "/adm/api/cms/preview/file/" + handle + "/";
         if ("HTML".equals(content.getBodyFormat()))
@@ -277,19 +277,19 @@ public class CmsPreviewController {
                             handle,
                             ticket.token(),
                             new java.util.HashSet<>(
-                                    assets.stream().map(SiteFiles.Asset::id).toList())));
+                                    assets.stream().map(SiteMedia.Asset::id).toList())));
         }
         return view.preview(content);
     }
 
-    private void add(java.util.List<SiteFiles.Asset> assets, String role, String id, Grant grant, String prefix) {
+    private void add(java.util.List<SiteMedia.Asset> assets, String role, String id, Grant grant, String prefix) {
         if (id == null || id.isBlank()) return;
         if (media == null || assets.size() >= 64)
             throw new CmException(com.nowone.cm.exception.CmErrorCode.ACCESS_DENIED);
         AttachmentMedia.File file = media.editor(id, grant.editor().user());
         if (!role.equals("file") && !file.image())
             throw new CmException(com.nowone.cm.exception.CmErrorCode.ACCESS_DENIED);
-        assets.add(new SiteFiles.Asset(role, id, file.name(), prefix + id));
+        assets.add(new SiteMedia.Asset(role, id, file.name(), prefix + id));
     }
 
     /** 매 파일 요청마다 세션, 권한, 경로와 토큰 폐기 여부를 다시 확인한다. */
@@ -311,6 +311,6 @@ public class CmsPreviewController {
                         .equals(cmsPreviewTokenService
                                 .validate(files.token(), "ko", grant.path())
                                 .getCntOid())) return denied();
-        return SiteFiles.response(media.editor(id, grant.editor().user()), request.getParameter("variant"));
+        return SiteMedia.response(media.editor(id, grant.editor().user()), request.getParameter("variant"));
     }
 }

@@ -314,9 +314,29 @@ def generated_text(path, text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="ref 안의 생성 문서만 갱신")
-    parser.add_argument("key", nargs="?", help="기능명, 테이블명, 모듈명 또는 화면 경로")
+    parser.add_argument("key", nargs="?", help="업무명, 기능명, 테이블명, 모듈명 또는 화면 경로")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--all", action="store_true", help="등록된 전체 업무 도메인 선택")
+    scope.add_argument("--domain", type=str.casefold, help="업무 도메인 선택")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--write", action="store_true", help="ref 안의 생성 문서만 갱신")
+    actions.add_argument("--list", action="store_true", help="등록 업무와 별칭 조회")
+    actions.add_argument("--quick", action="store_true", help="업무별 빠른 검사")
+    actions.add_argument("--verify", action="store_true", help="업무별 회귀 검사")
+    parser.add_argument("--offline", action="store_true", help="Gradle 로컬 의존성만 사용")
     options = parser.parse_args()
+    if options.write and (options.key or options.domain or options.all):
+        parser.error("색인 갱신과 업무 조회는 별도로 실행하세요.")
+    import business_tasks
+    try:
+        status = business_tasks.dispatch(options, MODULES)
+    except (ValueError, KeyError, OSError) as error:
+        parser.error(str(error))
+    # 기존 화면 경로로 조회하면 업무 정보와 원래 화면 색인을 함께 제공한다.
+    if status is not None and not (
+        options.key and options.key.isascii() and not (options.domain or options.quick or options.verify or options.list)
+    ):
+        return status
     if options.key:
         count = 0
         for path in sorted(OUT.glob("*.md")):
@@ -325,7 +345,7 @@ def main():
                 if options.key.casefold() in (heading.casefold(), MODULES.get(heading, "").casefold()):
                     print(path.name, re.sub(r"\[([^]]+)]\([^)]+\)", r"\1", part.strip()))
                     count += 1
-        return 0 if count else 1
+        return 0 if count or status == 0 else 1
     result, summary = generate()
     print(summary)
     if options.write:

@@ -202,13 +202,12 @@ public class DefaultCmsContentPubEventService
         }
         CmsContent.DTO content = cmsContentRepository.get(event.getCntOid());
         CmsPubEventGuard.assertEvent(event, content);
-        if (PubStatus.SCHEDULED.equals(event.getPubStatus())
-                && !CmsConst.ContentType.POST.equals(content.getCntType())) {
+        if (CmsPublicationPolicy.needsApproval(content.getCntType(), event.getPubStatus())) {
             // 구버전의 미승인 예약이 다른 예약의 처리를 막지 않도록 대기열에서 제외한다.
             transition(event, PubStatus.WAITING);
             return false;
         }
-        if (!ready(event, content) || !due(event)) {
+        if (!CmsPublicationPolicy.canClaim(content.getCntType(), event, System.currentTimeMillis())) {
             return false;
         }
         claim(event);
@@ -229,28 +228,12 @@ public class DefaultCmsContentPubEventService
                 PubStatus.APPROVED.equals(event.getPubStatus()) ? PubStatus.APPROVED_RUNNING : PubStatus.RUNNING);
     }
 
-    private boolean due(CmsContentPubEvent.DTO event) {
-        return event.getScheduledTime() == null || event.getScheduledTime() <= System.currentTimeMillis();
-    }
-
-    private boolean ready(CmsContentPubEvent.DTO event, CmsContent.DTO content) {
-        // 이전 버전에서 만들어진 공식 문서의 SCHEDULED는 승인 근거가 없으므로 공개하지 않는다.
-        return CmsConst.ContentType.POST.equals(content.getCntType())
-                ? PubStatus.SCHEDULED.equals(event.getPubStatus())
-                : PubStatus.APPROVED.equals(event.getPubStatus());
-    }
-
     private CmsContentPubEvent.DTO complete(CmsContentPubEvent.DTO event, String actor) {
         CmsPubEventGuard.assertTransition(event.getPubStatus(), PubStatus.PUBLISHED);
         CmsContent.DTO content = cmsContentRepository.getForUpdate(event.getCntOid());
-        if (!due(event)
-                || !(CmsConst.ContentStatus.REVIEW.equals(content.getCntStatus())
-                        || (CmsConst.ContentStatus.DRAFT.equals(content.getCntStatus())
-                                && event.getScheduledTime() != null))) {
-            throw CmsPubEventGuard.error(CmsConst.PubEventError.CONTENT_STATUS_INVALID);
-        }
-        CmsPubEventGuard.assertRevision(event.getCntOid(), cmsContentRevisionRepository.get(event.getRevOid()));
-        cmsContentService.publishRevision(event.getCntOid(), event.getRevOid());
+        String revision = CmsPublicationPolicy.revisionToPublish(content, event, System.currentTimeMillis());
+        CmsPubEventGuard.assertRevision(event.getCntOid(), cmsContentRevisionRepository.get(revision));
+        cmsContentService.publishRevision(event.getCntOid(), revision);
         return edit(event.toBuilder()
                 .pubStatus(PubStatus.PUBLISHED)
                 .publishedTime(System.currentTimeMillis())
@@ -323,10 +306,7 @@ public class DefaultCmsContentPubEventService
                 .revOid(content.getDraftRevOid())
                 .scheduledTime(scheduledTime)
                 .schedKey(key)
-                .pubStatus(
-                        CmsConst.ContentType.POST.equals(content.getCntType())
-                                ? PubStatus.SCHEDULED
-                                : PubStatus.WAITING)
+                .pubStatus(CmsPublicationPolicy.initialStatus(content.getCntType()))
                 .itemStatus("ENABLED")
                 .retryCount(0)
                 .build());
@@ -344,7 +324,7 @@ public class DefaultCmsContentPubEventService
         if (PubStatus.failed(event.getPubStatus())) {
             event = edit(resetFailure(event, content));
         }
-        if (!ready(event, content) || !due(event)) {
+        if (!CmsPublicationPolicy.canClaim(content.getCntType(), event, System.currentTimeMillis())) {
             throw new CmException(CmErrorCode.INVALID_STATUS);
         }
         return complete(claim(event), event.getLoginOid());
@@ -441,7 +421,7 @@ public class DefaultCmsContentPubEventService
         }
         String target = PubStatus.APPROVED_FAILED.equals(event.getPubStatus())
                 ? PubStatus.APPROVED
-                : CmsConst.ContentType.POST.equals(content.getCntType()) ? PubStatus.SCHEDULED : PubStatus.WAITING;
+                : CmsPublicationPolicy.initialStatus(content.getCntType());
         CmsPubEventGuard.assertTransition(event.getPubStatus(), target);
         return event.toBuilder()
                 .pubStatus(target)

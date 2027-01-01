@@ -43,20 +43,20 @@ public class CmsSiteController {
     }
 
     private final SiteReads<ResponseEntity<?>> reads = new SiteReads<>();
-    private final SiteNavigation navigation;
-    private final SiteFiles files;
+    private final SiteNavigation siteNavigation;
+    private final SiteMedia siteMedia;
     private final Settings settings;
     private final CorpModelInterService corpModelInterService;
     private final CmsRouteService cmsRouteService;
 
     public CmsSiteController(
-            SiteNavigation navigation,
-            SiteFiles files,
+            SiteNavigation siteNavigation,
+            SiteMedia siteMedia,
             Settings settings,
             CorpModelInterService corpModelInterService,
             CmsRouteService cmsRouteService) {
-        this.navigation = navigation;
-        this.files = files;
+        this.siteNavigation = siteNavigation;
+        this.siteMedia = siteMedia;
         this.settings = settings;
         this.corpModelInterService = corpModelInterService;
         this.cmsRouteService = cmsRouteService;
@@ -109,12 +109,12 @@ public class CmsSiteController {
         }
         CmRequestContext context = new CmRequestContext("site", null, company, schema);
         return ScopedValue.where(CmScopedHelper.CTX, context).call(() -> {
-            java.util.Map<String, SiteNavigation.Target> targets = navigation.boards();
+            java.util.Map<String, SiteNavigation.Target> targets = siteNavigation.boards();
             SitePage view = new SitePage(root, null, pageSize);
-            if (request.getParameter("media") == null) view.navigation(navigation.visitor(targets));
-            view.files = files;
+            if (request.getParameter("media") == null) view.navigation(siteNavigation.visitor(targets));
+            view.files = siteMedia;
             String id = request.getParameter("media");
-            if (id != null && (path == null || path.isBlank())) return SiteFiles.missing();
+            if (id != null && (path == null || path.isBlank())) return SiteMedia.missing();
             String keyword = visit.term();
             String term = keyword == null ? "" : keyword.strip();
             if (term.length() > 100) return SitePage.missing(root);
@@ -140,13 +140,13 @@ public class CmsSiteController {
                 if (rows.isEmpty()) return SitePage.missing(root);
                 CmsRoute.ResolveResult row = rows.getFirst();
                 if (id != null) {
-                    if (!path.equals(row.getRoute().getCntPath())) return SiteFiles.missing();
-                    return files.open(
+                    if (!path.equals(row.getRoute().getCntPath())) return SiteMedia.missing();
+                    return siteMedia.open(
                             row.getContent(), request.getParameter("revision"), id, request.getParameter("variant"));
                 }
                 CmsRoute.DTO primary = "Y".equals(row.getRoute().getPrimaryYn())
                         ? row.getRoute()
-                        : navigation.primary(row.getContent().getOid());
+                        : siteNavigation.primary(row.getContent().getOid());
                 if (primary == null) return SitePage.missing(root);
                 String segment = "/pages";
                 if (site.board() != null) {
@@ -163,7 +163,7 @@ public class CmsSiteController {
                         + segment
                         + org.springframework.web.util.UriUtils.encodePath(
                                 primary.getCntPath(), java.nio.charset.StandardCharsets.UTF_8);
-                view.assets = files.assets(row.getContent(), address);
+                view.assets = siteMedia.assets(row.getContent(), address);
                 return view.detail(section, row.getContent(), page, visit.origin(), address);
             }
             List<CmsRoute.ResolveResult> rows = cmsRouteService.site(site, null, (page - 1) * pageSize, pageSize + 1);

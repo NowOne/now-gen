@@ -5,23 +5,17 @@ import com.nowone.cms.cmm.dto.CmsContent;
 import com.nowone.cms.cmm.dto.CmsContentMediaRef;
 import com.nowone.cms.cmm.dto.CmsRoute;
 import com.nowone.cms.service.CmsContentMediaRefService;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.http.CacheControl;
-import org.springframework.http.ContentDisposition;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 /** 공개 판정이 끝난 글의 현재 리비전에서 공개를 허용한 첨부만 제공한다. */
 @Service
-public class SiteFiles {
-    record Asset(String role, String id, String name, String url) {}
-
+public class SiteFiles implements SiteMedia {
     private final Optional<AttachmentMedia> media;
     private final CmsContentMediaRefService references;
 
@@ -37,7 +31,8 @@ public class SiteFiles {
                 .toList();
     }
 
-    Map<String, List<CmsContentMediaRef.DTO>> allowed(List<CmsRoute.ResolveResult> rows) {
+    @Override
+    public Map<String, List<CmsContentMediaRef.DTO>> allowed(List<CmsRoute.ResolveResult> rows) {
         if (media.isEmpty() || rows.isEmpty()) return Map.of();
         Map<String, String> revisions = new HashMap<>();
         for (CmsRoute.ResolveResult row : rows) {
@@ -53,11 +48,13 @@ public class SiteFiles {
         return grouped;
     }
 
-    List<Asset> assets(CmsContent.DTO article, String url) {
+    @Override
+    public List<Asset> assets(CmsContent.DTO article, String url) {
         return assets(article, url, allowed(article));
     }
 
-    List<Asset> assets(CmsContent.DTO article, String url, List<CmsContentMediaRef.DTO> refs) {
+    @Override
+    public List<Asset> assets(CmsContent.DTO article, String url, List<CmsContentMediaRef.DTO> refs) {
         List<Asset> result = new ArrayList<>();
         for (CmsContentMediaRef.DTO ref : refs) {
             try {
@@ -76,40 +73,17 @@ public class SiteFiles {
         return result;
     }
 
-    ResponseEntity<?> open(CmsContent.DTO article, String revision, String id, String variant) {
+    @Override
+    public ResponseEntity<?> open(CmsContent.DTO article, String revision, String id, String variant) {
         if (revision != null
                 && revision.equals(article.getLiveRevOid())
                 && allowed(article).stream().anyMatch(ref -> id.equals(ref.getMediaOid()))) {
             try {
-                return response(media.orElseThrow().published(id), variant);
+                return SiteMedia.response(media.orElseThrow().published(id), variant);
             } catch (RuntimeException denied) {
-                return missing();
+                return SiteMedia.missing();
             }
         }
-        return missing();
-    }
-
-    static ResponseEntity<?> missing() {
-        return ResponseEntity.status(404).cacheControl(CacheControl.noStore()).build();
-    }
-
-    static ResponseEntity<?> response(AttachmentMedia.File file, String variant) {
-        boolean thumb = "thumb".equals(variant);
-        if (variant != null && (!thumb || !file.image())) return missing();
-        boolean derived = thumb && file.thumbnail() != null;
-        ContentDisposition disposition = (file.image() ? ContentDisposition.inline() : ContentDisposition.attachment())
-                .filename(file.name(), StandardCharsets.UTF_8)
-                .build();
-        return ResponseEntity.ok()
-                .cacheControl(CacheControl.noStore())
-                .header("Content-Disposition", disposition.toString())
-                .header(
-                        "Content-Type",
-                        derived ? "image/jpeg" : file.image() ? file.type() : "application/octet-stream")
-                .header("X-Robots-Tag", "noindex, noarchive")
-                .header("X-Content-Type-Options", "nosniff")
-                .header("Content-Security-Policy", "default-src 'none'; sandbox")
-                .header("Referrer-Policy", "no-referrer")
-                .body(new FileSystemResource(derived ? file.thumbnail() : file.original()));
+        return SiteMedia.missing();
     }
 }

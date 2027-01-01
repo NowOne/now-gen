@@ -39,13 +39,15 @@ def plan():
     return selected, len(ids)
 
 
-def verify(path, name, methods, start):
+def verify(path, name, methods, start, display_name=None):
     if not path.exists() or path.stat().st_mtime_ns < start:
         raise ValueError(f"이번 실행 결과 없음 {name}")
     suite = ET.parse(path).getroot()
     cases = suite.findall("testcase")
     names = {c.attrib["name"].split("(")[0] for c in cases if c.get("classname") == name}
-    if suite.get("name") != name or methods - names:
+    expected = display_name or name
+    if (suite.get("name") != expected or methods - names
+            or any(c.get("classname") != name for c in cases)):
         raise ValueError(f"결과 불일치 {name} {methods - names}")
     if not cases or int(suite.attrib["tests"]) != len(cases) or any(
         int(suite.attrib[k]) for k in ("errors", "failures", "skipped")

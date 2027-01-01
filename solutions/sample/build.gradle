@@ -5,8 +5,9 @@ plugins {
 dependencies {
     implementation platformModule(':now-cm-access')
     implementation platformModule(':now-cm-event-spring')
-    implementation platformModule(':now-cms-application')
-    implementation platformModule(':now-cms-persistence-jpa')
+    implementation platformModule(':now-cms-api')
+    runtimeOnly platformModule(':now-cms-application')
+    runtimeOnly platformModule(':now-cms-persistence-jpa')
     implementation platformModule(':now-flm-application')
     implementation platformModule(':now-flm-persistence-jpa')
 

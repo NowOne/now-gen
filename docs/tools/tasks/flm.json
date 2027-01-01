@@ -1,0 +1,118 @@
+{
+  "domain": "flm",
+  "screenPrefix": "flm-",
+  "modules": ["now-flm-api", "now-flm-application", "now-flm-graphql", "now-flm-persistence-jpa", "now-flm-starter"],
+  "consumers": ["now-admin-mvc-server", "web-common-impl"],
+  "groups": {
+    "파일": {
+      "tests": [
+        "DefaultFlmFileInterServiceTest",
+        "FlmEventHistoryTest",
+        "FlmUploadPolicyTest",
+        "AdminFileAccessCheckerTest",
+        "FileHttpContractTest.fileControllersRequireObjectAccess",
+        "FileHttpContractTest.registeredFileCanBeDownloadedAndDeletedAcrossAuthenticatedRequests",
+        "FileScanPolicyTest"
+      ]
+    },
+    "첨부": {
+      "tests": [
+        "DefaultFlmFileInterServiceTest",
+        "FlmEventHistoryTest",
+        "FlmUploadPolicyTest",
+        "FileHttpContractTest.uploadCancellationDoesNotDeleteLogicalFile",
+        "FileHttpContractTest.attachmentRetryDiscardsOnlyNewPhysicalArtifact",
+        "FileHttpContractTest.cancellationRemovesOnlyTemporaryAttachmentItem",
+        "FileHttpContractTest.authorizedUploadWritesOnlyToTemporaryStorage"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "name": "첨부 파일",
+      "aliases": ["flm-attach", "파일 첨부", "첨부 확정"],
+      "req": "REQ-051",
+      "group": "첨부",
+      "locations": ["DefaultFlmAttachService.add", "DefaultFlmAttachService.saveItem", "DefaultFlmAttachService.confirm", "DefaultFlmAttachService.activeItems", "DefaultFlmFileInterService.saveAttach"],
+      "quick": ["DefaultFlmFileInterServiceTest"]
+    },
+    {
+      "name": "임시 파일 정리",
+      "aliases": ["업로드 취소", "첨부 삭제"],
+      "req": "REQ-054",
+      "group": "첨부",
+      "locations": ["DefaultFlmTemporaryCleanup.expireBefore", "DefaultFlmAttachService.removeItem"],
+      "quick": ["FileHttpContractTest.uploadCancellationDoesNotDeleteLogicalFile"]
+    },
+    {
+      "name": "파일 업로드",
+      "aliases": ["index", "파일 저장"],
+      "req": "REQ-051",
+      "group": "파일",
+      "locations": ["DefaultFlmFileInterService.saveFile", "DefaultFlmFileService.saveFile", "DefaultFlmFileService.resolveFileName"],
+      "quick": ["FlmUploadPolicyTest"]
+    },
+    {
+      "name": "파일 관리",
+      "aliases": ["flm-file-manager", "파일 삭제", "파일 이동"],
+      "req": "REQ-051",
+      "group": "파일",
+      "locations": ["DefaultFlmFileService.add", "DefaultFlmFileService.edit", "DefaultFlmFileService.remove", "DefaultFlmFileService.changeFolder", "DefaultFlmFileInterService.removeFile"],
+      "quick": ["FlmEventHistoryTest"]
+    },
+    {
+      "name": "파일 폴더",
+      "aliases": ["flm-file-folder", "폴더 이동"],
+      "req": "REQ-051",
+      "group": "파일",
+      "locations": [
+        "DefaultFlmFileFolderService.add",
+        "DefaultFlmFileFolderService.edit",
+        "DefaultFlmFileFolderService.remove",
+        "DefaultFlmFileFolderService.changeParentOrder",
+        "DefaultFlmFileFolderService.changeUseYn"
+      ],
+      "quick": ["FlmEventHistoryTest"]
+    },
+    {
+      "name": "파일 버전",
+      "aliases": ["파일 항목"],
+      "req": "REQ-053",
+      "group": "파일",
+      "locations": ["DefaultFlmFileItemService.add", "DefaultFlmFileItemService.edit", "DefaultFlmFileItemService.remove"],
+      "quick": ["DefaultFlmFileInterServiceTest"]
+    },
+    {
+      "name": "파일 중복",
+      "aliases": ["중복 파일"],
+      "req": "REQ-055",
+      "group": "파일",
+      "locations": ["DefaultFlmFileService.getSameItem", "DefaultFlmFileService.isSameHash"],
+      "quick": ["DefaultFlmFileInterServiceTest"]
+    },
+    {
+      "name": "파일 자산",
+      "aliases": ["파일 저장소"],
+      "req": "REQ-052",
+      "group": "파일",
+      "locations": ["DefaultFlmFileAssetService.add", "DefaultFlmFileAssetService.remove"],
+      "quick": ["DefaultFlmFileInterServiceTest"]
+    },
+    {
+      "name": "파일 다운로드",
+      "aliases": ["파일 권한"],
+      "req": "REQ-057",
+      "group": "파일",
+      "locations": ["DefaultFlmFileInterService.getFile", "DefaultFlmFileInterService.getAttachItem"],
+      "quick": ["AdminFileAccessCheckerTest"]
+    },
+    {
+      "name": "파일 검사",
+      "aliases": ["악성 파일 검사", "파일 스캔"],
+      "req": "REQ-056",
+      "group": "파일",
+      "locations": ["DefaultFlmFileService.saveFile", "DefaultFileUploadService.uploadFile"],
+      "quick": ["FileScanPolicyTest", "FlmUploadPolicyTest"]
+    }
+  ]
+}

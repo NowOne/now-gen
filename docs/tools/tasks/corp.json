@@ -1,0 +1,45 @@
+{
+  "domain": "corp",
+  "screenPrefix": "corp-",
+  "modules": ["now-corp-api", "now-corp-application", "now-corp-graphql", "now-corp-persistence-jpa", "now-corp-persistence-jpa-entity", "now-corp-persistence-jpa-entity-schema", "now-corp-starter"],
+  "consumers": ["now-admin-mvc-server"],
+  "groups": {
+    "회사": {
+      "tests": ["CorpCompanyEditTest", "DefaultCorpModelInterServiceTest", "CompanyIsolationTest", "CompanyPoolTest", "CompanyLoginTest"]
+    }
+  },
+  "tasks": [
+    {
+      "name": "회사",
+      "aliases": ["corp-company", "회사 관리", "회사 등록"],
+      "req": "REQ-014",
+      "group": "회사",
+      "locations": ["DefaultCorpCompanyService.add", "DefaultCorpCompanyService.edit", "DefaultCorpCompanyService.remove"],
+      "quick": ["CorpCompanyEditTest"]
+    },
+    {
+      "name": "회사 정보",
+      "aliases": ["corp-company-view", "회사 선택", "select-company"],
+      "req": "REQ-014",
+      "group": "회사",
+      "locations": ["DefaultCorpCompanyService.getById", "DefaultCorpModelInterService.getCompany"],
+      "quick": ["DefaultCorpModelInterServiceTest"]
+    },
+    {
+      "name": "회사 그룹",
+      "aliases": ["corp-group"],
+      "req": "REQ-014",
+      "group": "회사",
+      "locations": ["DefaultCorpGroupService.add", "DefaultCorpGroupService.edit", "DefaultCorpGroupService.remove", "DefaultCorpGroupService.changeParentOrder", "DefaultCorpGroupService.changeUseYn"],
+      "quick": ["DefaultCorpModelInterServiceTest"]
+    },
+    {
+      "name": "회사 스키마",
+      "aliases": ["corp-schema", "회사 격리", "테넌트 격리"],
+      "req": "REQ-007",
+      "group": "회사",
+      "locations": ["DefaultCorpSchemaService.add", "DefaultCorpModelInterService.getSchemaMap", "DefaultCorpModelInterService.getSourceSchemaMap", "DefaultCorpModelInterService.getSchema"],
+      "quick": ["DefaultCorpModelInterServiceTest"]
+    }
+  ]
+}
