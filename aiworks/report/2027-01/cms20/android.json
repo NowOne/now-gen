@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "admin-error",
+    "admin-body",
+    "admin-preview",
+    "admin-published",
+    "public",
+    "staff-edit",
+    "staff-reply"
+  ],
+  "version": "113.0.5672.136",
+  "agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Mobile Safari/537.36"
+}

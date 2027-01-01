@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { type Row, type Screen, type Widget } from '../contracts'
@@ -126,6 +126,12 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
     placeholderData:prev=>prev,
   })
   const siteUrl=address.data?.section?location.origin+base+'/site'+address.data.section+proposed:''
+  const form=useRef<HTMLFormElement>(null)
+  // 공개 주소가 뒤늦게 나타나면 본문이 아래로 밀린다. 초점과 선택 영역은 유지한 채 필요한 만큼만 스크롤한다.
+  function revealBody() {
+    form.current?.querySelector('#edit-cntBody:focus')?.scrollIntoView({block:'nearest'})
+  }
+  useLayoutEffect(revealBody,[siteUrl])
   const canonical=value(watch('canonicalUrl')).trim()
   const canonicalValid=validCanonical(canonical)
   const shareTitle=value(watch('seoTitle')).trim()||value(watch('cntTitle')).trim()
@@ -211,7 +217,7 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
     size.addEventListener('change',adjust)
     return ()=>size.removeEventListener('change',adjust)
   },[])
-  return <form className="dialog-form writing" data-cm-crud="CmsContent" noValidate
+  return <form ref={form} onFocus={revealBody} className="dialog-form writing" data-cm-crud="CmsContent" noValidate
     onCompositionStart={()=>{composing.current=true}} onCompositionEnd={()=>{composing.current=false}}
     onSubmit={e=>{e.preventDefault();if((e.nativeEvent as SubmitEvent).submitter) submit('SAVE')}}
     onKeyDown={e=>{
