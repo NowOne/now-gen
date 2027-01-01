@@ -49,3 +49,16 @@ def adminBundle = tasks.register('buildNowJsAdmin', PnpmTask) {
     pnpmCommand = ['run', 'build:nowjs', '--outDir', output.get().asFile.absolutePath]
 }
 tasks.named('minifyJS') { dependsOn adminBundle }
+
+// 공통 도구와 잠금 파일만 공유한다. 관리자 WebJar와 별도로 채팅 자산을 만든다.
+tasks.register('buildNowJsChat', PnpmTask) {
+    group = 'build'
+    dependsOn install
+    inputs.property('nodeVersion', node.version)
+    inputs.property('pnpmVersion', node.pnpmVersion)
+    inputs.files(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json'].collect { workspace.file(it) })
+    inputs.dir(workspace.dir('chat'))
+    def output = layout.buildDirectory.dir('generated/chat')
+    outputs.dir(output)
+    pnpmCommand = ['run', 'build:chat', '--outDir', output.get().asFile.absolutePath]
+}

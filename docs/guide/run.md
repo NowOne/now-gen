@@ -49,6 +49,10 @@ Buildship이 관리하는 `.settings`는 Git에 포함하지 않는다. 루트�
 
 [독립 앱](../../solutions/chat/build.gradle)은 `/chat/`, [시험 호스트](../../solutions/chat-host/build.gradle)는 `/desk/`에서 같은 채팅 화면과 스타터를 사용한다. 각 앱에서 공통 계정 설정 `solution.access.accounts`에 username, BCrypt password와 role을 제공하고 `now.chat.companies[PUBLIC]=a,b`처럼 해당 회사의 직원 ID를 설정한다. 회사 키는 DB 스키마와 대소문자가 일치해야 한다. 기본 H2 파일의 PUBLIC 이외에는 [네 테이블](../../database/dbml/chat.dbml)과 제약을 해당 스키마에도 먼저 준비한다. 운영 계정과 암호를 소스에 넣지 않는다.
 
+[채팅 React 진입점](../../ui/runtime/chat/main.tsx)은 관리자와 Node.js·pnpm 버전 및 잠금 파일을 공유한다. `./gradlew :now-chat-ui:jar`는 `buildNowJsChat`에서 채팅 전용 TypeScript 검사와 Vite 빌드를 실행하고 상대 경로의 HTML·JS·CSS를 `ui/chat/build/libs/now-chat-ui-*.jar`에 넣는다. 관리자 WebJar와 Node.js는 채팅 실행 시 필요하지 않다.
+
+화면 개발 중에는 로컬 앱을 기동하고 저장소 루트에서 `pnpm --dir ui/runtime dev:chat`을 실행한다. 기본 연동 주소는 `http://127.0.0.1:8080/chat/`이다. 다른 포트나 경로는 실행 전에 `CHAT_DEV_URL`에 로컬 앱의 전체 주소를 지정한다. 같은 브라우저에서 해당 앱에 로그인한 뒤 Vite가 표시하는 하위 경로를 연다. 채팅 API와 WebSocket은 이 앱으로 전달된다.
+
 저장소 루트에서 두 JAR을 빌드한 뒤 [공통 브라우저 시험](../../tools/verification/test/chat.cjs)을 실행한다. Chrome과 UI 잠금 파일의 playwright-core가 필요하다. 시험은 임시 파일 DB와 전용 계정, 로컬 임의 포트를 쓴다.
 
 ```powershell

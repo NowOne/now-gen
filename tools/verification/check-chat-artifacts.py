@@ -2,6 +2,7 @@
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import re
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +16,19 @@ def verify(ok, message):
         raise ValueError(message)
 
 
+def check_ui(component):
+    files = {n for n in component.namelist() if n.startswith("static/") and not n.endswith("/")}
+    html = component.read("static/index.html").decode()
+    assets = re.findall(r'(?:src|href)="([^"]+)"', html)
+    verify(len(assets) == 2 and {Path(asset).suffix for asset in assets} == {".css", ".js"},
+           "채팅 진입점에 JS와 CSS가 필요합니다.")
+    verify(all(re.fullmatch(r"\./assets/[\w-]+-[\w-]{8,}\.(?:js|css)", asset) for asset in assets),
+           "채팅 번들은 호스트 경로에 상대적인 Vite 해시 자산이어야 합니다.")
+    verify(files == {"static/index.html", *("static/" + asset[2:] for asset in assets)},
+           "채팅 자산 누락 또는 이전 정적 파일 혼입")
+    verify('type="module"' in html and 'id="root"' in html, "채팅 모듈 진입점 누락")
+
+
 def inspect(host, entry):
     libs = ROOT / "solutions" / host / "build" / "libs"
     jars = [jar for jar in libs.glob(f"now-{host}-*.jar") if not jar.name.endswith(("-plain.jar", "-probe.jar"))]
@@ -23,6 +37,8 @@ def inspect(host, entry):
         files = {path for path in jar.namelist() if not path.endswith("/")}
         own = {n.removeprefix("BOOT-INF/classes/") for n in files if n.startswith("BOOT-INF/classes/")}
         verify(own == {"application.properties", f"com/nowone/solutions/{entry}.class"}, str(own))
+        verify(not any(n.startswith("BOOT-INF/lib/now-cm-webui-") for n in files),
+               "채팅 앱에 관리자 WebJar가 포함됐습니다.")
         modules = {n for n in files if n.startswith("BOOT-INF/lib/now-chat-")}
         verify(len(modules) == len(PARTS), str(modules))
         for part in PARTS:
@@ -36,8 +52,9 @@ def inspect(host, entry):
                     verify(Path(name).stem.split("$")[0] not in TEST_ONLY, name)
                     verify(not name.startswith("com/nowone/solutions/"), name)
                 if "/now-chat-ui-" in path:
-                    verify({"static/index.html", "static/chat.js", "static/card.js", "static/chat.css"}
-                           <= set(component.namelist()), "채팅 리소스 누락")
+                    check_ui(component)
+                    standalone = ROOT / "ui/chat/build/libs" / Path(path).name
+                    verify(standalone.read_bytes() == data, "독립 채팅 UI JAR과 호스트 내장본 불일치")
         return digests
 
 

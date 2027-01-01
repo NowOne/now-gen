@@ -12,6 +12,8 @@
     "catalog:generate": "node tools/verify.mjs --write",
     "typecheck": "tsc --noEmit",
     "build": "pnpm run catalog:check && tsc --noEmit && vite build",
+    "dev:chat": "vite chat --config chat/vite.config.ts",
+    "build:chat": "tsc -p chat && vite build chat --config chat/vite.config.ts",
     "build:nowjs": "pnpm run build --mode nowjs",
     "preview": "vite preview"
   },
