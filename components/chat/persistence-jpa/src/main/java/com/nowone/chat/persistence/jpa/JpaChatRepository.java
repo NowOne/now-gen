@@ -154,9 +154,12 @@ final class JpaChatRepository implements ChatRepository {
     @Override
     public Optional<Entry> entry(Actor actor, String roomId, String messageId) {
         checkCompany(actor);
-        ChatMessageEntity m = entityManager.find(ChatMessageEntity.class, messageId);
-        if (m == null || !m.room.oid.equals(roomId)) return Optional.empty();
-        return entries(roomId, List.of(m)).stream().findFirst();
+        List<ChatMessageEntity> rows = entityManager
+                .createQuery("from ChatMessageEntity m where m.oid=:id and m.room.oid=:room", ChatMessageEntity.class)
+                .setParameter("id", messageId)
+                .setParameter("room", roomId)
+                .getResultList();
+        return entries(roomId, rows).stream().findFirst();
     }
 
     @Override

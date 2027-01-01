@@ -19,6 +19,28 @@ public class ChatProbe {
                 "alter table now_chat_message add constraint if not exists rollback_send check (request_id <> 'rollback')");
     }
 
+    @PostMapping("/api/mirror")
+    void mirror(@RequestBody Map<String, String> data) {
+        jdbcTemplate.update(
+                "insert into ZETA.now_chat_room select * from PUBLIC.now_chat_room where oid=?", data.get("room"));
+        jdbcTemplate.update(
+                "insert into ZETA.now_chat_room_member select * from PUBLIC.now_chat_room_member where room_oid=?",
+                data.get("room"));
+    }
+
+    @PostMapping("/api/expire")
+    void expire(jakarta.servlet.http.HttpSession session) {
+        session.invalidate();
+    }
+
+    @PostMapping("/api/revoke")
+    void revoke(@RequestBody Map<String, String> data) {
+        jdbcTemplate.update(
+                "update now_chat_room_member set left_at=? where room_oid=? and user_oid='b'",
+                System.currentTimeMillis(),
+                data.get("room"));
+    }
+
     @PostMapping("/api/seed")
     void seed(@RequestBody Map<String, String> body) {
         String room = body.get("room");

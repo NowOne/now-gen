@@ -23,13 +23,33 @@ public class ChatSession implements ChatIdentity {
         String user = httpServletRequest.getRemoteUser();
         if (user == null || httpServletRequest.getSession(false) == null)
             throw new ChatException(ChatException.Code.DENIED);
-        return resolve(httpServletRequest.getSession(false), user);
+        Actor actor = resolve(httpServletRequest.getSession(false), user);
+        if (!"/api/home".equals(httpServletRequest.getServletPath())
+                && !actor.company().equals(httpServletRequest.getHeader("X-Chat-Company")))
+            throw new ChatException(ChatException.Code.DENIED);
+        if (CmScopedHelper.ctx() != null
+                && !actor.company().equals(CmScopedHelper.ctx().getSchemaId()))
+            throw new ChatException(ChatException.Code.DENIED);
+        return actor;
     }
 
     Actor resolve(jakarta.servlet.http.HttpSession session, String user) {
         List<String> allowed = employeeDirectory.companiesOf(user);
         if (allowed.isEmpty()) throw new ChatException(ChatException.Code.DENIED);
-        return new Actor(allowed.getFirst(), user);
+        String selected = (String) session.getAttribute("chat.company");
+        if (selected != null && !allowed.contains(selected)) throw new ChatException(ChatException.Code.DENIED);
+        return new Actor(selected == null ? allowed.getFirst() : selected, user);
+    }
+
+    List<String> companies(Actor actor) {
+        return employeeDirectory.companiesOf(actor.user());
+    }
+
+    Actor select(String company) {
+        Actor actor = current();
+        if (company == null || !companies(actor).contains(company)) throw new ChatException(ChatException.Code.DENIED);
+        httpServletRequest.getSession(false).setAttribute("chat.company", company);
+        return new Actor(company, actor.user());
     }
 
     @Override

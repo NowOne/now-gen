@@ -18,6 +18,7 @@ tags:
 [ChatController.java](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java)
 - `RequestMapping "/api"`
 - `GetMapping "/home"`
+- `PostMapping "/company"`
 - `PostMapping "/open"`
 - `PostMapping "/send"`
 - `GetMapping "/history"`
