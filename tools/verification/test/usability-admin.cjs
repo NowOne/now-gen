@@ -83,7 +83,8 @@ async function exercise(context, width) {
   const required = page.locator('#title-error')
   await required.waitFor()
   check('빈 제목 오류와 초점', await active(title) && await title.getAttribute('aria-describedby') === 'title-error'
-    && await required.getAttribute('role') === 'alert', await required.ariaSnapshot())
+    && await title.getAttribute('aria-invalid') === 'true' && await required.innerText() === '제목을 입력하세요.'
+    && await required.evaluate(el => !el.closest('[role=alert],[aria-live]')), await required.ariaSnapshot())
   await shot('validation')
   await tabTo(title,'제목')
   await page.keyboard.insertText(heading)

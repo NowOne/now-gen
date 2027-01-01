@@ -715,7 +715,7 @@ pre {
 .writing { flex: 1; }
 .writing-actions { padding: 10px var(--dialog-inset); border-bottom: 1px solid var(--line); overflow: auto; max-height: 38dvh; flex-shrink: 0; }
 .writing .draft-bar { font-size: 12px; color: var(--soft); }
-.writing [role=alert] { color: var(--danger, #bd3737); overflow-wrap:anywhere; }
+.writing [role=alert], .writing #title-error { color: var(--danger, #bd3737); overflow-wrap:anywhere; }
 .writing-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 26%); gap: 24px; }
 .writing label, .writing fieldset { display:grid; min-width:0; gap: 6px; }
 .writing fieldset { gap:12px; }

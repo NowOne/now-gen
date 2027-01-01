@@ -249,7 +249,7 @@ function WritingForm({row,widget,screen,options,close,done,show}:Props&{options:
               {...register('cntTitle',{validate:v=>!value(v).trim()?t('제목을 입력하세요.','Enter a title.'):
                 value(v).length<=250 || t('제목을 250자 이내로 줄이세요.','Limit the title to 250 characters.')})}/>
           </label>
-          {errors.cntTitle && <p role="alert" id="title-error">{value(errors.cntTitle.message)}</p>}
+          {errors.cntTitle && <p id="title-error">{value(errors.cntTitle.message)}</p>}
           {options.canRoute && address.data?.section && <div className="grid gap-1 text-sm">
             <label>{t('대표 주소 경로','Primary path')}
               <input readOnly={locked} maxLength={300} value={proposed}

@@ -33,7 +33,11 @@ async function admin(page, accounts) {
   const heading = '안드로이드 모바일 공지 ' + Date.now()
   const text = '한글 입력과 공개 공지 확인'
   await name(page, '바로 게시').press('Enter')
-  await page.locator('#title-error[role=alert]').waitFor()
+  const titleError = page.locator('#title-error')
+  await titleError.waitFor()
+  assert.equal(await titleError.innerText(), '제목을 입력하세요.')
+  assert.equal(await title.getAttribute('aria-invalid'), 'true')
+  assert.ok(await titleError.evaluate(el => !el.closest('[role=alert],[aria-live]')))
   assert.equal(await title.getAttribute('aria-describedby'), 'title-error')
   assert.ok(await title.evaluate(el => el === document.activeElement))
   await observed(page, 'admin-error')
