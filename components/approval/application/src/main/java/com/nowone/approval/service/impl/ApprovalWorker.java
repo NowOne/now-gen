@@ -88,8 +88,23 @@ public class ApprovalWorker implements SchedulingConfigurer {
         if (schema == null || size < 1 || size > limit) throw new IllegalArgumentException("결재 작업의 회사 또는 처리량을 확인하세요.");
         CmRequestContext context = new CmRequestContext("approval-" + UUID.randomUUID(), null, company, schema);
         ScopedValue.where(CmScopedHelper.CTX, context).run(() -> {
-            approvalJobs.run(size);
-            noticeCenter.ifPresent(center -> center.deliverDue(company, System.currentTimeMillis(), size));
+            RuntimeException jobFailure = null;
+            try {
+                approvalJobs.run(size);
+            } catch (RuntimeException failure) {
+                jobFailure = failure;
+            }
+            if (noticeCenter.isPresent()) {
+                try {
+                    // 결재 조회가 회사 검증 단계에서 실패했을 수도 있다.
+                    if (jobFailure != null) approvalJobs.verifyScope();
+                    noticeCenter.get().deliverDue(company, System.currentTimeMillis(), size);
+                } catch (RuntimeException deliveryFailure) {
+                    if (jobFailure == null) throw deliveryFailure;
+                    if (jobFailure != deliveryFailure) jobFailure.addSuppressed(deliveryFailure);
+                }
+            }
+            if (jobFailure != null) throw jobFailure;
         });
     }
 }

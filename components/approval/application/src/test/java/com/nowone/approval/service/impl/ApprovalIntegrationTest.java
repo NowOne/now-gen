@@ -7,6 +7,8 @@ import com.nowone.approval.inter.ApprovalAdministration.*;
 import com.nowone.approval.inter.ApprovalPlan.*;
 import com.nowone.approval.inter.ApprovalService;
 import com.nowone.approval.inter.ApprovalService.*;
+import com.nowone.approval.persistence.ApprovalRepository;
+import com.nowone.approval.persistence.ApprovalRepository.Work;
 import com.nowone.approval.persistence.jpa.*;
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
@@ -28,6 +30,7 @@ import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -36,6 +39,7 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.orm.jpa.vendor.HibernateJpaDialect;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.support.TransactionTemplate;
 
 class ApprovalIntegrationTest {
     @EnableTransactionManagement
@@ -646,7 +650,7 @@ class ApprovalIntegrationTest {
     }
     /** 신청 당시 설정을 남기고 결정자의 권한·원본 버전·상위 규칙·신청 권한 변경을 실행 직전에 거절한다. */
     @ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"review", "version", "rule", "author"})
+    @ValueSource(strings = {"review", "version", "rule", "author"})
     void blocksChanges(String change) throws Exception {
         Receipt r = approve(Mode.ASYNC);
         switch (change) {
@@ -889,6 +893,81 @@ class ApprovalIntegrationTest {
         statistics.clear();
         as("bob").run(() -> assertEquals(8, service.inbox(Box.WAITING, 0, 10).size()));
         assertTrue(statistics.getPrepareStatementCount() <= 6, "목록 쿼리 수 " + statistics.getPrepareStatementCount());
+    }
+
+    /** 재배정 오류가 처리량 전체를 차지해도 후속 만료가 진행되고, 권한이 복구되면 재배정이 한 번만 성공한다. */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2})
+    void failedReassignments(int limit) throws Exception {
+        doc.plan = plan(
+                Mode.IMMEDIATE,
+                new Step(
+                        List.of(Candidate.user("bob")),
+                        Quorum.ONE,
+                        1,
+                        Rejection.ONE,
+                        1,
+                        Set.of(),
+                        1,
+                        Deadline.REASSIGN,
+                        Candidate.user("carol")));
+        for (int n = 0; n < limit; n++) {
+            String key = "reassign" + n;
+            as("author").call(() -> service.request(doc, key, key));
+        }
+        doc.denied.add("carol");
+        time.now += 5;
+        second.plan = plan(
+                Mode.IMMEDIATE,
+                new Step(
+                        List.of(Candidate.user("bob")),
+                        Quorum.ONE,
+                        1,
+                        Rejection.ONE,
+                        1,
+                        Set.of(),
+                        1,
+                        Deadline.EXPIRE,
+                        null));
+        Receipt later = as("author").call(() -> service.request(second, "later", "later"));
+        time.now += 1000;
+        assertThrows(CmException.class, () -> as("system").call(() -> jobs.run(limit)));
+        time.now += 1000;
+        if (limit == 1) assertEquals(1, as("system").call(() -> jobs.run(limit)));
+        else assertThrows(CmException.class, () -> as("system").call(() -> jobs.run(limit)));
+        assertEquals(
+                Status.EXPIRED,
+                as("author").call(() -> service.get(second, later.oid())).status());
+        assertTrue(doc.signals.isEmpty());
+        doc.denied.clear();
+        time.now += 1000;
+        assertEquals(limit, as("system").call(() -> jobs.run(limit)));
+        assertEquals(0, tick());
+        assertEquals(limit, doc.signals.size());
+        assertTrue(doc.signals.stream().allMatch(s -> s.recipients().equals(Set.of("carol"))));
+    }
+
+    /** 늦게 끝난 작업자가 이미 재정렬된 일정이나 다른 버전의 요청을 다시 미루지 못한다. */
+    @Test
+    void staleFailureCannotPostponeWork() throws Exception {
+        Receipt approved = approve(Mode.ASYNC);
+        ApprovalRepository repository = context.getBean(ApprovalRepository.class);
+        TransactionTemplate tx = new TransactionTemplate(context.getBean(JpaTransactionManager.class));
+        as("system").run(() -> {
+            Work row = tx.execute(status -> repository.due(time.now, 1).getFirst());
+            assertEquals(approved.oid(), row.oid());
+            time.now += 10;
+            tx.executeWithoutResult(status -> repository.defer(row, time.now));
+            Work moved = tx.execute(status -> repository.due(time.now, 1).getFirst());
+            assertEquals(time.now, moved.due());
+            tx.executeWithoutResult(status -> repository.defer(row, time.now + 1000));
+            Work stale = new Work(moved.action(), moved.oid(), moved.version() - 1, moved.due());
+            tx.executeWithoutResult(status -> repository.defer(stale, time.now + 1000));
+            assertEquals(moved, tx.execute(status -> repository.due(time.now, 1).getFirst()));
+        });
+        assertEquals(1, tick());
+        assertEquals(Execution.SUCCEEDED, detail(approved).item().execution());
+        assertEquals(1, doc.applied.get());
     }
 
     /** 그룹 결재에서는 대체자도 실제 소속에 해당하는 그룹만 충족한다. */

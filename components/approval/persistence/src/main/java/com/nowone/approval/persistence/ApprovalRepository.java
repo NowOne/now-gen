@@ -23,7 +23,10 @@ public interface ApprovalRepository {
     /** 동일 버전에 대한 동시 저장은 DB의 유일 제약으로 한 건만 허용한다. */
     void appendRule(String oid, String action, Revision revision);
 
-    record Work(String action, String oid) {}
+    /** 조회 이후 변경되지 않은 실패 건만 기존 기한 도래 건 뒤로 옮긴다. */
+    void defer(Work work, long now);
+
+    record Work(String action, String oid, long version, long due) {}
     /** 신규 원장 또는 잠근 원장을 연관 행과 함께 저장한다. */
     void save(Ledger ledger);
 }

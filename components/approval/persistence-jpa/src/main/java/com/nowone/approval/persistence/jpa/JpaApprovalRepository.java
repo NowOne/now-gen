@@ -140,8 +140,24 @@ public class JpaApprovalRepository implements ApprovalRepository {
                 .setMaxResults(limit)
                 .getResultList()
                 .stream()
-                .map(a -> new Work(a.action, a.oid))
+                .map(a -> new Work(a.action, a.oid, a.version, a.nextWork))
                 .toList();
+    }
+
+    @Override
+    public void defer(Work work, long now) {
+        entityManager
+                .createQuery("""
+                update ApprovalEntity a set a.nextWork=:now
+                where a.oid=:oid and a.action=:action and a.version=:version
+                and a.nextWork=:due and a.nextWork<:now
+                """)
+                .setParameter("now", now)
+                .setParameter("oid", work.oid())
+                .setParameter("action", work.action())
+                .setParameter("version", work.version())
+                .setParameter("due", work.due())
+                .executeUpdate();
     }
 
     private Ledger load(ApprovalEntity a) {

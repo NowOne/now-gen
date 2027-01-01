@@ -655,6 +655,11 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
     }
 
     @Override
+    public void verifyScope() {
+        transaction.executeWithoutResult(tx -> scope(null));
+    }
+
+    @Override
     public int run(int limit) {
         if (limit < 1 || limit > 500) throw denied();
         List<ApprovalRepository.Work> work = transaction.execute(tx -> {
@@ -671,6 +676,15 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
                 else transaction.executeWithoutResult(tx -> notifyDue(action, row.oid()));
                 count++;
             } catch (RuntimeException failure) {
+                // 실패한 트랜잭션과 별도로 조회 순서만 바꾼다. 단계 기한과 요청 버전은 보존한다.
+                try {
+                    transaction.executeWithoutResult(tx -> {
+                        scope(null);
+                        approvalRepository.defer(row, clock.millis());
+                    });
+                } catch (RuntimeException retryFailure) {
+                    if (failure != retryFailure) failure.addSuppressed(retryFailure);
+                }
                 if (firstFailure == null) firstFailure = failure;
             }
         }

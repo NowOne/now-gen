@@ -15,7 +15,7 @@ tags: [code-index]
 
 - 저장 [now_approval_request](db-approval.md#now_approval_request)
 - 구현 [ApprovalService](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalService.java) · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java) · [ApprovalRepository](../../components/approval/persistence/src/main/java/com/nowone/approval/persistence/ApprovalRepository.java)
-- ★ settings, update, request, checkEditable, get, decide, detail, inbox, withdraw, revoke, cancel, compensate, execute, recordResult, run
+- ★ settings, update, request, checkEditable, get, decide, detail, inbox, withdraw, revoke, cancel, compensate, execute, recordResult, verifyScope, run
 - 이름이 겹치는 검사 [ApprovalIntegrationTest](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalIntegrationTest.java) · [ApprovalWorkerTest](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/ApprovalWorkerTest.java) · [DefaultApprovalServiceTest](../../components/approval/application/src/test/java/com/nowone/approval/service/impl/DefaultApprovalServiceTest.java) · [HrAliasApprovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [ApprovalInboxControllerTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/ApprovalInboxControllerTest.java) · [ApprovalBrowserTestAction](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/ApprovalBrowserTestAction.java)
 
 ## ApprovalDecision
