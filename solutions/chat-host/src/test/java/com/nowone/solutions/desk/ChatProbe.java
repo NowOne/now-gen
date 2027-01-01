@@ -43,6 +43,11 @@ public class ChatProbe {
                 data.get("room"));
     }
 
+    @PostMapping("/api/futureVersion")
+    void futureVersion() {
+        jdbcTemplate.update("update now_chat_message set content_version=2 where request_id='legacy'");
+    }
+
     @PostMapping("/api/seed")
     void seed(@RequestBody Map<String, String> body) {
         String room = body.get("room");
