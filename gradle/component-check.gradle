@@ -44,8 +44,8 @@ tasks.register('checkArchitectureLayout') {
             platform: ['core', 'data', 'transaction', 'security', 'event', 'cache', 'web', 'graphql'],
             components: ['identity', 'authorization', 'organization', 'company', 'client', 'file', 'content', 'reference', 'approval', 'chat'],
             adapters: ['persistence', 'messaging', 'storage', 'integration'],
-            ui: ['runtime', 'catalog', 'components'],
-            solutions: ['minimal', 'admin', 'sample'],
+            ui: ['runtime', 'catalog', 'components', 'chat'],
+            solutions: ['minimal', 'admin', 'sample', 'chat', 'chat-host'],
             tools: ['ai', 'architecture', 'verification']
         ]
         // IDE가 옛 프로젝트의 .project 파일만 다시 만들 수 있다. 소스와 빌드 입력은 허용하지 않는다.

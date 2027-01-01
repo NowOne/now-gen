@@ -1,0 +1,58 @@
+package com.nowone.web.chat;
+
+import com.nowone.chat.cmm.Chat.*;
+import com.nowone.chat.service.ChatException;
+import com.nowone.chat.service.ChatService;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api")
+public class ChatController {
+    private final ChatSession chatSession;
+    private final ChatService chatService;
+
+    ChatController(ChatSession chatSession, ChatService chatService) {
+        this.chatSession = chatSession;
+        this.chatService = chatService;
+    }
+
+    record Home(Actor actor, List<String> peers, List<Conversation> rooms, String csrf) {}
+
+    record Open(String peer) {}
+
+    @GetMapping("/home")
+    Home home(CsrfToken csrfToken) {
+        return chatSession.inCompany(() -> {
+            Actor actor = chatSession.current();
+            return new Home(actor, chatSession.peers(actor), chatService.rooms(), csrfToken.getToken());
+        });
+    }
+
+    @PostMapping("/open")
+    Room open(@RequestBody Open open) {
+        return chatSession.inCompany(() -> chatService.open(open.peer()));
+    }
+
+    @PostMapping("/send")
+    Message send(@RequestBody Send send) {
+        return chatSession.inCompany(() -> chatService.send(send));
+    }
+
+    @GetMapping("/history")
+    History history(@RequestParam String roomId, @RequestParam(required = false) Long before) {
+        return chatSession.inCompany(() -> chatService.history(roomId, before, 50));
+    }
+
+    @ExceptionHandler(ChatException.class)
+    ResponseEntity<String> error(ChatException failure) {
+        int status = switch (failure.code()) {
+            case DENIED -> 403;
+            case ANSWER_CONFLICT, REQUEST_CONFLICT -> 409;
+            default -> 400;
+        };
+        return ResponseEntity.status(status).body(failure.code().name());
+    }
+}

@@ -6,6 +6,8 @@ import java.util.Optional;
 
 /** 모든 접근은 인증 회사 스키마와 지정한 방에 한정한다. 쓰기는 호출자 트랜잭션에 참여한다. */
 public interface ChatRepository {
+    /** 해당 직원이 참여 중인 방의 현재 참여자들을 묶어 반환한다. */
+    List<Conversation> rooms(Actor actor);
     /** 정규화한 두 직원의 방과 참여자를 원자적으로 확보하고 동시 개설에도 같은 방을 반환한다. */
     Room openDirect(Actor actor, String peer);
     /** 유효한 참여자의 방만 반환한다. 쓰기 시 방을 잠근 뒤 참여 자격과 순번을 읽는다. */

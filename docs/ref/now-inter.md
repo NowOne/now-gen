@@ -13,6 +13,15 @@ tags:
 
 직접 선언한 Gradle 프로젝트 의존성 기준이다. 테스트 범위도 포함한다. ‘참조’는 직접 소비자다. 실제 런타임 구성은 프로필과 전이 의존성에 따라 달라진다.
 
+## now-chat-web
+
+[adapters/integration/chat-web](../../adapters/integration/chat-web/build.gradle)
+- **신규** · CHAT-06~08의 채팅 계약과 업무 규칙을 분리하고 저장·전달·카드 구현을 조립한다. [REQ-003](../requirements/coverage.md#req-003) · [REQ-006](../requirements/coverage.md#req-006)
+- 사용 api→now-cm-access, implementation→now-chat-api, implementation→now-cm-multi-tenant
+- 참조 now-chat, now-chat-host
+- 간접 소비자 없음
+- 구현 4개 [ChatController](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java) · [ChatSession](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSession.java) · [ChatWeb](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatWeb.java) · [EmployeeDirectory](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/EmployeeDirectory.java)
+
 ## common
 
 [adapters/integration/common](../../adapters/integration/common/build.gradle)
@@ -97,8 +106,8 @@ tags:
 [adapters/persistence/tenancy](../../adapters/persistence/tenancy/build.gradle)
 - **개선** · 연결을 반납할 때 다음 회사가 이전 스키마를 이어받지 않도록 한다. [REQ-007](../requirements/coverage.md#req-007) · [REQ-014](../requirements/coverage.md#req-014)
 - 사용 api→now-cm-cmm
-- 참조 now-admin-mvc-server, now-approval-application, now-hr-application
-- 간접 소비자 now-cms-application, now-cms-starter, now-content, now-hr-starter
+- 참조 now-admin-mvc-server, now-approval-application, now-chat-persistence-jpa, now-chat-web, now-hr-application
+- 간접 소비자 now-chat, now-chat-host, now-chat-starter, now-cms-application, now-cms-starter, now-content, now-hr-starter
 - 구현 2개 [SchemaCurrentTenantIdentifierResolver](../../adapters/persistence/tenancy/src/main/java/com/nowone/cm/tenant/SchemaCurrentTenantIdentifierResolver.java) · [SchemaMultiTenantConnectionProvider](../../adapters/persistence/tenancy/src/main/java/com/nowone/cm/tenant/SchemaMultiTenantConnectionProvider.java)
 - 검사 3개 [SchemaCurrentTenantIdentifierResolverTest](../../adapters/persistence/tenancy/src/test/java/com/nowone/cm/tenant/SchemaCurrentTenantIdentifierResolverTest.java) · [SchemaMultiTenantConnectionProviderTest](../../adapters/persistence/tenancy/src/test/java/com/nowone/cm/tenant/SchemaMultiTenantConnectionProviderTest.java) · [SingleSchemaHibernateIntegrationTest](../../adapters/persistence/tenancy/src/test/java/com/nowone/cm/tenant/SingleSchemaHibernateIntegrationTest.java)
 
