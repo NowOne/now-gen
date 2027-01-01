@@ -2319,5 +2319,25 @@
       }
     ],
     "pageSize": 10
+  },
+  {
+    "route": "approval-inbox",
+    "view": "admin/adminApprovalInbox",
+    "title": "결재함",
+    "flow": "approval-inbox",
+    "operation": "approvalInbox",
+    "toggle": null,
+    "primary": "Grid_ApprovalInbox",
+    "dialogs": [],
+    "widgets": [
+      {
+        "id": "Grid_ApprovalInbox",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ApprovalInbox",
+        "operations": {}
+      }
+    ],
+    "pageSize": 10
   }
 ]

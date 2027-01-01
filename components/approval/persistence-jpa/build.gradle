@@ -1,4 +1,5 @@
 dependencies {
+    implementation "com.google.code.gson:gson:${gsonVersion}"
     api project(":now-approval-persistence")
     implementation "org.hibernate.orm:hibernate-core:${hibernateVersion}"
     implementation "org.springframework:spring-context:${springVersion}"

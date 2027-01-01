@@ -14,39 +14,22 @@ public class ApprovalStepEntity {
     protected ApprovalEntity request;
 
     @Column(name = "step_no", nullable = false)
-    private int stepNo;
+    protected int stepNo;
 
     @Column(name = "approval_rule", length = 24, nullable = false)
-    private String approvalRule;
+    protected String approvalRule;
 
     @Column(name = "required_count")
-    private Integer requiredCount;
+    protected Integer requiredCount;
 
     @Column(name = "rejection_rule", length = 24, nullable = false)
-    private String rejectionRule;
+    protected String rejectionRule;
 
     @Column(name = "step_status", length = 16, nullable = false)
     protected String status;
 
     @Column(name = "due_at")
-    private Long dueAt;
+    protected Long dueAt;
 
     protected ApprovalStepEntity() {}
-
-    ApprovalStepEntity(String oid, ApprovalEntity request) {
-        this.oid = oid;
-        this.request = request;
-        stepNo = 1;
-        approvalRule = "ONE";
-        requiredCount = 1;
-        rejectionRule = "ONE";
-        status = "PENDING";
-    }
-
-    boolean single() {
-        return stepNo == 1
-                && "ONE".equals(approvalRule)
-                && Integer.valueOf(1).equals(requiredCount)
-                && "ONE".equals(rejectionRule);
-    }
 }

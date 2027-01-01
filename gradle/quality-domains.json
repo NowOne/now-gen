@@ -53,7 +53,9 @@
     "quick": {
       ":now-approval-application": ["com.nowone.approval.service.impl.DefaultApprovalServiceTest"]
     },
-    "gate": {},
+    "gate": {
+      ":now-approval-application": ["com.nowone.approval.service.impl.ApprovalIntegrationTest"]
+    },
     "full": {},
     "probe": {
       "module": ":now-approval-application",
@@ -400,6 +402,7 @@
       ":now-admin-mvc-server": [
         "com.nowone.web.mvc.spring.exception.GlobalErrorAdviceContractTest",
         "com.nowone.web.mvc.spring.exception.GraphQlDataFetcherExceptionResolverContractTest",
+        "com.nowone.web.mvc.controller.ApprovalInboxControllerTest",
         "com.nowone.web.mvc.controller.a2ui.A2uiPageControllerTest",
         "com.nowone.web.mvc.spring.config.AmAuthorizationWiringTest",
         "com.nowone.cms.graphql.CmsContentGraphQlContractTest",

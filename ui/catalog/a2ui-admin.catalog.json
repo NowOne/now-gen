@@ -7210,6 +7210,65 @@
       "routes": [
         "cms-webhook-event"
       ]
+    },
+    "ApprovalInbox": {
+      "fields": {
+        "summary": {
+          "semanticType": "text",
+          "label": "제목",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        },
+        "requester": {
+          "semanticType": "text",
+          "label": "신청자",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        },
+        "requestedAt": {
+          "semanticType": "text",
+          "label": "신청일",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        },
+        "status": {
+          "semanticType": "text",
+          "label": "결재 상태",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        },
+        "execution": {
+          "semanticType": "text",
+          "label": "반영 상태",
+          "display": true,
+          "readonly": true,
+          "editable": false,
+          "key": false,
+          "valueType": "string",
+          "searchable": false,
+          "sortable": false
+        }
+      }
     }
   },
   "dataSources": {
@@ -10573,6 +10632,26 @@
           "update": "editCmsWebhookEvent",
           "delete": "removeCmsWebhookEvent"
         }
+      }
+    },
+    "approval-inbox": {
+      "title": "결재함",
+      "layout": {
+        "layout": "A2GridLayout",
+        "primary": "Grid_ApprovalInbox",
+        "dialogs": []
+      },
+      "operation": "approvalInbox",
+      "widgets": [
+        {
+          "id": "Grid_ApprovalInbox",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ApprovalInbox"
+        }
+      ],
+      "operations": {
+        "Grid_ApprovalInbox": {}
       }
     }
   },

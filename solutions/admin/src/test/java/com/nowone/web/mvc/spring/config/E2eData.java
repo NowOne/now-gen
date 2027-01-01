@@ -45,6 +45,14 @@ final class E2eData implements AutoCloseable {
     static class E2eTestApplication {
         @org.springframework.context.annotation.Bean
         @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+                name = "now.approval.browser",
+                havingValue = "true")
+        ApprovalBrowserTestAction approvalBrowserTestAction(JdbcTemplate jdbcTemplate) {
+            return new ApprovalBrowserTestAction(jdbcTemplate);
+        }
+
+        @org.springframework.context.annotation.Bean
+        @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
                 name = "now.cms.boundary",
                 havingValue = "true")
         CmsBoundaryBrowserTest.Sessions sessions() {
@@ -112,6 +120,7 @@ final class E2eData implements AutoCloseable {
         return open(
                 directory,
                 List.of(
+                        "--now.approval.browser=true",
                         "--file.upload.path=" + directory.resolve("uploads"),
                         "--spring.sql.init.data-locations=" + locations(Scenario.BROWSER)));
     }

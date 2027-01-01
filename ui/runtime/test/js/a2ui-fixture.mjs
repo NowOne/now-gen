@@ -83,6 +83,10 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/files/folders', (r) => r.fulfill({ json: [{ oid: 'root', name: '업무' }] }))
+  await page.route('**/api/approval/list', route=>route.fulfill({
+    headers:{'cache-control':'no-store'},
+    json:{items:[{receipt:{oid:'req',status:'PENDING',version:0},action:'TEST',requester:'작성자',requestedAt:1,step:1,execution:'NONE',preview:{summary:'문서 검토'}}],more:false,enabled:true}
+  }))
   await page.route('**/graphql', (route) => {
     const { operationName, variables } = route.request().postDataJSON()
     const size = Math.min(3, variables?.searchParam?.size || 1)

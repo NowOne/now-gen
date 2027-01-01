@@ -242,7 +242,7 @@ class A2uiPageStoreTest {
     void checksRegisteredTemplatesAndDisplayOptions() throws IOException {
         A2uiPageCatalog catalog = new A2uiPageStore().a2uiPageCatalog(mapper);
         JsonNode pages = mapper.readTree(CATALOG.toFile()).get("pages");
-        assertEquals(56, pages.size());
+        assertEquals(57, pages.size());
         for (String route : pages.propertyNames()) {
             catalog.validate(route, pages.get(route));
         }

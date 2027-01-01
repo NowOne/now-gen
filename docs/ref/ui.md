@@ -292,3 +292,8 @@ tags:
 
 - admin/adminCmsWebhookEvent · 웹훅 이벤트 · standard
 - 작업 listWithPageCmsWebhookEvent · 위젯 Grid_CmsWebhookEvent
+
+## approval-inbox
+
+- admin/adminApprovalInbox · 결재함 · approval-inbox
+- 작업 approvalInbox · 위젯 Grid_ApprovalInbox

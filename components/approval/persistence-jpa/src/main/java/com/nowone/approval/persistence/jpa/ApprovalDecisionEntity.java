@@ -1,6 +1,5 @@
 package com.nowone.approval.persistence.jpa;
 
-import com.nowone.approval.inter.ApprovalService.Decision;
 import com.nowone.approval.inter.ApprovalService.Status;
 import jakarta.persistence.*;
 
@@ -18,41 +17,26 @@ public class ApprovalDecisionEntity {
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewer_oid", nullable = false)
-    private ApprovalReviewerEntity reviewer;
+    protected ApprovalReviewerEntity reviewer;
 
     @Column(name = "actor_oid", length = 50, nullable = false)
-    private String actor;
+    protected String actor;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "decision_type", length = 16, nullable = false)
-    private Status type;
+    protected Status type;
 
     @Column(name = "decision_reason", length = 500)
-    private String reason;
+    protected String reason;
 
     @Column(name = "decision_key", length = 64, nullable = false)
-    private String decisionKey;
+    protected String decisionKey;
 
     @Column(name = "request_version", nullable = false)
-    private long version;
+    protected long version;
 
     @Column(name = "decided_at", nullable = false)
-    private long decidedAt;
+    protected long decidedAt;
 
     protected ApprovalDecisionEntity() {}
-
-    ApprovalDecisionEntity(String oid, ApprovalReviewerEntity reviewer, String actor, Decision decision, long now) {
-        this.oid = oid;
-        this.reviewer = reviewer;
-        this.actor = actor;
-        type = decision.status();
-        reason = decision.reason();
-        decisionKey = decision.key();
-        version = decision.version();
-        decidedAt = now;
-    }
-
-    Decision decision() {
-        return new Decision(version, type, reason, decisionKey);
-    }
 }

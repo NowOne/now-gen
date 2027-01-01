@@ -14,51 +14,34 @@ public class ApprovalExecutionEntity {
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "request_oid", nullable = false)
-    private ApprovalEntity request;
+    protected ApprovalEntity request;
 
     @Column(name = "attempt_no", nullable = false)
-    private int attempt;
+    protected int attempt;
 
     @Column(name = "execution_key", length = 80, nullable = false)
-    private String executionKey;
+    protected String executionKey;
 
     @Column(name = "execution_mode", length = 16, nullable = false)
-    private String mode;
+    protected String mode;
 
     @Column(name = "execution_status", length = 16, nullable = false)
-    private String status;
+    protected String status;
 
     @Column(name = "scheduled_at")
-    private Long scheduledAt;
+    protected Long scheduledAt;
 
     @Column(name = "started_at")
-    private Long startedAt;
+    protected Long startedAt;
 
     @Column(name = "finished_at")
-    private Long finishedAt;
+    protected Long finishedAt;
 
     @Column(name = "result_ref", length = 100)
-    private String resultRef;
+    protected String resultRef;
 
     @Column(name = "error_code", length = 80)
-    private String errorCode;
+    protected String errorCode;
 
     protected ApprovalExecutionEntity() {}
-
-    ApprovalExecutionEntity(String oid, ApprovalEntity request, long now) {
-        this.oid = oid;
-        this.request = request;
-        attempt = 1;
-        executionKey = request.oid;
-        mode = "IMMEDIATE";
-        status = "RUNNING";
-        startedAt = now;
-    }
-
-    void succeeded(long now, String target) {
-        if (!"RUNNING".equals(status)) throw new IllegalStateException("실행 중인 결재가 아닙니다.");
-        status = "SUCCEEDED";
-        finishedAt = now;
-        resultRef = target;
-    }
 }

@@ -1,14 +1,15 @@
 {
   "domain": "approval",
+  "screenPrefix": "approval-",
   "modules": ["now-approval-api", "now-approval-application", "now-approval-persistence", "now-approval-persistence-jpa"],
-  "groups": {"결재": {"tests": ["DefaultApprovalServiceTest"]}},
+  "groups": {"결재": {"tests": ["DefaultApprovalServiceTest", "ApprovalIntegrationTest"]}},
   "tasks": [
     {
       "name": "공통 결재",
-      "aliases": ["전자결재", "공통 승인"],
+      "aliases": ["전자결재", "공통 승인", "결재함", "approval-inbox"],
       "req": "REQ-141",
       "group": "결재",
-      "locations": ["DefaultApprovalService.request", "DefaultApprovalService.decide", "JpaApprovalRepository.get"],
+      "locations": ["DefaultApprovalService.inbox", "DefaultApprovalService.detail", "DefaultApprovalService.request", "DefaultApprovalService.decide", "JpaApprovalRepository.get"],
       "quick": ["DefaultApprovalServiceTest"]
     }
   ]

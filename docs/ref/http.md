@@ -166,6 +166,14 @@ tags:
 - `PostMapping "/adm/api/state"`
 - `PostMapping "/adm/api/state/consume"`
 
+## ApprovalInboxController
+
+[ApprovalInboxController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/ApprovalInboxController.java)
+- `RequestMapping "/adm/api/approval"`
+- `PostMapping "/list"`
+- `PostMapping "/detail"`
+- `PostMapping "/command"`
+
 ## CmApiTestController
 
 [CmApiTestController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/CmApiTestController.java)

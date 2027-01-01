@@ -4,14 +4,22 @@ Table now_approval_request {
     action_name VARCHAR(80) [not null]
     target_oid VARCHAR(50) [not null]
     base_version VARCHAR(80) [not null, note: '업무 원본 버전']
+    active_slot VARCHAR(80) [not null, note: '진행 중에는 업무별 변경 단위, 종료 후에는 요청별 고유 값']
+    original_reviewer VARCHAR(50) [note: '최초 업무 참조에 포함된 지정 사용자']
+    edit_locked BOOLEAN [not null]
+    rule_snapshot CLOB [not null, note: '신청 시점의 결재선, 기한, 증빙, 실행 및 회사별 선택']
+    evidence_value CLOB [note: '업무가 허용한 증빙만 보관']
+    next_work_at BIGINT
     rule_version VARCHAR(80) [note: '신청 시 적용한 결재 규칙 버전']
     requester_oid VARCHAR(50) [not null]
     request_key VARCHAR(64) [not null]
     requested_at BIGINT [not null]
-    approval_status VARCHAR(16) [not null, note: 'PENDING, APPROVED, REJECTED, WITHDRAWN, EXPIRED']
+    approval_status VARCHAR(16) [not null, note: 'PENDING, APPROVED, REJECTED, WITHDRAWN, REVOKED, EXPIRED']
     request_version BIGINT [not null, note: '동시 결정 방지용 버전']
     indexes {
         (action_name, requester_oid, request_key) [unique]
+        (action_name, target_oid, active_slot) [unique]
+        (next_work_at)
         (requester_oid, approval_status, requested_at)
         (action_name, target_oid, approval_status)
     }
@@ -22,7 +30,7 @@ Table now_approval_step {
     oid VARCHAR(50) [pk, not null]
     request_oid VARCHAR(50) [not null]
     step_no INT [not null]
-    approval_rule VARCHAR(24) [not null, note: 'ONE, ALL, COUNT, GROUP']
+    approval_rule VARCHAR(24) [not null, note: 'ONE, ALL, COUNT, GROUP, PERCENT, CUSTOM']
     required_count INT [note: '지정 인원 조건']
     rejection_rule VARCHAR(24) [not null]
     step_status VARCHAR(16) [not null]
@@ -37,6 +45,7 @@ Table now_approval_reviewer {
     step_oid VARCHAR(50) [not null]
     user_oid VARCHAR(50) [not null, note: '지정한 결재자']
     assignment_status VARCHAR(16) [not null]
+    candidate_sources CLOB [not null, note: '배정 당시 후보의 유형과 소속']
     assigned_at BIGINT [not null]
     indexes {
         (step_oid, user_oid) [unique]
@@ -67,6 +76,9 @@ Table now_approval_history {
     event_type VARCHAR(32) [not null, note: '신청, 승인, 반려, 회수, 재배정, 반영 등']
     actor_oid VARCHAR(50) [note: '시스템 처리 시 비워 둔다']
     reference_oid VARCHAR(50) [note: '이벤트 종류에 따른 결정, 배정 또는 실행 OID']
+    previous_state VARCHAR(32)
+    next_state VARCHAR(32)
+    event_reason VARCHAR(500)
     occurred_at BIGINT [not null]
     indexes {
         (request_oid, event_no) [unique]
@@ -79,7 +91,7 @@ Table now_approval_execution {
     attempt_no INT [not null]
     execution_key VARCHAR(80) [not null, note: '재시도 간 유지하는 업무 처리 키']
     execution_mode VARCHAR(16) [not null, note: 'IMMEDIATE, ASYNC, SCHEDULED, MANUAL, CUSTOM']
-    execution_status VARCHAR(16) [not null, note: 'PENDING, RUNNING, SUCCEEDED, FAILED, CANCELLED']
+    execution_status VARCHAR(16) [not null, note: 'PENDING, RUNNING, SUCCEEDED, FAILED, BLOCKED, CANCELLED, COMPENSATED']
     scheduled_at BIGINT
     started_at BIGINT
     finished_at BIGINT

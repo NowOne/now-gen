@@ -153,6 +153,7 @@ dependencies {
     implementation project(":now-cm-webui")
 
     // 서버 코드가 호출하는 업무 계약
+    implementation project(":now-approval-api")
     implementation project(":now-ct-api")
     compileOnly project(":now-cms-api")
     implementation project(":now-flm-api")
@@ -169,6 +170,8 @@ dependencies {
     runtimeOnly project(":now-cms-starter")
     if (providers.gradleProperty("profileApproval").orNull == "true") {
         runtimeOnly project(":now-hr-approval")
+    }
+    if (providers.gradleProperty("approval").orNull == "true" || providers.gradleProperty("profileApproval").orNull == "true") {
         runtimeOnly project(":now-approval-application")
         runtimeOnly project(":now-approval-persistence-jpa")
     }
@@ -192,6 +195,10 @@ dependencies {
     sharedRuntimeOnly 'com.h2database:h2'
     sharedRuntimeOnly 'org.postgresql:postgresql'
 
+    if (System.getenv("A2UI_E2E") == "true") {
+        testRuntimeOnly project(":now-approval-application")
+        testRuntimeOnly project(":now-approval-persistence-jpa")
+    }
     testImplementation project(":now-cm-scheduler")
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'

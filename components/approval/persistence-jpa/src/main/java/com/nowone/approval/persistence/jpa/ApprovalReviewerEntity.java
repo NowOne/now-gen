@@ -23,15 +23,11 @@ public class ApprovalReviewerEntity {
     protected String status;
 
     @Column(name = "assigned_at", nullable = false)
-    private long assignedAt;
+    protected long assignedAt;
+
+    @Lob
+    @Column(name = "candidate_sources", nullable = false)
+    protected String sources;
 
     protected ApprovalReviewerEntity() {}
-
-    ApprovalReviewerEntity(String oid, ApprovalStepEntity step, String userOid, long now) {
-        this.oid = oid;
-        this.step = step;
-        this.userOid = userOid;
-        assignedAt = now;
-        status = "PENDING";
-    }
 }

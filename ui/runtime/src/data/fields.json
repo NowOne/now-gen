@@ -7621,5 +7621,42 @@
       "type": "DataPicker",
       "default": 0
     }
+  ],
+  "ApprovalInbox": [
+    {
+      "name": "summary",
+      "label": "제목",
+      "en": "Subject",
+      "header": true,
+      "readonly": true
+    },
+    {
+      "name": "requester",
+      "label": "신청자",
+      "en": "Requester",
+      "header": true,
+      "readonly": true
+    },
+    {
+      "name": "requestedAt",
+      "label": "신청일",
+      "en": "Submitted",
+      "header": true,
+      "readonly": true
+    },
+    {
+      "name": "status",
+      "label": "결재 상태",
+      "en": "Decision",
+      "header": true,
+      "readonly": true
+    },
+    {
+      "name": "execution",
+      "label": "반영 상태",
+      "en": "Execution",
+      "header": true,
+      "readonly": true
+    }
   ]
 }

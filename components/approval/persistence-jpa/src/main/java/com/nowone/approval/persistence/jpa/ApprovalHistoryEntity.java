@@ -7,43 +7,35 @@ import jakarta.persistence.*;
 public class ApprovalHistoryEntity {
     @Id
     @Column(name = "oid", length = 50, nullable = false)
-    private String oid;
+    protected String oid;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "request_oid", nullable = false)
-    private ApprovalEntity request;
+    protected ApprovalEntity request;
 
     @Column(name = "event_no", nullable = false)
-    private int eventNo;
+    protected int eventNo;
 
     @Column(name = "event_type", length = 32, nullable = false)
-    private String eventType;
+    protected String eventType;
 
     @Column(name = "actor_oid", length = 50)
-    private String actor;
+    protected String actor;
 
     @Column(name = "reference_oid", length = 50)
-    private String reference;
+    protected String reference;
 
     @Column(name = "occurred_at", nullable = false)
-    private long occurredAt;
+    protected long occurredAt;
+
+    @Column(name = "previous_state", length = 32)
+    protected String previous;
+
+    @Column(name = "next_state", length = 32)
+    protected String next;
+
+    @Column(name = "event_reason", length = 500)
+    protected String reason;
 
     protected ApprovalHistoryEntity() {}
-
-    ApprovalHistoryEntity(
-            String oid,
-            ApprovalEntity request,
-            int eventNo,
-            String eventType,
-            String actor,
-            String reference,
-            long now) {
-        this.oid = oid;
-        this.request = request;
-        this.eventNo = eventNo;
-        this.eventType = eventType;
-        this.actor = actor;
-        this.reference = reference;
-        occurredAt = now;
-    }
 }

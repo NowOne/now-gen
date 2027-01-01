@@ -72,6 +72,22 @@ async function exercise(page, result, operation) {
   const { route, checks, empty } = result
   const s = screens.find((x) => x.route === route)
   assert.equal(s.operation, operation)
+  if (route === 'approval-inbox') {
+    const list = page.waitForResponse(r=>r.url().endsWith('/adm/api/approval/list'))
+    await page.getByRole('button',{name:'내 신청',exact:true}).click()
+    const response = await list
+    assert.equal(response.status(),200)
+    assert.match(response.headers()['cache-control'],/no-store/)
+    const rows=await response.json()
+    if (rows.items.length) {
+      await page.getByText(rows.items[0].preview.summary,{exact:true}).waitFor()
+    } else {
+      await page.locator('.ap-message').waitFor()
+      empty.push('Grid_ApprovalInbox')
+    }
+    checks.push('Grid_ApprovalInbox/list')
+    return
+  }
   const widgets = s.widgets.filter((w) => !s.dialogs.includes(w.id))
   for (const w of widgets) {
     const panel = page.locator('[data-widget="' + w.id + '"]')

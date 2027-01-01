@@ -40,6 +40,8 @@ class A2uiBrowserTest {
     private void runServer(Path directory, boolean reopened, boolean uploadsOnly) throws Exception {
         try (E2eData data = E2eData.browserWithFiles(directory)) {
             JdbcTemplate jdbc = data.jdbc();
+            if (!uploadsOnly && !reopened)
+                data.bean(ApprovalBrowserTestAction.class).seed();
             assertEquals(
                     0,
                     jdbc.queryForObject(
@@ -102,6 +104,17 @@ class A2uiBrowserTest {
                 assertTrue(test.waitFor(5, TimeUnit.MINUTES));
                 assertEquals(0, test.exitValue(), () -> "브라우저 결과 확인 " + report);
                 if (reopened || uploadsOnly) return;
+                assertEquals(
+                        "APPROVED",
+                        jdbc.queryForObject(
+                                "select approval_status from now_approval_request where oid='sampleApproval'",
+                                String.class));
+                assertEquals(
+                        1,
+                        jdbc.queryForObject(
+                                "select count(*) from now_approval_decision where actor_oid='sysuseroid' and decision_type='APPROVED'",
+                                Integer.class));
+                assertEquals(1, jdbc.queryForObject("select applied from sample_document", Integer.class));
                 assertCmsChanges(jdbc, cmsId);
                 assertEquals(accounts, jdbc.queryForList("select * from now_hr_user where oid = 'testoid'"));
                 assertEquals(memberships, jdbc.queryForList("""

@@ -24,6 +24,7 @@
     <!-- Share -->
     <entry key="ttpl.admin.share-config">admin/adminShareConfig</entry>
     <entry key="ttpl.admin.share-serverkey">admin/adminShareServerKey</entry>
+    <entry key="ttpl.admin.approval-inbox">admin/adminApprovalInbox</entry>
     <entry key="ttpl.admin.share-code">admin/adminShareCode</entry>
     <entry key="ttpl.admin.share-ipfilter">admin/adminShareIpFilter</entry>
     <entry key="ttpl.admin.share-authcode">admin/adminShareAuthCode</entry>

@@ -1,3 +1,4 @@
+import { approval } from './approval.mjs'
 import { publication } from './publication.mjs'
 import { navigation } from './navigation.mjs'
 import { recovery } from './recovery.mjs'
@@ -35,6 +36,10 @@ async function exercise(server, page, routes) {
     {configId:'user.add.init.status',configValue:'ACTIVE',configInfo:'{"inputUi":"select","input":{"options":[{"value":"INIT","title":"초기"},{"value":"ACTIVE","title":"활성"}]}}'},
   ].map((item,i) => ({...item,oid:'config'+i,groupOid:'item0',configTitle:item.configId,itemStatus:'ENABLED'}))
   page.on('pageerror', (e) => errors.push(e.message))
+  await page.route('**/api/approval/list', r => {
+    calls.push({name:'approvalInbox',v:r.request().postDataJSON()})
+    return r.fulfill({json:{items:[],more:false,enabled:true}})
+  })
   await page.route('**/api/files/folders', (r) => r.fulfill({ json: [{ oid: 'root', name: '문서' }] }))
   await page.route('**/graphql', (r) => {
     const { operationName: name, variables: v } = r.request().postDataJSON()
@@ -553,6 +558,7 @@ const [web, chrome] = await Promise.allSettled([
 try {
   if (web.status === 'rejected') throw web.reason
   if (chrome.status === 'rejected') throw chrome.reason
+  if (mode === 'preview' && !process.env.AI_PROOF) await approval(web.value,chrome.value)
   if (mode === 'preview' && !process.env.AI_PROOF) await navigation(web.value,chrome.value)
   if (mode === 'preview' && !process.env.AI_PROOF) await recovery(web.value,chrome.value)
   if (mode === 'preview' && !process.env.AI_PROOF) await publication(web.value,chrome.value)

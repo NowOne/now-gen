@@ -27,20 +27,22 @@ tags: [code-index]
 
 ## now_approval_history
 
-- [now-approval-persistence-jpa/ApprovalHistoryEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalHistoryEntity.java) · 스키마 미지정 · #oid!:String(50) event_no!:int event_type!:String(32) actor_oid:String(50) reference_oid:String(50) occurred_at!:long
+- [now-approval-persistence-jpa/ApprovalHistoryEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalHistoryEntity.java) · 스키마 미지정 · #oid!:String(50) event_no!:int event_type!:String(32) actor_oid:String(50) reference_oid:String(50) occurred_at!:long previous_state:String(32) next_state:String(32) event_reason:String(500)
   - `UniqueConstraint columnNames = {"request_oid", "event_no"}`
   - `JoinColumn name = "request_oid", nullable = false`
 
 ## now_approval_request
 
-- [now-approval-persistence-jpa/ApprovalEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalEntity.java) · 스키마 미지정 · #oid!:String(50) action_name!:String(80) requester_oid!:String(50) request_key!:String(64) target_oid!:String(50) base_version!:String(80) rule_version:String(80) requested_at!:long approval_status!:Status(16) request_version!:long
+- [now-approval-persistence-jpa/ApprovalEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalEntity.java) · 스키마 미지정 · #oid!:String(50) action_name!:String(80) requester_oid!:String(50) request_key!:String(64) target_oid!:String(50) base_version!:String(80) rule_version:String(80) requested_at!:long approval_status!:Status(16) request_version!:long active_slot!:String(80) original_reviewer:String(50) edit_locked!:boolean rule_snapshot!:String evidence_value:String next_work_at:Long
   - `UniqueConstraint columnNames = {"action_name", "requester_oid", "request_key"}`
+  - `UniqueConstraint columnNames = {"action_name", "target_oid", "active_slot"}`
+  - `Index columnList = "next_work_at"`
   - `Index columnList = "requester_oid,approval_status,requested_at"`
   - `Index columnList = "action_name,target_oid,approval_status"`
 
 ## now_approval_reviewer
 
-- [now-approval-persistence-jpa/ApprovalReviewerEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalReviewerEntity.java) · 스키마 미지정 · #oid!:String(50) user_oid!:String(50) assignment_status!:String(16) assigned_at!:long
+- [now-approval-persistence-jpa/ApprovalReviewerEntity](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/ApprovalReviewerEntity.java) · 스키마 미지정 · #oid!:String(50) user_oid!:String(50) assignment_status!:String(16) assigned_at!:long candidate_sources!:String
   - `UniqueConstraint columnNames = {"step_oid", "user_oid"}`
   - `Index columnList = "user_oid,assignment_status"`
   - `JoinColumn name = "step_oid", nullable = false`

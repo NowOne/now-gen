@@ -1437,5 +1437,21 @@
         "entity": "CmsWebhookEvent"
       }
     ]
+  },
+  "approval-inbox": {
+    "title": "결재함",
+    "layout": {
+      "layout": "A2GridLayout",
+      "primary": "Grid_ApprovalInbox",
+      "dialogs": []
+    },
+    "widgets": [
+      {
+        "id": "Grid_ApprovalInbox",
+        "component": "A2GridUI",
+        "kind": "Grid",
+        "entity": "ApprovalInbox"
+      }
+    ]
   }
 }

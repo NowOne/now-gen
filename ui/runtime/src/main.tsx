@@ -33,6 +33,8 @@ import { screens, buildMessages, type Row, type Screen } from './contracts'
 import { Suspense } from 'react'
 import { SavedWorkspace } from './domain/Saved'
 import { Panel } from './Panel'
+import { ApprovalInbox } from './domain/ApprovalInbox'
+import { FileCheck2 } from 'lucide-react'
 import { admin, base, request, t, ko, preferences, preferenceId } from './network/api'
 import { Button, Modal } from './ui'
 import './styles/nowjs.css'
@@ -64,6 +66,7 @@ const requested = screens.find((s) =>
 const initialScreen = !local && requested?.route==='index' && postsScreen && !mount?.dataset.savedPage
   && !new URLSearchParams(location.search).has('upload') ? postsScreen : requested
 const domains: Record<string, [string, typeof Blocks]> = {
+  approval: [t('전자결재', 'Approvals'), FileCheck2],
   hr: [t('사용자 관리', 'People'), UsersRound],
   am: [t('권한 관리', 'Access'), ShieldCheck],
   corp: [t('회사 관리', 'Companies'), Building2],
@@ -86,7 +89,7 @@ function cmsLink(route:string,label:string) {
   if(route==='cms-content') return <a href={href(target)+(local?'&':'?')+'kind=PAGE'}>{label}</a>
   return <a data-route={route} data-nav="menu" href={href(target)}>{label}</a>
 }
-const title = (s: Screen) => s.route==='cms-route'?t('사이트 설정 · 경로','Site settings · Routes') : (ko ? s.title : s.route.replaceAll('-', ' '))
+const title = (s: Screen) => s.route==='approval-inbox'?t('결재함','Approval inbox'):s.route==='cms-route'?t('사이트 설정 · 경로','Site settings · Routes') : (ko ? s.title : s.route.replaceAll('-', ' '))
 function Surface({ screen }: { screen: Screen }) {
   const Icon = domains[group(screen)][1]
   const [selected, set] = useState<Record<string, Row | undefined>>({})
@@ -112,6 +115,7 @@ function Surface({ screen }: { screen: Screen }) {
       )
     const w = screen.widgets.find((w) => w.id === node.id)
     if (!w || w.component !== node.component || screen.dialogs.includes(id)) return null
+    if (w.entity === 'ApprovalInbox') return <ApprovalInbox key={id} widget={id} size={screen.pageSize} />
     const parent = w.binding ? selected[w.binding.source] : undefined
     return (
       <Panel

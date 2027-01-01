@@ -1,14 +1,17 @@
 package com.nowone.approval.persistence.jpa;
 
 import com.nowone.approval.inter.ApprovalService.Status;
-import com.nowone.approval.persistence.ApprovalRepository.Entry;
 import jakarta.persistence.*;
 
 @Entity
 @Table(
         name = "now_approval_request",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"action_name", "requester_oid", "request_key"}),
+        uniqueConstraints = {
+            @UniqueConstraint(columnNames = {"action_name", "requester_oid", "request_key"}),
+            @UniqueConstraint(columnNames = {"action_name", "target_oid", "active_slot"})
+        },
         indexes = {
+            @Index(columnList = "next_work_at"),
             @Index(columnList = "requester_oid,approval_status,requested_at"),
             @Index(columnList = "action_name,target_oid,approval_status")
         })
@@ -33,29 +36,37 @@ public class ApprovalEntity {
     protected String baseVersion;
 
     @Column(name = "rule_version", length = 80)
-    private String ruleVersion;
+    protected String ruleVersion;
 
     @Column(name = "requested_at", nullable = false)
-    private long requestedAt;
+    protected long requestedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "approval_status", length = 16, nullable = false)
     protected Status status;
 
-    @Version
     @Column(name = "request_version", nullable = false)
     protected long version;
 
-    protected ApprovalEntity() {}
+    @Column(name = "active_slot", length = 80, nullable = false)
+    protected String slot;
 
-    ApprovalEntity(Entry entry, long now) {
-        oid = entry.oid();
-        action = entry.action();
-        requester = entry.requester();
-        requestKey = entry.requestKey();
-        target = entry.subject().target();
-        baseVersion = entry.subject().version();
-        status = Status.PENDING;
-        requestedAt = now;
-    }
+    @Column(name = "original_reviewer", length = 50)
+    protected String originalReviewer;
+
+    @Column(name = "edit_locked", nullable = false)
+    protected boolean editLocked;
+
+    @Lob
+    @Column(name = "rule_snapshot", nullable = false)
+    protected String snapshot;
+
+    @Lob
+    @Column(name = "evidence_value")
+    protected String evidence;
+
+    @Column(name = "next_work_at")
+    protected Long nextWork;
+
+    protected ApprovalEntity() {}
 }

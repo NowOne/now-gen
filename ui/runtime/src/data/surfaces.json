@@ -2441,5 +2441,42 @@
         }
       ]
     }
+  },
+  "approval-inbox": {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "approval-inbox",
+      "catalogId": "urn:nowone:a2ui:admin:1.0",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "Grid_ApprovalInbox"
+          ]
+        },
+        {
+          "id": "Grid_ApprovalInbox",
+          "component": "A2GridUI",
+          "kind": "Grid",
+          "entity": "ApprovalInbox"
+        }
+      ]
+    }
   }
 }

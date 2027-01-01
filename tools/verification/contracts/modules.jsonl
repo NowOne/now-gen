@@ -8,7 +8,7 @@
 ["adapters/persistence/jpa/build.gradle", "간접"]
 ["adapters/persistence/tenancy/build.gradle", "직접"]
 ["adapters/storage/build.gradle", "직접"]
-["components/approval/api/build.gradle", "간접"]
+["components/approval/api/build.gradle", "직접"]
 ["components/approval/application/build.gradle", "직접"]
 ["components/approval/persistence-jpa/build.gradle", "직접"]
 ["components/approval/persistence/build.gradle", "간접"]

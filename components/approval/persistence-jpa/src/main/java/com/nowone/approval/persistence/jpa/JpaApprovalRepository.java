@@ -1,137 +1,314 @@
 package com.nowone.approval.persistence.jpa;
 
+import com.google.gson.Gson;
+import com.nowone.approval.inter.ApprovalPlan;
+import com.nowone.approval.inter.ApprovalPlan.*;
 import com.nowone.approval.inter.ApprovalService.*;
 import com.nowone.approval.persistence.ApprovalRepository;
-import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.approval.persistence.Ledger;
+import com.nowone.approval.persistence.Ledger.*;
 import com.nowone.cm.exception.CmErrorCode;
 import com.nowone.cm.exception.CmException;
 import jakarta.persistence.*;
-import java.util.Optional;
+import java.util.*;
 import org.hibernate.Session;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class JpaApprovalRepository implements ApprovalRepository {
     private final EntityManager entityManager;
-    private final IdGenerator idGenerator;
+    private static final Gson JSON = new Gson();
 
-    public JpaApprovalRepository(EntityManager entityManager, IdGenerator idGenerator) {
+    public JpaApprovalRepository(EntityManager entityManager) {
         this.entityManager = entityManager;
-        this.idGenerator = idGenerator;
     }
 
     @Override
     public void requireSchema(String schema) {
-        // 트랜잭션이 이미 다른 회사 또는 기본 스키마에 연결돼 있으면 조회 전에 중단한다.
         String actual = entityManager.unwrap(Session.class).doReturningWork(java.sql.Connection::getSchema);
         if (!schema.equals(actual)) throw new CmException(CmErrorCode.ACCESS_DENIED);
     }
 
     @Override
-    public Optional<Entry> previous(String action, String requester, String requestKey) {
+    public Optional<Ledger> previous(String action, String requester, String key) {
         return entityManager
                 .createQuery("""
-            select a from ApprovalEntity a where a.action=:action
-                and a.requester=:requester and a.requestKey=:requestKey
-            """, ApprovalEntity.class)
+                select a from ApprovalEntity a where a.action=:action and a.requester=:user and a.requestKey=:key
+                """, ApprovalEntity.class)
                 .setParameter("action", action)
-                .setParameter("requester", requester)
-                .setParameter("requestKey", requestKey)
+                .setParameter("user", requester)
+                .setParameter("key", key)
                 .getResultList()
                 .stream()
                 .findFirst()
-                .map(this::snapshot);
+                .map(this::load);
     }
 
     @Override
-    public Optional<Entry> get(String action, String oid, boolean lock) {
+    public Optional<Ledger> get(String action, String oid, boolean lock) {
         ApprovalEntity request = entityManager.find(ApprovalEntity.class, oid);
-        if (request == null || !request.action.equals(action)) return Optional.empty();
+        if (request == null || !action.equals(request.action)) return Optional.empty();
         if (lock) entityManager.refresh(request, LockModeType.PESSIMISTIC_WRITE);
-        return Optional.of(snapshot(request));
+        return Optional.of(load(request));
     }
 
-    private ApprovalReviewerEntity assignment(ApprovalEntity request) {
-        // 다단계 결재선을 임의로 한 명의 결재로 처리하지 않는다.
-        ApprovalReviewerEntity reviewer = entityManager
+    @Override
+    public boolean occupied(String action, String target, String field, boolean editing) {
+        return !entityManager
                 .createQuery("""
-            select r from ApprovalReviewerEntity r join fetch r.step s where s.request=:request
-            """, ApprovalReviewerEntity.class)
-                .setParameter("request", request)
-                .getSingleResult();
-        if (!reviewer.step.single()
-                || !request.status.name().equals(reviewer.step.status)
-                || !request.status.name().equals(reviewer.status)) throw new CmException(CmErrorCode.ACCESS_DENIED);
-        return reviewer;
+            select a.oid from ApprovalEntity a where a.action=:action and a.target=:target and a.slot like 'OPEN:%'
+            and (:allFields=true or a.slot='OPEN:' or a.slot=:slot) and (:editing=false or a.editLocked=true)
+            """, String.class)
+                .setParameter("action", action)
+                .setParameter("target", target)
+                .setParameter("allFields", field.isEmpty())
+                .setParameter("slot", "OPEN:" + field)
+                .setParameter("editing", editing)
+                .setMaxResults(1)
+                .getResultList()
+                .isEmpty();
     }
 
-    private Entry snapshot(ApprovalEntity request) {
-        ApprovalReviewerEntity reviewer = assignment(request);
-        Decision decision = request.status == Status.PENDING
-                ? null
-                : entityManager
+    @Override
+    public List<Ledger> page(Box box, String user, int offset, int limit) {
+        String condition = switch (box) {
+            case WAITING ->
+                "exists(select r.oid from ApprovalReviewerEntity r where r.step.request=a and r.userOid=:user and r.status='PENDING')";
+            case SUBMITTED -> "a.requester=:user";
+            case PROCESSED ->
+                "exists(select d.oid from ApprovalDecisionEntity d where d.reviewer.step.request=a and d.actor=:user)";
+        };
+        return loadPage(
+                entityManager
                         .createQuery(
-                                "select d from ApprovalDecisionEntity d where d.reviewer=:reviewer",
-                                ApprovalDecisionEntity.class)
-                        .setParameter("reviewer", reviewer)
-                        .getSingleResult()
-                        .decision();
-        return new Entry(
-                request.oid,
-                request.action,
-                request.requester,
-                request.requestKey,
-                new Subject(request.target, request.baseVersion, reviewer.userOid),
-                decision,
-                request.status,
-                request.version);
+                                "select a from ApprovalEntity a where " + condition
+                                        + " order by a.requestedAt desc,a.oid",
+                                ApprovalEntity.class)
+                        .setParameter("user", user)
+                        .setFirstResult(offset)
+                        .setMaxResults(limit)
+                        .getResultList(),
+                false);
     }
 
     @Override
-    public void add(Entry entry) {
-        long now = System.currentTimeMillis();
-        ApprovalEntity request = new ApprovalEntity(entry, now);
-        ApprovalStepEntity step = new ApprovalStepEntity(idGenerator.id(), request);
-        ApprovalReviewerEntity reviewer = new ApprovalReviewerEntity(
-                idGenerator.id(), step, entry.subject().reviewer(), now);
-        entityManager.persist(request);
-        entityManager.persist(step);
-        entityManager.persist(reviewer);
-        entityManager.persist(new ApprovalHistoryEntity(
-                idGenerator.id(), request, 1, "REQUESTED", entry.requester(), reviewer.oid, now));
+    public List<Work> due(long now, int limit) {
+        return entityManager
+                .createQuery(
+                        "select a from ApprovalEntity a where a.nextWork<=:now order by a.nextWork,a.oid",
+                        ApprovalEntity.class)
+                .setParameter("now", now)
+                .setMaxResults(limit)
+                .getResultList()
+                .stream()
+                .map(a -> new Work(a.action, a.oid))
+                .toList();
+    }
+
+    private Ledger load(ApprovalEntity a) {
+        return loadPage(List.of(a), true).getFirst();
+    }
+
+    private List<Ledger> loadPage(List<ApprovalEntity> requests, boolean full) {
+        if (requests.isEmpty()) return List.of();
+        Map<ApprovalEntity, Ledger> rows = new LinkedHashMap<>();
+        for (ApprovalEntity a : requests) {
+            Ledger l = new Ledger(
+                    a.oid,
+                    a.action,
+                    a.requester,
+                    a.requestKey,
+                    new Subject(a.target, a.baseVersion, a.originalReviewer),
+                    JSON.fromJson(a.snapshot, ApprovalPlan.class),
+                    a.evidence,
+                    a.requestedAt);
+            l.version = a.version;
+            l.status = a.status;
+            rows.put(a, l);
+        }
+        for (ApprovalStepEntity s : entityManager
+                .createQuery(
+                        "select s from ApprovalStepEntity s where s.request in :requests order by s.stepNo",
+                        ApprovalStepEntity.class)
+                .setParameter("requests", requests)
+                .getResultList()) rows.get(s.request).stages.add(new Stage(s.oid, s.stepNo, s.status, s.dueAt));
+        for (ApprovalReviewerEntity r : entityManager
+                .createQuery(
+                        "select r from ApprovalReviewerEntity r join fetch r.step s where s.request in :requests",
+                        ApprovalReviewerEntity.class)
+                .setParameter("requests", requests)
+                .getResultList()) {
+            rows.get(r.step.request)
+                    .stages
+                    .get(r.step.stepNo - 1)
+                    .members
+                    .put(
+                            r.userOid,
+                            new Assignment(
+                                    r.oid,
+                                    r.userOid,
+                                    Set.copyOf(Arrays.asList(JSON.fromJson(r.sources, Candidate[].class))),
+                                    r.assignedAt,
+                                    "REMOVED".equals(r.status)));
+        }
+        if (full) {
+            for (ApprovalDecisionEntity d : entityManager
+                    .createQuery("""
+                select d from ApprovalDecisionEntity d join fetch d.reviewer r join fetch r.step s
+                where s.request in :requests order by d.version
+                """, ApprovalDecisionEntity.class)
+                    .setParameter("requests", requests)
+                    .getResultList())
+                rows.get(d.reviewer.step.request)
+                        .votes
+                        .add(new Vote(
+                                d.oid,
+                                d.reviewer.step.stepNo,
+                                d.reviewer.oid,
+                                d.actor,
+                                new Decision(d.version, d.type, d.reason, d.decisionKey),
+                                d.decidedAt));
+            for (ApprovalHistoryEntity h : entityManager
+                    .createQuery(
+                            "select h from ApprovalHistoryEntity h where h.request in :requests order by h.eventNo",
+                            ApprovalHistoryEntity.class)
+                    .setParameter("requests", requests)
+                    .getResultList())
+                rows.get(h.request)
+                        .history
+                        .add(new Audit(
+                                h.oid,
+                                new Event(h.eventNo, h.eventType, h.actor, h.previous, h.next, h.occurredAt, h.reason),
+                                h.reference));
+        }
+        for (ApprovalExecutionEntity e : entityManager
+                .createQuery(
+                        "select e from ApprovalExecutionEntity e where e.request in :requests order by e.attempt",
+                        ApprovalExecutionEntity.class)
+                .setParameter("requests", requests)
+                .getResultList()) {
+            Run run = new Run(e.oid, e.attempt);
+            run.status = Execution.valueOf(e.status);
+            run.started = e.startedAt;
+            run.finished = e.finishedAt;
+            run.result = e.resultRef;
+            run.error = e.errorCode;
+            rows.get(e.request).attempts.add(run);
+        }
+        return List.copyOf(rows.values());
     }
 
     @Override
-    public void finish(String oid, String actor, Decision decision) {
-        ApprovalEntity request = entityManager.find(ApprovalEntity.class, oid);
-        ApprovalReviewerEntity reviewer = assignment(request);
-        if (request.status != Status.PENDING
-                || request.version != decision.version()
-                || !actor.equals(reviewer.userOid)) throw new CmException(CmErrorCode.ACCESS_DENIED);
-        long now = System.currentTimeMillis();
-        ApprovalDecisionEntity vote = new ApprovalDecisionEntity(idGenerator.id(), reviewer, actor, decision, now);
-        entityManager.persist(vote);
-        request.status = decision.status();
-        reviewer.status = request.status.name();
-        reviewer.step.status = reviewer.status;
-        entityManager.persist(
-                new ApprovalHistoryEntity(idGenerator.id(), request, 2, request.status.name(), actor, vote.oid, now));
-        if (request.status == Status.APPROVED)
-            entityManager.persist(new ApprovalExecutionEntity(idGenerator.id(), request, now));
+    public void save(Ledger l) {
+        ApprovalEntity a = entityManager.find(ApprovalEntity.class, l.oid);
+        boolean fresh = a == null;
+        if (fresh) {
+            a = new ApprovalEntity();
+            a.oid = l.oid;
+            a.action = l.action;
+            a.requestKey = l.key;
+            a.requester = l.requester;
+            a.target = l.subject.target();
+            a.baseVersion = l.subject.version();
+            a.originalReviewer = l.subject.reviewer();
+            a.ruleVersion = l.plan.version();
+            a.snapshot = JSON.toJson(l.plan);
+            a.evidence = l.evidence;
+            a.requestedAt = l.created;
+        }
+        a.status = l.status;
+        a.version = l.version;
+        a.nextWork = l.nextWork;
+        a.slot = l.open() ? "OPEN:" + l.plan.independentField() : "CLOSED:" + l.oid;
+        a.editLocked = l.open() && l.plan.editLocked();
+        if (fresh) entityManager.persist(a);
+        for (Stage stage : l.stages) saveStage(a, l, stage);
+        for (Vote vote : l.votes) {
+            if (entityManager.find(ApprovalDecisionEntity.class, vote.oid()) != null) continue;
+            ApprovalDecisionEntity d = new ApprovalDecisionEntity();
+            d.oid = vote.oid();
+            d.actor = vote.actor();
+            d.reviewer = entityManager.getReference(ApprovalReviewerEntity.class, vote.assignment());
+            d.type = vote.decision().status();
+            d.version = vote.decision().version();
+            d.reason = vote.decision().reason();
+            d.decisionKey = vote.decision().key();
+            d.decidedAt = vote.time();
+            entityManager.persist(d);
+        }
+        for (Audit audit : l.history) {
+            if (entityManager.find(ApprovalHistoryEntity.class, audit.oid()) != null) continue;
+            Event event = audit.event();
+            ApprovalHistoryEntity h = new ApprovalHistoryEntity();
+            h.oid = audit.oid();
+            h.request = a;
+            h.eventNo = event.sequence();
+            h.eventType = event.type();
+            h.actor = event.actor();
+            h.reference = audit.reference();
+            h.occurredAt = event.time();
+            h.previous = event.before();
+            h.next = event.after();
+            h.reason = event.reason();
+            entityManager.persist(h);
+        }
+        for (Run run : l.attempts) {
+            ApprovalExecutionEntity e = entityManager.find(ApprovalExecutionEntity.class, run.oid);
+            boolean insert = e == null;
+            if (insert) {
+                e = new ApprovalExecutionEntity();
+                e.oid = run.oid;
+                e.request = a;
+                e.attempt = run.number;
+                e.executionKey = l.oid;
+                e.mode = l.plan.mode().name();
+                e.scheduledAt = l.plan.mode() == Mode.SCHEDULED ? l.plan.scheduledAt() : null;
+            }
+            e.status = run.status.name();
+            e.startedAt = run.started;
+            e.finishedAt = run.finished;
+            e.resultRef = run.result;
+            e.errorCode = run.error;
+            if (insert) entityManager.persist(e);
+        }
+        entityManager.flush();
     }
 
-    @Override
-    public void applied(String oid, String actor) {
-        ApprovalEntity request = entityManager.find(ApprovalEntity.class, oid);
-        ApprovalExecutionEntity execution = entityManager
-                .createQuery("""
-            select e from ApprovalExecutionEntity e where e.request=:request and e.attempt=1
-            """, ApprovalExecutionEntity.class)
-                .setParameter("request", request)
-                .getSingleResult();
-        long now = System.currentTimeMillis();
-        execution.succeeded(now, request.target);
-        entityManager.persist(
-                new ApprovalHistoryEntity(idGenerator.id(), request, 3, "APPLIED", actor, execution.oid, now));
+    private void saveStage(ApprovalEntity a, Ledger l, Stage stage) {
+        ApprovalStepEntity s = entityManager.find(ApprovalStepEntity.class, stage.oid);
+        boolean fresh = s == null;
+        if (fresh) {
+            Step spec = l.plan.steps().get(stage.number - 1);
+            s = new ApprovalStepEntity();
+            s.oid = stage.oid;
+            s.request = a;
+            s.stepNo = stage.number;
+            s.approvalRule = spec.quorum().name();
+            s.requiredCount = spec.threshold();
+            s.rejectionRule = spec.rejection().name();
+        }
+        s.status = stage.state;
+        s.dueAt = stage.due;
+        if (fresh) entityManager.persist(s);
+        for (Assignment member : stage.members.values()) {
+            ApprovalReviewerEntity r = entityManager.find(ApprovalReviewerEntity.class, member.oid());
+            boolean insert = r == null;
+            if (insert) {
+                r = new ApprovalReviewerEntity();
+                r.oid = member.oid();
+                r.step = s;
+                r.userOid = member.user();
+                r.sources = JSON.toJson(member.sources());
+                r.assignedAt = member.assigned();
+            }
+            r.status = member.removed()
+                    ? "REMOVED"
+                    : l.votes.stream()
+                            .filter(v -> v.assignment().equals(member.oid()))
+                            .map(v -> v.decision().status().name())
+                            .findFirst()
+                            .orElse(stage.state);
+            if (insert) entityManager.persist(r);
+        }
     }
 }

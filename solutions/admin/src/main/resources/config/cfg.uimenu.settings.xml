@@ -41,6 +41,24 @@
         ]
     },
     {
+        "id": "approval",
+        "name": "전자결재",
+        "i18n": "menu.approval",
+        "icon": "fa-solid fa-file-signature",
+        "redirect": "",
+        "children": [
+            {
+                "id": "approvalInbox",
+                "name": "결재함",
+                "i18n": "menu.approvalInbox",
+                "path": "/adm/approval-inbox",
+                "icon": "fa-solid fa-inbox",
+                "redirect": "",
+                "children": []
+            }
+        ]
+    },
+    {
         "id": "share",
         "name": "Share",
         "i18n": "menu.share",

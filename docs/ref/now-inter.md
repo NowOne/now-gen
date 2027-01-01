@@ -97,7 +97,7 @@ tags:
 [adapters/persistence/tenancy](../../adapters/persistence/tenancy/build.gradle)
 - **개선** · 연결을 반납할 때 다음 회사가 이전 스키마를 이어받지 않도록 한다. [REQ-007](../requirements/coverage.md#req-007) · [REQ-014](../requirements/coverage.md#req-014)
 - 사용 api→now-cm-cmm
-- 참조 now-admin-mvc-server, now-hr-application
+- 참조 now-admin-mvc-server, now-approval-application, now-hr-application
 - 간접 소비자 now-hr-starter
 - 구현 2개 [SchemaCurrentTenantIdentifierResolver](../../adapters/persistence/tenancy/src/main/java/com/nowone/cm/tenant/SchemaCurrentTenantIdentifierResolver.java) · [SchemaMultiTenantConnectionProvider](../../adapters/persistence/tenancy/src/main/java/com/nowone/cm/tenant/SchemaMultiTenantConnectionProvider.java)
 - 검사 3개 [SchemaCurrentTenantIdentifierResolverTest](../../adapters/persistence/tenancy/src/test/java/com/nowone/cm/tenant/SchemaCurrentTenantIdentifierResolverTest.java) · [SchemaMultiTenantConnectionProviderTest](../../adapters/persistence/tenancy/src/test/java/com/nowone/cm/tenant/SchemaMultiTenantConnectionProviderTest.java) · [SingleSchemaHibernateIntegrationTest](../../adapters/persistence/tenancy/src/test/java/com/nowone/cm/tenant/SingleSchemaHibernateIntegrationTest.java)

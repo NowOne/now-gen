@@ -1,0 +1,191 @@
+.ap-inbox {
+  container-type: inline-size;
+}
+.ap-bar,
+.ap-bar nav,
+.ap-bar nav button,
+.ap-tags,
+.ap-pages,
+.ap-actions,
+.ap-event,
+.ap-detail a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-bar {
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ap-bar nav button {
+  padding: 16px 12px;
+  border-bottom: 3px solid transparent;
+  color: var(--soft);
+  font-weight: 600;
+}
+.ap-bar nav button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.ap-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(150px, 2fr) minmax(90px, 1fr) minmax(120px, 1.15fr) minmax(125px, 1.2fr) 16px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 15px 22px;
+  overflow-wrap: anywhere;
+}
+.ap-head {
+  background: var(--bg);
+  color: var(--soft);
+  font-weight: 600;
+  padding-block: 11px;
+  font-size: 13px;
+}
+.ap-item {
+  border-bottom: 1px solid var(--line);
+}
+.ap-item:hover,
+.ap-item:focus-visible,
+.ap-bar nav button:hover {
+  background: var(--muted);
+}
+.ap-item small,
+.ap-time,
+.ap-detail small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.ap-item small {
+  display: block;
+  margin-top: 5px;
+}
+.ap-tags,
+.ap-actions {
+  flex-wrap: wrap;
+}
+.ap-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  background: var(--muted);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.ap-badge[data-state='PENDING'],
+.ap-badge[data-state='RUNNING'],
+.ap-notice {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--card));
+}
+.ap-badge:is([data-state='APPROVED'], [data-state='SUCCEEDED']) {
+  background: #dbf7ec;
+  color: #126349;
+}
+.ap-badge:is([data-state='REJECTED'], [data-state='FAILED'], [data-state='BLOCKED']) {
+  background: #feebeb;
+  color: #a32d36;
+}
+.ap-pages {
+  justify-content: center;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+}
+.ap-message {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 78px 20px;
+  color: var(--soft);
+  text-align: center;
+}
+.ap-notice {
+  padding: 12px 20px;
+}
+.ap-detail {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.ap-detail section,
+.ap-detail details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0 4px;
+}
+.ap-detail section,
+.ap-confirm,
+.ap-step {
+  display: grid;
+  gap: 9px;
+}
+.ap-detail h3,
+.ap-detail summary,
+.ap-confirm {
+  font-weight: 650;
+}
+.ap-detail summary {
+  cursor: pointer;
+}
+.ap-preview,
+.ap-confirm {
+  padding: 14px 16px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.ap-detail p {
+  white-space: pre-wrap;
+}
+.ap-detail a {
+  color: var(--accent);
+  width: fit-content;
+}
+.ap-confirm textarea {
+  width: 100%;
+  font-weight: 400;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 6px;
+}
+.ap-event {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.ap-event p {
+  width: 100%;
+  padding-left: 22px;
+}
+@container (max-width:730px) {
+  .ap-bar {
+    padding: 0 6px;
+    gap: 0;
+  }
+  .ap-bar nav {
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .ap-bar nav button {
+    padding: 14px 7px;
+    font-size: 13px;
+  }
+  .ap-bar nav svg,
+  .ap-head {
+    display: none;
+  }
+  .ap-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 14px 16px;
+  }
+  .ap-item > span:first-child,
+  .ap-item > .ap-tags {
+    grid-column: 1/-1;
+  }
+  .ap-item > svg {
+    display: none;
+  }
+}
