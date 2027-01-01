@@ -35,6 +35,7 @@ tags: [요구사항, 조회, PRD]
 기능 번호는 각 도메인 안에서만 고유하다. 예를 들어 `rg -n -w FR-002 docs/requirements/hr.md`로 해당 행과 인수 조건만 조회한다. 도메인별 요구는 작성 당시의 범위다. 현재 제품 1.0의 채택·제외 범위는 [출시 기준](release.md)에서 먼저 확인한다. 충돌은 [현재 업무 규칙](../design/business.md)과 테스트에 대조하고 확정되지 않은 제안은 승인 근거로 쓰지 않는다.
 
 - [권한](am.md) · [모듈과 의존성](../ref/now-am.md)
+- [채팅 컴포넌트 1차 개발 PRD](chat.md) · 웹 1:1 대화, A2UI 카드, 두 호스트 조립과 장애 복구 검증
 - [콘텐츠](cms.md) · [CMS V1.1.0 PRD](cms-v110.md) · [모듈과 의존성](../ref/now-cms.md)
 - [회사](corp.md) · [모듈과 의존성](../ref/now-corp.md)
 - [인사](hr.md) · [모듈과 의존성](../ref/now-hr.md)
