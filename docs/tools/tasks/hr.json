@@ -1,7 +1,7 @@
 {
   "domain": "hr",
   "screenPrefix": "hr-",
-  "modules": ["now-hr-api", "now-hr-application", "now-hr-graphql", "now-hr-persistence-jpa", "now-hr-starter"],
+  "modules": ["now-hr-approval", "now-hr-api", "now-hr-application", "now-hr-graphql", "now-hr-persistence-jpa", "now-hr-starter"],
   "consumers": ["now-admin-mvc-server"],
   "groups": {
     "조직": {
@@ -43,6 +43,7 @@
         "DefaultHrUserStatusServiceTest",
         "HrGraphqlAssemblyTest",
         "HrGroupUserHistoryTest",
+        "HrAliasApprovalIntegrationTest",
         "HrProfilePolicyTest",
         "HrUserTest",
         "HrUserEventListenerTest",
@@ -68,6 +69,13 @@
     }
   },
   "tasks": [
+    {
+      "name": "별칭 결재",
+      "req": "REQ-141",
+      "group": "사용자",
+      "locations": ["HrAliasApprovalController.request", "HrAliasAction.apply"],
+      "quick": ["HrAliasApprovalIntegrationTest"]
+    },
     {
       "name": "부서",
       "aliases": ["hr-dept", "부서 관리", "부서 등록"],

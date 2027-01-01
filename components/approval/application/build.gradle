@@ -1,0 +1,7 @@
+dependencies {
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    api project(":now-approval-api")
+    implementation project(":now-approval-persistence")
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-tx:${springVersion}"
+}

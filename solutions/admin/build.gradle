@@ -167,6 +167,11 @@ dependencies {
     sharedRuntimeOnly project(":now-login-starter")
     sharedRuntimeOnly project(":now-flm-starter")
     runtimeOnly project(":now-cms-starter")
+    if (providers.gradleProperty("profileApproval").orNull == "true") {
+        runtimeOnly project(":now-hr-approval")
+        runtimeOnly project(":now-approval-application")
+        runtimeOnly project(":now-approval-persistence-jpa")
+    }
     if (providers.gradleProperty("embeddedScheduler").orNull == "true") {
         runtimeOnly project(":now-cm-scheduler")
     }

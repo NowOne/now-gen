@@ -122,7 +122,7 @@ def data(sources, result):
         rows = ["`!`는 nullable=false, `#`는 @Id, 괄호는 명시한 길이다. 상속 필드는 직접 선언 뒤에 표시한다. "
                 "실제 제약과 정밀도는 원본과 DB에서 대조한다."]
         for table, items in sorted(tables.items()):
-            if not items[0][0].startswith(MODULES[f"now-{domain}-persistence-jpa"] + "/"):
+            if not OWNERS[items[0][0].partition("/src/")[0]].startswith(f"now-{domain}-"):
                 continue
             rows.extend(["", "## " + table, ""])
             for path, text in items:
@@ -189,7 +189,7 @@ def features(paths, sources, tables, result):
     for domain in DOMAINS:
         rows = ["같은 이름의 원본을 연결했다. ★는 직접 선언된 서비스 메서드다. 상속·별칭·동적 호출은 본문 참조로 확인한다."]
         for name in names:
-            if not name.startswith(domain.capitalize()) or not name[len(domain)].isupper():
+            if name != domain.capitalize() and not (name.startswith(domain.capitalize()) and name[len(domain):len(domain)+1].isupper()):
                 continue
             rows.extend(["", "## " + name, ""])
             if name in models:

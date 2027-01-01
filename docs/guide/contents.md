@@ -15,7 +15,7 @@ tags: [문서, 목차, 탐색]
 | 00 | [요구와 수락 조건](../requirements/README.md) · [출시 기준](../requirements/release.md) | 구현할 범위와 통과할 조건은 무엇인가 |
 | 01 | [구성 선택](../manual/now-gen.html#components) · [독립 예제](../../solutions/README.md) · [실행과 패키징](run.md) · [macOS와 Windows 로컬 배포](local-deploy.md) | 무엇을 설치하고 어떤 설정으로 실행할까 |
 | 02 | [시스템 구조](../design/architecture.md) | 요청이 어디로 가며 모듈이 왜 나뉘는가 |
-| 03 | [도메인별 업무 규칙](../design/business.md) · [이름 지도](../design/map.md) | 담당 도메인과 지켜야 할 결과는 무엇인가 |
+| 03 | [도메인별 업무 규칙](../design/business.md) · [공통 전자결재 설계](../design/approval.md) · [이름 지도](../design/map.md) | 담당 도메인과 지켜야 할 결과는 무엇인가 |
 | 04 | [데이터와 트랜잭션](../design/persistence.md) | 저장·조회·회사 분리·잠금·이벤트를 어떻게 검증할까 |
 | 05 | [API와 화면](../design/web.md) | HTTP·GraphQL·관리자 화면을 어떻게 연결할까 |
 | 06 | [작업별 구현법](../design/patterns.md) | 어디를 재사용하고 무엇을 생성할까 |

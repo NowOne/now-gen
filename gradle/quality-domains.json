@@ -48,6 +48,19 @@
       "target": "com.nowone.am.inter.impl.DefaultAmAccessChecker"
     }
   },
+  "now-approval": {
+    "roots": ["components/approval"],
+    "quick": {
+      ":now-approval-application": ["com.nowone.approval.service.impl.DefaultApprovalServiceTest"]
+    },
+    "gate": {},
+    "full": {},
+    "probe": {
+      "module": ":now-approval-application",
+      "test": "com.nowone.approval.service.impl.DefaultApprovalServiceTest",
+      "target": "com.nowone.approval.service.impl.DefaultApprovalService"
+    }
+  },
   "now-hr": {
     "roots": [
       "components/organization"
@@ -103,6 +116,7 @@
         "com.nowone.hr.service.impl.HrGroupUserQueryIntegrationTest",
         "com.nowone.hr.service.impl.HrGroupUserSchemaIntegrationTest",
         "com.nowone.hr.service.impl.HrMetaRemovalIntegrationTest",
+        "com.nowone.hr.service.impl.HrAliasApprovalIntegrationTest",
         "com.nowone.hr.service.impl.HrUserLifecycleIntegrationTest",
         "com.nowone.hr.service.impl.HrUserTransitionPolicyTest",
         "com.nowone.hr.service.validator.HrUserValidatorTest"

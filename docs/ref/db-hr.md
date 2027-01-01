@@ -32,6 +32,11 @@ tags:
   - `JoinColumn name = "group_oid", referencedColumnName = "oid", insertable = false, updatable = false`
   - `JoinColumn name = "user_oid", referencedColumnName = "oid", insertable = false, updatable = false`
 
+## now_hr_profile_change
+
+- [now-hr-approval/HrProfileChangeEntity](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrProfileChangeEntity.java) · 스키마 미지정 · #oid!:String(50) user_oid!:String(50) user_id!:String(200) base_time!:long field_name!:String(80) applied_at:Long proposed_value!:String(200)
+  - `Index columnList = "user_oid,field_name"`
+
 ## now_hr_user
 
 - [now-hr-persistence-jpa/HrUserEntity](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/entity/HrUserEntity.java) · 스키마 미지정 · #oid!:String(50) user_id!:String(50) user_status!:String(20) user_division!:String(20) dept_oid:String(50) user_name!:String(200) family_name:String(30) given_name:String(30) middle_name:String(30) user_alias:String(200) user_email:String(200) user_email_enc:String(500) user_email_hash:String(65) email_vf_yn!:String(1) hand_phone:String(20) hand_phone_enc:String(100) hand_phone_hash:String(65) phone_vf_yn!:String(1) user_gender:String(1) birth_day:String(30) personal_email:String(200) personal_email_enc:String(500) personal_email_hash:String(65) home_phone:String(20) home_phone_enc:String(100) home_phone_hash:String(65) position_oid:String(50) grade_oid:String(50) duty_oid:String(50) user_picture:String(250) user_locale:String(10) user_note:String(250) sync_yn:String(1) sync_source:String(20) del_user_id:String(50) first_str:String(250) second_str:String(250) third_str:String(250) item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long

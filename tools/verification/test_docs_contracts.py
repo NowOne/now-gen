@@ -166,6 +166,19 @@ class ContractTests(unittest.TestCase):
         checks.graphql_table(self.review, schema)
         self.assertIn("Query.java", self.errors[0])
 
+    def test_dbml_covers_optional_module(self):
+        """업무별 선택 설치 모듈에 있는 변경안도 컬럼 길이를 검사한다."""
+        project = "components/organization/approval"
+        self.review.modules["now-hr-persistence-jpa"] = "components/organization/persistence-jpa"
+        self.review.modules["now-hr-approval"] = project
+        self.files[f"{project}/src/main/java/ProposalEntity.java"] = (
+            '@Table(name = "proposal")\n@Column(name = "alias", length = 200)'
+        )
+        self.files["database/dbml/hr.dbml"] = "Table proposal {\n  alias VARCHAR(10)\n}"
+        checks.dbml(self.review, {project})
+        self.assertEqual(1, self.review.count["tables"])
+        self.assertIn("length expected 200", self.errors[0])
+
     def test_dbml_matches_entity_and_length(self):
         """엔티티와 DBML의 컬럼 길이 차이와 누락을 검출한다."""
         module = "now-hr-persistence-jpa"

@@ -14,5 +14,10 @@ dependencies {
     testImplementation project(":now-hr-persistence-jpa")
     testImplementation "org.modelmapper:modelmapper:${modelmapperVersion}"
 
+    testImplementation project(":now-cm-multi-tenant")
+    testImplementation project(":now-hr-approval")
+    testImplementation project(":now-approval-persistence-jpa")
+    testImplementation project(":now-approval-application")
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc'
     testRuntimeOnly 'com.h2database:h2'
 }

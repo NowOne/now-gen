@@ -40,6 +40,10 @@ tags:
 - ★ validateRepresentativeDept, addAll, add, edit, getUserCount, groupList, remove, terminateAdditionalGroupRelation, cleanupForOut
 - 이름이 겹치는 검사 [HrGroupUserEventListenerTest](../../components/organization/application/src/test/java/com/nowone/hr/service/event/HrGroupUserEventListenerTest.java) · [HrGroupUserHistoryRecorderTest](../../components/organization/application/src/test/java/com/nowone/hr/service/event/HrGroupUserHistoryRecorderTest.java) · [HrGroupUserHistoryTest](../../components/organization/application/src/test/java/com/nowone/hr/service/event/HrGroupUserHistoryTest.java) · [DefaultHrGroupUserServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrGroupUserServiceTest.java) · [HrGroupUserConcurrencyIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrGroupUserConcurrencyIntegrationTest.java) · [HrGroupUserHistoryIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrGroupUserHistoryIntegrationTest.java) · [HrGroupUserIntegrationSupport](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrGroupUserIntegrationSupport.java) · [HrGroupUserPeriodOverlapTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrGroupUserPeriodOverlapTest.java) · [HrGroupUserQueryIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrGroupUserQueryIntegrationTest.java) · [HrGroupUserSchemaIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrGroupUserSchemaIntegrationTest.java) · [HrGroupUserMutationGqlControllerTest](../../components/organization/graphql/src/test/java/com/nowone/hr/graphql/controller/HrGroupUserMutationGqlControllerTest.java) · [DefaultHrGroupUserGqlServiceTest](../../components/organization/graphql/src/test/java/com/nowone/hr/graphql/service/impl/DefaultHrGroupUserGqlServiceTest.java)
 
+## HrProfileChange
+
+- 저장 [now_hr_profile_change](db-hr.md#now_hr_profile_change)
+
 ## HrUser
 
 - 저장 [now_hr_user](db-hr.md#now_hr_user)

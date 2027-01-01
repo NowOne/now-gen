@@ -101,6 +101,14 @@ tags:
 [CmsSiteController.java](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java)
 - `GetMapping {"/site", "/site/", "/site/{section}", "/site/{section}/{*path}"}`
 
+## HrAliasApprovalController
+
+[HrAliasApprovalController.java](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrAliasApprovalController.java)
+- `RequestMapping "/adm/api/hr/profile/alias-approvals"`
+- `PostMapping `
+- `GetMapping "/{oid}"`
+- `PostMapping "/{oid}/decision"`
+
 ## AccountController
 
 [AccountController.java](../../platform/security/access/src/main/java/com/nowone/solutions/access/AccountController.java)

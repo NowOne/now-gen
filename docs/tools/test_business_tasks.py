@@ -17,7 +17,8 @@ class BusinessTasksTest(unittest.TestCase):
         self.catalog.check()
         for key, expected in [("HR 부서 이동", "hr"), ("역할 권한", "am"), ("파일 업로드", "flm"),
                               ("회사 선택", "corp"), ("클라이언트", "ct"), ("계정 잠금", "login"),
-                              ("공통 코드", "share"), ("예약 발행", "cms")]:
+                              ("공통 코드", "share"), ("예약 발행", "cms"),
+                              ("공통 결재", "approval"), ("별칭 결재", "hr")]:
             self.assertEqual(expected, self.catalog.lookup(key)[0].name)
         for row in json.loads(read(ROOT / "ui/runtime/src/data/screens.json")):
             domain, task = self.catalog.lookup(row["route"])

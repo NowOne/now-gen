@@ -1,0 +1,8 @@
+dependencies {
+    api project(":now-hr-api")
+    api project(":now-approval-api")
+    implementation "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+    implementation "org.springframework:spring-context:${springVersion}"
+    implementation "org.springframework:spring-web:${springVersion}"
+    implementation "org.springframework:spring-tx:${springVersion}"
+}

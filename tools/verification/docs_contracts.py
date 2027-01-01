@@ -288,8 +288,9 @@ def dbml(review, included):
     """기본 업무 모듈의 명시적 테이블, 직접 선언한 컬럼과 문자열 길이를 대조한다."""
     groups = {name.removesuffix("-persistence-jpa") for name, path in review.modules.items()
               if path.startswith("components/") and path.endswith("/persistence-jpa")}
-    owners = {path: name.partition("-persistence-jpa")[0] for name, path in review.modules.items()
-              if path.startswith("components/") and "-persistence-jpa" in name}
+    # 선택 연동 모듈의 엔티티도 같은 업무 DBML과 대조한다.
+    owners = {path: group for group in groups for name, path in review.modules.items()
+              if path.startswith("components/") and name.startswith(group + "-")}
     models = {g: f"database/dbml/{g[4:]}.dbml" for g in groups}
     tables = {}
     for g, path in sorted(models.items()):

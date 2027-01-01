@@ -8,7 +8,7 @@
 //
 // 관련 문서:
 //
-// 5개 엔티티 (코드/Entity/DTO 매핑):
+// 기본 5개 엔티티 (코드/Entity/DTO 매핑):
 //   1. now_hr_group       ← HrGroupEntity       (extends AbstractTreeEntity, 조직 트리)
 //   2. now_hr_group_meta  ← HrGroupMetaEntity   (extends AbstractEntity,    그룹 확장 메타)
 //   3. now_hr_group_user  ← HrGroupUserEntity   (extends AbstractEntity,    그룹↔사용자 매핑)
@@ -277,3 +277,17 @@ Ref: now_hr_user_meta.user_oid > now_hr_user.oid [update: no action, delete: no 
 // |      |            |        | 컬럼 note 보강 (PK/외부 참조/cross-domain Ref 미생성 등)             |
 // |1.2   | 2026-11-12 |        | 모든 테이블 comp_oid 컬럼 삭제                                    | 
 // =============================================================================
+
+// 선택 설치한 HR 프로필 결재. 승인 원문은 HR에서 보관하고 공통 원장과 물리 FK를 맺지 않는다.
+Table now_hr_profile_change {
+    oid VARCHAR(50) [pk, not null, note: '공통 요청 OID']
+    user_oid VARCHAR(50) [not null]
+    user_id VARCHAR(200) [not null]
+    field_name VARCHAR(80) [not null, note: '허용 목록으로 검사한 프로필 필드']
+    base_time BIGINT [not null, note: '신청 당시 사용자 update_time']
+    proposed_value VARCHAR(200) [not null, note: '현재 userAlias만 허용']
+    applied_at BIGINT [note: '반영 전 또는 반려 시 비워 둔다']
+    indexes {
+        (user_oid, field_name)
+    }
+}

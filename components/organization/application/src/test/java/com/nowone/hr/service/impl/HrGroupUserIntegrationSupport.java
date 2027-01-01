@@ -69,9 +69,13 @@ abstract class HrGroupUserIntegrationSupport {
     Runnable beforeGroupLock = () -> {};
     Runnable beforeInsert = () -> {};
 
+    Configuration database() {
+        return new Configuration();
+    }
+
     @BeforeEach
     void setUpDatabase() {
-        factory = new Configuration()
+        factory = database()
                 .setProperty("hibernate.connection.url", "jdbc:h2:mem:hr_" + UUID.randomUUID() + ";LOCK_TIMEOUT=10000")
                 .setProperty("hibernate.connection.username", "sa")
                 .setProperty("hibernate.connection.password", "")
