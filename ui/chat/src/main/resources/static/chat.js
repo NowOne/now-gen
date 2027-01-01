@@ -1,6 +1,15 @@
 const $ = selector => document.querySelector(selector)
 const me = $('#me'), timeline = $('#timeline'), form = $('form'), input = $('#body')
 let actor, room
+const pending = new Map()
+function compose() {
+  const draft = pending.get(room)
+  input.value = draft?.content.body || ''
+  input.readOnly = !!draft
+  $('#send').disabled = false
+  $('#send').textContent = draft ? '재시도' : '보내기'
+  $('#notice').textContent = draft ? '전송 결과를 확인하지 못했습니다.' : ''
+}
 async function api(route, body) {
   const response = await fetch('api/' + route, {
     method: body ? 'POST' : 'GET', redirect: 'manual',
@@ -59,6 +68,7 @@ async function enter(id, label) {
   $('#title').textContent = label
   for (const item of document.querySelectorAll('[data-room]')) item.classList.toggle('active', item.dataset.room === room)
   $('#notice').textContent = ''
+  compose()
   form.hidden = false
   timeline.replaceChildren(...history.entries.map(row))
   timeline.scrollTop = timeline.scrollHeight
@@ -67,13 +77,30 @@ async function enter(id, label) {
 form.onsubmit = async event => {
   event.preventDefault()
   const id = room
-  const command = {roomId:id, requestId:crypto.randomUUID(), content:{type:'TEXT', version:1, body:input.value}}
+  if (!input.value.trim()) {
+    $('#notice').textContent = '내용을 입력하세요.'
+    return
+  }
+  const command = pending.get(id) || {roomId:id, requestId:crypto.randomUUID(), content:{type:'TEXT', version:1, body:input.value}}
+  pending.set(id, command)
+  $('#send').disabled = true
+  input.readOnly = true
   try {
     const message = await api('send', command)
+    pending.delete(id)
     if (room !== id) return
-    timeline.append(row({message}))
+    if (!timeline.querySelector('[data-id="'+message.messageId+'"]')) timeline.append(row({message}))
     timeline.scrollTop = timeline.scrollHeight
-    input.value = ''
-  } catch { error() }
+    compose()
+  } catch (failure) {
+    if (room !== id) return
+    compose()
+    if ([400,403,409].includes(failure.status)) {
+      pending.delete(id)
+      compose()
+      input.value = command.content.body
+      $('#notice').textContent = '전송이 거절됐습니다. 내용을 확인하세요.'
+    }
+  }
 }
 home().catch(error)

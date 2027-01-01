@@ -5,10 +5,17 @@ import com.nowone.chat.persistence.ChatRepository;
 import com.nowone.chat.service.ChatException;
 import jakarta.persistence.*;
 import java.util.*;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.hibernate.Session;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 final class JpaChatRepository implements ChatRepository {
+    // 새 방은 아직 잠글 행이 없다. 단일 서버에서 같은 쌍의 조회부터 커밋까지 직렬화한다.
+    private final ReentrantLock[] openings =
+            Stream.generate(ReentrantLock::new).limit(128).toArray(ReentrantLock[]::new);
     private final EntityManager entityManager;
     private static final String ACTIVE = " m.joinedAt<=:now and (m.leftAt is null or m.leftAt>:now) ";
 
@@ -46,13 +53,27 @@ final class JpaChatRepository implements ChatRepository {
         checkCompany(actor);
         boolean first = actor.user().compareTo(peer) < 0;
         String a = first ? actor.user() : peer, b = first ? peer : actor.user();
+        ReentrantLock opening = openings[Math.floorMod(Objects.hash(actor.company(), a, b), openings.length)];
+        opening.lock();
+        try {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    opening.unlock();
+                }
+            });
+        } catch (RuntimeException failure) {
+            opening.unlock();
+            throw failure;
+        }
         Optional<ChatRoomEntity> found = entityManager
                 .createQuery(
                         "from ChatRoomEntity r where r.roomType='DIRECT' and r.directFirst=:a and r.directSecond=:b",
                         ChatRoomEntity.class)
                 .setParameter("a", a)
                 .setParameter("b", b)
-                .getResultStream()
+                .getResultList()
+                .stream()
                 .findFirst();
         if (found.isPresent()) {
             String id = found.get().oid;
