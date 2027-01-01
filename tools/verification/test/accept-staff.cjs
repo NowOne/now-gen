@@ -19,7 +19,7 @@ const openBoard = async (page, title) => {
   await page.locator('#list').waitFor()
 }
 
-async function adminBoards(page, output = evidence) {
+async function adminBoards(page, output = evidence, afterSave) {
   const admin = new AdminPage(page, origin)
   await admin.loginAs(process.env.A2UI_TEST_LOGIN, process.env.A2UI_TEST_PASSWORD)
   await admin.openMenu('cms-board')
@@ -46,6 +46,7 @@ async function adminBoards(page, output = evidence) {
     await scope.selectOption(name === free ? 'STAFF' : 'STAFF_DEPT')
     if (name === team) await dialog.getByLabel('읽는 사람', {exact:true}).selectOption({label:'개발팀'})
     await change(true, true)
+    if (afterSave) await afterSave(name)
     await button(panel, name).waitFor()
   }
   return async (write, comment) => {

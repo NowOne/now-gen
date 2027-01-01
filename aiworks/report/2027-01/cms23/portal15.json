@@ -1,0 +1,119 @@
+{
+  "official": {
+    "개발팀": {
+      "home": 200,
+      "list": 200,
+      "search": 200,
+      "detail": 200,
+      "cover": 200,
+      "inline": 200,
+      "pdf": 200,
+      "thumbnail": 200
+    },
+    "영업팀": {
+      "home": 403,
+      "list": 403,
+      "search": 403,
+      "detail": 403,
+      "cover": 403,
+      "inline": 403,
+      "pdf": 403,
+      "thumbnail": 403
+    },
+    "익명": {
+      "home": 403,
+      "list": 403,
+      "search": 403,
+      "detail": 403,
+      "cover": 403,
+      "inline": 403,
+      "pdf": 403,
+      "thumbnail": 403
+    },
+    "회수한 작성자": {
+      "home": 403,
+      "list": 403,
+      "search": 403,
+      "detail": 403,
+      "cover": 403,
+      "inline": 403,
+      "pdf": 403,
+      "thumbnail": 403
+    },
+    "회수 후 동료": {
+      "home": 200,
+      "list": 200,
+      "search": 200,
+      "detail": 200,
+      "cover": 200,
+      "inline": 200,
+      "pdf": 200,
+      "thumbnail": 200
+    }
+  },
+  "staff": {
+    "작성자": {
+      "list": 200,
+      "post": 200,
+      "comments": 200,
+      "file": 200
+    },
+    "영업팀": {
+      "list": 403,
+      "post": 403,
+      "comments": 403,
+      "file": 404
+    },
+    "익명": {
+      "list": 403,
+      "post": 403,
+      "comments": 403,
+      "file": 404
+    },
+    "회수한 작성자": {
+      "list": 403,
+      "post": 403,
+      "comments": 403,
+      "file": 404
+    },
+    "회수 후 동료": {
+      "list": 200,
+      "post": 200,
+      "comments": 200,
+      "file": 200
+    }
+  },
+  "registration": {
+    "initialCount": 6,
+    "saved": [
+      200,
+      200
+    ],
+    "matchedIds": 2,
+    "names": [
+      "자유게시판",
+      "개발팀 게시판"
+    ],
+    "afterReload": 1,
+    "afterLogin": 1,
+    "department": "개발팀",
+    "write": true,
+    "comment": true
+  },
+  "employeeRegistration": {
+    "status": 200,
+    "denied": true
+  },
+  "path": "/site/pages/%EB%AC%B8%ED%99%94%EA%B4%80-%EC%9D%B4%EC%9A%A9-%EB%B0%A9%EB%B2%95",
+  "sha256": [
+    "68c38c1ac5d65ee6d11d10a4b18450d3e2e4507511716a8a03f283a5ad4261ff",
+    "1aa2b312cc6e51e192c4116bdf18627bb17a6ac498045771076e365e957add77",
+    "4658cabe3a3c81209ce42a5e24c42010ec3c3fe3dc4432ba52ec8049d42e13fc"
+  ],
+  "boards": [
+    "자유·부서 글, 댓글과 답글",
+    "부서 첨부 직접 다운로드",
+    "전보 전후 동일 세션 확인"
+  ],
+  "browser": "159.0.8154.113"
+}

@@ -9,6 +9,7 @@ const {assert, login, api} = require('./staff-support.cjs')
 const {visit} = require('./accept-editor.cjs')
 const {converse, restricted, free, team} = require('./accept-staff.cjs')
 
+const {verifyRegistration, denyRegistration} = require('./portal-boards.cjs')
 const origin = process.env.A2UI_ORIGIN
 const file = name => path.join(process.env.ACCEPT_EVIDENCE, name)
 const report = {official: {}, staff: {}}
@@ -62,9 +63,11 @@ async function run() {
   post.url = origin + new URL(post.url).pathname
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH})
   try {
+    report.registration = await verifyRegistration(browser, process.env.ACCEPT_EVIDENCE)
     const author = await login(browser, 'AUTHOR')
     const peer = await login(browser, 'PEER', true)
     const sales = await login(browser, 'SALES', true)
+    report.employeeRegistration = await denyRegistration(sales)
     const visitor = await (await browser.newContext({locale:'ko-KR'})).newPage()
     visitor.setDefaultTimeout(8000)
 
