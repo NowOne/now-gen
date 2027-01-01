@@ -22,6 +22,14 @@ tags: [JPA, 데이터, 트랜잭션]
 
 필드 하나를 추가할 때 저장 필드 → 변환 양방향 → 부분 수정 → 외부 입력 허용 여부 → 출력 노출 → 검색·정렬 → 화면 순서로 체크한다. 생성 시 기본값과 수정 시 생략은 분리한다. 새 필수 필드는 기존 행 보정과 구버전 읽기·쓰기를 설계한 뒤 제약을 강화한다. 롤백 시 구버전이 새 데이터 형식을 읽을 수 있는지 확인한다.
 
+## 정밀 소수 저장
+
+[REQ-131](../requirements/coverage.md#req-131)의 [DecimalPolicy](../../platform/data/model/src/main/java/com/nowone/cm/data/decimal/DecimalPolicy.java)는 업무별로 계산·저장·표시 단계의 소수 자릿수와 반올림 방식을 받는다. 원본은 정수나 십진 문자열에서 만든 `BigDecimal`로 유지한다. 나눗셈은 `divide`로 처리하고 다른 연산은 업무상 반올림이 필요한 시점에만 `calculation().apply`를 호출한다.
+
+DB의 `DECIMAL(p,s)`와 일치하도록 전체 자릿수와 저장 소수 자릿수를 지정한다. 쓰기 전에 `forStorage`로 반올림 후 범위를 검사한다. 손실을 허용하지 않는 업무는 `RoundingMode.UNNECESSARY`를 지정한다. `format`은 표시용 문자열만 반환하며 저장에는 원본 계산값을 사용한다.
+
+[정산 예제 시험](../../adapters/persistence/jpa/src/test/java/com/nowone/cm/data/jpa/AmountPrecisionIntegrationTest.java)은 계산 12자리, 저장 8자리, 표시 2자리와 10자리를 비교한다. 이 값은 예제에만 적용한다.
+
 ## 조회
 
 1. `SearchParam`의 필터명, 관계 속성 경로, 정렬, 페이지·전체 건수 필요 여부를 고정한다. 같은 값이 있으면 고유 키로 순서를 결정할지 계약을 확인한다.

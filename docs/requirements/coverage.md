@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 121 · 부분 30 · 미구현 25 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 122 · 부분 30 · 미구현 24 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 2 | 29 | 25 | 0 | 0 |
+| 후속 | 56 | 3 | 29 | 24 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 121 | 30 | 25 | 0 | 5 |
+| 전체 | 181 | 122 | 30 | 24 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2018,10 +2018,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-131"></a>
-## REQ-131 · 정밀도 · 후속 · 미구현
+## REQ-131 · 정밀도 · 후속 · 충족
 
-- **미구현** · 정수 표시와 별도로 업무별 계산·저장·표시 정밀도와 반올림을 구분하는 정책이 없다.
-- 검토 근거 · [preferences.ts](../../ui/runtime/src/domain/preferences.ts)
+- **충족** · 공통 BigDecimal 정책을 대표 정산 모델에 적용했다. 양수·음수 경계와 H2 DECIMAL(38,8) 왕복, 표시 자릿수 변경 후 원본 유지, 저장 범위 초과 및 타사·조회자 쓰기 거부를 검증했다. 기존 업무는 변경하지 않았다.
+- 모듈과 직접·간접 소비자 · [now-cm-data](../ref/now-cm.md#now-cm-data)
+- 구현 · [DecimalPolicy](../../platform/data/model/src/main/java/com/nowone/cm/data/decimal/DecimalPolicy.java)
+- 검사 · [DecimalPolicyTest](../../platform/data/model/src/test/java/com/nowone/cm/data/decimal/DecimalPolicyTest.java) · [AmountPrecisionIntegrationTest](../../adapters/persistence/jpa/src/test/java/com/nowone/cm/data/jpa/AmountPrecisionIntegrationTest.java)
 
 
 <a id="req-132"></a>
