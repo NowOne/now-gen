@@ -56,7 +56,8 @@ async function run() {
     await notice.locator('.text-link').press('Enter')
     await page.locator('#edit-cntTitle').waitFor()
     await page.keyboard.press('Escape')
-    await open('e2eNotice')
+    await notice.getByRole('button',{name:'예약·발행 관리',exact:true}).click()
+    await text('현재 공개본')
     if (!process.env.A2UI_REVIEWER) {
       await text('이 회사는 예약 처리가 꺼져 있어 발행을 예약할 수 없습니다.')
       assert.equal(await button('예약하기').count(), 0)

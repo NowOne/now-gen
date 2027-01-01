@@ -25,6 +25,7 @@ export function SiteMenu(){
   const update=(items?:Item[])=>{preview.reset();apply.reset();setDraft(items)}
   const items=draft??editor.data?.menu.items??[]
   const targets=editor.data?.targets??{}
+  const hidden=items.filter(item=>!item.visible).map(item=>item.label).join(', ')
   const title=t('사이트 메뉴','Site menu')
   function move(index:number,step:number){
     const next=items.slice()
@@ -73,6 +74,11 @@ export function SiteMenu(){
           {preview.isError && <p role="alert">{t('메뉴명과 공개 대상을 선택하고 상위 메뉴가 순환하지 않는지 확인하세요.','Check labels, live targets and parent cycles.')}</p>}
           {preview.data && <section className="grid gap-2">
             <h3>{t('방문자 메뉴','Visitor navigation')}</h3>
+            {hidden && <p role="status" className="break-words">
+              {t('숨긴 메뉴: ','Hidden menus: ')}{hidden}
+              <br/>{t('방문자에게 표시하려면 해당 메뉴와 상위 메뉴의 ‘메뉴 노출’을 선택하세요.',
+                'To show a menu to visitors, select Show for the menu and its parents.')}
+            </p>}
             <nav className="flex flex-wrap gap-3">
               <a href={base+'/site'} target="_blank" rel="noopener">{t('홈','Home')}</a>
               {preview.data.links.map((link,i)=><a key={i} href={base+'/site'+link.path} target="_blank" rel="noopener">
