@@ -69,8 +69,21 @@ type CmsContentResult {
 
 # 리뷰 요청 입력.
 # 리뷰 처리자와 이전·결과 상태는 서버가 현재 상태에서 계산하므로 이 입력에는 담지 않는다.
+input CmsReviewTargetInput {
+    approvalOid: String!
+    draftRevOid: String!
+    version: Long!
+}
+
+type CmsReviewTarget {
+    approvalOid: String!
+    draftRevOid: String!
+    version: Long!
+}
+
 input CmsContentReviewRequest {
     cntOid: String!
+    reviewTarget: CmsReviewTargetInput
     feedback: String
 }
 
@@ -85,6 +98,7 @@ type CmsPublicationEvent {
 }
 
 type CmsPublication {
+    reviewTarget: CmsReviewTarget
     cntType: String!
     cntStatus: String!
     cntTitle: String!

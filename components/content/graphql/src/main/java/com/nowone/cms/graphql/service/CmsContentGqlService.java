@@ -97,6 +97,7 @@ public interface CmsContentGqlService extends GqlService<CmsContent.DTO, String>
             boolean canPublish,
             boolean canSubmit,
             boolean canReview,
+            CmsContent.ReviewTarget reviewTarget,
             boolean canCancel,
             boolean canRetry,
             boolean canStop) {}
@@ -141,9 +142,10 @@ public interface CmsContentGqlService extends GqlService<CmsContent.DTO, String>
      * @param cntOid 대상 콘텐츠 OID
      * @param reviewerOid 리뷰 처리자 OID. 서버 소유 값이므로 컨트롤러가 로그인 사용자 OID 를 넘긴다
      * @param feedback 승인 메모
+     * @param target 화면에서 확인한 공통 결재 대상
      * @return 갱신된 콘텐츠
      */
-    CmsContent.DTO approveReview(String cntOid, String reviewerOid, String feedback);
+    CmsContent.DTO approveReview(String cntOid, String reviewerOid, String feedback, CmsContent.ReviewTarget target);
 
     /**
      * 리뷰를 반려한다.
@@ -151,9 +153,10 @@ public interface CmsContentGqlService extends GqlService<CmsContent.DTO, String>
      * @param cntOid 대상 콘텐츠 OID
      * @param reviewerOid 리뷰 처리자 OID. 서버 소유 값이므로 컨트롤러가 로그인 사용자 OID 를 넘긴다
      * @param feedback 반려 사유
+     * @param target 화면에서 확인한 공통 결재 대상
      * @return 갱신된 콘텐츠
      */
-    CmsContent.DTO rejectReview(String cntOid, String reviewerOid, String feedback);
+    CmsContent.DTO rejectReview(String cntOid, String reviewerOid, String feedback, CmsContent.ReviewTarget target);
 
     /**
      * Taxon과 연결된 컨텐츠 목록 및 페이지 정보

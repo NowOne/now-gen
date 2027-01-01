@@ -164,12 +164,95 @@ class CmsApprovalIntegrationTest {
         return c;
     }
 
+    /** 회수 후 같은 작업본을 다시 상신해도 이전 화면의 승인은 적용되지 않는다. */
+    @Test
+    void withdrawnReviewCannotApproveResubmission() {
+        company().run(() -> {
+            draft();
+            Item first = submit();
+            CmsContent.ReviewTarget previous = target();
+            actor = "author";
+            approval.withdraw(action(), first.receipt().oid(), 0, "보완");
+            Item next = submit();
+            assertThrows(CmException.class, () -> content.approveReview(oid, actor, "이전 화면", previous));
+            assertThrows(CmException.class, () -> content.rejectReview(oid, actor, "이전 화면", previous));
+            assertThrows(CmException.class, () -> content.approveReview(oid, actor, "대상 누락"));
+            CmsContent.ReviewTarget current = target();
+            assertThrows(
+                    CmException.class,
+                    () -> content.approveReview(
+                            oid,
+                            actor,
+                            "다른 버전",
+                            new CmsContent.ReviewTarget(current.approvalOid(), "other", current.version())));
+            assertNull(content.get(oid).getLiveRevOid());
+            assertEquals(next.receipt(), approval.get(action(), next.receipt().oid()));
+        });
+    }
+
+    /** 같은 검토자가 연속 단계에 있어도 승인 재전송으로 다음 단계가 처리되지 않는다. */
+    @Test
+    void duplicateDecisionCannotAdvanceNextStep() {
+        company().run(() -> {
+            actor = "editor";
+            when(access.check("editor", "/adm/approval-settings")).thenReturn(true);
+            ApprovalAdministration admin = context.getBean(ApprovalAdministration.class);
+            ApprovalAdministration.Settings settings = admin.settings().getFirst();
+            ApprovalPlan.Step step = ApprovalPlan.Step.one("reviewer");
+            admin.update(new ApprovalAdministration.Change(
+                    settings.action(),
+                    settings.baseVersion(),
+                    0,
+                    new ApprovalAdministration.Rule(ApprovalPlan.Requirement.MANDATORY, List.of(step, step))));
+            actor = "author";
+            String revision = draft().getDraftRevOid();
+            submit();
+            CmsContent.ReviewTarget first = target();
+            Runnable vote = () -> content.approveReview(oid, actor, "동의", first);
+            vote.run();
+            assertNull(content.get(oid).getLiveRevOid());
+            vote.run();
+            assertThrows(CmException.class, () -> content.rejectReview(oid, actor, "다른 결정", first));
+            assertEquals(first.version() + 1, target().version());
+            assertEquals(1L, count("CmsContentReviewEntity"));
+            assertNull(content.get(oid).getLiveRevOid());
+            content.approveReview(oid, actor, "다음 단계", target());
+            assertEquals(revision, content.get(oid).getLiveRevOid());
+        });
+    }
+
+    /** 회수한 A의 결정을 수정 후 다시 상신한 작업본 B에 적용할 수 없다. */
+    @Test
+    void changedDraftRequiresANewDecision() {
+        company().run(() -> {
+            CmsContent.DTO before = draft();
+            Item first = submit();
+            CmsContent.ReviewTarget previous = target();
+            actor = "author";
+            approval.withdraw(action(), first.receipt().oid(), 0, "보완");
+            CmsContent.DTO edited =
+                    content.edit(before.toBuilder().cntBody("수정한 본문").build());
+            assertNotEquals(before.getDraftRevOid(), edited.getDraftRevOid());
+            Item next = submit();
+            assertThrows(CmException.class, () -> content.approveReview(oid, actor, "수정 전", previous));
+            assertThrows(CmException.class, () -> content.rejectReview(oid, actor, "수정 전", previous));
+            assertNull(content.get(oid).getLiveRevOid());
+            assertEquals(next.receipt(), approval.get(action(), next.receipt().oid()));
+            content.approveReview(oid, actor, "수정 후", target());
+            assertEquals(edited.getDraftRevOid(), content.get(oid).getLiveRevOid());
+        });
+    }
+
     private Item submit() {
         content.submitReview(oid, "author");
         actor = "reviewer";
         Item item = approval.inbox(Box.WAITING, 0, 10).getFirst();
         assertEquals("CMS.CONTENT.PUBLISH", item.action());
         return item;
+    }
+
+    private CmsContent.ReviewTarget target() {
+        return content.reviewAccess(content.get(oid)).target();
     }
 
     private Action<?> action() {
@@ -219,7 +302,7 @@ class CmsApprovalIntegrationTest {
             CmsContentPubEvent.DTO schedule = events.schedule(oid, System.currentTimeMillis() - 1);
             Item item = submit();
             String request = item.receipt().oid();
-            content.approveReview(oid, actor, "검토 완료");
+            content.approveReview(oid, actor, "검토 완료", target());
             assertNull(content.get(oid).getLiveRevOid());
             assertEquals(
                     Execution.PENDING, approval.detail(action(), request).item().execution());
@@ -258,7 +341,7 @@ class CmsApprovalIntegrationTest {
                     .setParameter("changed", schedule.getScheduledTime() + 100)
                     .setParameter("oid", schedule.getOid())
                     .executeUpdate());
-            assertThrows(CmException.class, () -> content.approveReview(oid, actor, "확인"));
+            assertThrows(CmException.class, () -> content.approveReview(oid, actor, "확인", target()));
             assertEquals(
                     Status.PENDING, approval.get(action(), item.receipt().oid()).status());
             assertNull(content.get(oid).getLiveRevOid());
@@ -284,7 +367,7 @@ class CmsApprovalIntegrationTest {
             draft();
             CmsContentPubEvent.DTO schedule = events.schedule(oid, System.currentTimeMillis() + 60000);
             Item item = submit();
-            content.approveReview(oid, actor, "확인");
+            content.approveReview(oid, actor, "확인", target());
             actor = "author";
             String req = item.receipt().oid();
             approval.cancel(action(), req, approval.get(action(), req).version(), "취소");
@@ -322,7 +405,7 @@ class CmsApprovalIntegrationTest {
             assertNull(content.get(oid).getLiveRevOid());
             assertEquals(1L, count("CmsContentReviewEntity"));
             actor = "editor";
-            content.approveReview(oid, actor, "최종 승인");
+            content.approveReview(oid, actor, "최종 승인", target());
             assertEquals(revision, content.get(oid).getLiveRevOid());
             assertEquals(2, approval.detail(action(), request).steps().size());
             assertEquals(1L, count("CmsContentPubEventEntity"));
@@ -380,8 +463,8 @@ class CmsApprovalIntegrationTest {
             when(access.check("reviewer", "/adm/cms-content")).thenReturn(false);
             assertThrows(CmException.class, () -> content.approveReview(oid, actor, null));
             when(access.check("reviewer", "/adm/cms-content")).thenReturn(true);
-            assertThrows(CmException.class, () -> content.rejectReview(oid, actor, " "));
-            content.rejectReview(oid, actor, "수정 필요");
+            assertThrows(CmException.class, () -> content.rejectReview(oid, actor, " ", target()));
+            content.rejectReview(oid, actor, "수정 필요", target());
             assertEquals(
                     Status.REJECTED,
                     approval.get(action(), item.receipt().oid()).status());

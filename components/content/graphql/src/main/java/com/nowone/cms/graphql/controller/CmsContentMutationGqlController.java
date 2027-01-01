@@ -164,7 +164,8 @@ public class CmsContentMutationGqlController {
         CmsContentGraphQlInput.Actor actor = CmsContentGraphQlInput.actor(loggedInfoService);
         CmsContent.ReviewRequest reviewRequest = CmsContentGraphQlInput.requireReviewRequest(request);
 
-        return cmsContentGqlService.approveReview(reviewRequest.getCntOid(), actor.user(), reviewRequest.getFeedback());
+        return cmsContentGqlService.approveReview(
+                reviewRequest.getCntOid(), actor.user(), reviewRequest.getFeedback(), reviewRequest.getReviewTarget());
     }
 
     /**
@@ -180,7 +181,8 @@ public class CmsContentMutationGqlController {
         CmsContentGraphQlInput.Actor actor = CmsContentGraphQlInput.actor(loggedInfoService);
         CmsContent.ReviewRequest reviewRequest = CmsContentGraphQlInput.requireReviewRequest(request);
 
-        return cmsContentGqlService.rejectReview(reviewRequest.getCntOid(), actor.user(), reviewRequest.getFeedback());
+        return cmsContentGqlService.rejectReview(
+                reviewRequest.getCntOid(), actor.user(), reviewRequest.getFeedback(), reviewRequest.getReviewTarget());
     }
 
     /** 화면에서 확인한 게시판 글의 작업본만 로그인한 운영자로 게시한다. */

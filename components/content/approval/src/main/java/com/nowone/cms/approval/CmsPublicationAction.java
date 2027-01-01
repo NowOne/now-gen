@@ -143,7 +143,19 @@ public class CmsPublicationAction implements Action<CmsContent.DTO>, CmsReviewFl
     }
 
     @Override
-    public CmsContent.DTO route(CmsContent.DTO content, String user, String feedback, String type) {
+    public Access reviewAccess(CmsContent.DTO content) {
+        if (!enabled(content)) return new Access(true, null);
+        CmsApprovalEntity row = active(content.getOid());
+        if (row == null || !row.revision.equals(content.getDraftRevOid())) return new Access(false, null);
+        Receipt pending = approvalService.pendingDecision(this, row.oid);
+        return pending == null
+                ? new Access(false, null)
+                : new Access(true, new CmsContent.ReviewTarget(row.oid, row.revision, pending.version()));
+    }
+
+    @Override
+    public CmsContent.DTO route(
+            CmsContent.DTO content, String user, String feedback, String type, CmsContent.ReviewTarget target) {
         if (!enabled(content) || internal(content.getOid())) return null;
         CmUserInfo actor = loggedInfoService.loginUser();
         if (actor == null || !Objects.equals(actor.getOid(), user) || !allowed(user)) throw denied();
@@ -153,16 +165,19 @@ public class CmsPublicationAction implements Action<CmsContent.DTO>, CmsReviewFl
             return null;
         }
         CmsApprovalEntity row = active(content.getOid());
-        if (row == null) throw denied();
-        Receipt receipt = approvalService.get(this, row.oid);
+        if (row == null
+                || target == null
+                || !row.oid.equals(target.approvalOid())
+                || !row.revision.equals(target.draftRevOid())
+                || !row.revision.equals(content.getDraftRevOid())) throw denied();
         approvalService.decide(
                 this,
                 row.oid,
                 new Decision(
-                        receipt.version(),
+                        target.version(),
                         ReviewType.APPROVE.equals(type) ? Status.APPROVED : Status.REJECTED,
                         feedback,
-                        UUID.randomUUID().toString()));
+                        "cms-" + target.version()));
         return cmsContentRepository.get(content.getOid());
     }
 

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -292,20 +293,29 @@ class CmsContentGqlControllerTest {
     void 리뷰_승인과_반려는_피드백을_그대로_전달한다() {
         when(loggedInfoService.isLogin()).thenReturn(true);
         when(loggedInfoService.loginUser()).thenReturn(userInfo(COMP_OID));
-        when(cmsContentGqlService.approveReview(any(), any(), any()))
+        CmsContent.ReviewTarget target = new CmsContent.ReviewTarget("approval", "draft", 2L);
+        when(cmsContentGqlService.approveReview(any(), any(), any(), any()))
                 .thenReturn(CmsContent.DTO.builder().oid("content-1").build());
-        when(cmsContentGqlService.rejectReview(any(), any(), any()))
+        when(cmsContentGqlService.rejectReview(any(), any(), any(), any()))
                 .thenReturn(CmsContent.DTO.builder().oid("content-1").build());
 
-        inScope(() -> controller.approveReview(reviewRequest("content-1", "승인합니다"), null));
-        inScope(() -> controller.rejectReview(reviewRequest("content-1", "제목을 고쳐 주세요"), null));
+        inScope(() -> controller.approveReview(
+                reviewRequest("content-1", "승인합니다").toBuilder()
+                        .reviewTarget(target)
+                        .build(),
+                null));
+        inScope(() -> controller.rejectReview(
+                reviewRequest("content-1", "제목을 고쳐 주세요").toBuilder()
+                        .reviewTarget(target)
+                        .build(),
+                null));
 
         ArgumentCaptor<String> approveCaptor = ArgumentCaptor.forClass(String.class);
-        verify(cmsContentGqlService).approveReview(any(), any(), approveCaptor.capture());
+        verify(cmsContentGqlService).approveReview(any(), any(), approveCaptor.capture(), eq(target));
         assertEquals("승인합니다", approveCaptor.getValue());
 
         ArgumentCaptor<String> rejectCaptor = ArgumentCaptor.forClass(String.class);
-        verify(cmsContentGqlService).rejectReview(any(), any(), rejectCaptor.capture());
+        verify(cmsContentGqlService).rejectReview(any(), any(), rejectCaptor.capture(), eq(target));
         assertEquals("제목을 고쳐 주세요", rejectCaptor.getValue());
     }
 
@@ -342,7 +352,7 @@ class CmsContentGqlControllerTest {
                 () -> inScope(() -> controller.approveReview(reviewRequest("content-1", null), null)));
 
         assertEquals(CmErrorCode.NOT_LOGIN.getErrorId(), exception.getErrorId());
-        verify(cmsContentGqlService, never()).approveReview(any(), any(), any());
+        verify(cmsContentGqlService, never()).approveReview(any(), any(), any(), any());
     }
 
     @Test
@@ -352,7 +362,12 @@ class CmsContentGqlControllerTest {
                 .collect(Collectors.toSet());
 
         // 리뷰 처리자와 이전/결과 상태는 서버가 계산한다. 입력 타입에 필드가 없어야 위조할 수 없다.
-        assertEquals(Set.of("cntOid", "feedback"), fields);
+        assertEquals(Set.of("cntOid", "feedback", "reviewTarget"), fields);
+        assertEquals(
+                Set.of("approvalOid", "draftRevOid", "version"),
+                Arrays.stream(CmsContent.ReviewTarget.class.getDeclaredFields())
+                        .map(Field::getName)
+                        .collect(Collectors.toSet()));
     }
 
     /**

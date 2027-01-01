@@ -26,6 +26,9 @@ import lombok.experimental.SuperBuilder;
 
 public class CmsContent {
 
+    /** 발행 관리 화면에서 확인한 요청, 심사 작업본과 결재 버전. */
+    public record ReviewTarget(String approvalOid, String draftRevOid, long version) {}
+
     /**
      * Entity Event
      */
@@ -272,6 +275,9 @@ public class CmsContent {
 
         /** 리뷰 피드백. 반려 시 필수다. */
         private String feedback;
+
+        /** 공통 결재를 사용하는 회사의 승인·반려에 필요하다. */
+        private ReviewTarget reviewTarget;
     }
 
     // RSocket 등 다른 서버에 요청및 응답에 사용하는 DTO ===============

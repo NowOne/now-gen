@@ -271,6 +271,18 @@ public class DefaultApprovalService implements ApprovalService, ApprovalJobs, Ap
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Receipt pendingDecision(Action<?> action, String oid) {
+        CmUserInfo actor = actor(action);
+        Ledger ledger = load(action, oid, false);
+        return ledger.status == Status.PENDING
+                        && reader(actor, action, ledger)
+                        && commands(actor, action, ledger).contains(Command.APPROVE)
+                ? ledger.receipt()
+                : null;
+    }
+
+    @Override
     @Transactional
     public Receipt decide(Action<?> action, String oid, Decision decision) {
         CmUserInfo actor = actor(action);

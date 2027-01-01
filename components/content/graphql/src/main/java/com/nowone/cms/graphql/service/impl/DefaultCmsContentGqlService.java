@@ -32,6 +32,7 @@ import com.nowone.cms.service.CmsContentPubEventService;
 import com.nowone.cms.service.CmsContentRevisionService;
 import com.nowone.cms.service.CmsContentService;
 import com.nowone.cms.service.CmsContentTaxonService;
+import com.nowone.cms.service.CmsReviewFlow;
 import com.nowone.hr.inter.HrUserInfoInterService;
 import java.util.List;
 import java.util.Map;
@@ -207,6 +208,11 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
                         || (CmsConst.PubStatus.WAITING.equals(pending.getPubStatus())
                                 && Objects.equals(pending.getRevOid(), draftOid)));
         boolean reviewer = reviewable && review && !Objects.equals(operatorOid, content.getOwnerUserOid());
+        CmsReviewFlow.Access access = reviewer && versions ? cmsContentService.reviewAccess(content) : null;
+        boolean canReview = reviewer
+                && (access == null || access.allowed())
+                && allowed(operatorOid, "CmsContentMutation.approveReview")
+                && allowed(operatorOid, "CmsContentMutation.rejectReview");
         boolean failed = pending != null && CmsConst.PubStatus.FAILED.equals(pending.getPubStatus());
         String errorCode = failed ? failureCode(pending) : null;
         boolean enabled = cmsContentPubEventService.schedulingEnabled();
@@ -236,9 +242,8 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
                         && (draft || review)
                         && allowed(operatorOid, "CmsContentMutation.publishImmediately"),
                 reviewable && draft && allowed(operatorOid, "CmsContentMutation.submitReview"),
-                reviewer
-                        && allowed(operatorOid, "CmsContentMutation.approveReview")
-                        && allowed(operatorOid, "CmsContentMutation.rejectReview"),
+                canReview,
+                canReview && access != null ? access.target() : null,
                 pending != null
                         && CmsConst.PubStatus.isAllowedTransition(pending.getPubStatus(), CmsConst.PubStatus.CANCELED)
                         && allowed(operatorOid, "CmsContentPubEventMutation.cancel"),
@@ -331,11 +336,13 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
      * @param cntOid 대상 콘텐츠 OID
      * @param reviewerOid 리뷰 처리자 OID
      * @param feedback 승인 메모
+     * @param target 화면에서 확인한 공통 결재 대상
      * @return 갱신된 콘텐츠
      */
     @Override
-    public CmsContent.DTO approveReview(String cntOid, String reviewerOid, String feedback) {
-        return cmsContentService.approveReview(cntOid, reviewerOid, feedback);
+    public CmsContent.DTO approveReview(
+            String cntOid, String reviewerOid, String feedback, CmsContent.ReviewTarget target) {
+        return cmsContentService.approveReview(cntOid, reviewerOid, feedback, target);
     }
 
     /**
@@ -344,11 +351,13 @@ public class DefaultCmsContentGqlService extends AbstractGqlService<CmsContent.D
      * @param cntOid 대상 콘텐츠 OID
      * @param reviewerOid 리뷰 처리자 OID
      * @param feedback 반려 사유
+     * @param target 화면에서 확인한 공통 결재 대상
      * @return 갱신된 콘텐츠
      */
     @Override
-    public CmsContent.DTO rejectReview(String cntOid, String reviewerOid, String feedback) {
-        return cmsContentService.rejectReview(cntOid, reviewerOid, feedback);
+    public CmsContent.DTO rejectReview(
+            String cntOid, String reviewerOid, String feedback, CmsContent.ReviewTarget target) {
+        return cmsContentService.rejectReview(cntOid, reviewerOid, feedback, target);
     }
 
     @Override

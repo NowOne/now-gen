@@ -17,6 +17,7 @@ export type State = {
   canPublish: boolean
   canSubmit: boolean
   canReview: boolean
+  reviewTarget?: { approvalOid: string; draftRevOid: string; version: number } | null
   canManage: boolean
   canCancel: boolean
   canRetry: boolean
@@ -52,6 +53,7 @@ export function Publication({ oid, close, done }: Props) {
     queryFn: ({ signal }) => readState(oid, signal),
     gcTime: 0,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     retry: false,
   })
   const [local, setLocal] = useState('')
@@ -62,7 +64,11 @@ export function Publication({ oid, close, done }: Props) {
     mutationFn: async ({ name, vars, message }: Action) => {
       if (name.endsWith('ReviewCmsContent')) {
         const latest = await readState(oid)
-        if (latest.draftRevOid !== data?.draftRevOid || latest.cntStatus !== data.cntStatus)
+        if (latest.draftRevOid !== data?.draftRevOid || latest.cntStatus !== data.cntStatus ||
+            latest.reviewTarget?.approvalOid !== data.reviewTarget?.approvalOid ||
+            latest.reviewTarget?.draftRevOid !== data.reviewTarget?.draftRevOid ||
+            latest.reviewTarget?.version !== data.reviewTarget?.version ||
+            (name !== 'submitReviewCmsContent' && !latest.canReview))
           throw Error(t('글이 변경되었습니다. 다시 열어 버전을 확인하세요.', 'Content changed. Reopen to check the version.'))
       }
       const result = await execute(name, vars)
@@ -88,7 +94,11 @@ export function Publication({ oid, close, done }: Props) {
   function review(action: 'submit' | 'approve' | 'reject') {
     save.mutate({
       name: action + 'ReviewCmsContent',
-      vars: { request: { cntOid: oid, feedback: feedback.trim() || null } },
+      vars: { request: {
+        cntOid: oid,
+        feedback: feedback.trim() || null,
+        ...(action !== 'submit' && data?.reviewTarget ? { reviewTarget: data.reviewTarget } : {}),
+      } },
       message: {
         submit: t('검토를 요청했습니다.', 'Review requested.'),
         approve: t('승인했습니다.', 'Approved.'),
@@ -193,7 +203,7 @@ export function Publication({ oid, close, done }: Props) {
                   </>
                 )}
                 {data.canStop && data.liveRevOid && <Button variant="danger" onClick={() => setConfirm('stop')}>{t('게시 중단', 'Stop publication')}</Button>}
-                <Button variant="ghost" onClick={() => state.refetch()}>{t('상태 새로고침', 'Refresh status')}</Button>
+                <Button variant="ghost" onClick={() => { setFeedback(''); save.reset(); void state.refetch() }}>{t('상태 새로고침', 'Refresh status')}</Button>
               </div>
               {!data.scheduleEnabled && (data.canManage || active) && <p>{t('이 회사는 예약 처리가 꺼져 있어 발행을 예약할 수 없습니다.', 'Scheduled publishing is disabled for this company.')}</p>}
               {data.canManage && data.scheduleEnabled && !active && modified && (

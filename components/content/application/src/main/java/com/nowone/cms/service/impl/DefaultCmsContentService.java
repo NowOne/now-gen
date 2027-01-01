@@ -537,11 +537,11 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
 
         // DRAFT → REVIEW. 이미 REVIEW 면 제출 단계는 끝난 상태다.
         if (CmsConst.ContentStatus.DRAFT.equals(before.getCntStatus())) {
-            review(oid, operatorOid, null, CmsConst.ReviewType.SUBMIT, true);
+            review(oid, operatorOid, null, CmsConst.ReviewType.SUBMIT, true, null);
         }
 
         // REVIEW → PUBLISHED. 발행 전환 전용 operation 이 서비스중 포인터를 옮긴다.
-        return review(oid, operatorOid, IMMEDIATE_PUBLISH_FEEDBACK, CmsConst.ReviewType.APPROVE, true);
+        return review(oid, operatorOid, IMMEDIATE_PUBLISH_FEEDBACK, CmsConst.ReviewType.APPROVE, true, null);
     }
 
     /** 기존 단건 삭제도 같은 잠금과 게시 중단을 거친다. */
@@ -731,6 +731,14 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         return review(oid, reviewerOid, null, CmsConst.ReviewType.SUBMIT);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public com.nowone.cms.service.CmsReviewFlow.Access reviewAccess(CmsContent.DTO content) {
+        return reviewFlow == null
+                ? new com.nowone.cms.service.CmsReviewFlow.Access(true, null)
+                : reviewFlow.reviewAccess(content);
+    }
+
     /**
      * 리뷰를 승인한다.
      *
@@ -745,6 +753,13 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         return review(oid, reviewerOid, feedback, CmsConst.ReviewType.APPROVE);
     }
 
+    @Override
+    @Transactional
+    public CmsContent.DTO approveReview(
+            String oid, String reviewerOid, String feedback, CmsContent.ReviewTarget target) {
+        return review(oid, reviewerOid, feedback, CmsConst.ReviewType.APPROVE, false, target);
+    }
+
     /**
      * 리뷰를 반려한다.
      *
@@ -757,6 +772,13 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
     @Transactional
     public CmsContent.DTO rejectReview(String oid, String reviewerOid, String feedback) {
         return review(oid, reviewerOid, feedback, CmsConst.ReviewType.REJECT);
+    }
+
+    @Override
+    @Transactional
+    public CmsContent.DTO rejectReview(
+            String oid, String reviewerOid, String feedback, CmsContent.ReviewTarget target) {
+        return review(oid, reviewerOid, feedback, CmsConst.ReviewType.REJECT, false, target);
     }
 
     /**
@@ -795,7 +817,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
      * @return 갱신된 콘텐츠
      */
     private CmsContent.DTO review(String oid, String reviewerOid, String feedback, String reviewType) {
-        return review(oid, reviewerOid, feedback, reviewType, false);
+        return review(oid, reviewerOid, feedback, reviewType, false, null);
     }
 
     /**
@@ -809,7 +831,12 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
      * @return 갱신된 콘텐츠
      */
     private CmsContent.DTO review(
-            String oid, String reviewerOid, String feedback, String reviewType, boolean allowSelfReview) {
+            String oid,
+            String reviewerOid,
+            String feedback,
+            String reviewType,
+            boolean allowSelfReview,
+            CmsContent.ReviewTarget target) {
         CmsContent.DTO before = repository.getForUpdate(oid);
 
         CmsContentGuard.assertOwned(before);
@@ -833,9 +860,10 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
 
         CmsContentPubEvent.DTO schedule = cmsContentPubEventRepository.active(oid);
         if (reviewFlow != null && !allowSelfReview) {
-            CmsContent.DTO routed = reviewFlow.route(before, reviewerOid, feedback, reviewType);
+            CmsContent.DTO routed = reviewFlow.route(before, reviewerOid, feedback, reviewType, target);
             if (routed != null) return routed;
         }
+        if (target != null) throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"reviewTarget"});
         CmsPublicationPolicy.ReviewDecision decision =
                 CmsPublicationPolicy.review(reviewType, before.getDraftRevOid(), schedule);
         CmsContent.DTO after = switch (decision) {

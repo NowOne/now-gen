@@ -137,6 +137,9 @@ public interface CmsContentService extends CmService<CmsContent.DTO, String> {
      */
     CmsContent.DTO submitReview(String oid, String reviewerOid);
 
+    /** 현재 사용자의 심사 가능 여부와 결재 대상을 반환한다. */
+    CmsReviewFlow.Access reviewAccess(CmsContent.DTO content);
+
     /**
      * 리뷰를 승인한다.
      *
@@ -153,6 +156,9 @@ public interface CmsContentService extends CmService<CmsContent.DTO, String> {
      */
     CmsContent.DTO approveReview(String oid, String reviewerOid, String feedback);
 
+    /** 확인한 결재 대상에 한해 승인한다. */
+    CmsContent.DTO approveReview(String oid, String reviewerOid, String feedback, CmsContent.ReviewTarget target);
+
     /**
      * 리뷰를 반려한다.
      *
@@ -167,6 +173,9 @@ public interface CmsContentService extends CmService<CmsContent.DTO, String> {
      * @return 갱신된 콘텐츠
      */
     CmsContent.DTO rejectReview(String oid, String reviewerOid, String feedback);
+
+    /** 확인한 결재 대상에 한해 반려한다. */
+    CmsContent.DTO rejectReview(String oid, String reviewerOid, String feedback, CmsContent.ReviewTarget target);
 
     /**
      * 콘텐츠의 리뷰 이력을 입력 시각 오름차순으로 조회한다.

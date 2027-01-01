@@ -213,6 +213,8 @@ ssx.profile.A.userAlias.reviewers=u3,u4
 
 [CMS 연동](../../components/content/approval/src/main/java/com/nowone/cms/approval/CmsPublicationAction.java)은 작성자가 발행 관리에서 검토를 요청할 때 시작한다. 신청자와 심사자는 `/adm/cms-content` 접근 권한이 필요하다. CMS 심사와 공통 결재함 양쪽에서 같은 결재선을 사용한다. CMS 심사 이력은 제출과 최종 결정만 기록하며 각 단계의 결정은 공통 원장에서 확인한다.
 
+공통 결재를 쓰는 회사에서 [발행 관리](../../ui/runtime/src/domain/Publication.tsx)는 현재 결재자에게 반환된 `publication.reviewTarget`을 승인·반려 입력에 그대로 보낸다. [GraphQL 계약](../../components/content/graphql/src/main/resources/graphqlall/cms/cms.content.graphqls)의 `approvalOid`는 결재 요청, `draftRevOid`는 심사 작업본, `version`은 결재 원장 버전이다. 회수 후 같은 작업본을 다시 상신해도 요청이 달라진다. 서버는 대상이 없거나 일치하지 않으면 결정을 적용하지 않는다. 같은 결재자가 연속 단계에 있을 때 이전 결정을 다시 보내도 다음 단계에 표가 추가되지 않는다. 다음 단계는 새로 조회한 버전으로 결정한다. 공통 결재를 사용하지 않는 회사의 기존 심사에는 이 입력을 생략한다.
+
 예약 건은 `EXTERNAL` 방식이다. CMS의 기존 발행 작업자가 예약을 실행한다. 승인 시각에 별도 발행 일정을 만들지 않는다. 공개본 변경과 공통 반영 완료를 한 트랜잭션으로 처리한다. 실패하면 기존 CMS 예약에서 재시도한다. 승인된 예약을 취소할 때는 공통 결재함을 사용한다. 결재가 진행 중인 콘텐츠의 삭제나 이전 버전 복원은 먼저 회수·철회·취소한 뒤 진행한다. `now.cms.pub-event.worker.enabled` 및 `now.cms.pub-event.worker.comp-oids` 설정은 CMS 예약에 그대로 적용된다.
 
 

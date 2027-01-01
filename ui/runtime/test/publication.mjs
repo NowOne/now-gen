@@ -95,10 +95,27 @@ export async function publication(server, browser) {
     Object.assign(state, { cntStatus: 'REVIEW', canSubmit: false, canReview: true })
     await button('상태 새로고침').click()
     await button('승인').waitFor()
+    const target = { approvalOid: 'request-A', draftRevOid: state.draftRevOid, version: 0 }
+    state.reviewTarget = target
+    await button('상태 새로고침').click()
+    await button('승인').click()
+    await dialog.getByText('승인했습니다.').waitFor()
+    assert.deepEqual(writes[4], {
+      operationName: 'approveReviewCmsContent',
+      variables: { request: { cntOid: state.oid, feedback: null, reviewTarget: target } },
+    })
+    await button('승인').waitFor()
+    state.reviewTarget = { ...target, version: 1 }
+    await button('승인').click()
+    await dialog.getByText(/글이 변경되었습니다/).waitFor()
+    state.reviewTarget = { ...target, approvalOid: 'request-B' }
+    await button('승인').click()
+    await dialog.getByText(/글이 변경되었습니다/).waitFor()
+    state.reviewTarget = target
     state.draftRevOid = 'someone-else-edited'
     await button('승인').click()
     await dialog.getByText(/글이 변경되었습니다/).waitFor()
-    assert.equal(writes.length, 4)
+    assert.equal(writes.length, 5)
     assert.ok(await dialog.locator('.dialog-body').evaluate(e => e.scrollWidth <= e.clientWidth + 1))
     await page.keyboard.press('Escape')
     state.cntTitle='길게 쓴 제목'.repeat(40)

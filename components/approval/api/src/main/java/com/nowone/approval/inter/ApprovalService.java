@@ -184,6 +184,9 @@ public interface ApprovalService {
     <T> Receipt request(Action<T> action, String key, T input);
     /** 신청자 또는 현재 열람 권한이 있는 결재자의 상태 조회다. */
     Receipt get(Action<?> action, String oid);
+
+    /** 로그인한 사용자가 현재 단계에서 결정할 수 있는 요청만 반환한다. */
+    Receipt pendingDecision(Action<?> action, String oid);
     /** 확인한 버전에서 한 사람당 단계별 한 번만 결정한다. */
     Receipt decide(Action<?> action, String oid, Decision decision);
     /** 현재 사용자의 결재함을 최근 신청 순으로 조회한다. */
