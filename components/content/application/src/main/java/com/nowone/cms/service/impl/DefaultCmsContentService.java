@@ -448,20 +448,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         CmsContentGuard.assertOwned(before);
 
         CmsContentPubEvent.DTO active = cmsContentPubEventRepository.active(oid);
-        boolean scheduled = active != null
-                && (CmsConst.ContentType.POST.equals(before.getCntType())
-                                ? CmsConst.PubStatus.RUNNING
-                                : CmsConst.PubStatus.APPROVED_RUNNING)
-                        .equals(active.getPubStatus())
-                && liveRevOid != null
-                && liveRevOid.equals(active.getRevOid())
-                && (active.getScheduledTime() == null || active.getScheduledTime() <= System.currentTimeMillis());
-        if (!CmConst.ItemStatus.ENABLED.equals(before.getItemStatus())
-                || (active != null && !scheduled)
-                || (!CmsContentGuard.canPublish(before.getCntStatus())
-                        && !(scheduled && CmsConst.ContentStatus.DRAFT.equals(before.getCntStatus())))) {
-            throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"cntStatus"});
-        }
+        CmsPublicationPolicy.checkPublication(before, active, liveRevOid, System.currentTimeMillis());
 
         CmsContentRevision.DTO revision = revisionRepository.get(liveRevOid);
         CmsContentGuard.assertRevisionBelongsTo(revision, oid);
@@ -581,7 +568,7 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
         if (before.getLiveRevOid() != null) {
             CmsContentPubEvent.DTO event = cmsContentPubEventRepository.latestPublication(oid, before.getLiveRevOid());
             if (event != null && CmsConst.PubStatus.PUBLISHED.equals(event.getPubStatus()))
-                closeEvent(event, CmsConst.PubStatus.UNPUBLISHED);
+                changeEventStatus(event, CmsConst.PubStatus.UNPUBLISHED);
             repository.withdraw(oid);
         }
         CmsContent.DTO removed = repository.remove(
@@ -592,11 +579,11 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
 
     private void cancelReservation(String oid) {
         CmsContentPubEvent.DTO active = cmsContentPubEventRepository.active(oid);
-        if (active != null) closeEvent(active, CmsConst.PubStatus.CANCELED);
+        if (active != null) changeEventStatus(active, CmsConst.PubStatus.CANCELED);
     }
 
-    /** 콘텐츠 잠금 후 예약을 닫되 워커가 이미 실행 중이면 기존 전이 규칙에 따라 전체 작업을 거절한다. */
-    private void closeEvent(CmsContentPubEvent.DTO event, String target) {
+    /** 콘텐츠 잠금 후 예약·발행 이력을 변경한다. 허용되지 않은 전이는 저장 전에 거부한다. */
+    private void changeEventStatus(CmsContentPubEvent.DTO event, String target) {
         CmsPubEventGuard.assertTransition(event.getPubStatus(), target);
         CmsContentPubEvent.DTO after = cmsContentPubEventRepository.edit(
                 event.toBuilder().pubStatus(target).build());
@@ -834,67 +821,50 @@ public class DefaultCmsContentService extends AbstractCmService<CmsContent.DTO, 
             assertSceneDraftRevisionRunnable(before);
         }
 
-        CmsConst.ReviewType.Rule rule = CmsConst.ReviewType.ruleOf(reviewType);
-
-        CmsContent.DTO after;
-
         CmsContentPubEvent.DTO schedule = cmsContentPubEventRepository.active(oid);
-        // 미승인 예약은 검토한 버전에만 귀속한다. 취소 후 명시적으로 새 대상을 선택한다.
-        if (schedule != null
-                && (!CmsConst.PubStatus.WAITING.equals(schedule.getPubStatus())
-                        || !schedule.getRevOid().equals(before.getDraftRevOid()))) {
-            throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"activeSchedule"});
-        }
-        if (schedule != null && !CmsConst.ReviewType.SUBMIT.equals(reviewType)) {
-            String status = rule.publishLiveRevision() ? CmsConst.PubStatus.APPROVED : CmsConst.PubStatus.CANCELED;
-            CmsPubEventGuard.assertTransition(schedule.getPubStatus(), status);
-            CmsContentPubEvent.DTO saved = cmsContentPubEventRepository.edit(
-                    schedule.toBuilder().pubStatus(status).build());
-            eventPublisher.publish(new CmsContentPubEvent.Event(CmsContentPubEvent.Event.EDIT, saved, schedule));
-            // 공개본은 워커만 변경한다. 승인된 예약은 이후 초안 편집과 독립적이다.
-            after = repository.edit(before.toBuilder()
-                    .cntStatus(CmsConst.ContentStatus.DRAFT)
-                    .updateUser(reviewerOid)
-                    .build());
-            eventPublisher.publish(new CmsContent.Event(CmsContent.Event.EDIT, after, before));
-        } else if (rule.publishLiveRevision()) {
-            // 승인은 발행 전환 전용 operation 을 재사용한다. 서비스중 포인터와 게시 상태가 함께 바뀐다.
-            String liveRevOid = before.getDraftRevOid();
-
-            if (StringCheck.isEmpty(liveRevOid, true)) {
-                throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR, new String[] {"draftRevOid"});
+        CmsPublicationPolicy.ReviewDecision decision =
+                CmsPublicationPolicy.review(reviewType, before.getDraftRevOid(), schedule);
+        CmsContent.DTO after = switch (decision) {
+            case CmsPublicationPolicy.UpdateSchedule(String scheduleStatus, String contentStatus) -> {
+                changeEventStatus(schedule, scheduleStatus);
+                yield saveReviewStatus(before, reviewerOid, contentStatus);
             }
-
-            after = publishRevision(oid, liveRevOid);
-            // 즉시 발행도 별도 이력을 남겨 같은 리비전을 중단·재게시한 경우를 구분한다.
-            String eventOid = newOid();
-            CmsContentPubEvent.DTO published = cmsContentPubEventRepository.add(CmsContentPubEvent.DTO
-                    .builder()
-                    .oid(eventOid)
-                    .cntOid(oid)
-                    .revOid(liveRevOid)
-                    .pubStatus(CmsConst.PubStatus.PUBLISHED)
-                    .publishedTime(System.currentTimeMillis())
-                    .publishedUser(reviewerOid)
-                    .schedKey("immediate:" + eventOid)
-                    .retryCount(0)
-                    .itemStatus(CmConst.ItemStatus.ENABLED)
-                    .build());
-            eventPublisher.publish(new CmsContentPubEvent.Event(CmsContentPubEvent.Event.ADD, published, published));
-        } else {
-            after = repository.edit(before.toBuilder()
-                    .cntStatus(rule.toStatus())
-                    .updateUser(reviewerOid)
-                    .build());
-
-            eventPublisher.publish(new CmsContent.Event(CmsContent.Event.EDIT, after, before));
-        }
+            case CmsPublicationPolicy.Publish(String revision) -> publishReviewed(oid, revision, reviewerOid);
+            case CmsPublicationPolicy.ChangeStatus(String status) -> saveReviewStatus(before, reviewerOid, status);
+        };
 
         CmsContentReview.DTO savedReview =
                 reviewRepository.add(buildReview(before, reviewerOid, feedback, reviewType, after.getCntStatus()));
 
         eventPublisher.publish(new CmsContentReview.Event(CmsContentReview.Event.ADD, savedReview));
 
+        return after;
+    }
+
+    private CmsContent.DTO saveReviewStatus(CmsContent.DTO before, String reviewerOid, String status) {
+        CmsContent.DTO after = repository.edit(
+                before.toBuilder().cntStatus(status).updateUser(reviewerOid).build());
+        eventPublisher.publish(new CmsContent.Event(CmsContent.Event.EDIT, after, before));
+        return after;
+    }
+
+    private CmsContent.DTO publishReviewed(String oid, String liveRevOid, String reviewerOid) {
+        CmsContent.DTO after = publishRevision(oid, liveRevOid);
+        // 즉시 발행도 별도 이력을 남겨 같은 리비전을 중단·재게시한 경우를 구분한다.
+        String eventOid = newOid();
+        CmsContentPubEvent.DTO published = cmsContentPubEventRepository.add(CmsContentPubEvent.DTO
+                .builder()
+                .oid(eventOid)
+                .cntOid(oid)
+                .revOid(liveRevOid)
+                .pubStatus(CmsConst.PubStatus.PUBLISHED)
+                .publishedTime(System.currentTimeMillis())
+                .publishedUser(reviewerOid)
+                .schedKey("immediate:" + eventOid)
+                .retryCount(0)
+                .itemStatus(CmConst.ItemStatus.ENABLED)
+                .build());
+        eventPublisher.publish(new CmsContentPubEvent.Event(CmsContentPubEvent.Event.ADD, published, published));
         return after;
     }
 

@@ -1,0 +1,122 @@
+{
+  "domain": "login",
+  "screenPrefix": "login-",
+  "modules": ["now-login-api", "now-login-application", "now-login-graphql", "now-login-persistence-jpa", "now-login-persistence-jpa-entity", "now-login-persistence-jpa-entity-schema", "now-login-starter"],
+  "consumers": ["now-admin-mvc-server", "common-impl"],
+  "groups": {
+    "계정": {
+      "tests": [
+        "DefaultLoginUserInfoGqlServiceTest",
+        "DefaultLoginUserInfoServiceTest",
+        "DefaultLoginUserInterServiceTest",
+        "AccountBoundariesTest",
+        "PasswordPolicyIntegrationTest",
+        "LoginFailureCleanupTest",
+        "DefaultPasswordInterServiceValidationTest"
+      ]
+    },
+    "인증": {
+      "tests": ["DefaultLoginAlkServiceTest", "DefaultLoginUserInterServiceTest", "SnsCallbackSecurityTest", "SnsSignupTransactionTest"]
+    },
+    "세션": {
+      "tests": ["LoginSessionExpirationTest", "AdminSessionControllerTest", "LoginFailureCleanupTest"]
+    }
+  },
+  "tasks": [
+    {
+      "name": "로그인 사용자",
+      "aliases": ["login-user-info", "로그인", "계정 등록", "로그인 인증", "일반 로그인"],
+      "req": "REQ-092",
+      "group": "계정",
+      "locations": [
+        "DefaultLoginUserInfoService.add",
+        "DefaultLoginUserInfoService.getByLoginId",
+        "DefaultLoginUserInterService.registerLoginInfo",
+        "DefaultLoginInterService.authenticate",
+        "DefaultAuthInterService.authenticate"
+      ],
+      "quick": ["DefaultLoginUserInfoServiceTest"],
+      "files": ["components/identity/graphql/src/main/resources/graphqlall/login/login.scheme.graphqls"]
+    },
+    {
+      "name": "계정 잠금",
+      "aliases": ["잠금 해제", "로그인 잠금"],
+      "req": "REQ-023",
+      "group": "계정",
+      "locations": ["DefaultLoginUserInfoService.lock", "DefaultLoginUserInfoService.unlock", "DefaultLoginUserInfoService.lockAccount"],
+      "quick": ["DefaultLoginUserInfoServiceTest"]
+    },
+    {
+      "name": "비밀번호 변경",
+      "aliases": ["비밀번호 초기화", "비밀번호 정책"],
+      "req": "REQ-022",
+      "group": "계정",
+      "locations": ["DefaultLoginUserInfoService.changePassword", "DefaultLoginUserInfoService.initPassword", "DefaultLoginUserInfoService.delayChangePassword"],
+      "quick": ["DefaultPasswordInterServiceValidationTest"]
+    },
+    {
+      "name": "로그인 차단",
+      "aliases": ["접속 차단"],
+      "req": "REQ-019",
+      "group": "계정",
+      "locations": ["DefaultLoginUserInfoService.changeLoginStatus"],
+      "quick": ["DefaultLoginUserInfoServiceTest"]
+    },
+    {
+      "name": "로그인 ID 재사용",
+      "aliases": [],
+      "req": "REQ-017",
+      "group": "계정",
+      "locations": ["DefaultLoginUserInfoService.releaseRetiredLoginId"],
+      "quick": ["DefaultLoginUserInfoServiceTest"]
+    },
+    {
+      "name": "자동 로그인 키",
+      "aliases": ["login-alk", "자동 로그인"],
+      "req": "REQ-010",
+      "group": "인증",
+      "locations": ["DefaultLoginAlkService.addIfAbsent", "DefaultLoginAlkService.getByAlk", "DefaultLoginUserInterService.registerAlkIfAbsent"],
+      "quick": ["DefaultLoginAlkServiceTest"]
+    },
+    {
+      "name": "통합 로그인",
+      "aliases": ["SNS 로그인"],
+      "req": "REQ-015",
+      "group": "인증",
+      "locations": ["DefaultLoginUserInterService.registerLoginInfo", "DefaultLoginUserInterService.registerAlk"],
+      "quick": ["DefaultLoginUserInterServiceTest"]
+    },
+    {
+      "name": "로그인 이력",
+      "aliases": ["login-history", "로그인 기록"],
+      "req": "REQ-025",
+      "group": "세션",
+      "locations": ["DefaultLoginHistoryService.add"],
+      "quick": ["LoginFailureCleanupTest"]
+    },
+    {
+      "name": "접속 사용자",
+      "aliases": ["login-inuser", "동시 로그인"],
+      "req": "REQ-020",
+      "group": "세션",
+      "locations": ["DefaultLoginInUserService.listValid", "DefaultLoginInUserService.changeNextExpiredTime"],
+      "quick": ["LoginSessionExpirationTest"]
+    },
+    {
+      "name": "세션 만료",
+      "aliases": ["강제 로그아웃", "로그아웃"],
+      "req": "REQ-021",
+      "group": "세션",
+      "locations": ["DefaultLoginInUserService.expire", "DefaultLoginInUserService.expireAll"],
+      "quick": ["LoginSessionExpirationTest"]
+    },
+    {
+      "name": "로그인 설정",
+      "aliases": ["login-config"],
+      "req": "REQ-010",
+      "group": "계정",
+      "locations": ["DefaultLoginConfigService.add", "DefaultLoginConfigService.edit", "DefaultLoginConfigService.remove", "DefaultLoginConfigInterService.getConfig"],
+      "quick": ["DefaultLoginUserInfoGqlServiceTest"]
+    }
+  ]
+}

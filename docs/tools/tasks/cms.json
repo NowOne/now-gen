@@ -1,0 +1,590 @@
+{
+  "domain": "cms",
+  "screenPrefix": "cms-",
+  "modules": ["now-cms-api", "now-cms-application", "now-cms-persistence-jpa", "now-cms-graphql", "now-cms-starter"],
+  "consumers": ["now-admin-mvc-server", "now-content"],
+  "groups": {
+    "발행": {
+      "tests": [
+        "CmsPublicationPolicyTest",
+        "CmsPubEventWorkerIntegrationTest",
+        "DefaultCmsContentServiceTest",
+        "DefaultCmsContentPubEventServiceTest",
+        "CmsPubEventConstraintTest",
+        "DefaultCmsContentGqlServiceTest",
+        "CmsContentPubEventGqlControllerTest"
+      ]
+    },
+    "발행 이력": {
+      "tests": [
+        "CmsPubEventGuardTest",
+        "CmsPubEventKeyTest",
+        "CmsPubEventConstraintTest",
+        "CmsHistoryListenerTest",
+        "CmsPublicationPolicyTest",
+        "CmsPubEventWorkerIntegrationTest",
+        "DefaultCmsContentReviewServiceTest",
+        "CmsContentTransactionIntegrationTest",
+        "CmsMenuAccessTest"
+      ]
+    },
+    "편집": {
+      "tests": [
+        "CmsContentDtoTest",
+        "CmsContentGuardTest",
+        "DefaultCmsContentServiceTest",
+        "CmsContentTransactionIntegrationTest",
+        "CmsContentRepositoryLockTest",
+        "CmsContentAdapterRepositoryTest",
+        "CmsContentRevisionConstraintTest",
+        "DefaultCmsContentRevisionServiceTest",
+        "CmsContentGqlControllerTest",
+        "DefaultCmsContentGqlServiceTest",
+        "CmsContentGraphQlContractTest",
+        "CmsEditorialIntegrationTest.rollsBackOnlyInsideTheChosenBoundary"
+      ],
+      "node": ["tools/verification/test/cms-screen.test.mjs"]
+    },
+    "글 목록": {
+      "tests": ["CmsPostSummaryTest", "CmsSearchParamQueryTest", "DefaultCmsContentGqlServiceTest", "CmsContentGqlControllerTest", "CmsContentAdapterRepositoryTest", "CmsMenuAccessTest"],
+      "node": ["tools/verification/test/cms-screen.test.mjs"]
+    },
+    "장면": {
+      "tests": ["CmsSceneValidatorTest", "CmsSceneValidationQueryGqlControllerTest", "DefaultCmsContentServiceTest", "CmsContentTransactionIntegrationTest"]
+    },
+    "게시판": {
+      "tests": [
+        "CmsBoardGuardTest",
+        "CmsBoardPathTest",
+        "DefaultCmsBoardServiceTest",
+        "CmsBoardTreeIntegrationTest",
+        "CmsBoardConstraintTest",
+        "DefaultCmsBoardGqlServiceTest",
+        "CmsBoardGqlControllerTest",
+        "DefaultCmsStaffAccessTest"
+      ],
+      "node": ["tools/verification/test/cms-screen.test.mjs"]
+    },
+    "게시글": {
+      "tests": [
+        "DefaultCmsContentBoardServiceTest",
+        "CmsContentBoardConstraintTest",
+        "CmsContentBoardGqlControllerTest",
+        "CmsPostSummaryTest",
+        "CmsContentTransactionIntegrationTest",
+        "DefaultCmsStaffPostsTest"
+      ]
+    },
+    "분류": {
+      "tests": ["CmsTaxonTreePathTest", "DefaultCmsTaxonServiceTest", "CmsTaxonConstraintTest", "DefaultCmsContentTaxonServiceTest", "CmsTaxonGqlControllerTest", "CmsContentTransactionIntegrationTest"],
+      "node": ["tools/verification/test/cms-screen.test.mjs"]
+    },
+    "파일": {
+      "tests": [
+        "DefaultCmsContentMediaRefServiceTest",
+        "CmsContentMediaRefGqlControllerTest",
+        "DefaultCmsContentMediaRefInterServiceTest",
+        "CmsAttachmentNoticeIntegrationTest",
+        "CmsFileRecoveryTest",
+        "EditorFileControllerTest",
+        "CmsContentTransactionIntegrationTest"
+      ]
+    },
+    "미리보기": {
+      "tests": [
+        "CmsPreviewTokenGuardTest",
+        "CmsPreviewTokenDtoTest",
+        "CmsPreviewTokenConstraintTest",
+        "DefaultCmsPreviewTokenServiceTest",
+        "CmsPreviewTokenGqlControllerTest",
+        "CmsPreviewTokenIntegrationTest",
+        "CmsPreviewAccessTest"
+      ]
+    },
+    "주소": {
+      "tests": [
+        "CmsRouteGuardTest",
+        "CmsRoutePathTest",
+        "DefaultCmsRouteServiceTest",
+        "CmsRouteConstraintTest",
+        "CmsRouteGqlControllerTest",
+        "CmsRouteConcurrencyIntegrationTest",
+        "CmsRouteResolveIntegrationTest",
+        "CmsNavigationAccessTest"
+      ]
+    },
+    "방문자": {
+      "tests": [
+        "DefaultCmsRouteServiceTest",
+        "CmsRouteResolveIntegrationTest",
+        "CmsRouteSearchTest",
+        "SiteReadsTest",
+        "DefaultCmsContentServiceTest",
+        "CmsSiteTest.onlyLiveRoutes",
+        "CmsSiteTest.staffBoards",
+        "CmsSiteTest.searchAndShare",
+        "CmsSiteTest.fixedTenant"
+      ]
+    },
+    "직원": {
+      "tests": ["DefaultCmsStaffAccessTest", "DefaultCmsStaffPostsTest", "DefaultCmsStaffFilesTest", "StaffFileStoreTest", "CmsContentTransactionIntegrationTest", "CmsSiteTest.staffBoards"],
+      "node": ["tools/verification/test/cms-staff-ui.test.mjs"]
+    },
+    "웹훅": {
+      "tests": [
+        "CmsWebhookGuardTest",
+        "CmsWebhookSignatureTest",
+        "SensitiveFieldsTest",
+        "DefaultCmsWebhookServiceTest",
+        "DefaultCmsWebhookEventServiceTest",
+        "CmsWebhookDeliveryIntegrationTest",
+        "CmsWebhookWorkerIntegrationTest",
+        "CmsWebhookConstraintTest",
+        "CmsWebhookEventGqlControllerTest",
+        "CmsWebhookGqlControllerTest"
+      ]
+    },
+    "연동": {
+      "tests": [
+        "DefaultCmsContentInterServiceTest",
+        "DefaultCmsContentMediaRefInterServiceTest",
+        "DefaultCmsRouteInterServiceTest",
+        "CmsContentSchemaBaselineTest",
+        "ContentApplicationTest",
+        "DefaultCmsBoardServiceTest"
+      ]
+    },
+    "관리자": {
+      "tests": [
+        "CmsContentGqlControllerTest",
+        "DefaultCmsContentGqlServiceTest",
+        "CmsContentSchemaBaselineTest",
+        "CmsGraphqlSchemaTest",
+        "CmsTemplateRenderingTest",
+        "CmsContentGraphQlContractTest",
+        "CmsMenuAccessTest"
+      ],
+      "node": ["tools/verification/test/cms-screen.test.mjs"]
+    }
+  },
+  "tasks": [
+    {
+      "name": "예약 발행",
+      "aliases": ["발행 예약", "예약 시각", "예약 시간", "선점", "예약 실행", "예약 발행 시각", "발행 이벤트", "cms-content-pub-event", "발행 예약 관리"],
+      "req": "REQ-040.6",
+      "group": "발행",
+      "locations": [
+        "CmsPublicationPolicy.due",
+        "CmsContentPubEventJPARepository.findDueCandidates",
+        "CmsPublicationPolicy.canClaim",
+        "CmsPublicationPolicy.revisionToPublish",
+        "DefaultCmsContentPubEventService.claimDue",
+        "DefaultCmsContentPubEventService.publishNow"
+      ],
+      "quick": ["CmsPublicationPolicyTest", "CmsPubEventConstraintTest"],
+      "files": ["ui/runtime/src/domain/Publication.tsx"]
+    },
+    {
+      "name": "승인",
+      "aliases": ["검토 요청", "검토 승인", "반려", "예약 승인", "승인 반려", "리뷰", "검토", "콘텐츠 검토", "cms-content-review"],
+      "req": "REQ-040.6",
+      "group": "발행",
+      "locations": ["CmsPublicationPolicy.review", "DefaultCmsContentService.submitReview", "DefaultCmsContentService.approveReview", "DefaultCmsContentService.rejectReview", "CmsContentGuard.assertNotSelfReview"],
+      "quick": ["CmsPublicationPolicyTest", "DefaultCmsContentServiceTest"]
+    },
+    {
+      "name": "즉시 발행",
+      "aliases": ["즉시 게시", "게시글 발행", "발행"],
+      "req": "REQ-040.6",
+      "group": "발행",
+      "locations": ["DefaultCmsContentService.publishImmediately", "CmsPublicationPolicy.checkPublication", "DefaultCmsContentService.publishRevision"],
+      "quick": ["CmsPublicationPolicyTest", "DefaultCmsContentServiceTest"]
+    },
+    {
+      "name": "예약 등록",
+      "aliases": ["예약 설정"],
+      "req": "REQ-040.6",
+      "group": "발행",
+      "locations": ["DefaultCmsContentPubEventService.schedule", "CmsPublicationPolicy.initialStatus"],
+      "quick": ["DefaultCmsContentPubEventServiceTest", "CmsPublicationPolicyTest"]
+    },
+    {
+      "name": "예약 취소",
+      "aliases": ["발행 예약 취소"],
+      "req": "REQ-040.6",
+      "group": "발행",
+      "locations": ["DefaultCmsContentPubEventService.cancel", "DefaultCmsContentService.cancelReservation"],
+      "quick": ["DefaultCmsContentPubEventServiceTest", "CmsPublicationPolicyTest"]
+    },
+    {
+      "name": "게시 중단",
+      "aliases": ["공개 중단", "발행 중단", "공개 해제"],
+      "req": "REQ-040.6",
+      "group": "발행",
+      "locations": ["DefaultCmsContentPubEventService.stopPublication", "DefaultCmsContentPubEventService.unpublish", "DefaultCmsContentService.getLiveContent"],
+      "quick": ["DefaultCmsContentPubEventServiceTest", "CmsPublicationPolicyTest"]
+    },
+    {
+      "name": "발행 재시도",
+      "aliases": ["재큐잉", "예약 재시도"],
+      "req": "REQ-040.6",
+      "group": "발행",
+      "locations": ["DefaultCmsContentPubEventService.requeue", "DefaultCmsContentPubEventService.resetFailure", "DefaultCmsContentPubEventService.recoverClaim"],
+      "quick": ["DefaultCmsContentPubEventServiceTest", "CmsPublicationPolicyTest"]
+    },
+    {
+      "name": "예약 장애 복구",
+      "aliases": ["워커 복구", "선점 복구", "예약 워커"],
+      "req": "REQ-040.14",
+      "group": "발행 이력",
+      "locations": ["DefaultCmsContentPubEventService.processDue", "DefaultCmsContentPubEventService.recoverClaim", "CmsContentPubEventWorker.run"],
+      "quick": ["CmsPubEventGuardTest", "CmsPublicationPolicyTest"]
+    },
+    {
+      "name": "검토 이력",
+      "aliases": ["승인 이력", "리뷰 이력", "검토 기록"],
+      "req": "FR-CMS-011",
+      "group": "발행 이력",
+      "locations": ["DefaultCmsContentService.listReviews", "DefaultCmsContentReviewService.listByContent", "DefaultCmsContentGqlService.listReviews"],
+      "quick": ["DefaultCmsContentReviewServiceTest"]
+    },
+    {
+      "name": "이벤트 이력",
+      "aliases": ["발행 이력", "변경 이력", "감사 이력"],
+      "req": "FR-CMS-015",
+      "group": "발행 이력",
+      "locations": ["CmsContentEventListener.on", "DefaultCmsContentService.publishReviewed", "DefaultCmsContentPubEventService.complete"],
+      "quick": ["CmsHistoryListenerTest", "CmsPubEventKeyTest"]
+    },
+    {
+      "name": "글 작성",
+      "aliases": [
+        "글쓰기",
+        "글 등록",
+        "콘텐츠 작성",
+        "콘텐츠 등록",
+        "글 수정",
+        "콘텐츠 수정",
+        "편집기",
+        "글 편집",
+        "콘텐츠 저장",
+        "글",
+        "cms-content",
+        "글 저장",
+        "페이지 작성",
+        "게시물 작성",
+        "편집",
+        "페이지 편집",
+        "문서 작성"
+      ],
+      "req": "REQ-040.3",
+      "group": "편집",
+      "locations": ["DefaultCmsWritingService.compose", "DefaultCmsContentService.save", "CmsContentGuard.validateSaveCommand"],
+      "quick": ["CmsContentGuardTest", "CmsContentDtoTest"],
+      "files": ["ui/runtime/src/domain/Editor.tsx", "ui/runtime/src/domain/BodyEditor.tsx"]
+    },
+    {
+      "name": "초안 저장",
+      "aliases": ["임시 저장", "자동 저장", "초안 복원", "초안", "초안 편집"],
+      "req": "REQ-040.3",
+      "group": "편집",
+      "locations": ["DefaultCmsContentService.edit", "CmsContentGuard.assertDraftUnchanged", "DefaultCmsContentService.getContent"],
+      "quick": ["CmsContentGuardTest", "DefaultCmsContentServiceTest"],
+      "files": ["ui/runtime/src/domain/DraftBar.tsx", "ui/runtime/src/domain/Editor.tsx"]
+    },
+    {
+      "name": "버전 비교",
+      "aliases": ["변경 내용 비교", "리비전", "버전 이력", "리비전 조회", "콘텐츠 버전", "cms-content-revision", "리비전 비교"],
+      "req": "REQ-040.11",
+      "group": "편집",
+      "locations": ["DefaultCmsContentService.listRevisions", "DefaultCmsContentRevisionService.listByContent", "DefaultCmsContentGqlService.listRevisions"],
+      "quick": ["DefaultCmsContentRevisionServiceTest"],
+      "files": ["ui/runtime/src/domain/VersionHistory.tsx"]
+    },
+    {
+      "name": "버전 복원",
+      "aliases": ["이전 버전 복원", "리비전 복원", "이전 버전 복구"],
+      "req": "REQ-040.11",
+      "group": "편집",
+      "locations": ["DefaultCmsContentService.restore", "DefaultCmsContentService.usableRevision", "DefaultCmsContentGqlService.restore"],
+      "quick": ["DefaultCmsContentServiceTest", "DefaultCmsContentRevisionServiceTest"],
+      "files": ["ui/runtime/src/domain/VersionHistory.tsx"]
+    },
+    {
+      "name": "휴지통",
+      "aliases": ["글 삭제", "콘텐츠 삭제", "휴지통 복구", "글 복구", "콘텐츠 복구", "휴지통 복원"],
+      "req": "REQ-040.11",
+      "group": "편집",
+      "locations": ["DefaultCmsContentService.trash", "DefaultCmsContentService.recover", "DefaultCmsContentGqlService.recovery"],
+      "quick": ["DefaultCmsContentServiceTest", "DefaultCmsContentGqlServiceTest"],
+      "files": ["ui/runtime/src/domain/recovery.ts"]
+    },
+    {
+      "name": "글 목록",
+      "aliases": ["글 관리", "콘텐츠 목록", "게시 상태", "공개 상태", "관리자 검색"],
+      "req": "REQ-040.8",
+      "group": "글 목록",
+      "locations": ["DefaultCmsContentGqlService.posts", "DefaultCmsContentGqlService.publication", "DefaultCmsContentService.posts", "CmsPostSummary.fromBody"],
+      "quick": ["CmsPostSummaryTest", "DefaultCmsContentGqlServiceTest"],
+      "files": ["ui/runtime/src/domain/Posts.tsx"]
+    },
+    {
+      "name": "장면 검증",
+      "aliases": ["장면 작성", "장면 실행", "SCENE", "씬 검증", "장면 미리보기", "장면", "씬"],
+      "req": "REQ-040",
+      "group": "장면",
+      "locations": ["CmsSceneValidator.validateAuthoring", "CmsSceneValidator.validateRuntime", "CmsSceneValidationQueryGqlController.validate", "DefaultCmsContentService.assertSceneRevisionRunnable"],
+      "quick": ["CmsSceneValidatorTest"],
+      "files": ["ui/runtime/src/domain/ValidationPreview.tsx"]
+    },
+    {
+      "name": "게시판 관리",
+      "aliases": ["게시판", "게시판 등록", "게시판 수정", "게시판 삭제", "게시판 설정", "cms-board", "게시판 생성"],
+      "req": "FR-CMS-018",
+      "group": "게시판",
+      "locations": ["DefaultCmsBoardService.add", "DefaultCmsBoardService.edit", "DefaultCmsBoardService.remove", "CmsBoardGuard.validateRequired"],
+      "quick": ["CmsBoardGuardTest", "DefaultCmsBoardServiceTest"]
+    },
+    {
+      "name": "게시판 트리",
+      "aliases": ["게시판 이동", "게시판 순서", "게시판 계층"],
+      "req": "FR-CMS-018",
+      "group": "게시판",
+      "locations": ["DefaultCmsBoardService.changeParentOrder", "DefaultCmsBoardService.listTree", "CmsBoardGuard.validateDepth"],
+      "quick": ["CmsBoardPathTest", "CmsBoardGuardTest"]
+    },
+    {
+      "name": "기본 게시판",
+      "aliases": ["게시판 활성화", "게시판 비활성화"],
+      "req": "FR-CMS-018",
+      "group": "게시판",
+      "locations": ["DefaultCmsBoardService.setDefault", "DefaultCmsBoardService.changeUseYn"],
+      "quick": ["DefaultCmsBoardServiceTest"]
+    },
+    {
+      "name": "게시판 연결",
+      "aliases": ["게시글 연결", "대표 게시판", "게시판 매핑", "게시판 연결 해제", "게시판 글", "cms-content-board"],
+      "req": "FR-CMS-019",
+      "group": "게시글",
+      "locations": ["DefaultCmsContentBoardService.connect", "DefaultCmsContentBoardService.setPrimary", "DefaultCmsContentBoardService.unlink"],
+      "quick": ["DefaultCmsContentBoardServiceTest"]
+    },
+    {
+      "name": "게시글 관리",
+      "aliases": ["게시글 등록", "게시글 수정", "게시글 삭제", "게시판 글쓰기", "게시글", "게시글 작성"],
+      "req": "REQ-040.18",
+      "group": "게시글",
+      "locations": ["DefaultCmsContentBoardService.createPost", "DefaultCmsContentBoardService.updatePost", "DefaultCmsContentBoardService.deletePost"],
+      "quick": ["DefaultCmsContentBoardServiceTest", "CmsPostSummaryTest"]
+    },
+    {
+      "name": "분류 관리",
+      "aliases": ["분류", "분류 트리", "분류 이동", "카테고리", "분류 등록", "분류 수정", "분류 삭제", "cms-taxon"],
+      "req": "FR-CMS-009",
+      "group": "분류",
+      "locations": ["DefaultCmsTaxonService.add", "DefaultCmsTaxonService.changeParentOrder", "DefaultCmsTaxonService.listTree", "DefaultCmsTaxonService.remove"],
+      "quick": ["CmsTaxonTreePathTest", "DefaultCmsTaxonServiceTest"]
+    },
+    {
+      "name": "분류 연결",
+      "aliases": ["콘텐츠 분류", "분류별 조회", "분류 매핑", "분류 연결 해제", "cms-content-taxon", "카테고리 연결"],
+      "req": "FR-CMS-009",
+      "group": "분류",
+      "locations": ["DefaultCmsContentTaxonService.addWithContent", "DefaultCmsContentTaxonService.connect", "DefaultCmsContentTaxonService.unlink", "DefaultCmsContentTaxonService.listContentByTaxon"],
+      "quick": ["DefaultCmsContentTaxonServiceTest"]
+    },
+    {
+      "name": "미디어 연결",
+      "aliases": ["미디어", "본문 이미지", "대표 이미지", "미디어 참조", "이미지 등록", "첨부파일", "첨부", "콘텐츠 미디어", "cms-content-media-ref", "미디어 관리", "첨부 파일 관리", "이미지 업로드"],
+      "req": "REQ-040.4",
+      "group": "파일",
+      "locations": ["DefaultCmsWritingService.compose", "DefaultCmsContentMediaRefService.bindFile", "DefaultCmsContentMediaRefService.validateOgImageSnapshot", "DefaultCmsContentMediaRefService.unlink", "EditorFiles.images", "EditorFiles.thumbnail"],
+      "quick": ["DefaultCmsContentMediaRefServiceTest", "CmsContentMediaRefGqlControllerTest", "EditorFileControllerTest"],
+      "files": ["ui/runtime/src/domain/EditorMedia.tsx", "ui/runtime/src/domain/Attachment.tsx"]
+    },
+    {
+      "name": "첨부 공개",
+      "aliases": ["파일 공개", "파일 다운로드", "첨부 권한", "첨부 다운로드", "미디어 공개"],
+      "req": "REQ-040.4",
+      "group": "파일",
+      "locations": ["DefaultCmsContentService.mayReadAttachment", "SiteFiles.allowed", "SiteFiles.open", "DefaultCmsContentMediaRefService.validateMediaOwnership"],
+      "quick": ["DefaultCmsContentMediaRefServiceTest", "DefaultCmsContentMediaRefInterServiceTest"]
+    },
+    {
+      "name": "파일 복구",
+      "aliases": ["첨부 복구", "첨부 알림", "업로드 복구"],
+      "req": "REQ-040.14",
+      "group": "파일",
+      "locations": ["CmsAttachmentNoticeRule.stillRequired", "DefaultCmsContentService.checkedMedia", "DefaultCmsContentMediaRefService.bindFile"],
+      "quick": ["DefaultCmsContentMediaRefServiceTest"]
+    },
+    {
+      "name": "미리보기",
+      "aliases": ["편집 미리보기", "사이트 미리보기", "글 미리보기"],
+      "req": "REQ-040.5",
+      "group": "미리보기",
+      "locations": ["CmsPreviewController.issue", "CmsPreviewController.render", "CmsPreviewController.file"],
+      "quick": ["CmsPreviewTokenGuardTest", "DefaultCmsPreviewTokenServiceTest"],
+      "files": ["ui/runtime/src/domain/Preview.tsx"]
+    },
+    {
+      "name": "미리보기 토큰",
+      "aliases": ["토큰 발급", "토큰 검증", "토큰 만료", "토큰 폐기", "cms-preview-token"],
+      "req": "FR-CMS-008",
+      "group": "미리보기",
+      "locations": ["DefaultCmsPreviewTokenService.issue", "DefaultCmsPreviewTokenService.validate", "DefaultCmsPreviewTokenService.revoke", "CmsPreviewTokenGuard.validateScope"],
+      "quick": ["CmsPreviewTokenGuardTest", "CmsPreviewTokenDtoTest"]
+    },
+    {
+      "name": "주소 관리",
+      "aliases": ["경로 관리", "주소", "경로", "라우팅", "경로 등록", "대표 경로", "URL 관리", "별칭", "콘텐츠 경로", "cms-route"],
+      "req": "REQ-040.9",
+      "group": "주소",
+      "locations": ["DefaultCmsRouteService.findOccupiedPath", "DefaultCmsRouteService.add", "DefaultCmsRouteService.edit", "DefaultCmsRouteService.reconcilePrimary", "CmsNavigationController.address"],
+      "quick": ["CmsRouteGuardTest", "CmsRoutePathTest"]
+    },
+    {
+      "name": "사이트 메뉴",
+      "aliases": ["메뉴 연결", "메뉴 관리", "내비게이션", "메뉴 미리보기", "메뉴 게시", "사이트 메뉴 관리", "메뉴 편집"],
+      "req": "REQ-040.9",
+      "group": "주소",
+      "locations": ["CmsNavigationController.preview", "CmsNavigationController.apply", "DefaultSiteNavigation.apply", "DefaultSiteNavigation.visitor"],
+      "quick": ["CmsRouteGuardTest", "CmsRoutePathTest"],
+      "files": ["ui/runtime/src/domain/SiteMenu.tsx"]
+    },
+    {
+      "name": "공개 조회",
+      "aliases": ["방문자 상세", "공개 상세", "공개 페이지", "방문자 사이트", "발행본 조회", "공지 상세"],
+      "req": "REQ-040.7",
+      "group": "방문자",
+      "locations": ["DefaultCmsContentService.getLiveContent", "DefaultCmsRouteService.resolve", "CmsSiteController.visit", "SitePage.detail"],
+      "quick": ["DefaultCmsRouteServiceTest", "DefaultCmsContentServiceTest"]
+    },
+    {
+      "name": "방문자 목록",
+      "aliases": ["공개 목록", "공지 목록", "사이트 목록", "홈페이지", "방문자 홈"],
+      "req": "REQ-040.7",
+      "group": "방문자",
+      "locations": ["DefaultCmsRouteService.site", "CmsRouteJPAdapterRepository.siteResults", "SitePage.index"],
+      "quick": ["DefaultCmsRouteServiceTest", "SiteReadsTest"]
+    },
+    {
+      "name": "검색",
+      "aliases": ["방문자 검색", "공개 검색", "사이트 검색"],
+      "req": "REQ-040.10",
+      "group": "방문자",
+      "locations": ["DefaultCmsRouteService.search", "CmsRouteJPAdapterRepository.search", "SitePage.results"],
+      "quick": ["CmsRouteSearchTest"]
+    },
+    {
+      "name": "검색 최적화",
+      "aliases": ["SEO", "공유 이미지", "공유 제목", "메타 정보"],
+      "req": "REQ-040.10",
+      "group": "방문자",
+      "locations": ["SitePage.meta", "SitePage.detail", "DefaultCmsContentService.applyRevision"],
+      "quick": ["DefaultCmsContentServiceTest"]
+    },
+    {
+      "name": "조회 성능",
+      "aliases": ["검색 성능", "동시 조회", "대량 조회"],
+      "req": "REQ-040.15",
+      "group": "방문자",
+      "locations": ["SiteReads.enqueue", "CmsRouteJPAdapterRepository.siteResults", "CmsRouteJPAdapterRepository.search"],
+      "quick": ["SiteReadsTest", "CmsRouteSearchTest"],
+      "files": ["tools/verification/cms14/measure.py"]
+    },
+    {
+      "name": "회사 격리",
+      "aliases": ["테넌트 격리", "공개 정책"],
+      "req": "REQ-040.14",
+      "group": "방문자",
+      "locations": ["CmsSiteController.visit", "CmsRouteJPAdapterRepository.hasStaffBoard", "DefaultCmsContentService.getLiveContent"],
+      "quick": ["DefaultCmsRouteServiceTest"]
+    },
+    {
+      "name": "게시판 권한",
+      "aliases": ["직원 권한", "부서 게시판", "자유게시판", "댓글 권한", "사내 게시판"],
+      "req": "REQ-040.17",
+      "group": "직원",
+      "locations": ["DefaultCmsBoardService.validateAudience", "DefaultCmsStaffAccess.decide", "DefaultCmsStaffAccess.requireCreate", "DefaultCmsStaffAccess.requireOwner", "StaffFileStore.upload", "StaffFileStore.file"],
+      "quick": ["DefaultCmsStaffAccessTest"],
+      "files": ["ui/runtime/src/domain/BoardAccess.tsx"]
+    },
+    {
+      "name": "직원 게시글",
+      "aliases": ["직원 글쓰기", "직원 게시판", "직원 게시글 수정", "직원 게시글 삭제", "사내 글쓰기"],
+      "req": "REQ-040.18",
+      "group": "직원",
+      "locations": ["DefaultCmsStaffPosts.list", "DefaultCmsStaffPosts.get", "DefaultCmsStaffPosts.save", "DefaultCmsStaffPosts.remove"],
+      "quick": ["DefaultCmsStaffPostsTest"],
+      "files": ["components/content/starter/src/main/resources/staff/boards.js"]
+    },
+    {
+      "name": "직원 첨부",
+      "aliases": ["직원 파일", "게시글 첨부"],
+      "req": "REQ-040.18",
+      "group": "직원",
+      "locations": ["DefaultCmsStaffFiles.bind", "DefaultCmsStaffFiles.info", "DefaultCmsStaffAccess.requireOwner", "StaffFileStore.upload", "StaffFileStore.file"],
+      "quick": ["DefaultCmsStaffFilesTest", "StaffFileStoreTest"]
+    },
+    {
+      "name": "직원 댓글",
+      "aliases": ["댓글", "답글", "대댓글", "댓글 작성", "댓글 수정", "댓글 삭제", "직원 답글", "사내 댓글"],
+      "req": "REQ-040.19",
+      "group": "직원",
+      "locations": ["DefaultCmsStaffComments.list", "DefaultCmsStaffComments.save", "DefaultCmsStaffComments.remove", "CmsCommentJPAdapterRepository.create"],
+      "quick": ["DefaultCmsStaffAccessTest", "CmsContentTransactionIntegrationTest"],
+      "files": ["components/content/starter/src/main/resources/staff/boards.js"]
+    },
+    {
+      "name": "웹훅 관리",
+      "aliases": ["웹훅", "웹훅 등록", "웹훅 구독", "웹훅 비활성화", "cms-webhook"],
+      "req": "FR-CMS-010",
+      "group": "웹훅",
+      "locations": ["DefaultCmsWebhookService.add", "DefaultCmsWebhookService.edit", "DefaultCmsWebhookService.disable", "DefaultCmsWebhookService.listByEventType"],
+      "quick": ["CmsWebhookGuardTest", "DefaultCmsWebhookServiceTest"]
+    },
+    {
+      "name": "웹훅 전달",
+      "aliases": ["웹훅 발송", "웹훅 이벤트", "웹훅 서명", "웹훅 전송", "cms-webhook-event", "웹훅 이력"],
+      "req": "FR-CMS-010",
+      "group": "웹훅",
+      "locations": ["DefaultCmsWebhookEventService.enqueue", "DefaultCmsWebhookEventService.deliverClaimed", "CmsWebhookWorker.run"],
+      "quick": ["CmsWebhookSignatureTest", "DefaultCmsWebhookEventServiceTest"]
+    },
+    {
+      "name": "웹훅 재시도",
+      "aliases": ["웹훅 재전송", "웹훅 복구"],
+      "req": "FR-CMS-010",
+      "group": "웹훅",
+      "locations": ["DefaultCmsWebhookEventService.retry", "DefaultCmsWebhookEventService.recoverStale", "DefaultCmsWebhookEventService.completeFailure"],
+      "quick": ["DefaultCmsWebhookEventServiceTest"]
+    },
+    {
+      "name": "외부 연동",
+      "aliases": ["콘텐츠 연동", "미디어 연동", "경로 연동", "도메인 연동"],
+      "req": "FR-CMS-014",
+      "group": "연동",
+      "locations": ["DefaultCmsContentInterService.getLiveRevision", "DefaultCmsContentMediaRefInterService.listByRevision", "DefaultCmsRouteInterService.resolve"],
+      "quick": ["DefaultCmsContentInterServiceTest", "DefaultCmsRouteInterServiceTest"]
+    },
+    {
+      "name": "솔루션 조립",
+      "aliases": ["게시판 조립", "자료실 연동", "모듈 조립"],
+      "req": "REQ-040.16",
+      "group": "연동",
+      "locations": ["DefaultSpaceService.create", "DefaultSpaceService.find"],
+      "quick": ["DefaultCmsBoardServiceTest"],
+      "files": ["components/content/api/src/main/java/com/nowone/cms/config/EnableCmsBoards.java", "solutions/sample/src/main/java/com/nowone/solutions/content/ContentComponents.java"]
+    },
+    {
+      "name": "관리자 화면",
+      "aliases": ["메뉴 권한", "GraphQL 계약", "관리자 접근", "화면 매핑", "관리자 메뉴", "관리자 권한", "화면 접근"],
+      "req": "FR-CMS-016",
+      "group": "관리자",
+      "locations": ["DefaultCmsContentGqlService.allowed", "DefaultCmsWritingService.options"],
+      "quick": ["CmsContentGqlControllerTest", "DefaultCmsContentGqlServiceTest"],
+      "files": ["ui/runtime/src/data/screens.json", "components/content/starter/src/main/resources/config/optional/gql-access.properties"]
+    }
+  ]
+}

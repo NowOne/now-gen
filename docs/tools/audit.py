@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import atlas
+import business_tasks
 import okf
 import prove
 import req
@@ -16,6 +17,7 @@ MANUAL = DOCS / "manual/now-gen.html"
 def check():
     pages = [p for p in DOCS.rglob("*.md") if okf.visible(p, DOCS) and p.resolve().is_relative_to(DOCS)]
     docs = {p: okf.body(atlas.read(p)) for p in [*pages, MANUAL.with_name("prd.html"), MANUAL]}
+    business_tasks.Catalog(atlas.MODULES).check()
     index, summary = atlas.generate()
     actual = {p.name: body for p, body in docs.items() if p.parent == atlas.OUT}
     if actual != index:

@@ -172,6 +172,8 @@
 
 ### 5.3 발행 상태 `pub_status`
 
+승인 결과와 예약 시각을 바꾸는 작업은 [CmsPublicationPolicy](application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java)와 [판단 사례](application/src/test/java/com/nowone/cms/service/impl/CmsPublicationPolicyTest.java)에서 시작한다. `review`는 상태 변경·예약 갱신·즉시 공개 중 하나를 결정한다. `canClaim`은 선점 자격을 검사하고 `revisionToPublish`는 예약한 버전을 선택한다. `checkPublication`은 공개 직전에 직접 호출도 같은 제약을 지키는지 검사한다. 잠금과 이력 저장은 기존 트랜잭션에 두고 [워커 통합 시험](application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java)으로 확인한다.
+
 [CMS V1.1.0 #2](https://github.com/NowOne/now-gen/issues/2)의 예약과 게시 중단에는 기존 발행 이벤트와 검토 이력을 사용한다. 전이는 `CmsConst.PubStatus.ALLOWED_TRANSITIONS`에서 검사한다.
 
 | 대상 | 예약 | 선점 | 실패 | 성공 |

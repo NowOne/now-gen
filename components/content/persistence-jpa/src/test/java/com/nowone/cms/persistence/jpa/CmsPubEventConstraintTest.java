@@ -111,6 +111,33 @@ class CmsPubEventConstraintTest {
         }
     }
 
+    /** 예약 직전·정각·직후를 같은 DB에서 비교한다. 게시글과 승인된 문서는 정각부터 조회된다. */
+    @Test
+    void includesScheduledAndApprovedAtDeadline() {
+        try (CmsJpaTestSupport support = CmsJpaTestSupport.create(CmsContentPubEventEntity.class)) {
+            support.inTransaction(entityManager -> {
+                CmsContentPubEventJPAdapterRepository repository = adapter(support, entityManager);
+                for (String status : java.util.List.of("SCHEDULED", "APPROVED", "WAITING")) {
+                    repository.add(command(status).toBuilder()
+                            .cntOid(status)
+                            .pubStatus(status)
+                            .scheduledTime(10L)
+                            .schedKey(status + ":10")
+                            .build());
+                }
+                assertTrue(repository.findDue(9L, 10).isEmpty());
+                for (long now : new long[] {10L, 11L}) {
+                    assertEquals(
+                            java.util.Set.of("SCHEDULED", "APPROVED"),
+                            repository.findDue(now, 10).stream()
+                                    .map(CmsContentPubEvent.DTO::getOid)
+                                    .collect(java.util.stream.Collectors.toSet()));
+                }
+                return null;
+            });
+        }
+    }
+
     /** 실제 Spring Data 저장소를 어댑터에 연결한다. */
     private CmsContentPubEventJPAdapterRepository adapter(CmsJpaTestSupport support, EntityManager entityManager) {
         return new CmsContentPubEventJPAdapterRepository(

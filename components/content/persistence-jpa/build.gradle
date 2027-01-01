@@ -1,4 +1,5 @@
 dependencies {
+    compileOnly "org.springframework.boot:spring-boot-persistence:${springBootVersion}"
     implementation "io.github.openfeign.querydsl:querydsl-sql-spring:${queryDslOpenfeignVersion}"
     implementation "org.springframework.data:spring-data-jpa:${springDataJpaVersion}"
     implementation "org.hibernate.orm:hibernate-core:${hibernateVersion}"

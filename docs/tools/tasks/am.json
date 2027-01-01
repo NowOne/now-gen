@@ -1,0 +1,159 @@
+{
+  "domain": "am",
+  "screenPrefix": "am-",
+  "modules": ["now-am-api", "now-am-application", "now-am-graphql", "now-am-persistence-jpa", "now-am-starter"],
+  "consumers": ["now-admin-mvc-server"],
+  "groups": {
+    "역할": {
+      "tests": ["AmRoleEventListenerTest", "AmRolePermEventListenerTest", "AmRoleSubjectEventListenerTest", "DefaultAmModelInterServiceRoleCalculationTest", "DefaultAmRoleSubjectServiceTest"]
+    },
+    "권한": {
+      "tests": [
+        "AmPermEventListenerTest",
+        "AmPermHashEventListenerTest",
+        "AmPermSubjectCondEventListenerTest",
+        "AmPermissionJoinTest",
+        "AmRolePermEventListenerTest",
+        "DefaultAmModelInterServicePermCalculationTest",
+        "DefaultAmPermHashServiceTest",
+        "DefaultAmPermServiceTest",
+        "DefaultAmPermSubjectServiceTest",
+        "DirectGrantContractTest"
+      ]
+    },
+    "메뉴": {
+      "tests": ["AmResourceEventListenerTest", "AmResourceGqlControllerTest", "DefaultAmModelInterServiceMenuCalculationTest", "DefaultAmResourceServiceTest"]
+    },
+    "판정": {
+      "tests": [
+        "AmArchitectureTest",
+        "AmGraphQLAuthorizationTest",
+        "DefaultAmAccessCheckerTest",
+        "DefaultAmCacheInvalidationServiceTest",
+        "DefaultAmModelInterServiceCacheInvalidationTest",
+        "DefaultAmModelInterServiceIntegrationTest",
+        "GqlAmAccessCheckerTest",
+        "AmAuthorizationWiringTest",
+        "AccessDecisionBoundaryTest",
+        "GraphQlFieldPolicyTest"
+      ]
+    },
+    "해시": {
+      "tests": ["AmEntityHashEventListenerTest", "AmPermHashEventListenerTest", "DefaultAmEntityHashServiceTest", "DefaultAmPermHashServiceTest"]
+    }
+  },
+  "tasks": [
+    {
+      "name": "역할",
+      "aliases": ["am-role", "역할 관리"],
+      "req": "REQ-011",
+      "group": "역할",
+      "locations": ["DefaultAmRoleService.add", "DefaultAmRoleService.edit", "DefaultAmRoleService.remove", "DefaultAmRoleService.listRoleByUser"],
+      "quick": ["DefaultAmModelInterServiceRoleCalculationTest"]
+    },
+    {
+      "name": "역할 대상",
+      "aliases": ["am-role-subject", "역할 부여"],
+      "req": "REQ-011",
+      "group": "역할",
+      "locations": ["DefaultAmRoleSubjectService.add", "DefaultAmRoleSubjectService.remove", "DefaultAmRoleSubjectService.listUserOidsByRoleOid"],
+      "quick": ["DefaultAmRoleSubjectServiceTest"]
+    },
+    {
+      "name": "역할 권한",
+      "aliases": ["am-role-perm"],
+      "req": "REQ-011",
+      "group": "역할",
+      "locations": ["DefaultAmRolePermService.add", "DefaultAmRolePermService.remove"],
+      "quick": ["AmRolePermEventListenerTest"]
+    },
+    {
+      "name": "권한",
+      "aliases": ["am-perm", "권한 관리"],
+      "req": "REQ-011",
+      "group": "권한",
+      "locations": ["DefaultAmPermService.add", "DefaultAmPermService.edit", "DefaultAmPermService.remove", "DefaultAmPermService.listPermByUser"],
+      "quick": ["DefaultAmPermServiceTest"]
+    },
+    {
+      "name": "권한 대상",
+      "aliases": ["am-perm-subject", "직접 권한", "권한 부여"],
+      "req": "REQ-011",
+      "group": "권한",
+      "locations": ["DefaultAmPermSubjectService.add", "DefaultAmPermSubjectService.remove"],
+      "quick": ["DefaultAmPermSubjectServiceTest"]
+    },
+    {
+      "name": "조건부 권한",
+      "aliases": ["복합 권한"],
+      "req": "REQ-011",
+      "group": "권한",
+      "locations": ["DefaultAmPermSubjectService.addCond", "DefaultAmPermSubjectService.removeCond", "DefaultAmPermSubjectCondService.add", "DefaultAmPermSubjectCondService.remove"],
+      "quick": ["DefaultAmModelInterServicePermCalculationTest"]
+    },
+    {
+      "name": "리소스",
+      "aliases": ["am-resource", "리소스 관리"],
+      "req": "REQ-088",
+      "group": "메뉴",
+      "locations": ["DefaultAmResourceService.getByResUrl", "DefaultAmResourceService.add", "DefaultAmResourceService.edit", "DefaultAmResourceService.remove"],
+      "quick": ["DefaultAmResourceServiceTest"]
+    },
+    {
+      "name": "메뉴",
+      "aliases": ["am-menu", "test1", "관리자 메뉴", "메뉴 관리", "메뉴 이동"],
+      "req": "REQ-088",
+      "group": "메뉴",
+      "locations": ["DefaultAmResourceService.changeParentOrder", "DefaultAmResourceService.changeUseYn", "DefaultAmModelInterService.listMenus"],
+      "quick": ["DefaultAmModelInterServiceMenuCalculationTest"]
+    },
+    {
+      "name": "메뉴 권한",
+      "aliases": ["am-menu-perm"],
+      "req": "REQ-088",
+      "group": "메뉴",
+      "locations": ["DefaultAmResourceService.listMenuByPerms", "DefaultAmResourceService.addPermList", "DefaultAmResourceService.removePerm"],
+      "quick": ["DefaultAmModelInterServiceMenuCalculationTest"]
+    },
+    {
+      "name": "리소스 권한",
+      "aliases": ["am-resource-perm"],
+      "req": "REQ-011",
+      "group": "메뉴",
+      "locations": ["DefaultAmResourceService.addPermList", "DefaultAmResourceService.removePerm"],
+      "quick": ["DefaultAmResourceServiceTest"]
+    },
+    {
+      "name": "접근 판정",
+      "aliases": ["권한 판정", "접근 제어"],
+      "req": "REQ-012",
+      "group": "판정",
+      "locations": ["DefaultAmAccessChecker.check", "DefaultAmModelInterService.listRoles", "DefaultAmModelInterService.listPerms"],
+      "quick": ["DefaultAmAccessCheckerTest", "GqlAmAccessCheckerTest"]
+    },
+    {
+      "name": "권한 캐시 무효화",
+      "aliases": ["권한 캐시"],
+      "req": "REQ-012",
+      "group": "판정",
+      "locations": ["DefaultAmCacheInvalidationService.invalidateAllAuthorityCaches"],
+      "quick": ["DefaultAmCacheInvalidationServiceTest"]
+    },
+    {
+      "name": "엔티티 해시",
+      "aliases": ["am-entity-hash"],
+      "req": "REQ-011",
+      "group": "해시",
+      "locations": ["DefaultAmEntityHashService.save", "DefaultAmEntityHashService.savePermList", "DefaultAmEntityHashService.listPerms"],
+      "quick": ["DefaultAmEntityHashServiceTest"]
+    },
+    {
+      "name": "권한 해시",
+      "aliases": ["권한 해시 목록"],
+      "req": "REQ-011",
+      "group": "해시",
+      "locations": ["DefaultAmPermHashService.save", "DefaultAmPermHashService.getByHashCode", "DefaultAmPermHashListService.addList", "DefaultAmPermHashListService.remove"],
+      "quick": ["DefaultAmPermHashServiceTest"]
+    }
+  ]
+}

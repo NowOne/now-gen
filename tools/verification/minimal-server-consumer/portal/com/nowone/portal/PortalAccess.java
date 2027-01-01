@@ -5,7 +5,6 @@ import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cms.cmm.dto.CmsBoard;
 import com.nowone.cms.service.CmsBoardService;
 import com.nowone.cms.service.CmsStaffAccess;
-import com.nowone.cms.site.CmsSiteController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -17,15 +16,18 @@ import org.springframework.web.servlet.handler.MappedInterceptor;
 
 /** 포털에서만 공식 문서와 파일에 부서 게시판의 현재 열람 범위를 적용한다. */
 @Component
-@EnableConfigurationProperties(PortalAccess.Settings.class)
+@EnableConfigurationProperties({PortalAccess.Settings.class, PortalAccess.Site.class})
 public class PortalAccess {
     @ConfigurationProperties("now.portal")
     public record Settings(String readerBoard) {}
 
+    @ConfigurationProperties("now.cms.site")
+    public record Site(String company) {}
+
     @Bean
     MappedInterceptor portalDocumentAccess(
             Settings settings,
-            CmsSiteController.Settings site,
+            Site site,
             CmsStaffAccess cmsStaffAccess,
             CmsBoardService cmsBoardService) {
         return new MappedInterceptor(new String[] {"/site", "/site/**"}, new HandlerInterceptor() {

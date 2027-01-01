@@ -39,20 +39,20 @@ import org.springframework.web.multipart.MultipartFile;
 public class StaffFileController extends AbstractFileUploadController {
     private final CmsStaffAccess cmsStaffAccess;
     private final CmsStaffPosts cmsStaffPosts;
-    private final StaffFileStore staffFileStore;
+    private final StaffFileTransfer staffFileTransfer;
 
     public StaffFileController(
             FileUploadService uploads,
             CmsStaffAccess cmsStaffAccess,
             CmsStaffPosts cmsStaffPosts,
-            StaffFileStore staffFileStore,
+            StaffFileTransfer staffFileTransfer,
             @Value("${file.upload.path:./uploads}") String path,
             @Value("${file.upload.max-size:104857600}") long maxFileSize)
             throws IOException {
         super(uploads, path, 0, 0, maxFileSize);
         this.cmsStaffAccess = cmsStaffAccess;
         this.cmsStaffPosts = cmsStaffPosts;
-        this.staffFileStore = staffFileStore;
+        this.staffFileTransfer = staffFileTransfer;
     }
 
     @Override
@@ -63,7 +63,7 @@ public class StaffFileController extends AbstractFileUploadController {
 
     @Override
     protected FileInfo saveAttach(FileUploadInfo uploadInfo, HttpServletRequest request) {
-        return staffFileStore.upload(uploadInfo, request.getParameter("board"));
+        return staffFileTransfer.upload(uploadInfo, request.getParameter("board"));
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -97,7 +97,7 @@ public class StaffFileController extends AbstractFileUploadController {
         try {
             CmsStaffPosts.Post post = cmsStaffPosts.get(board, oid);
             FileDownInfo info =
-                    post != null && file.equals(post.fileOid()) ? staffFileStore.file(board, oid, file) : null;
+                    post != null && file.equals(post.fileOid()) ? staffFileTransfer.file(board, oid, file) : null;
             if (info != null) {
                 Path original = resolveExistingFile(uploadPath, info.storageKey());
                 return ResponseEntity.ok()

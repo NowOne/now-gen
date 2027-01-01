@@ -84,7 +84,7 @@ curl -i --user editor "$base/api/spaces/<oid>"
 ## 4. 새 앱에 적용하는 방법
 
 1. [최소 앱의 의존성](minimal/build.gradle)을 기준으로 Spring Boot 진입점에서 [SolutionAccess](../platform/security/access/src/main/java/com/nowone/solutions/access/SolutionAccess.java)를 가져온다. `/api/manage/**`는 편집자 전용이다. 별도 사용자 디렉터리가 있으면 앱에서 Spring Security의 `UserDetailsService` 빈을 제공한다. [기본 계정 구성](../platform/security/access/src/main/java/com/nowone/solutions/access/SolutionAccounts.java)은 해당 빈이 없을 때만 설정 계정을 사용한다.
-2. 필요한 업무의 서비스와 저장소 구현을 [ContentComponents](sample/src/main/java/com/nowone/solutions/content/ContentComponents.java)처럼 앱에서 선택한다. 엔티티와 Spring Data 저장소의 검색 범위는 CMS·파일 패키지로 한정한다. 선택된 서비스는 공통 ID 발급기와 Spring 이벤트 발행기를 사용한다.
+2. [ContentComponents](sample/src/main/java/com/nowone/solutions/content/ContentComponents.java)에서 [@EnableCmsBoards](../components/content/api/src/main/java/com/nowone/cms/config/EnableCmsBoards.java)로 게시판을 선택한다. 앱은 now-cms-api만 컴파일하고 now-cms-application과 now-cms-persistence-jpa를 실행 시 연결한다. 게시판 서비스와 JPA 등록은 CMS가 맡는다. 선택된 서비스는 공통 ID 발급기와 Spring 이벤트 발행기를 사용한다.
 3. [SpaceController](sample/src/main/java/com/nowone/solutions/content/SpaceController.java)는 입력과 인증 사용자를 전달한다. [SpaceService](sample/src/main/java/com/nowone/solutions/content/SpaceService.java)는 `CmsBoardService`와 `FlmFileFolderService` 계약만 호출한다. 자료실 전용 규칙인 게시판과 폴더의 OID 일치, 기존 폴더 재사용 금지도 여기서 처리한다. 두 저장이 한 트랜잭션 안에 있어 두 번째 저장이 거부되면 첫 번째 저장도 취소된다.
 4. 업무 범위를 확장할 때 앱에서 필요한 계약과 검증을 추가한다. 이 예제는 게시판과 첨부 폴더를 묶는 자료실의 생성과 조회까지 제공한다. 파일 업로드·다운로드, 게시글 편집과 발행은 관리자 앱을 참고한다.
 

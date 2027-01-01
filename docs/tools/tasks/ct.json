@@ -1,0 +1,45 @@
+{
+  "domain": "ct",
+  "screenPrefix": "ct-",
+  "modules": ["now-ct-api", "now-ct-application", "now-ct-graphql", "now-ct-persistence-jpa", "now-ct-persistence-jpa-entity", "now-ct-persistence-jpa-entity-schema", "now-ct-starter"],
+  "consumers": ["now-admin-mvc-server"],
+  "groups": {
+    "클라이언트": {
+      "tests": ["CtEventRoutingTest", "DefaultCtClientServiceTest", "DefaultCtInterServiceTest", "ClientResolutionTest", "ClientNavigationTest", "AdminClientAdmissionTest"]
+    }
+  },
+  "tasks": [
+    {
+      "name": "클라이언트",
+      "aliases": ["ct-client", "클라이언트 관리", "애플리케이션 등록"],
+      "req": "REQ-090",
+      "group": "클라이언트",
+      "locations": ["DefaultCtClientService.add", "DefaultCtClientService.edit", "DefaultCtClientService.remove", "DefaultCtModelInterService.getClient"],
+      "quick": ["DefaultCtClientServiceTest"]
+    },
+    {
+      "name": "클라이언트 비밀키",
+      "aliases": ["클라이언트 시크릿"],
+      "req": "REQ-090",
+      "group": "클라이언트",
+      "locations": ["DefaultCtClientService.generateSecret", "DefaultCtClientService.changeSecret"],
+      "quick": ["DefaultCtClientServiceTest"]
+    },
+    {
+      "name": "클라이언트 URI",
+      "aliases": ["클라이언트 식별", "접속 주소"],
+      "req": "REQ-093",
+      "group": "클라이언트",
+      "locations": ["DefaultCtClientUriService.add", "DefaultCtClientUriService.edit", "DefaultCtClientUriService.remove", "DefaultCtModelInterService.getClientUriMap", "DefaultCtModelInterService.getUriMap"],
+      "quick": ["ClientResolutionTest"]
+    },
+    {
+      "name": "클라이언트 사용자",
+      "aliases": ["클라이언트 접근"],
+      "req": "REQ-091",
+      "group": "클라이언트",
+      "locations": ["DefaultCtClientUserService.add", "DefaultCtClientUserService.edit", "DefaultCtClientUserService.remove", "DefaultCtInterService.isExistUser"],
+      "quick": ["DefaultCtInterServiceTest"]
+    }
+  ]
+}

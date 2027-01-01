@@ -1,4 +1,5 @@
 dependencies {
+    compileOnly "org.springframework.boot:spring-boot-autoconfigure:${springBootVersion}"
     api project(":now-cm-cmm")
     api project(":now-cm-event")
     api project(":now-cm-data")

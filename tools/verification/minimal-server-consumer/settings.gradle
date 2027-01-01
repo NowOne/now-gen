@@ -14,6 +14,8 @@ if ((checkout == null) == (repositoryUrl == null)) {
 if (checkout != null) {
     includeBuild(checkout) {
         dependencySubstitution {
+            substitute module('com.nowone:now-cms-api') using project(':now-cms-api')
+            substitute module('com.nowone:now-cms-starter') using project(':now-cms-starter')
             substitute module('com.nowone:now-admin-mvc-server-minimal') using project(':now-admin-mvc-server')
         }
     }

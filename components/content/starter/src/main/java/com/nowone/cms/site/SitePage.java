@@ -57,12 +57,12 @@ final class SitePage {
     private static final DateTimeFormatter DATE =
             DateTimeFormatter.ofPattern("yyyy. MM. dd.").withZone(ZoneId.of("Asia/Seoul"));
 
-    SiteFiles files;
-    List<SiteFiles.Asset> assets = List.of();
+    SiteMedia files;
+    List<SiteMedia.Asset> assets = List.of();
 
     private Element content(CmsContent.DTO article) {
         Element body = markup(article);
-        for (SiteFiles.Asset asset : assets) {
+        for (SiteMedia.Asset asset : assets) {
             if ("cover".equals(asset.role()))
                 body.prependElement("img")
                         .attr("class", "cover")
@@ -93,7 +93,7 @@ final class SitePage {
             String id = image.attr("data-media-oid");
             image.removeAttr("data-media-oid");
             if (!id.isEmpty()) {
-                SiteFiles.Asset asset = assets.stream()
+                SiteMedia.Asset asset = assets.stream()
                         .filter(a -> a.role().equals("body") && id.equals(a.id()))
                         .findFirst()
                         .orElse(null);

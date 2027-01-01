@@ -31,8 +31,12 @@ dependencies {
 if (providers.gradleProperty('portal').getOrElse('false').toBoolean()) {
     if (!withCms) throw new GradleException('사내 포털에는 CMS가 필요합니다.')
     sourceSets.main.java.srcDir('portal')
-    tasks.named('compileJava') {
-        classpath = configurations.runtimeClasspath
+    dependencies {
+        compileOnly platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+        compileOnly("com.nowone:now-cms-api:${platformVersion}")
+        compileOnly 'org.springframework.boot:spring-boot'
+        compileOnly 'org.springframework:spring-webmvc'
+        compileOnly 'jakarta.servlet:jakarta.servlet-api'
     }
 }
 

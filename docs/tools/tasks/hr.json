@@ -1,0 +1,192 @@
+{
+  "domain": "hr",
+  "screenPrefix": "hr-",
+  "modules": ["now-hr-api", "now-hr-application", "now-hr-graphql", "now-hr-persistence-jpa", "now-hr-starter"],
+  "consumers": ["now-admin-mvc-server"],
+  "groups": {
+    "조직": {
+      "tests": [
+        "DefaultHrGroupGqlServiceTest",
+        "DefaultHrGroupInterServiceTest",
+        "DefaultHrGroupLifecyclePolicyTest",
+        "DefaultHrGroupServiceTest",
+        "HrGroupCacheInvalidationTest",
+        "HrGroupEventListenerTest",
+        "HrGroupMutationGqlControllerTest",
+        "HrGroupOrderIntegrationTest",
+        "HrGroupPartialEditIntegrationTest",
+        "HrGroupQueryGqlControllerTest",
+        "HrGroupAuditIntegrationTest"
+      ]
+    },
+    "소속": {
+      "tests": [
+        "DefaultHrGroupUserGqlServiceTest",
+        "DefaultHrGroupUserServiceTest",
+        "HrGroupUserConcurrencyIntegrationTest",
+        "HrGroupUserEventListenerTest",
+        "HrGroupUserHistoryTest",
+        "HrGroupUserHistoryIntegrationTest",
+        "HrGroupUserHistoryRecorderTest",
+        "HrGroupUserMutationGqlControllerTest",
+        "HrGroupUserPeriodOverlapTest",
+        "HrGroupUserQueryIntegrationTest",
+        "HrGroupUserSchemaIntegrationTest",
+        "DefaultHrGroupInterServiceTest"
+      ]
+    },
+    "사용자": {
+      "tests": [
+        "DefaultHrUserGqlServiceTest",
+        "DefaultHrUserInfoInterServiceTest",
+        "DefaultHrUserServiceTest",
+        "DefaultHrUserStatusServiceTest",
+        "HrGraphqlAssemblyTest",
+        "HrGroupUserHistoryTest",
+        "HrProfilePolicyTest",
+        "HrUserTest",
+        "HrUserEventListenerTest",
+        "HrUserLifecycleIntegrationTest",
+        "HrUserMutationGqlControllerTest",
+        "HrUserQueryGqlControllerTest",
+        "HrUserRollbackFailureTest",
+        "HrUserTransitionPolicyTest",
+        "HrUserValidatorTest",
+        "AdminProfileControllerTest"
+      ]
+    },
+    "항목": {
+      "tests": [
+        "DefaultHrGroupMetaServiceTest",
+        "DefaultHrUserMetaServiceTest",
+        "HrGroupMetaEventListenerTest",
+        "HrMetaHistoryTest",
+        "HrMetaRemovalIntegrationTest",
+        "HrMetadataGqlControllerTest",
+        "HrUserMetaEventListenerTest"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "name": "부서",
+      "aliases": ["hr-dept", "부서 관리", "부서 등록"],
+      "req": "REQ-110",
+      "group": "조직",
+      "locations": ["DefaultHrGroupService.add", "DefaultHrGroupService.edit", "DefaultHrGroupService.changeUseYn"],
+      "quick": ["DefaultHrGroupServiceTest"]
+    },
+    {
+      "name": "부서 이동",
+      "aliases": ["조직 이동", "부서 순서 변경"],
+      "req": "REQ-111",
+      "group": "조직",
+      "locations": ["DefaultHrGroupService.changeParentOrder", "DefaultHrGroupService.repairDeptFullPath"],
+      "quick": ["HrGroupOrderIntegrationTest"]
+    },
+    {
+      "name": "부서 삭제",
+      "aliases": ["그룹 삭제"],
+      "req": "REQ-112",
+      "group": "조직",
+      "locations": ["DefaultHrGroupService.remove"],
+      "quick": ["DefaultHrGroupLifecyclePolicyTest"]
+    },
+    {
+      "name": "가상 그룹",
+      "aliases": ["hr-vugroup"],
+      "req": "REQ-013",
+      "group": "조직",
+      "locations": ["DefaultHrGroupInterService.listVuGroup", "DefaultHrGroupService.add"],
+      "quick": ["DefaultHrGroupInterServiceTest"]
+    },
+    {
+      "name": "그룹",
+      "aliases": ["hr-group", "tree", "트리", "조직도", "그룹 관리"],
+      "req": "REQ-013",
+      "group": "조직",
+      "locations": ["DefaultHrGroupService.add", "DefaultHrGroupService.edit", "DefaultHrGroupInterService.listDept"],
+      "quick": ["DefaultHrGroupServiceTest"]
+    },
+    {
+      "name": "부서 사용자",
+      "aliases": ["hr-dept-user", "대표 부서", "겸직"],
+      "req": "REQ-013",
+      "group": "소속",
+      "locations": ["DefaultHrGroupUserService.add", "DefaultHrGroupUserService.validateRepresentativeDept", "DefaultHrGroupUserService.terminateAdditionalGroupRelation"],
+      "quick": ["DefaultHrGroupUserServiceTest"]
+    },
+    {
+      "name": "가상 그룹 사용자",
+      "aliases": ["hr-vugroup-user"],
+      "req": "REQ-013",
+      "group": "소속",
+      "locations": ["DefaultHrGroupUserService.addAll", "DefaultHrGroupUserService.remove"],
+      "quick": ["DefaultHrGroupUserServiceTest"]
+    },
+    {
+      "name": "그룹 사용자",
+      "aliases": ["hr-group-user", "소속 관리", "소속 기간"],
+      "req": "REQ-013",
+      "group": "소속",
+      "locations": ["DefaultHrGroupUserService.edit", "DefaultHrGroupUserService.validateNoPeriodOverlap", "DefaultHrGroupInterService.listGroupUser"],
+      "quick": ["HrGroupUserPeriodOverlapTest"]
+    },
+    {
+      "name": "사용자",
+      "aliases": ["hr-user", "사용자 관리", "사용자 등록", "직원 등록"],
+      "req": "REQ-009",
+      "group": "사용자",
+      "locations": ["DefaultHrUserService.add", "DefaultHrUserService.edit", "DefaultHrUserService.remove"],
+      "quick": ["DefaultHrUserServiceTest"]
+    },
+    {
+      "name": "퇴직자 ID 재사용",
+      "aliases": ["아이디 재사용"],
+      "req": "REQ-017",
+      "group": "사용자",
+      "locations": ["DefaultHrUserService.releaseRetiredUserId"],
+      "quick": ["DefaultHrUserServiceTest"]
+    },
+    {
+      "name": "입사 확정",
+      "aliases": ["입사", "입사 처리"],
+      "req": "REQ-018",
+      "group": "사용자",
+      "locations": ["DefaultHrUserStatusService.confirmAdmission"],
+      "quick": ["DefaultHrUserStatusServiceTest"]
+    },
+    {
+      "name": "퇴사 처리",
+      "aliases": ["퇴직", "퇴사"],
+      "req": "REQ-018",
+      "group": "사용자",
+      "locations": ["DefaultHrUserStatusService.resign", "DefaultHrGroupUserService.cleanupForOut"],
+      "quick": ["HrUserLifecycleIntegrationTest"]
+    },
+    {
+      "name": "프로필 변경",
+      "aliases": ["프로필 승인", "내 정보"],
+      "req": "REQ-176",
+      "group": "사용자",
+      "locations": ["DefaultHrProfileService.current", "DefaultHrProfileService.change", "DefaultHrProfileService.confirm"],
+      "quick": ["HrProfilePolicyTest"]
+    },
+    {
+      "name": "사용자 필드",
+      "aliases": ["사용자 메타데이터"],
+      "req": "REQ-034",
+      "group": "항목",
+      "locations": ["DefaultHrUserMetaService.add", "DefaultHrUserMetaService.edit", "DefaultHrUserMetaService.remove", "DefaultHrUserMetaService.profiles"],
+      "quick": ["DefaultHrUserMetaServiceTest"]
+    },
+    {
+      "name": "그룹 필드",
+      "aliases": ["그룹 메타데이터"],
+      "req": "REQ-013",
+      "group": "항목",
+      "locations": ["DefaultHrGroupMetaService.add", "DefaultHrGroupMetaService.edit", "DefaultHrGroupMetaService.remove"],
+      "quick": ["DefaultHrGroupMetaServiceTest"]
+    }
+  ]
+}

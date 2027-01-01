@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Profile("http-upload")
 @ConditionalOnClass(name = "com.nowone.cms.service.CmsStaffFiles")
-public class StaffFileStore implements CmsStaffFiles.Storage {
+public class StaffFileStore implements CmsStaffFiles.Storage, StaffFileTransfer {
     private final FlmAttachRepository flmAttachRepository;
     private final FlmAttachService flmAttachService;
     private final AttachmentLink attachmentLink;
@@ -41,6 +41,7 @@ public class StaffFileStore implements CmsStaffFiles.Storage {
         this.fileUploadService = fileUploadService;
     }
 
+    @Override
     @Transactional
     public FileInfo upload(FileUploadInfo uploadInfo, String board) {
         FileInfo saved = fileUploadService.uploadAttach(uploadInfo);
@@ -80,7 +81,8 @@ public class StaffFileStore implements CmsStaffFiles.Storage {
                 && oid.equals(group.getBizOid());
     }
 
-    FileDownInfo file(String board, String oid, String fileOid) {
+    @Override
+    public FileDownInfo file(String board, String oid, String fileOid) {
         FlmAttach.DTO group = flmAttachService.get(fileOid);
         if (!bound(group, board, oid)) return null;
         List<FlmFileItem.DTO> items = flmAttachService.activeItems(fileOid);
