@@ -1,0 +1,5 @@
+dependencies {
+    api project(':now-cm-access')
+    implementation project(':now-chat-api')
+    implementation project(':now-cm-multi-tenant')
+}

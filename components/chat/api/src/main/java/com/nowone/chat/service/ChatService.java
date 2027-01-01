@@ -3,6 +3,8 @@ package com.nowone.chat.service;
 import com.nowone.chat.cmm.Chat.*;
 
 public interface ChatService {
+    /** 현재 참여 중인 대화와 유효한 참여자만 반환한다. */
+    java.util.List<Conversation> rooms();
     /** 대화 가능한 같은 회사 직원과 기존 1:1 방을 열거나 생성한다. */
     Room open(String peer);
     /** 같은 방·발신자·요청 ID의 재전송은 원본을 반환하고 내용이 다르면 충돌로 거절한다. */

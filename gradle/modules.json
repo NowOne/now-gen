@@ -1,4 +1,8 @@
 {
+  "now-chat-web": "adapters/integration/chat-web",
+  "now-chat-ui": "ui/chat",
+  "now-chat": "solutions/chat",
+  "now-chat-host": "solutions/chat-host",
   "common": "adapters/integration/common",
   "common-impl": "adapters/integration/common-impl",
   "security-impl": "adapters/integration/security-impl",

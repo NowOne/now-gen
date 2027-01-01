@@ -102,6 +102,11 @@ public class DefaultChatService implements ChatService {
         return saved;
     }
 
+    @Override
+    public List<Conversation> rooms() {
+        return chatRepository.rooms(current());
+    }
+
     private Actor current() {
         Actor actor = chatIdentity.current();
         if (actor == null) throw new ChatException(DENIED);

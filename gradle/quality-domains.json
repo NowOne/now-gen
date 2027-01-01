@@ -438,6 +438,9 @@
   "solutions": {
     "roots": [
       "solutions/minimal",
+      "solutions/chat-host",
+      "adapters/integration/chat-web",
+      "solutions/chat",
       "solutions/sample",
       "tools/verification/http"
     ],

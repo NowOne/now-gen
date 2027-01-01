@@ -2,7 +2,7 @@
 
 [시작](../guide/README.md) · atlas.py가 생성함
 
-모듈 103 · 직접 의존 선언 338 · Java 파일 1949 · 저장 테이블명 68 · 기능 70 · GraphQL 업무 루트 필드 104 · 화면 58
+모듈 107 · 직접 의존 선언 348 · Java 파일 1957 · 저장 테이블명 68 · 기능 70 · GraphQL 업무 루트 필드 104 · 화면 58
 
 ## 업무별 조회
 
@@ -21,7 +21,7 @@
 
 ## 나머지 구성
 
-[화면](ui.md) · [프런트](client.md) · [HTTP](http.md) · [스키마](schema.md) · [platform](now-cm.md) · [adapters](now-inter.md) · [tools](now-misc.md) · [solutions/admin](now-mvc-server.md) · [solutions/minimal · solutions/sample](solutions.md) · [ui/components](ui-components.md)
+[화면](ui.md) · [프런트](client.md) · [HTTP](http.md) · [스키마](schema.md) · [platform](now-cm.md) · [adapters](now-inter.md) · [tools](now-misc.md) · [solutions/admin](now-mvc-server.md) · [solutions/chat · solutions/chat-host · solutions/minimal · solutions/sample](solutions.md) · [ui/components](ui-components.md)
 
 ## 설계 판단과 회귀 확인
 

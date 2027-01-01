@@ -83,10 +83,13 @@ now-msa/
 │   ├── storage/        파일 업로드 처리
 │   └── integration/    여러 업무의 공개 계약을 조합하는 연동
 ├── ui/
+│   ├── chat/          공통 대화 화면
 │   ├── runtime/     React 실행기, 화면 선언과 업무 동작
 │   ├── catalog/     A2UI 카탈로그와 Express 정의
 │   └── components/  공통 화면 템플릿과 WebJar 패키징
 ├── solutions/
+│   ├── chat/          독립 채팅 앱
+│   ├── chat-host/     채팅 조립 시험 호스트
 │   ├── minimal/     인증과 역할 확인
 │   ├── admin/       인사 관리자와 CMS 포함 관리자
 │   └── sample/      콘텐츠와 파일 컴포넌트를 쓰는 자료실
@@ -97,7 +100,7 @@ now-msa/
 └── docs/           개발자 가이드와 업무별 색인
 ```
 
-위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 103개 중 플랫폼 30개, 업무 56개, 어댑터 10개, UI 1개가 배포할 라이브러리다. 실행 앱 3개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
+위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 107개 중 플랫폼 30개, 업무 56개, 어댑터 11개, UI 2개가 배포할 라이브러리다. 실행 앱 5개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
 
 ### 폴더에서 실행 명령 찾기
 
@@ -221,7 +224,7 @@ dependencies {
 
 ### 버전과 계약만 사용하기
 
-[now-platform](../../gradle/platform/build.gradle)은 플랫폼 30개, 업무 56개, 어댑터 10개, UI 1개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
+[now-platform](../../gradle/platform/build.gradle)은 플랫폼 30개, 업무 56개, 어댑터 11개, UI 2개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
 
 ```groovy
 dependencies {

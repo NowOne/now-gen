@@ -1,0 +1,22 @@
+* { box-sizing: border-box }
+body { margin:0; display:grid; grid-template-columns:clamp(132px,23%,310px) 1fr; height:100dvh; font:16px/1.55 system-ui,sans-serif; color:#162e41; background:#f3f7fa }
+aside { background:white; border-right:1px solid #dee7ef; overflow:auto }
+header,form { display:flex; align-items:center; gap:12px; padding:18px; background:white }
+header { justify-content:space-between; flex-wrap:wrap; min-height:72px; border-bottom:1px solid #dee7ef }
+small,h2 { font-size:13px; color:#496779 }
+h2 { margin:26px 18px 6px }
+main { display:grid; grid-template-rows:auto 1fr auto auto; min-width:0; min-height:0 }
+section { overflow:auto; padding:20px; overflow-anchor:none }
+article { width:fit-content; max-width:76%; margin-bottom:14px }
+article.mine { margin-left:auto; text-align:right }
+article p { margin:3px 0; padding:10px 15px; background:white; border-radius:3px 16px 16px; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
+.mine p { background:#d0f4ec; border-radius:16px 3px 16px 16px }
+button,input { font:inherit; padding:10px 14px; border-radius:10px; border:0 }
+button { cursor:pointer; color:white; background:#08685f; font-weight:600 }
+button:hover { filter:brightness(.93) }
+button:disabled { opacity:.6 }
+nav button { text-align:left; width:100%; border-radius:0; background:white; color:inherit; padding-inline:20px }
+nav button.active { background:#e0f6f0; color:#08685f }
+input { flex:1; min-width:0; background:#f3f7fa }
+output { text-align:center; color:#a13429 }
+[hidden] { display:none }

@@ -45,6 +45,18 @@ Buildship이 관리하는 `.settings`는 Git에 포함하지 않는다. 루트�
 
 [인증과 자료실 예제](../../solutions/README.md)는 관리자 서버 없이 실행한다. `.\gradlew.bat :now-minimal:build :now-content:build`로 두 앱의 HTTP 테스트와 패키징을 실행한다. 편집자 계정과 자료실 DB는 직접 실행할 때 설정한다.
 
+## 독립 채팅과 시험 호스트
+
+[독립 앱](../../solutions/chat/build.gradle)은 `/chat/`, [시험 호스트](../../solutions/chat-host/build.gradle)는 `/desk/`에서 같은 채팅 화면과 스타터를 사용한다. 각 앱에서 공통 계정 설정 `solution.access.accounts`에 username, BCrypt password와 role을 제공하고 `now.chat.companies[PUBLIC]=a,b`처럼 해당 회사의 직원 ID를 설정한다. 회사 키는 DB 스키마와 대소문자가 일치해야 한다. 기본 H2 파일의 PUBLIC 이외에는 [네 테이블](../../database/dbml/chat.dbml)과 제약을 해당 스키마에도 먼저 준비한다. 운영 계정과 암호를 소스에 넣지 않는다.
+
+저장소 루트에서 두 JAR을 빌드한 뒤 [공통 브라우저 시험](../../tools/verification/test/chat.cjs)을 실행한다. Chrome과 UI 잠금 파일의 playwright-core가 필요하다. 시험은 임시 파일 DB와 전용 계정, 로컬 임의 포트를 쓴다.
+
+```powershell
+.\gradlew.bat :now-chat:bootJar :now-chat-host:bootJar
+$env:NODE_PATH = (Resolve-Path ui/runtime/node_modules).Path
+node tools/verification/test/chat.cjs
+```
+
 ## UI와 서버
 
 [Gradle의 UI 태스크](../../ui/components/nowjs-vite.gradle)는 Node 24.24.0, pnpm 12.30.1을 준비한다. 독립 개발은 [JS 프로젝트](../../ui/runtime/package.json)에서 같은 버전과 잠금 파일을 사용한다.

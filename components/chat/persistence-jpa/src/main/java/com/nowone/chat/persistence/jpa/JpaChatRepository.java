@@ -1,0 +1,237 @@
+package com.nowone.chat.persistence.jpa;
+
+import com.nowone.chat.cmm.Chat.*;
+import com.nowone.chat.persistence.ChatRepository;
+import com.nowone.chat.service.ChatException;
+import jakarta.persistence.*;
+import java.util.*;
+import java.util.stream.Collectors;
+import org.hibernate.Session;
+
+final class JpaChatRepository implements ChatRepository {
+    private final EntityManager entityManager;
+    private static final String ACTIVE = " m.joinedAt<=:now and (m.leftAt is null or m.leftAt>:now) ";
+
+    JpaChatRepository(EntityManager entityManager) {
+        this.entityManager = entityManager;
+    }
+
+    private void checkCompany(Actor actor) {
+        if (!actor.company().equals(entityManager.unwrap(Session.class).getTenantIdentifier()))
+            throw new ChatException(ChatException.Code.DENIED);
+    }
+
+    @Override
+    public List<Conversation> rooms(Actor actor) {
+        checkCompany(actor);
+        List<Object[]> rows = entityManager
+                .createQuery(
+                        "select p.room.oid,p.userOid from ChatMemberEntity m join ChatMemberEntity p on p.room=m.room where m.userOid=:user and "
+                                + ACTIVE
+                                + " and p.joinedAt<=:now and (p.leftAt is null or p.leftAt>:now) order by p.room.oid,p.userOid",
+                        Object[].class)
+                .setParameter("user", actor.user())
+                .setParameter("now", System.currentTimeMillis())
+                .getResultList();
+        Map<String, List<String>> grouped = new LinkedHashMap<>();
+        for (Object[] row : rows)
+            grouped.computeIfAbsent((String) row[0], k -> new ArrayList<>()).add((String) row[1]);
+        return grouped.entrySet().stream()
+                .map(e -> new Conversation(e.getKey(), List.copyOf(e.getValue())))
+                .toList();
+    }
+
+    @Override
+    public Room openDirect(Actor actor, String peer) {
+        checkCompany(actor);
+        boolean first = actor.user().compareTo(peer) < 0;
+        String a = first ? actor.user() : peer, b = first ? peer : actor.user();
+        Optional<ChatRoomEntity> found = entityManager
+                .createQuery(
+                        "from ChatRoomEntity r where r.roomType='DIRECT' and r.directFirst=:a and r.directSecond=:b",
+                        ChatRoomEntity.class)
+                .setParameter("a", a)
+                .setParameter("b", b)
+                .getResultStream()
+                .findFirst();
+        if (found.isPresent()) {
+            String id = found.get().oid;
+            if (!active(id, peer) || !active(id, actor.user())) throw new ChatException(ChatException.Code.DENIED);
+            return snapshot(found.get());
+        }
+        ChatRoomEntity room = new ChatRoomEntity();
+        room.oid = id();
+        room.roomType = "DIRECT";
+        room.directFirst = a;
+        room.directSecond = b;
+        entityManager.persist(room);
+        for (String user : List.of(a, b)) {
+            ChatMemberEntity member = new ChatMemberEntity();
+            member.oid = id();
+            member.room = room;
+            member.userOid = user;
+            member.joinedAt = System.currentTimeMillis();
+            entityManager.persist(member);
+        }
+        return snapshot(room);
+    }
+
+    private boolean active(String roomId, String user) {
+        return !entityManager
+                .createQuery(
+                        "select m.oid from ChatMemberEntity m where m.room.oid=:room and m.userOid=:user and " + ACTIVE,
+                        String.class)
+                .setParameter("room", roomId)
+                .setParameter("user", user)
+                .setParameter("now", System.currentTimeMillis())
+                .getResultList()
+                .isEmpty();
+    }
+
+    @Override
+    public Optional<Room> memberRoom(Actor actor, String roomId, boolean forUpdate) {
+        checkCompany(actor);
+        ChatRoomEntity room = entityManager.find(
+                ChatRoomEntity.class, roomId, forUpdate ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE);
+        return room != null && active(roomId, actor.user()) ? Optional.of(snapshot(room)) : Optional.empty();
+    }
+
+    @Override
+    public Optional<Message> findRequest(Actor actor, String roomId, String requestId) {
+        checkCompany(actor);
+        return entityManager
+                .createQuery(
+                        "from ChatMessageEntity m where m.room.oid=:room and m.senderOid=:user and m.requestId=:request",
+                        ChatMessageEntity.class)
+                .setParameter("room", roomId)
+                .setParameter("user", actor.user())
+                .setParameter("request", requestId)
+                .getResultList()
+                .stream()
+                .map(this::message)
+                .findFirst();
+    }
+
+    @Override
+    public Message append(Actor actor, Room room, Send send) {
+        checkCompany(actor);
+        ChatRoomEntity locked = entityManager.find(ChatRoomEntity.class, room.roomId());
+        ChatMessageEntity m = new ChatMessageEntity();
+        m.room = locked;
+        m.oid = id();
+        m.senderOid = actor.user();
+        m.requestId = send.requestId();
+        m.messageSeq = ++locked.messageSeq;
+        m.changeSeq = ++locked.changeSeq;
+        m.contentType = send.content().type();
+        m.contentVersion = send.content().version();
+        m.body = send.content().body();
+        entityManager.persist(m);
+        return message(m);
+    }
+
+    @Override
+    public Optional<Entry> entry(Actor actor, String roomId, String messageId) {
+        checkCompany(actor);
+        ChatMessageEntity m = entityManager.find(ChatMessageEntity.class, messageId);
+        if (m == null || !m.room.oid.equals(roomId)) return Optional.empty();
+        return entries(roomId, List.of(m)).stream().findFirst();
+    }
+
+    @Override
+    public Answer saveAnswer(Actor actor, Room room, Respond respond) {
+        checkCompany(actor);
+        ChatRoomEntity locked = entityManager.find(ChatRoomEntity.class, room.roomId());
+        ChatResponseEntity a = new ChatResponseEntity();
+        a.oid = id();
+        a.message = entityManager.find(ChatMessageEntity.class, respond.messageId());
+        a.responderOid = actor.user();
+        a.responseValue = respond.value();
+        a.changeSeq = ++locked.changeSeq;
+        entityManager.persist(a);
+        return answer(a);
+    }
+
+    @Override
+    public List<Entry> history(Actor actor, Room room, Long before, int limit) {
+        checkCompany(actor);
+        long end = before == null ? room.messageSeq() : Math.min(room.messageSeq(), before - 1);
+        List<ChatMessageEntity> rows = entityManager
+                .createQuery(
+                        "from ChatMessageEntity m where m.room.oid=:room and m.messageSeq<=:end order by m.messageSeq desc",
+                        ChatMessageEntity.class)
+                .setParameter("room", room.roomId())
+                .setParameter("end", end)
+                .setMaxResults(limit)
+                .getResultList();
+        return entries(room.roomId(), rows.reversed());
+    }
+
+    private List<Entry> entries(String roomId, List<ChatMessageEntity> rows) {
+        if (rows.isEmpty()) return List.of();
+        Map<String, Answer> answers = entityManager
+                .createQuery(
+                        "from ChatResponseEntity a join fetch a.message m where m.room.oid=:room and m.oid in :ids",
+                        ChatResponseEntity.class)
+                .setParameter("room", roomId)
+                .setParameter("ids", rows.stream().map(m -> m.oid).toList())
+                .getResultList()
+                .stream()
+                .map(this::answer)
+                .collect(Collectors.toMap(Answer::messageId, a -> a));
+        return rows.stream().map(m -> new Entry(message(m), answers.get(m.oid))).toList();
+    }
+
+    @Override
+    public List<Change> changes(Actor actor, String roomId, long after, long through, int limit) {
+        checkCompany(actor);
+        List<Change> changes = new ArrayList<>();
+        entityManager
+                .createQuery(
+                        "from ChatMessageEntity m where m.room.oid=:room and m.changeSeq>:after and m.changeSeq<=:upper order by m.changeSeq",
+                        ChatMessageEntity.class)
+                .setParameter("room", roomId)
+                .setParameter("after", after)
+                .setParameter("upper", through)
+                .setMaxResults(limit)
+                .getResultList()
+                .forEach(m -> changes.add(message(m)));
+        entityManager
+                .createQuery(
+                        "from ChatResponseEntity a join fetch a.message m where m.room.oid=:room and a.changeSeq>:after and a.changeSeq<=:upper order by a.changeSeq",
+                        ChatResponseEntity.class)
+                .setParameter("room", roomId)
+                .setParameter("after", after)
+                .setParameter("upper", through)
+                .setMaxResults(limit)
+                .getResultList()
+                .forEach(a -> changes.add(answer(a)));
+        return changes.stream()
+                .sorted(Comparator.comparingLong(Change::changeSeq))
+                .limit(limit)
+                .toList();
+    }
+
+    private String id() {
+        return UUID.randomUUID().toString();
+    }
+
+    private Room snapshot(ChatRoomEntity r) {
+        return new Room(r.oid, r.messageSeq, r.changeSeq);
+    }
+
+    private Message message(ChatMessageEntity m) {
+        return new Message(
+                m.oid,
+                m.room.oid,
+                m.senderOid,
+                m.requestId,
+                m.messageSeq,
+                m.changeSeq,
+                new Content(m.contentType, m.contentVersion, m.body));
+    }
+
+    private Answer answer(ChatResponseEntity a) {
+        return new Answer(a.message.room.oid, a.message.oid, a.responderOid, a.responseValue, a.changeSeq);
+    }
+}

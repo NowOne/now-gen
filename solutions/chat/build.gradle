@@ -1,0 +1,9 @@
+plugins {
+    id 'org.springframework.boot'
+}
+dependencies {
+    implementation project(':now-chat-web')
+    runtimeOnly project(':now-chat-ui')
+    runtimeOnly project(':now-chat-starter')
+    runtimeOnly 'com.h2database:h2'
+}

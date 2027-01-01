@@ -13,6 +13,15 @@ tags:
 
 클래스와 메서드에 나타나는 Spring MVC 매핑을 선언 순서대로 모았다. 상위 클래스, 설정값, 보안 필터와 동적으로 연결되는 경로는 실제 요청으로 확인한다.
 
+## ChatController
+
+[ChatController.java](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java)
+- `RequestMapping "/api"`
+- `GetMapping "/home"`
+- `PostMapping "/open"`
+- `PostMapping "/send"`
+- `GetMapping "/history"`
+
 ## AbstractAdminHttpActionController
 
 [AbstractAdminHttpActionController.java](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/controller/abst/AbstractAdminHttpActionController.java)
