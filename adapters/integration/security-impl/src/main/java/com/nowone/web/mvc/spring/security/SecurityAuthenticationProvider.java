@@ -18,9 +18,6 @@ import com.nowone.common.dto.AuthCheck;
 import com.nowone.common.dto.Login;
 import com.nowone.common.inter.LoginInterService;
 import com.nowone.common.inter.LoginSessionInterService;
-import com.nowone.common.inter.MfaInterService;
-import com.nowone.common.inter.MfaRequest;
-import com.nowone.common.inter.MfaResult;
 import com.nowone.common.inter.PasswordInterService;
 import com.nowone.common.inter.SchemaInterService;
 import com.nowone.common.inter.TwoFactorInterService;
@@ -59,7 +56,6 @@ public class SecurityAuthenticationProvider implements AuthenticationProvider {
     protected final PasswordInterService passwordService;
 
     protected final TwoFactorInterService twoFactorService;
-    private final MfaInterService mfaInterService;
 
     protected final UserInfoInterService userInfoService;
 
@@ -85,35 +81,6 @@ public class SecurityAuthenticationProvider implements AuthenticationProvider {
             HttpLoginFailService httpLoginFailService,
             SchemaInterService schemaInterService,
             CmClientResolver cmClientResolver) {
-        this(
-                webScriptCrypto,
-                keyPairService,
-                loginInterService,
-                loginSessionInterService,
-                passwordService,
-                twoFactorService,
-                userInfoService,
-                httpLoginSuccessService,
-                httpLoginFailService,
-                schemaInterService,
-                cmClientResolver,
-                null);
-    }
-
-    public SecurityAuthenticationProvider(
-            WebScriptCrypto webScriptCrypto,
-            KeyPairService keyPairService,
-            LoginInterService loginInterService,
-            LoginSessionInterService loginSessionInterService,
-            PasswordInterService passwordService,
-            TwoFactorInterService twoFactorService,
-            UserInfoInterService userInfoService,
-            HttpLoginSuccessService httpLoginSuccessService,
-            HttpLoginFailService httpLoginFailService,
-            SchemaInterService schemaInterService,
-            CmClientResolver cmClientResolver,
-            MfaInterService mfaInterService) {
-        this.mfaInterService = mfaInterService;
         this.webScriptCrypto = webScriptCrypto;
         this.keyPairService = keyPairService;
         this.loginInterService = loginInterService;
@@ -345,7 +312,13 @@ public class SecurityAuthenticationProvider implements AuthenticationProvider {
 
             checkAfterAuthenticate(userInfo, authenticationDetails, isAdmin);
 
-            checkRequestedMfa(userInfo, decMap, authenticationDetails, isAdmin);
+            boolean twoFactCheck = isTowFactorCheck(userInfo, isAdmin);
+
+            // 2차 인증
+            String twoFactroStr = authenticationDetails.getParameter(CmParam.TWO_FACTOR_CHECK);
+            if (twoFactCheck || CmConst.YES.equals(twoFactroStr)) {
+                checkTwoFactor(userInfo, decMap, authenticationDetails, isAdmin);
+            }
 
             // 비밀 번호 변경 여부
             if (authResponse.isChangePw()) {
@@ -456,28 +429,12 @@ public class SecurityAuthenticationProvider implements AuthenticationProvider {
         return loginInterService.authenticate(authRequest);
     }
 
-    /** 기존 로그인에서 추가 인증을 요청한 경우에만 선택한 검증 경로를 실행한다. */
-    void checkRequestedMfa(
-            CmUserInfo userInfo,
-            Map<String, byte[]> decMap,
-            SecurityWebAuthenticationDetails authenticationDetails,
-            boolean isAdmin) {
-        if (!isTowFactorCheck(userInfo, isAdmin)
-                && !CmConst.YES.equals(authenticationDetails.getParameter(CmParam.TWO_FACTOR_CHECK))) {
-            return;
-        }
-        // 기존 구성에서만 종전 검증기를 사용한다. 새 계약의 거절 결과를 다른 경로로 재시도하지 않는다.
-        if (mfaInterService == null) {
-            checkTwoFactor(userInfo, decMap, authenticationDetails, isAdmin);
-            return;
-        }
-        MfaRequest request =
-                new MfaRequest(userInfo.getCompOid(), userInfo.getOid(), isAdmin ? "admin.login" : "login");
-        if (mfaInterService.request(request) != MfaResult.SUCCESS) {
-            throw new SecurityAuthenticationException(CmErrorCode.TWO_FACTOR_CHECK_FAILED, userInfo.getUserId());
-        }
-    }
-
+    /**
+     * two factor 처리 메소드
+     * @param userInfo
+     * @param authenticationDetails
+     * @param isAdmin
+     */
     protected void checkTwoFactor(
             CmUserInfo userInfo,
             Map<String, byte[]> decMap,

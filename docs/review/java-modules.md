@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,411개 · 메서드와 생성자 8,871개 · 동일 본문 후보 68개
+운영 파일 1,408개 · 메서드와 생성자 8,867개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -18,7 +18,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 |---|---:|---:|---:|---|
 | [common](../../adapters/integration/common/build.gradle) | 26 | 107 | 0 | [AjaxGqlDTO.getExtensionsMap](../../adapters/integration/common/src/main/java/com/nowone/common/dto/AjaxGqlDTO.java#L182) · 6 |
 | [common-impl](../../adapters/integration/common-impl/build.gradle) | 31 | 147 | 1 | [PasswordCharacterPool.selectGroups](../../adapters/integration/common-impl/src/main/java/com/nowone/common/validator/impl/PasswordCharacterPool.java#L114) · 18 |
-| [security-impl](../../adapters/integration/security-impl/build.gradle) | 20 | 174 | 1 | [SecurityAuthenticationProvider.authenticate](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java#L284) · 23 |
+| [security-impl](../../adapters/integration/security-impl/build.gradle) | 20 | 172 | 1 | [SecurityAuthenticationProvider.authenticate](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java#L251) · 25 |
 | [web-admin-impl](../../adapters/integration/web-admin-impl/build.gradle) | 7 | 27 | 7 | [DefaultAdminHttpModelService.getRequestInfo](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java#L75) · 8 |
 | [web-common](../../adapters/integration/web-common/build.gradle) | 1 | 3 | 0 | [PasswordChange.decrypt](../../adapters/integration/web-common/src/main/java/com/nowone/web/http/action/PasswordChange.java#L21) · 1 |
 | [web-common-impl](../../adapters/integration/web-common-impl/build.gradle) | 18 | 119 | 10 | [DefaultSnsResultHttpAction.handleCallback](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultSnsResultHttpAction.java#L211) · 22 |
@@ -87,7 +87,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-crypto](../../platform/security/crypto/build.gradle) | 48 | 641 | 0 | [DefaultPortableKeyCryptor.hasLegacyStructure](../../platform/security/crypto/src/main/java/com/nowone/cm/crypto/service/impl/DefaultPortableKeyCryptor.java#L87) · 16 |
 | [now-cm-crypto-bc](../../platform/security/crypto-bc/build.gradle) | 1 | 23 | 0 | [BouncyCastleCryptoService.doGCMBlockCipher](../../platform/security/crypto-bc/src/main/java/com/nowone/cm/crypto/service/impl/BouncyCastleCryptoService.java#L278) · 5 |
 | [now-cm-crypto-jasypt](../../platform/security/crypto-jasypt/build.gradle) | 1 | 4 | 0 | [JasyptStringEncryptor.encrypt](../../platform/security/crypto-jasypt/src/main/java/com/nowone/cm/crypto/jasypt/impl/JasyptStringEncryptor.java#L34) · 1 |
-| [login-support](../../platform/security/login-support/build.gradle) | 8 | 32 | 0 | [MfaRequest.생성자](../../platform/security/login-support/src/main/java/com/nowone/common/inter/MfaRequest.java#L5) · 6 |
+| [login-support](../../platform/security/login-support/build.gradle) | 5 | 30 | 0 | [ConfigValues.getMap](../../platform/security/login-support/src/main/java/com/nowone/common/inter/ConfigValues.java#L98) · 2 |
 | [now-cm-passwd](../../platform/security/passwd/build.gradle) | 9 | 55 | 0 | [PBKDF2PasswordEncoder.생성자](../../platform/security/passwd/src/main/java/com/nowone/cm/passwd/impl/PBKDF2PasswordEncoder.java#L51) · 7 |
 | [now-cm-security-cert-bc](../../platform/security/security-cert-bc/build.gradle) | 1 | 7 | 0 | [BcSelfSignedCertificateService.validateArguments](../../platform/security/security-cert-bc/src/main/java/com/nowone/cm/crypto/service/impl/BcSelfSignedCertificateService.java#L311) · 6 |
 | [now-cm-sns](../../platform/security/sns/build.gradle) | 19 | 172 | 0 | [MsOIDCSnsAuthService.init](../../platform/security/sns/src/main/java/com/nowone/cm/sns/service/impl/MsOIDCSnsAuthService.java#L152) · 13 |

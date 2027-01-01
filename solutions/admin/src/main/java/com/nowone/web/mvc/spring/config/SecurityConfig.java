@@ -15,7 +15,6 @@ import com.nowone.cm.service.LogDataService;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.common.inter.LoginInterService;
 import com.nowone.common.inter.LoginSessionInterService;
-import com.nowone.common.inter.MfaInterService;
 import com.nowone.common.inter.PasswordInterService;
 import com.nowone.common.inter.SchemaInterService;
 import com.nowone.common.inter.TwoFactorInterService;
@@ -136,7 +135,6 @@ public class SecurityConfig extends AbstractSecurityConfig {
             UserInfoInterService userInfoService,
             HttpLoginSuccessService httpLoginSuccessService,
             HttpLoginFailService httpLoginFailService,
-            ObjectProvider<MfaInterService> mfaInterService,
             CmClientResolver cmClientResolver) {
         return new SecurityAuthenticationProvider(
                 webScriptCrypto,
@@ -149,8 +147,7 @@ public class SecurityConfig extends AbstractSecurityConfig {
                 httpLoginSuccessService,
                 httpLoginFailService,
                 schemaInterService,
-                cmClientResolver,
-                mfaInterService.getIfAvailable());
+                cmClientResolver);
     }
 
     @Override
