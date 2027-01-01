@@ -65,7 +65,7 @@ node tools/verification/test/chat.cjs
 .\gradlew.bat :now-chat:bootJar :now-chat-host:bootJar :now-chat-host:probeJar
 python -B tools/verification/check-chat-artifacts.py
 $env:NODE_PATH = (Resolve-Path ui/runtime/node_modules).Path
-foreach ($mode in 'hosts','swap','history','cards','security','extension','trio') {
+foreach ($mode in 'hosts','ui','swap','history','cards','security','extension','trio') {
     node tools/verification/test/chat.cjs $mode
     if ($LASTEXITCODE) { throw $mode }
 }
@@ -76,6 +76,7 @@ foreach ($mode in 'hosts','swap','history','cards','security','extension','trio'
 | 모드 | 확인하는 조건 |
 |---|---|
 | hosts | S11 · 두 앱의 로그인, 대화, 실패와 재시도, 복구, 카드와 재방문 |
+| ui | 두 앱에서 방 선택 순서, 목록 자동 갱신, 첫 조회 복구와 취소, 새로고침 후 동일 요청 재전송, 과거 기록과 카드 응답의 동시 도착 |
 | swap | S12 · 기본과 교체 전달로 S01~S07 반복. 기본만 볼 때는 writes와 recovery를 각각 실행한다. |
 | history | S14 · 10만 건의 양방향 구간과 브라우저 위치 |
 | cards | S08 · 응답 실패와 충돌, 과거 원문의 동기화 |
