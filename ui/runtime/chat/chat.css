@@ -1,5 +1,6 @@
 * { box-sizing: border-box }
-body { margin:0; display:grid; grid-template-columns:clamp(132px,23%,310px) 1fr; height:100dvh; font:16px/1.55 system-ui,sans-serif; color:#162e41; background:#f3f7fa }
+body { margin:0 }
+#root { display:grid; grid-template-columns:clamp(132px,23%,310px) minmax(0,1fr); height:100dvh; font:16px/1.55 system-ui,sans-serif; color:#162e41; background:#f3f7fa }
 aside { background:white; border-right:1px solid #dee7ef; overflow:auto }
 header,form { display:flex; align-items:center; gap:12px; padding:18px; background:white }
 header { justify-content:space-between; flex-wrap:wrap; min-height:72px; border-bottom:1px solid #dee7ef }

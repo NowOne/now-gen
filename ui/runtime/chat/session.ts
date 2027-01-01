@@ -1,0 +1,269 @@
+import {
+  HttpError, request, restorePending, savePending, unauthorized,
+  type Answer, type Changes, type Command, type Content, type Entry, type History, type Home,
+} from './api'
+import { subscribe, syncInterval } from './stream'
+
+type State = {
+  home?: Home
+  denied: boolean
+  roomId?: string
+  title: string
+  status: string
+  notice: string
+  entries: Entry[]
+  pending?: Command
+  sending: boolean
+  revision: number
+  rejected?: Content
+}
+
+const idle = {
+  title: '대화를 선택하세요', status: '', notice: '', entries: [], roomId: undefined,
+  pending: undefined, sending: false, revision: 0, rejected: undefined,
+}
+const loadError = '대화를 불러오지 못했습니다. 다시 시도하세요.'
+const retryNotice = '전송 결과를 확인하지 못했습니다.'
+
+// React가 구독하는 스냅샷과 현재 탭의 요청·구독 수명을 한 세션에서 관리한다.
+export class ChatSession {
+  private state: State = { ...idle, denied: false }
+  private listeners = new Set<() => void>()
+  private view = 0
+  private pending = new Map<string, Command>()
+  private stream?: ReturnType<typeof subscribe>
+  private pageAnswers?: Map<string, Answer>
+  private roomRequest?: object
+  private historyRetry?: number
+  private poll?: number
+
+  snapshot = () => this.state
+  listen = (notify: () => void) => {
+    this.listeners.add(notify)
+    return () => { this.listeners.delete(notify) }
+  }
+
+  private update(patch: Partial<State>) {
+    this.state = { ...this.state, ...patch }
+    this.listeners.forEach(notify => notify())
+  }
+
+  start = () => {
+    void this.loadHome()
+    this.poll = window.setInterval(() => {
+      if (!document.hidden && !this.roomRequest && this.state.home) void this.refreshRooms()
+    }, syncInterval)
+    return () => this.stop()
+  }
+
+  private leave() {
+    this.view++
+    clearTimeout(this.historyRetry)
+    this.stream?.close()
+    this.stream = undefined
+    this.pageAnswers = undefined
+    this.roomRequest = undefined
+  }
+
+  private stop() {
+    this.leave()
+    clearInterval(this.poll)
+  }
+
+  private clearPending() {
+    this.pending.clear()
+    if (this.state.home) savePending(this.state.home.actor, this.pending)
+  }
+
+  private deny = () => {
+    this.stop()
+    this.clearPending()
+    this.update({ ...idle, denied: true, home: undefined })
+  }
+
+  private async loadHome(company?: string) {
+    const stamp = this.view
+    try {
+      const home = await request<Home>(undefined, 'home')
+      if (stamp !== this.view) return
+      if (company && home.actor.company !== company) return this.deny()
+      this.pending = restorePending(home.actor)
+      this.update({ home })
+    } catch (error) {
+      if (stamp !== this.view) return
+      if (company || unauthorized(error)) return this.deny()
+      this.update({ notice: loadError })
+    }
+  }
+
+  async changeCompany(company: string) {
+    const home = this.state.home
+    if (!home) return
+    this.leave()
+    this.clearPending()
+    this.update({ ...idle, home: undefined })
+    const stamp = this.view
+    try {
+      await request(home, 'company', { company })
+      if (stamp === this.view) await this.loadHome(company)
+    } catch {
+      if (stamp === this.view) this.deny()
+    }
+  }
+
+  private async refreshRooms() {
+    const token = {}
+    this.roomRequest = token
+    try {
+      await this.refresh(() => this.roomRequest === token, true)
+    } catch (error) {
+      if (this.roomRequest === token && unauthorized(error)) this.deny()
+    } finally {
+      if (this.roomRequest === token) this.roomRequest = undefined
+    }
+  }
+
+  private async refresh(current: () => boolean, rooms = false) {
+    const fresh = await request<Home>(this.state.home, 'home')
+    const home = this.state.home
+    if (!current() || !home) return false
+    if (fresh.actor.company !== home.actor.company || fresh.actor.user !== home.actor.user) {
+      this.deny()
+      return false
+    }
+    this.update({ home: { ...home, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms } })
+    return true
+  }
+
+  async enter(title: string, id?: string) {
+    this.leave()
+    const stamp = this.view
+    this.update({ ...idle, title, status: '대화 불러오는 중' })
+    if (!id) {
+      try {
+        const opened = await request<{ roomId: string }>(this.state.home, 'open', { peer: title })
+        if (stamp !== this.view) return
+        id = opened.roomId
+        await this.refreshRooms()
+      } catch (error) {
+        if (stamp !== this.view) return
+        if (unauthorized(error)) return this.deny()
+        this.update({ status: '대화 열기 실패', notice: loadError })
+        return
+      }
+    }
+    await this.loadHistory(id, stamp)
+  }
+
+  private async loadHistory(roomId: string, stamp: number) {
+    if (stamp !== this.view) return
+    let history: History
+    try {
+      history = await request<History>(this.state.home, 'history?roomId=' + encodeURIComponent(roomId))
+    } catch (error) {
+      if (stamp !== this.view) return
+      if (unauthorized(error)) return this.deny()
+      if (error instanceof HttpError && error.status < 500) {
+        this.update({ status: '조회 실패', notice: loadError })
+        return
+      }
+      this.update({ status: '복구 재시도 중', notice: '대화를 불러오지 못했습니다. 자동으로 다시 시도합니다.' })
+      this.historyRetry = window.setTimeout(() => this.loadHistory(roomId, stamp), syncInterval)
+      return
+    }
+    if (stamp !== this.view) return
+    const pending = this.pending.get(roomId)
+    this.update({ roomId, pending, entries: history.entries, status: '연결 중', notice: pending ? retryNotice : '' })
+    this.stream = subscribe(roomId, history.snapshot.changeSeq, {
+      home: () => this.state.home!,
+      refresh: () => this.refresh(() => stamp === this.view),
+      apply: items => this.apply(items),
+      status: status => this.update({ status }),
+      denied: this.deny,
+    })
+  }
+
+  private apply(items: Changes['items']) {
+    const entries = this.state.entries.slice()
+    for (const item of items) {
+      if ('messageSeq' in item) {
+        entries.push({ message: item })
+      } else {
+        const index = entries.findIndex(entry => entry.message.messageId === item.messageId)
+        if (index < 0) this.pageAnswers?.set(item.messageId, item)
+        else if (!entries[index].answer) entries[index] = { ...entries[index], answer: item }
+      }
+    }
+    this.update({ entries })
+  }
+
+  async older() {
+    const { roomId, home, entries } = this.state
+    const before = entries[0]?.message.messageSeq
+    if (!roomId || !before || before <= 1 || this.pageAnswers) return
+    // 조회가 진행되는 동안 복구 순번이 앞서가도 늦게 도착한 카드에 확정 답을 합친다.
+    const answers = new Map<string, Answer>()
+    this.pageAnswers = answers
+    try {
+      const page = await request<History>(home, 'history?roomId=' + encodeURIComponent(roomId) + '&before=' + before)
+      if (this.pageAnswers !== answers) return
+      const older = page.entries.map(({ message, answer }) => ({ message, answer: answer ?? answers.get(message.messageId) }))
+      this.update({ entries: [...older, ...this.state.entries] })
+    } catch (error) {
+      if (this.pageAnswers !== answers) return
+      if (unauthorized(error)) return this.deny()
+      this.update({ notice: loadError })
+    } finally {
+      if (this.pageAnswers === answers) this.pageAnswers = undefined
+    }
+  }
+
+  async respond(messageId: string, value: string) {
+    const { roomId, home } = this.state
+    const stream = this.stream
+    if (!roomId || !stream) return
+    try {
+      await request(home, 'respond', { roomId, messageId, value })
+      if (stream === this.stream) this.update({ notice: '' })
+    } catch (error) {
+      if (stream !== this.stream) return
+      const conflict = error instanceof HttpError && error.status === 409
+      this.update({ notice: conflict ? '먼저 저장된 답을 표시합니다.' : '응답을 저장하지 못했습니다.' })
+    }
+    await stream.reconcile()
+  }
+
+  async send(content: Content) {
+    const { roomId, home, pending, sending } = this.state
+    if (!roomId || !home || sending) return
+    if (!content.body.trim()) return this.update({ notice: '내용을 입력하세요.' })
+    const cmd = pending ?? { roomId, requestId: crypto.randomUUID(), content }
+    const current = () => this.pending.get(roomId) === cmd
+    this.pending.set(roomId, cmd)
+    savePending(home.actor, this.pending)
+    this.update({ sending: true, notice: '' })
+    try {
+      if (pending && !await this.refresh(current)) return
+      await request(this.state.home, 'send', cmd)
+    } catch (error) {
+      if (!current()) return
+      const rejected = error instanceof HttpError && [400, 403, 409].includes(error.status)
+      if (rejected) {
+        this.pending.delete(roomId)
+        savePending(home.actor, this.pending)
+      }
+      if (roomId !== this.state.roomId) return
+      this.update({
+        sending: false, pending: rejected ? undefined : cmd, rejected: rejected ? cmd.content : undefined,
+        notice: rejected ? '전송이 거절됐습니다. 내용을 확인하세요.' : retryNotice,
+      })
+      return
+    }
+    if (!current()) return
+    this.pending.delete(roomId)
+    savePending(home.actor, this.pending)
+    if (roomId !== this.state.roomId) return
+    this.update({ sending: false, pending: undefined, rejected: undefined, revision: this.state.revision + 1, notice: '' })
+    await this.stream?.reconcile()
+  }
+}

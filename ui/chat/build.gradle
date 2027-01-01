@@ -1,1 +1,7 @@
-// 표준 정적 리소스로 패키징한다.
+// 공통 Vite 빌드 결과만 담는다. 관리자 WebJar를 런타임에 가져오지 않는다.
+tasks.named('processResources') {
+    dependsOn ':now-cm-webui:buildNowJsChat'
+    from(project(':now-cm-webui').layout.buildDirectory.dir('generated/chat')) {
+        into 'static'
+    }
+}

@@ -21,6 +21,10 @@ ui/runtime과 ui/catalog 아래 경로로 찾는다. 등록 화면과 실제 URL
 
 [package.json](../../ui/runtime/package.json) · [tsconfig.json](../../ui/runtime/tsconfig.json) · [vite.config.ts](../../ui/runtime/vite.config.ts)
 
+## ui/runtime/chat
+
+[MessageRow.tsx](../../ui/runtime/chat/MessageRow.tsx) · [api.ts](../../ui/runtime/chat/api.ts) · [chat.css](../../ui/runtime/chat/chat.css) · [main.tsx](../../ui/runtime/chat/main.tsx) · [session.ts](../../ui/runtime/chat/session.ts) · [stream.ts](../../ui/runtime/chat/stream.ts) · [tsconfig.json](../../ui/runtime/chat/tsconfig.json) · [vite.config.ts](../../ui/runtime/chat/vite.config.ts)
+
 ## ui/runtime/src
 
 [EditableGrid.tsx](../../ui/runtime/src/EditableGrid.tsx) · [Grid.tsx](../../ui/runtime/src/Grid.tsx) · [Pagination.tsx](../../ui/runtime/src/Pagination.tsx) · [Panel.tsx](../../ui/runtime/src/Panel.tsx) · [auth.ts](../../ui/runtime/src/auth.ts) · [checklist.json](../../ui/runtime/src/checklist.json) · [contracts.ts](../../ui/runtime/src/contracts.ts) · [main.tsx](../../ui/runtime/src/main.tsx) · [pages.ts](../../ui/runtime/src/pages.ts) · [schema.ts](../../ui/runtime/src/schema.ts) · [ui.tsx](../../ui/runtime/src/ui.tsx)
