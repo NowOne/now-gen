@@ -112,15 +112,30 @@ class CmsInstallAcceptanceTest {
         snapshot(a, again);
         try (java.sql.Connection connection = java.sql.DriverManager.getConnection(url(b), "sa", "");
                 java.sql.Statement sql = connection.createStatement()) {
-            assertEquals(3, sql.executeUpdate("""
+            assertEquals(1, sql.executeUpdate("""
                 insert into now_cms_board(oid,board_type,board_name,dept_oid,write_yn,comment_yn,sort_order,node_depth,full_path,item_status,insert_user,update_user,insert_time,update_time)
-                values('reader15','STAFF_DEPT','공식 문서 독자','deptoid0003','N','N',5,0,'/reader15','ENABLED','sysuseroid','sysuseroid',1,1),
-                        ('team','STAFF_DEPT','개발팀 게시판','deptoid0003','Y','Y',1,0,'/team','ENABLED','sysuseroid','sysuseroid',1,1),
-                        ('free','STAFF','자유게시판',null,'Y','Y',2,0,'/free','ENABLED','sysuseroid','sysuseroid',1,1)
+                values('reader15','STAFF_DEPT','공식 문서 독자','deptoid0003','N','N',5,0,'/reader15','ENABLED','sysuseroid','sysuseroid',1,1)
                 """));
         }
+        verifyBoardCount(b, 0);
         run(b, Path.of(System.getenv("NOW_PORTAL_JAR")), users, port, false, "portal15");
+        verifyBoardCount(b, 2);
         run(again, jar, users, port, true, "accept-editor");
+        verifyBoardCount(again, 0);
+    }
+
+    private void verifyBoardCount(Path home, int count) throws Exception {
+        try (java.sql.Connection connection = java.sql.DriverManager.getConnection(url(home), "sa", "");
+                java.sql.Statement sql = connection.createStatement();
+                java.sql.ResultSet rows = sql.executeQuery("""
+                        select board_name from now_cms_board
+                        where board_name in ('자유게시판','개발팀 게시판','권한 없는 등록')
+                        """)) {
+            java.util.Set<String> names = new java.util.HashSet<>();
+            while (rows.next()) assertTrue(names.add(rows.getString(1)), "중복 게시판");
+            assertEquals(count, names.size());
+            assertFalse(names.contains("권한 없는 등록"));
+        }
     }
 
     private String portalUrl(Path home) {

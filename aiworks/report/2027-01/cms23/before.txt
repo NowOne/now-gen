@@ -1,0 +1,4 @@
+addCmsBoard 200 {"item":"자유게시판"}
+listWithPageCmsBoard 200 {"result":["notice","news","faq","other","문화관 소식","공식 문서 독자"]}
+tree 탐색
+6

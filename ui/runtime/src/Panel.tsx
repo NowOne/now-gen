@@ -8,6 +8,7 @@ import { message } from './network/messages'
 import { CmGrid } from './Grid'
 import { useEffect, useState, useMemo, useRef, type ReactNode } from 'react'
 import { hashKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { refreshRecords } from './network/refreshRecords'
 import {
   useReactTable,
   getCoreRowModel,
@@ -337,7 +338,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
     })
   }
   function refresh() {
-    void client.invalidateQueries({ queryKey: ['records', s.route] })
+    void refreshRecords(client, s.route)
     void client.invalidateQueries({ queryKey: ['picker'] })
   }
   function done() {
