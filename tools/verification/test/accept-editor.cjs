@@ -336,6 +336,7 @@ async function run() {
     await page.getByText(/게시를 중단했습니다/).waitFor()
     report.stopActions = 2
     assert.equal((await visitor.goto(newsUrl)).status(), 404)
+    report.stoppedUrl = newsUrl
     await step('이미지 뉴스 게시·중단 후 주소 차단')
     await official(author, reviewer, visitors, assets)
   } catch (error) {

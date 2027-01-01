@@ -160,7 +160,7 @@ class CmsInstallAcceptanceTest {
         return "jdbc:h2:file:" + home.resolve("cms") + ";NON_KEYWORDS=VALUE;DB_CLOSE_ON_EXIT=FALSE";
     }
 
-    private Map<String, String> accounts(E2eData data) {
+    static Map<String, String> accounts(E2eData data) {
         Fixture fixture = new Fixture(data);
         Fixture.User reviewer = fixture.user().role("SYS_ADMIN").build();
         data.jdbc()
