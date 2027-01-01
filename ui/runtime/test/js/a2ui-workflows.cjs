@@ -12,8 +12,15 @@ async function settled(page, id) {
 
 // 화면이 이전 결과를 계속 보여 주는 경우를 막기 위해 새 서버 응답까지 확인한다.
 async function request(page, widget, action) {
+  const op = widget.operations
+  const expected = widget.kind === 'View' ? op.get : (op.listWithPage ?? op.list)
   const [response] = await Promise.all([
-    page.waitForResponse((r) => new URL(r.url()).pathname === '/graphql', { timeout: 4000 }),
+    // 글 목록과 게시판 선택지가 동시에 갱신되므로 검사 대상 위젯의 응답을 기다린다.
+    page.waitForResponse((r) => {
+      if (new URL(r.url()).pathname !== '/graphql') return false
+      const name = r.request().postDataJSON().operationName
+      return name === expected || name === 'requestByEncrypt'
+    }, { timeout: 4000 }),
     action(),
   ])
   assert.equal(response.status(), 200)
@@ -23,8 +30,7 @@ async function request(page, widget, action) {
   await settled(page, widget.id)
   const sent = response.request().postDataJSON()
   if (sent.operationName === 'requestByEncrypt') return null
-  const op = widget.operations
-  assert.equal(sent.operationName, widget.kind === 'View' ? op.get : (op.listWithPage ?? op.list))
+  assert.equal(sent.operationName, expected)
   return sent.variables
 }
 
@@ -39,6 +45,27 @@ async function modal(page, trigger, selector) {
   assert.ok(await dialog.locator(selector).count())
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden', timeout: 2500 })
+}
+
+// 글 제목과 수정 버튼은 같은 편집기를 연다. 읽기 전용인 경우 저장 동작이 없어야 한다.
+async function postEditor(page, trigger, link) {
+  const title = await link.innerText()
+  assert.ok(title.trim())
+  await trigger.click()
+  const editor = page.getByRole('dialog')
+  const field = editor.locator('#edit-cntTitle')
+  await field.waitFor()
+  await editor.locator('#edit-cntBody').waitFor()
+  assert.equal(await field.inputValue(), title)
+  const save = editor.locator('form.writing [type=submit]')
+  if (await field.isEditable()) await save.waitFor()
+  else {
+    await editor.getByText(/^(읽기 전용|Read only)$/).waitFor()
+    assert.equal(await save.count(), 0)
+  }
+  assert.deepEqual(await editor.locator('[role=alert]').allTextContents(), [])
+  await page.keyboard.press('Escape')
+  await editor.waitFor({ state: 'hidden', timeout: 3000 })
 }
 
 async function exercise(page, result, operation) {
@@ -111,7 +138,7 @@ async function exercise(page, result, operation) {
     if (await pager.count()) {
       const size = (await pager.inputValue()) === '20' ? '10' : '20'
       const params = await request(page, w, () => pager.selectOption(size))
-      if (params) assert.equal(params.searchParam.size, Number(size))
+      if (params) assert.equal(w.id === 'Grid_CmsContent' ? params.size : params.searchParam.size, Number(size))
       assert.equal(await pager.inputValue(), size)
       assert.ok((await panel.locator('tbody tr').count()) <= Number(size))
       test('resize')
@@ -133,7 +160,8 @@ async function exercise(page, result, operation) {
       const key = await input.getAttribute('name')
       await input.fill('A2UITest')
       const params = await request(page, w, () => click(panel.locator('.filters [type=submit]')))
-      if (key === 'cacheKey') {
+      if (w.id === 'Grid_CmsContent' && params) assert.equal(params.title, 'A2UITest')
+      else if (key === 'cacheKey') {
         assert.ok(!params?.searchParam.columnList.some((c) => c.column === key))
         assert.equal(await panel.locator('tbody tr').count(), 0)
       } else if (params)
@@ -155,11 +183,15 @@ async function exercise(page, result, operation) {
       assert.notEqual(await sort.textContent(), before)
       test('sort')
     }
-    await modal(page, row.locator('.text-link').first(), 'dl.details')
+    const link = row.locator('.text-link').first()
+    const post = w.id === 'Grid_CmsContent'
+    if (post) await postEditor(page, link, link)
+    else await modal(page, link, 'dl.details')
     test('detail')
     const edit = row.getByRole('button', { name: /^(수정|Edit)$/ })
     if (await edit.count()) {
-      await modal(page, edit, 'form [type=submit]')
+      if (post) await postEditor(page, edit, link)
+      else await modal(page, edit, 'form [type=submit]')
       test('edit-form')
     }
     const actions = row.getByRole('button', { name: /^(작업|Actions)$/ })

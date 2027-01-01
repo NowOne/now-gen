@@ -30,7 +30,7 @@ tags:
 
 ## now_share_db_cache
 
-- [now-share-persistence-jpa/ShareDbCacheEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/entity/ShareDbCacheEntity.java) · 스키마 미지정 · #cache_id!:byte[] key_hash!:Long cache_key!:byte[](512) cache_group!:String(50) cache_value!:byte[] byte_size!:Long insert_time!:Long expires_at:Long
+- [now-share-persistence-jpa/ShareDbCacheEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/entity/ShareDbCacheEntity.java) · 스키마 미지정 · #cache_id!:byte[](16) key_hash!:Long cache_key!:byte[](512) cache_group!:String(50) cache_value!:byte[] byte_size!:Long insert_time!:Long expires_at:Long
   - 상속 [AbstractSolidCacheEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractSolidCacheEntity.java)
   - `Index name = "idx_share_db_cache_expires", columnList = "expires_at"`
   - `Index name = "idx_share_db_cache_key_hash", columnList = "key_hash"`
@@ -62,7 +62,7 @@ tags:
 
 ## now_share_solid_cache
 
-- [now-share-persistence-jpa/ShareSolidCacheEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/entity/ShareSolidCacheEntity.java) · 스키마 미지정 · #cache_id!:byte[] key_hash!:Long cache_key!:byte[](512) cache_group!:String(50) cache_value!:byte[] byte_size!:Long insert_time!:Long expires_at:Long
+- [now-share-persistence-jpa/ShareSolidCacheEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/entity/ShareSolidCacheEntity.java) · 스키마 미지정 · #cache_id!:byte[](16) key_hash!:Long cache_key!:byte[](512) cache_group!:String(50) cache_value!:byte[] byte_size!:Long insert_time!:Long expires_at:Long
   - 상속 [AbstractSolidCacheEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractSolidCacheEntity.java)
   - `Index name = "idx_share_solid_cache_expires", columnList = "expires_at"`
   - `Index name = "idx_share_solid_cache_key_hash", columnList = "key_hash"`

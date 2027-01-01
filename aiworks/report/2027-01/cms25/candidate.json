@@ -1,0 +1,20 @@
+{
+  "A": {
+    "sha256": "31c784a81b32b82b4073f0e19a1e53114eeab9c7c2f4ca0ecffcd4df4df678b3",
+    "included": 203,
+    "matched": 77
+  },
+  "B": {
+    "sha256": "9cea865fdbffc82b9e607ce0adff87e997d059f4f0db1b33a53df62dbdadba15",
+    "included": 203,
+    "matched": 77
+  },
+  "minimal": {
+    "sha256": "15a9a043cbe94a6a9cd2c8934a6833f71944aa701547737de370615a61bf54af",
+    "included": 197,
+    "matched": 72
+  },
+  "version": "1.0.0-verify.23",
+  "source": "f8e77626cbaf4ce31ba9e934f3eef2e219a31a8d",
+  "generator": "531a1f8e75e8ca0e4c8a0cbd6590120ae7c9000020ad085c7401213041ebb876"
+}

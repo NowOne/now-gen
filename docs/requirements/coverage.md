@@ -2555,7 +2555,7 @@ tags: [요구사항, 검증, 충족도]
 <a id="req-180"></a>
 ## REQ-180 · 개발 순서 · 부분
 
-- **부분** · 고정 버전의 CMS를 분리 조립하고 로컬 실행·복구를 확인했다. 1.0 출시 평가에 필요한 외부 검증과 실제 배포는 남았다.
+- **부분** · 고정 후보의 독립 조립과 PostgreSQL 시험 배포·이전 버전 복귀를 확인했다. 실참여자·실기기 검증과 AC 전체 통과 근거가 남았다.
 - 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-content](../ref/solutions.md#now-content)
 - 구현 · [build.gradle](../../solutions/admin/build.gradle) · [build.gradle](../../solutions/sample/build.gradle)
 - 검사 · [ContentApplicationTest](../../solutions/sample/src/test/java/com/nowone/solutions/content/ContentApplicationTest.java) · [CmsContentTransactionIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsContentTransactionIntegrationTest.java) · [check-solution-runtime.py](../../tools/verification/check-solution-runtime.py)

@@ -1,0 +1,618 @@
+{
+  "adminInitial": {
+    "CmsAttachmentNoticeIntegrationTest": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsContentGraphQlContractTest": {
+      "tests": 12,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsNavigationAccessTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "BdsHrWebServerApplicationTests": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "A2uiDraftControllerTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "A2uiPageControllerTest": {
+      "tests": 7,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "A2uiPageRequestReaderTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "A2uiPageStoreTest": {
+      "tests": 40,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AdminMessageControllerTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AdminProfileControllerTest": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AdminSessionControllerTest": {
+      "tests": 3,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AdminStateControllerTest": {
+      "tests": 3,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "StaffFileStoreTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "A2uiBrowserTest": {
+      "tests": 2,
+      "skipped": 2,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "exercisesAdminPagesInIsolatedBrowser(Path)",
+        "uploadsFilesWithDefaultServerProfile(Path)"
+      ]
+    },
+    "AccessDecisionBoundaryTest": {
+      "tests": 3,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AccountBoundariesTest": {
+      "tests": 3,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AdminClientAdmissionTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AdminFileAccessCheckerTest": {
+      "tests": 5,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "AmAuthorizationWiringTest": {
+      "tests": 9,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CacheConfigTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "ClientNavigationTest": {
+      "tests": 5,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "ClientResolutionTest": {
+      "tests": 14,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsAttachmentBrowserTest": {
+      "tests": 2,
+      "skipped": 2,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "savesAndDownloadsWhenFileEndpointIsPresent(Path)",
+        "savesWhenFileEndpointIsAbsent(Path)"
+      ]
+    },
+    "CmsBoundaryBrowserTest": {
+      "tests": 1,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "interruptions(Path)"
+      ]
+    },
+    "CmsEditorialIntegrationTest": {
+      "tests": 2,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "restoresManualAndAutomaticDraft(Path)"
+      ]
+    },
+    "CmsFileRecoveryTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsGraphqlSchemaTest": {
+      "tests": 3,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsInstallAcceptanceTest": {
+      "tests": 3,
+      "skipped": 3,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "assembly(Path)",
+        "installation(Path)",
+        "usability(String, Path)"
+      ]
+    },
+    "CmsMenuAccessTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsPolicyAcceptanceTest": {
+      "tests": 1,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "comparePublicChannels(Path)"
+      ]
+    },
+    "CmsPreviewAccessTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsPublicationBrowserTest": {
+      "tests": 2,
+      "skipped": 2,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "schedulingDisabled(Path)",
+        "managesPublications(Path)"
+      ]
+    },
+    "CmsRecoveryAcceptanceTest": {
+      "tests": 2,
+      "skipped": 2,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "recovery(Path)",
+        "schedule(Path)"
+      ]
+    },
+    "CmsSiteTest": {
+      "tests": 10,
+      "skipped": 6,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "siteBrowser(Path)",
+        "writePost(Path)",
+        "recovery(Path)",
+        "previewEditor(Path)",
+        "navigation(Path)",
+        "mediaPost(Path)"
+      ]
+    },
+    "CmsStaffAcceptanceTest": {
+      "tests": 1,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "boardsAndConversations(Path)"
+      ]
+    },
+    "CmsStaffBoardTest": {
+      "tests": 1,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "staffSettings(Path)"
+      ]
+    },
+    "CmsTemplateRenderingTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CompanyBrowserTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 1,
+      "failureCases": [
+        "signsInWithoutCompanyAndReadsOwnNotice(Path)"
+      ]
+    },
+    "CompanyIsolationTest": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CompanyLoginTest": {
+      "tests": 11,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CompanyPoolTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "E2eDataTest": {
+      "tests": 5,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "FileHttpContractTest": {
+      "tests": 18,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "registeredFileRoundTripsOnMountedNas()"
+      ]
+    },
+    "FixtureTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "GoogleSsoDiscoveryTest": {
+      "tests": 2,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "startsGoogleLoginWithoutSendingCredentialsAndCancelsLocally(Path)"
+      ]
+    },
+    "GraphQlFieldPolicyTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "HrGroupAuditIntegrationTest": {
+      "tests": 6,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "LoginFailureCleanupTest": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "NoticeDeliveryIntegrationTest": {
+      "tests": 2,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "receivesAndReconnects(Path)"
+      ]
+    },
+    "NowBrowserTest": {
+      "tests": 1,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "checksAdminScenario(Path)"
+      ]
+    },
+    "NowJsViteJarTest": {
+      "tests": 1,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "packagedViteSampleUsesExistingDepartmentQueries(Path)"
+      ]
+    },
+    "PasswordPolicyIntegrationTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "ProtectedHistoryAccessTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 1,
+      "failureCases": [
+        "deniesOtherHistoryAndRollbackWithoutMutation(Path)"
+      ]
+    },
+    "SecurityConfigAuthorizationTest": {
+      "tests": 11,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "ShareCodeBrowserTest": {
+      "tests": 1,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "appliesChangesAndKeepsFirstWriter(Path)"
+      ]
+    },
+    "ShareSettingsIntegrationTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "SnsCallbackSecurityTest": {
+      "tests": 12,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "SnsSignupTransactionTest": {
+      "tests": 14,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "SolutionAssemblyTest": {
+      "tests": 3,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "StaffPostsBrowserTest": {
+      "tests": 3,
+      "skipped": 3,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "revocation(Path)",
+        "staffPosts(Path)",
+        "staffComments(Path)"
+      ]
+    },
+    "TestToolsTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "TreeSelfChildrenCountQueryTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerAsyncTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerHistoryTest": {
+      "tests": 3,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerHrFailureTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerHrMembershipTest": {
+      "tests": 5,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerIsolationS0Test": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerIsolationTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerRollbackTest": {
+      "tests": 29,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "RegisteredEventListenerTransactionTest": {
+      "tests": 5,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "GlobalErrorAdviceContractTest": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "GraphQlDataFetcherExceptionResolverContractTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    }
+  },
+  "tenantRetry": {
+    "CompanyBrowserTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    }
+  },
+  "uiInitial": {
+    "CmsAttachmentNoticeIntegrationTest": {
+      "tests": 4,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "A2uiBrowserTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 2,
+      "failureCases": [
+        "exercisesAdminPagesInIsolatedBrowser(Path)",
+        "uploadsFilesWithDefaultServerProfile(Path)"
+      ]
+    },
+    "CmsBoundaryBrowserTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsFileRecoveryTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "CmsInstallVerify25Test": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 1,
+      "failureCases": [
+        "[2] role = \"admin\""
+      ]
+    },
+    "CmsPolicyAcceptanceTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "FileHttpContractTest": {
+      "tests": 18,
+      "skipped": 1,
+      "errors": 0,
+      "failures": 0,
+      "skippedCases": [
+        "registeredFileRoundTripsOnMountedNas()"
+      ]
+    },
+    "NoticeDeliveryIntegrationTest": {
+      "tests": 2,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "StaffPostsBrowserTest": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    }
+  },
+  "historyRetry": {
+    "ProtectedHistoryAccess25Test": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "adminScreenRetry": {
+    "CmsInstallVerify25Test": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  },
+  "uploadRetry": {
+    "A2uiBrowserTest": {
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "uiFinal": {
+    "A2uiBrowserTest": {
+      "tests": 2,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failureCases": [
+        "exercisesAdminPagesInIsolatedBrowser(Path)"
+      ]
+    }
+  }
+}

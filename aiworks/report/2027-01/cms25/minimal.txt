@@ -1,0 +1,3 @@
+PASS 요청 추적 access15-d9e49b9fd6d2966fcc381969 POST /adm/api/a2ui/pageinfo 403
+PASS 동일 역할의 개인 거부 우선 적용, HR 화면·직접 API 차단, 복직 후 잠금 유지
+PASS 기본 계정 로그인과 HR 조회, 독립 계정 인증, 기존 접근 거부 10종, 현재·전체 로그아웃과 퇴직 후 접속 차단
