@@ -57,6 +57,32 @@ $env:NODE_PATH = (Resolve-Path ui/runtime/node_modules).Path
 node tools/verification/test/chat.cjs
 ```
 
+### 채팅 인수 시험
+
+기본 앱 두 개에는 시험용 클래스가 없다. 계측용 `probeJar`만 로컬 시험에서 별도 실행한다. `swap`은 이 시험 JVM을 커밋 직후 종료하고 같은 임시 DB로 재시작한다. 다른 브라우저나 서버를 종료하지 않는다. 저장 지연은 H2 WRITE_DELAY=0으로 설정한다.
+
+```powershell
+.\gradlew.bat :now-chat:bootJar :now-chat-host:bootJar :now-chat-host:probeJar
+python -B tools/verification/check-chat-artifacts.py
+$env:NODE_PATH = (Resolve-Path ui/runtime/node_modules).Path
+foreach ($mode in 'hosts','swap','history','cards','security','extension','trio') {
+    node tools/verification/test/chat.cjs $mode
+    if ($LASTEXITCODE) { throw $mode }
+}
+.\gradlew.bat :now-chat-application:test :now-chat-starter:test :now-chat-persistence-jpa:test
+.\gradlew.bat checkArchitectureLayout checkComponents :now-quality:qualityArchitecture "-Pdomain=all"
+```
+
+| 모드 | 확인하는 조건 |
+|---|---|
+| hosts | S11 · 두 앱의 로그인, 대화, 실패와 재시도, 복구, 카드와 재방문 |
+| swap | S12 · 기본과 교체 전달로 S01~S07 반복. 기본만 볼 때는 writes와 recovery를 각각 실행한다. |
+| history | S14 · 10만 건의 양방향 구간과 브라우저 위치 |
+| cards | S08 · 응답 실패와 충돌, 과거 원문의 동기화 |
+| security | S09·S10 · 회사 전환, 직접 접근 거절과 구독 만료 |
+| extension | S13 · 카드 처리기와 표시 정의 설치·제거 |
+| trio | S15 · 세 참여자의 송수신과 비참여자 거절 |
+
 ## UI와 서버
 
 [Gradle의 UI 태스크](../../ui/components/nowjs-vite.gradle)는 Node 24.24.0, pnpm 12.30.1을 준비한다. 독립 개발은 [JS 프로젝트](../../ui/runtime/package.json)에서 같은 버전과 잠금 파일을 사용한다.

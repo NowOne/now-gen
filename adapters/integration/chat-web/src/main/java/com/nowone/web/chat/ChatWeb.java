@@ -15,8 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableConfigurationProperties(EmployeeDirectory.class)
 public class ChatWeb {
     @Bean
-    ChatCardView yesNoView() {
-        return new ChatCardView(
+    ChatCardProvider yesNoView() {
+        return () -> new ChatCardView(
                 "YES_NO",
                 1,
                 "예·아니오 질문",
