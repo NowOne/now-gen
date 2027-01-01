@@ -1,3 +1,4 @@
+import { pickerSelection } from './pickerSelection.mjs'
 import { approval } from './approval.mjs'
 import { approval as approvalSettings } from './approvalSettings.mjs'
 import { publication } from './publication.mjs'
@@ -564,6 +565,7 @@ try {
   if (web.status === 'rejected') throw web.reason
   if (chrome.status === 'rejected') throw chrome.reason
   if (mode === 'preview' && !process.env.AI_PROOF) {
+    await pickerSelection(web.value,chrome.value)
     await approval(web.value,chrome.value)
     await approvalSettings(web.value,chrome.value)
   }
