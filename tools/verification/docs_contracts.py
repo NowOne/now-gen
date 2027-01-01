@@ -243,7 +243,18 @@ def runtime(review):
         (n, c[0], c[1:]) for n, c in rows(RUNTIME_DOC)
     ))
     review.count["runtime"] = len(scopes) - counts["미포함"]
-    return {p for p in scopes if scopes[p] != "미포함"}
+    return dbml_projects(scopes, dependencies)
+
+
+def dbml_projects(scopes, dependencies):
+    """관리자 조립 집계는 유지하고 별도 스타터가 직접 조립하는 자기 업무 저장소도 검증한다."""
+    included = {p for p, scope in scopes.items() if scope != "미포함"}
+    for starter, targets in dependencies.items():
+        if starter.startswith("components/") and starter.endswith("/starter"):
+            storage = starter.removesuffix("/starter") + "/persistence-jpa"
+            if storage in targets:
+                included.add(storage)
+    return included
 
 
 def graphql_table(review, schema):

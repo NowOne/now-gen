@@ -1,0 +1,4 @@
+dependencies {
+    implementation project(':now-chat-api')
+    implementation 'org.springframework:spring-tx'
+}

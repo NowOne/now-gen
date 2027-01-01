@@ -2,7 +2,7 @@
 
 [시작](../guide/README.md) · atlas.py가 생성함
 
-모듈 99 · 직접 의존 선언 333 · Java 파일 1929 · 저장 테이블명 64 · 기능 66 · GraphQL 업무 루트 필드 104 · 화면 58
+모듈 103 · 직접 의존 선언 338 · Java 파일 1946 · 저장 테이블명 68 · 기능 70 · GraphQL 업무 루트 필드 104 · 화면 58
 
 ## 업무별 조회
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [components/authorization](now-am.md) | [am](am.md) | [매핑](db-am.md) |
 | [components/approval](now-approval.md) | [approval](approval.md) | [매핑](db-approval.md) |
+| [components/chat](now-chat.md) | [chat](chat.md) | [매핑](db-chat.md) |
 | [components/content](now-cms.md) | [cms](cms.md) | [매핑](db-cms.md) |
 | [components/company](now-corp.md) | [corp](corp.md) | [매핑](db-corp.md) |
 | [components/client](now-ct.md) | [ct](ct.md) | [매핑](db-ct.md) |

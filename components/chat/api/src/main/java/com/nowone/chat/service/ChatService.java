@@ -1,0 +1,16 @@
+package com.nowone.chat.service;
+
+import com.nowone.chat.cmm.Chat.*;
+
+public interface ChatService {
+    /** 대화 가능한 같은 회사 직원과 기존 1:1 방을 열거나 생성한다. */
+    Room open(String peer);
+    /** 같은 방·발신자·요청 ID의 재전송은 원본을 반환하고 내용이 다르면 충돌로 거절한다. */
+    Message send(Send send);
+    /** before는 제외할 메시지 순번이다. null이면 최신 구간을 반환한다. */
+    History history(String roomId, Long before, int limit);
+    /** after 초과 through 이하의 변경을 읽는다. 처음에는 through에 null을 전달한다. */
+    Changes changes(String roomId, long after, Long through, int limit);
+    /** 수신자의 최초 답을 유지한다. 같은 답이면 원래 결과를 반환한다. */
+    Answer respond(Respond respond);
+}

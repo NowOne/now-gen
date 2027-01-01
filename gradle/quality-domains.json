@@ -48,6 +48,22 @@
       "target": "com.nowone.am.inter.impl.DefaultAmAccessChecker"
     }
   },
+  "now-chat": {
+    "roots": ["components/chat"],
+    "quick": {
+      ":now-chat-application": ["com.nowone.chat.service.impl.DefaultChatServiceTest"]
+    },
+    "gate": {
+      ":now-chat-persistence-jpa": ["com.nowone.chat.persistence.jpa.ChatSchemaTest"],
+      ":now-chat-starter": ["com.nowone.chat.starter.ChatAutoConfigurationTest"]
+    },
+    "full": {},
+    "probe": {
+      "module": ":now-chat-application",
+      "test": "com.nowone.chat.service.impl.DefaultChatServiceTest",
+      "target": "com.nowone.chat.service.impl.DefaultChatService"
+    }
+  },
   "now-approval": {
     "roots": ["components/approval"],
     "quick": {

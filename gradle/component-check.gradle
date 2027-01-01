@@ -21,13 +21,28 @@ def allowedWithin = [
     'starter': ['api', 'application', 'persistence-jpa', 'graphql']
 ]
 
+// 승인 저장 계약과 HR·CMS의 승인 연결은 해당 업무에서만 조립한다.
+def rolesFor = { name ->
+    switch (name) {
+        case 'approval':
+            return [api: [], persistence: ['api'], application: ['api', 'persistence'], 'persistence-jpa': ['persistence']]
+        case 'chat':
+            return [api: [], application: ['api'], 'persistence-jpa': ['api'], starter: ['api', 'application', 'persistence-jpa']]
+        case 'content':
+        case 'organization':
+            return allowedWithin + [approval: ['api']]
+        default:
+            return allowedWithin
+    }
+}
+
 tasks.register('checkArchitectureLayout') {
     group = 'verification'
     description = '설계한 경로, 실제 소스 위치, Gradle 등록과 업무별 기본 조립을 대조한다.'
     doLast {
         def required = [
             platform: ['core', 'data', 'transaction', 'security', 'event', 'cache', 'web', 'graphql'],
-            components: ['identity', 'authorization', 'organization', 'company', 'client', 'file', 'content', 'reference'],
+            components: ['identity', 'authorization', 'organization', 'company', 'client', 'file', 'content', 'reference', 'approval', 'chat'],
             adapters: ['persistence', 'messaging', 'storage', 'integration'],
             ui: ['runtime', 'catalog', 'components'],
             solutions: ['minimal', 'admin', 'sample'],
@@ -76,7 +91,9 @@ tasks.register('checkArchitectureLayout') {
         componentsByArea.each { name, projects ->
             def byRole = projects.collectEntries { [(role(it)): it] }
             def expected = name in required.components ? ['api', 'application', 'persistence-jpa', 'graphql', 'starter'] : ['api']
-            if (expected - byRole.keySet() || byRole.keySet() - allowedWithin.keySet()) {
+            def roles = rolesFor(name)
+            if (name in ['approval', 'chat']) expected = roles.keySet().toList()
+            if (expected - byRole.keySet() || byRole.keySet() - roles.keySet()) {
                 throw new GradleException("업무 역할 불일치: ${name} ${byRole.keySet()}")
             }
             if (byRole.starter) {
@@ -120,7 +137,7 @@ tasks.register('checkComponents') {
                 return
             }
             if (from == 'components' && to == 'components' && area(source) == area(other)) {
-                if (!(role(other) in allowedWithin[role(source)])) throw new GradleException("업무 계층 위반: ${edge}")
+                if (!(role(other) in rolesFor(area(source))[role(source)])) throw new GradleException("업무 계층 위반: ${edge}")
                 return
             }
             if (from == 'components' && role(source).startsWith('persistence-jpa') &&
