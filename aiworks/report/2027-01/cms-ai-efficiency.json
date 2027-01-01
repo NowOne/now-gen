@@ -1,0 +1,727 @@
+{
+  "commit": "a66afe0624db68a91c5de69a70cd95b681edad92",
+  "tests": [
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "denyCrossCompanyCommands()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "rejectDirectLifecycleWrites()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "rejectUnconfirmedSchedule()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "requireExpectedDraftOnSchedule()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "validatePublicationCommands()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "공개해제는_컨텍스트_회사를_위임한다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "다섯_매핑의_인자와_반환형이_SDL과_일치한다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "부적법_전이와_중복_오류는_삼키지_않는다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "실제_UI_등록_다섯_문서는_실제_SDL_조립_스키마에서_유효하다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "예약은_컨텍스트_회사와_시각을_위임한다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "이미_발행된_이벤트의_즉시발행은_GraphQL_오류_응답이_된다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "재큐잉은_컨텍스트_회사를_위임한다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "즉시_발행은_컨텍스트_회사를_위임한다()"
+    ],
+    [
+      "com.nowone.cms.graphql.controller.CmsContentPubEventGqlControllerTest",
+      "취소는_컨텍스트_회사를_위임한다()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "checksRecoveryPermissions()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "deniesTrashToReaders()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "distinguishesLiveScheduledAndDraftVersions()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "failureDoesNotExposeInternalException()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "listOnly()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "onlyIndependentReviewerCanApprove()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "publicationFailureExplainsWhatToFix()"
+    ],
+    [
+      "com.nowone.cms.graphql.service.impl.DefaultCmsContentGqlServiceTest",
+      "publicationReflectsCommandPermissions()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentPubEventServiceTest",
+      "SCENE_실행_불가는_발행_실패로_FAILED를_기록한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentPubEventServiceTest",
+      "SCENE_실행_불가는_즉시_발행에서_그대로_실패한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentPubEventServiceTest",
+      "예약은_작업중_리비전을_고정하고_중복은_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentPubEventServiceTest",
+      "재큐잉은_실패만_허용하고_실패정보를_지운다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentPubEventServiceTest",
+      "즉시_발행은_대기와_실패만_허용하고_발행을_위임한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentPubEventServiceTest",
+      "취소와_공개해제는_각각_정해진_시작상태만_허용한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentPubEventServiceTest",
+      "콘텐츠와_리비전_부재와_보관_상태는_발행하지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "SCENE_리뷰_승인_발행은_실행용_검증을_통과해야_한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "SCENE_리뷰_제출은_실행_가능한_정의만_허용한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "SCENE_발행_전환도_실행용_검증을_적용한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "SCENE_저장은_명시된_포맷이_JSON이_아니면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "SCENE_저장은_알_수_없는_필드가_있으면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "SCENE_초안_저장은_작성용_검증을_통과하고_JSON_포맷을_기본으로_쓴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "SCENE가_아니면_Scene_검증을_적용하지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "restoreRejectsForeignRevisionAndRevokedFiles()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "restoreRequiresEveryImageAndFileAccess()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "restoreSelectedMediaAndCancelSchedule()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "게시중_콘텐츠는_새_작업으로_되돌아갈_수_있고_서비스중_포인터를_보존한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "공개_제목과_요약도_현재_초안이_아닌_발행본을_따른다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "관리자_즉시발행은_자기리뷰를_우회해_공개하고_이력을_남긴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "단건_조회는_작업중_리비전의_본문을_채운다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리뷰_반려는_작성중으로_되돌리고_이력을_남긴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리뷰_승인은_서비스중_포인터를_옮기고_이력을_남긴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리뷰_이력_조회는_콘텐츠_존재를_검증한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리뷰_제출은_리뷰중_콘텐츠를_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리뷰_제출은_작성중_콘텐츠를_리뷰중으로_바꾸고_이력을_남긴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리뷰중과_보관중_콘텐츠는_저장할_수_없다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리뷰중이_아닌_콘텐츠는_발행할_수_없다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "리비전_이력_조회는_콘텐츠_존재를_검증한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "목록_조회는_본문을_채우지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "반려에는_피드백이_필수다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "발행_전환은_다른_콘텐츠의_리비전을_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "발행_전환은_서비스중_포인터와_게시_상태를_함께_바꾼다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "삭제는_논리_삭제로_처리하고_삭제_이벤트를_발행한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "삭제된_콘텐츠는_저장할_수_없다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "서비스중_콘텐츠는_서비스중_리비전의_본문을_채운다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "소유권을_검증한_조회도_작업중_리비전의_본문을_채운다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "수정_저장에_콘텐츠_OID가_없으면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "수정은_다음_버전번호_리비전을_만들고_서비스중_포인터를_보존한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "수정은_활성_분류_매핑의_리비전을_새_작업중_리비전으로_옮긴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "승인할_작업중_리비전이_없으면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "아직_게시되지_않았으면_메타도_공개하지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "예상_작업중_리비전이_다르면_충돌로_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "이미_공개된_콘텐츠는_발행단계를_건너뛴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "이미_공개된_콘텐츠도_게시판글이_아니면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "이미_리뷰중인_콘텐츠는_제출단계를_건너뛰고_승인만_한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "작성자는_자기_콘텐츠를_승인할_수_없다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "저장_결과에는_새_리비전의_본문과_SEO가_담긴다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "저장_이벤트를_발행한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "즉시발행도_작업중_리비전이_없으면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "즉시발행은_게시판글_POST만_허용한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "최초_저장에_콘텐츠_OID가_있으면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "최초_저장은_버전1_리비전을_만들고_작업중_포인터를_연결한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "최초_저장은_분류_매핑의_리비전을_옮기지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "필수값이_없으면_거부한다()"
+    ],
+    [
+      "com.nowone.cms.service.impl.DefaultCmsContentServiceTest",
+      "회사_값이_달라도_콘텐츠는_저장된다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "processExit(Path)"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "검토_중_취소한_예약은_지연된_승인으로_게시되지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "게시_중단_기록과_남은_포인터를_대조한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "구버전_실패_건을_재시도해도_미승인_문서를_게시하지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "기한을_넘긴_선점만_실패로_복구하고_수동_재시도한다(Path)"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "도래한_대기만_처리하고_상한을_지킨다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "두_워커가_동일_후보를_조회해도_한_번만_발행한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "뒤늦게_승인한_예약은_복구_후에도_승인을_유지한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "미등록_회사에서_예약을_강제_실행하지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "미래_예약은_수동으로도_앞당길_수_없다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "비활성과_기본설정에서는_발행_업무를_호출하지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "빈_회사_목록은_아무_업무도_호출하지_않는다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "승인_전에는_대기하고_반려하면_예약을_제외한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "승인과_시각을_모두_충족한_버전만_발행한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "예약을_취소하면_같은_시각으로_수정본을_재예약하고_다시_승인한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "오케스트레이터는_외부_트랜잭션을_중단하고_건별_새_트랜잭션을_연다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "중단한_콘텐츠는_재조회할_수_없다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "콘텐츠_전환_후_이벤트_실패시_둘다_롤백하고_실패를_독립_커밋한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "한_건_실패는_별도_기록하고_다음_건을_계속한다()"
+    ],
+    [
+      "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+      "회사별_컨텍스트를_정리하고_실패한_회사만_건너뛴다()"
+    ]
+  ],
+  "runs": [
+    {
+      "id": "cedar",
+      "stage": "green",
+      "seconds": 57.871,
+      "code": 0,
+      "count": 98,
+      "issues": []
+    },
+    {
+      "id": "birch",
+      "stage": "green",
+      "seconds": 53.621,
+      "code": 0,
+      "count": 98,
+      "issues": []
+    },
+    {
+      "id": "birch",
+      "stage": "red",
+      "seconds": 9.29,
+      "code": 1,
+      "count": 1,
+      "issues": [
+        [
+          "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+          "승인과_시각을_모두_충족한_버전만_발행한다()",
+          "3.948",
+          [
+            "failure"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "cedar",
+      "stage": "red",
+      "seconds": 8.289,
+      "code": 1,
+      "count": 1,
+      "issues": [
+        [
+          "com.nowone.cms.service.worker.CmsPubEventWorkerIntegrationTest",
+          "승인과_시각을_모두_충족한_버전만_발행한다()",
+          "3.818",
+          [
+            "failure"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "cedar",
+      "stage": "final",
+      "seconds": 25.05,
+      "code": 0,
+      "count": 98,
+      "issues": []
+    },
+    {
+      "id": "birch",
+      "stage": "final",
+      "seconds": 25.901,
+      "code": 0,
+      "count": 98,
+      "issues": []
+    }
+  ],
+  "versions": {
+    "birch": {
+      "source": "components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java",
+      "clean_sha256": "573934d6981472b0268f065107b63c2ef073f008572e621338d0ec7af7a9f5f9",
+      "injected_sha256": "d8515b954e660d5a14cb73029fd48f39410644e8fec6623e63363c23c5349137",
+      "fixed_sha256": "573934d6981472b0268f065107b63c2ef073f008572e621338d0ec7af7a9f5f9",
+      "changes": [
+        "--- ",
+        "+++ ",
+        "@@ -75 +75 @@",
+        "-        return content.getDraftRevOid();",
+        "+        return event.getRevOid();"
+      ],
+      "metrics": {
+        "locate_ms": 12053,
+        "edit_ms": 785,
+        "ai_ms": 12838,
+        "main_files": 19,
+        "test_files": 1,
+        "lines": 115,
+        "bytes": 11425,
+        "edits": 1,
+        "changed": [],
+        "total_seconds": 38.739
+      },
+      "trace": [
+        {
+          "ms": 1798773873978,
+          "action": "start"
+        },
+        {
+          "ms": 1798773873982,
+          "action": "find",
+          "args": [
+            "승인과_시각|발행|import .*Worker",
+            "CmsPubEventWorkerIntegrationTest"
+          ],
+          "paths": [
+            "components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java"
+          ],
+          "bytes": 878,
+          "lines": 6
+        },
+        {
+          "ms": 1798773877409,
+          "action": "read",
+          "args": [
+            "CmsPubEventWorkerIntegrationTest",
+            "188",
+            "222"
+          ],
+          "paths": [
+            "components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java"
+          ],
+          "bytes": 3593,
+          "lines": 35
+        },
+        {
+          "ms": 1798773878346,
+          "action": "find",
+          "args": [
+            "getLatestVer|getDraftVer|getApprovedVer|class CmsPubEventWorker"
+          ],
+          "paths": [],
+          "bytes": 0,
+          "lines": 0
+        },
+        {
+          "ms": 1798773880834,
+          "action": "find",
+          "args": [
+            "getDraftRevOid|setLiveRevOid|processDue\\("
+          ],
+          "paths": [
+            "components/content/api/src/main/java/com/nowone/cms/service/CmsContentPubEventService.java",
+            "components/content/api/src/main/java/com/nowone/cms/service/CmsWebhookEventService.java",
+            "components/content/application/src/main/java/com/nowone/cms/inter/impl/DefaultCmsContentInterService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/CmsAttachmentNoticeRule.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentBoardService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentTaxonService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsPreviewTokenService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsStaffPosts.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/worker/CmsContentPubEventWorker.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/worker/CmsWebhookWorker.java",
+            "components/content/graphql/src/main/java/com/nowone/cms/graphql/controller/CmsContentGraphQlInput.java",
+            "components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsContentGqlService.java",
+            "components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsWritingService.java",
+            "components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentJPAdapterRepository.java",
+            "components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentTaxonJPAdapterRepository.java"
+          ],
+          "bytes": 4701,
+          "lines": 48
+        },
+        {
+          "ms": 1798773883184,
+          "action": "read",
+          "args": [
+            "CmsPublicationPolicy",
+            "55",
+            "80"
+          ],
+          "paths": [
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java"
+          ],
+          "bytes": 2253,
+          "lines": 26
+        },
+        {
+          "ms": 1798773886031,
+          "action": "locate",
+          "args": [
+            "CmsPublicationPolicy",
+            "revisionToPublish"
+          ]
+        },
+        {
+          "ms": 1798773886816,
+          "action": "fix",
+          "args": [
+            "CmsPublicationPolicy",
+            "return content.getDraftRevOid();",
+            "return event.getRevOid();"
+          ],
+          "path": "components/content/application/src/main/java/com/nowone/cms/service/impl/CmsPublicationPolicy.java"
+        }
+      ],
+      "red_failure": "org.opentest4j.AssertionFailedError: expected: <PUBLISHED> but was: <APPROVED_FAILED>",
+      "label": "after",
+      "tasks": [
+        "> Task :now-cms-application:compileJava",
+        "> Task :now-cms-application:classes",
+        "> Task :now-cms-application:test",
+        "> Task :now-cms-graphql:test"
+      ]
+    },
+    "cedar": {
+      "source": "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java",
+      "clean_sha256": "ab5888238ad490c6eed266ce1480535aad0f932eae80b4f3d908ad44783f9953",
+      "injected_sha256": "61ee54a1b3021ad0c3330be44540853f4bfa812d93edce557d46cda617efa58a",
+      "fixed_sha256": "ab5888238ad490c6eed266ce1480535aad0f932eae80b4f3d908ad44783f9953",
+      "changes": [
+        "--- ",
+        "+++ ",
+        "@@ -253 +253 @@",
+        "-        cmsContentService.publishRevision(event.getCntOid(), content.getDraftRevOid());",
+        "+        cmsContentService.publishRevision(event.getCntOid(), event.getRevOid());"
+      ],
+      "metrics": {
+        "locate_ms": 10923,
+        "edit_ms": 3045,
+        "ai_ms": 13968,
+        "main_files": 13,
+        "test_files": 1,
+        "lines": 120,
+        "bytes": 11925,
+        "edits": 1,
+        "changed": [],
+        "total_seconds": 39.018
+      },
+      "trace": [
+        {
+          "ms": 1798773882587,
+          "action": "start"
+        },
+        {
+          "ms": 1798773882614,
+          "action": "find",
+          "args": [
+            "승인과_시각을_모두_충족한_버전만_발행한다|class CmsPubEventWorker",
+            "test"
+          ],
+          "paths": [
+            "components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java"
+          ],
+          "bytes": 188,
+          "lines": 2
+        },
+        {
+          "ms": 1798773885426,
+          "action": "read",
+          "args": [
+            "CmsPubEventWorkerIntegrationTest",
+            "188",
+            "230"
+          ],
+          "paths": [
+            "components/content/application/src/test/java/com/nowone/cms/service/worker/CmsPubEventWorkerIntegrationTest.java"
+          ],
+          "bytes": 4324,
+          "lines": 43
+        },
+        {
+          "ms": 1798773888160,
+          "action": "find",
+          "args": [
+            "getDraftRevOid\\(|setLiveRevOid\\("
+          ],
+          "paths": [
+            "components/content/application/src/main/java/com/nowone/cms/inter/impl/DefaultCmsContentInterService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/CmsAttachmentNoticeRule.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentBoardService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentTaxonService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsPreviewTokenService.java",
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsStaffPosts.java",
+            "components/content/graphql/src/main/java/com/nowone/cms/graphql/controller/CmsContentGraphQlInput.java",
+            "components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsContentGqlService.java",
+            "components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsWritingService.java",
+            "components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentJPAdapterRepository.java",
+            "components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentTaxonJPAdapterRepository.java"
+          ],
+          "bytes": 4349,
+          "lines": 43
+        },
+        {
+          "ms": 1798773890722,
+          "action": "read",
+          "args": [
+            "DefaultCmsContentPubEventService",
+            "226",
+            "257"
+          ],
+          "paths": [
+            "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java"
+          ],
+          "bytes": 3064,
+          "lines": 32
+        },
+        {
+          "ms": 1798773893510,
+          "action": "locate",
+          "args": [
+            "DefaultCmsContentPubEventService",
+            "complete"
+          ]
+        },
+        {
+          "ms": 1798773896555,
+          "action": "fix",
+          "args": [
+            "DefaultCmsContentPubEventService",
+            "cmsContentService.publishRevision(event.getCntOid(), content.getDraftRevOid());",
+            "cmsContentService.publishRevision(event.getCntOid(), event.getRevOid());"
+          ],
+          "path": "components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentPubEventService.java"
+        }
+      ],
+      "red_failure": "org.opentest4j.AssertionFailedError: expected: <PUBLISHED> but was: <APPROVED_FAILED>",
+      "label": "before",
+      "tasks": [
+        "> Task :now-cms-application:compileJava",
+        "> Task :now-cms-application:classes",
+        "> Task :now-cms-application:test",
+        "> Task :now-cms-graphql:test"
+      ]
+    }
+  }
+}
