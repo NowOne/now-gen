@@ -10,7 +10,7 @@ const {tmpdir} = require('node:os')
 const {setTimeout: delay} = require('node:timers/promises')
 const password = '$2a$10$dH/7ZYSVG5mzkkGAMRgY7eDq7i9DAUOLMFLXE8pw39mhkY0jrlqJ.'
 let direct = false
-const config = ['a','b','c','x'].flatMap((user,i)=>[
+const config = ['a','b','c','d','x'].flatMap((user,i)=>[
   '--solution.access.accounts['+i+'].username='+user,
   '--solution.access.accounts['+i+'].password='+password,
   '--solution.access.accounts['+i+'].role=READER'
@@ -25,7 +25,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   const child = spawn('java',['-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -500,7 +500,43 @@ async function extension(browser,server,dir){
   assert.equal((await ok(a,'history?roomId='+roomId)).entries[1].message.messageId,question.messageId)
   console.log('S13 OK')
 }
+async function trio(browser,{url}){
+  const [a,b,c,d]=await Promise.all(['a','b','c','d'].map(user=>login(browser,url,user)))
+  const id='trio'
+  assert.equal(await a.locator('#peers button').count(),3)
+  assert.equal(await a.locator('#peers select[multiple]').count(),0)
+  assert.equal((await api(a,'open',{peer:'b',members:['b','c']}))[0],400)
+  assert.equal((await api(a,'open',{peer:['b','c']}))[0],400)
+  assert.equal((await ok(a,'probe')).rooms.length,0)
+  await ok(a,'trio',{})
+  const people=[a,b,c],frames=people.map(watch)
+  await Promise.all(people.map(visit))
+  const sent=[]
+  for(const p of people){
+    assert.deepEqual((await ok(p,'home')).rooms,[{roomId:id,members:['a','b','c']}])
+    sent.push(await ok(p,'send',send(id,'shared','본문'+sent.length)))
+    await Promise.all(people.map(page=>at(page,sent.length)))
+  }
+  const db=await ok(a,'probe')
+  assert.deepEqual(sent.map(m=>m.sender),['a','b','c'])
+  assert.deepEqual(db.ids,sent.map(m=>m.messageId))
+  assert.deepEqual(db.members,['a','b','c'])
+  assert.equal(db.events.length,3)
+  assert.equal((await ok(d,'home')).rooms.length,0)
+  assert.equal((await api(d,'history?roomId='+id))[0],403)
+  assert.equal((await api(d,'changes?roomId='+id+'&after=0'))[0],403)
+  assert.equal((await api(d,'send',send(id,'denied','차단')))[0],403)
+  await noSocket(d,id)
+  assert.deepEqual(await ok(a,'probe'),db)
+  for(const p of people){
+    assert.deepEqual((await ok(p,'history?roomId='+id)).entries.map(e=>e.message),sent)
+    await same(p,db.ids)
+  }
+  for(const f of frames)assert.deepEqual(f,['1','2','3'])
+  console.log('S15',frames)
+}
 async function main(){
+  if(process.argv[2]==='trio')return run('chat-host','/desk',trio)
   if(process.argv[2]==='extension')return run('chat-host','/desk',extension)
   if(process.argv[2]==='swap'){
     for(direct of [true,false]){
