@@ -5,14 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
+import com.nowone.cm.batch.ChunkBatch;
 import com.nowone.cm.constant.CmConst;
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.exception.CmException;
+import com.nowone.cm.service.BatchRunner;
 import com.nowone.cm.service.BatchTransactions;
 import com.nowone.cm.service.BatchTransactions.Outcome;
+import com.nowone.cm.service.JobRetry;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.share.cmm.dto.ShareCode;
 import com.nowone.share.persistence.jpa.ShareCodeJPAdapterRepository;
@@ -102,6 +105,40 @@ class ShareCodeConcurrentOrderTest {
 
     private List<String> stored() {
         return jdbc.queryForList("SELECT code FROM now_share_code ORDER BY code", String.class);
+    }
+
+    /** 홀수 행을 두 건씩 처리해 중단 직후 진행률과 다른 회사의 재개 거부, 마지막 단건 커밋을 확인한다. */
+    @Test
+    void resumeChunks() {
+        List<ShareCode.DTO> rows = List.of(row("A", "a"), row("A", "b"), row("B", "c"), row("B", "d"), row("C", "e"));
+        ChunkBatch runner = new ChunkBatch(2, 2, JobRetry.NONE);
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            assertThrows(CmException.class, () -> batch(false).start(rows, runner));
+            assertThrows(
+                    CmException.class,
+                    () -> batch(true)
+                            .start(
+                                    List.of(
+                                            rows.getFirst(),
+                                            row("A", "f").toBuilder()
+                                                    .compOid("B")
+                                                    .build()),
+                                    runner));
+            BatchRunner.Run run = batch(true).start(rows, runner);
+            BatchRunner.Progress first = run.advance(1);
+            assertEquals(2, first.saved());
+            assertEquals(40, first.percent());
+            assertEquals(List.of("a", "b"), stored());
+            ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "B", "B"))
+                    .run(() -> assertThrows(CmException.class, () -> run.advance(2)));
+            assertEquals(List.of("a", "b"), stored());
+            BatchRunner.Progress done = run.advance(2);
+            assertEquals(5, done.saved());
+            assertEquals(100, done.percent());
+            assertEquals(done, run.advance(1));
+        });
+        assertEquals(List.of("a", "b", "c", "d", "e"), stored());
+        verify(publisher, times(5)).publish(any());
     }
 
     /** 세 건 중 둘째 행이 잘못된 전체 처리에서 첫 행도 남지 않아야 한다. */

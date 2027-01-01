@@ -2,6 +2,10 @@ package com.nowone.cm.scheduler;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.nowone.cm.batch.ChunkBatch;
+import com.nowone.cm.service.BatchRunner;
+import com.nowone.cm.service.BatchTransactions.Outcome;
+import com.nowone.cm.service.JobRetry;
 import com.nowone.cm.service.JobScheduler.*;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -34,6 +38,27 @@ class JobConcurrencyTest {
         if (scheduler.list(company).getFirst().schedule() == null)
             scheduler.schedule(company, definition.name(), new Schedule(1000, Map.of("id", value)));
         return registrar.getFixedDelayTaskList().getFirst().getRunnable();
+    }
+
+    /** 한 묶음이 두 번 실패해도 병렬로 성공한 다른 묶음은 다음 예약에서 재실행하지 않는다. */
+    @Test
+    void scheduledBatchResumes() {
+        AtomicInteger failed = new AtomicInteger();
+        AtomicInteger success = new AtomicInteger();
+        BatchRunner.Run run = new ChunkBatch(1, 2, new JobRetry(1, 1, 1)).start(2, () -> {}, (from, to) -> {
+            if (from == 0 && failed.incrementAndGet() <= 2) throw new IllegalStateException("일시 오류");
+            if (from == 1) success.incrementAndGet();
+            return List.of(Outcome.SAVED);
+        });
+        Definition job = new Definition("batch", Kind.BATCH, Map.of("id", 1));
+        Runnable tick = trigger("A", job, 1, () -> run.advance(2));
+        assertThrows(IllegalStateException.class, tick::run);
+        assertEquals(2, failed.get());
+        assertEquals(1, success.get());
+        tick.run();
+        assertEquals(3, failed.get());
+        assertEquals(1, success.get());
+        assertEquals(2, run.advance(1).saved());
     }
 
     /** 한 회사에서 두 실행자가 겹쳐도 같은 작업은 한 번만 실행하고 다른 회사의 작업은 막지 않는다. */

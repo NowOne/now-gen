@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">78.5%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">79.0%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 142건</p>
+<p id="total">후속·제외 포함 181건 중 완료 143건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -166,7 +166,7 @@ details>*{display:block}
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
-<tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="충족">충족 1</span> <span class="미구현">미구현 3</span></td></tr>
+<tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="충족">충족 2</span> <span class="미구현">미구현 2</span></td></tr>
 <tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-082">외부 연계 보류</a></td><td>파일 입력과 외부 동기화의 경계는 어디일까?</td><td>082–085</td><td><span class="해당 없음">해당 없음 4</span></td></tr>
 <tr><td><a href="#flow-086">검색과 메뉴</a></td><td>검색 결과에서 실행까지 어떤 권한을 볼까?</td><td>086–089</td><td><span class="충족">충족 4</span></td></tr>
@@ -664,10 +664,9 @@ details>*{display:block}
 <p class="question">대량 입력 전에 어떤 값을 검사할까?</p>
 <ol class="flow" aria-label="배치와 파일 입력 업무 흐름"><li>파일과 필드 매핑</li><li>대상 식별</li><li>검증과 처리 단위 선택</li><li>건별 결과 집계</li></ol>
 <p class="example"><b>확인 예시</b> CSV 파일을 검증 전용 모드로 올리면 오류 위치만 반환하고 업무 데이터는 유지한다.</p>
-<article id="REQ-075" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-075">REQ-075</a> 배치</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-075"><span class="미구현">미구현</span></a> 5 후속 · 중 </div>
+<article id="REQ-075" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-075">REQ-075</a> 배치</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-075"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>선택 모듈로 P0 분할 처리·결과·트랜잭션·진행률, P1 중단 지점 재개와 재시도, P2 병렬 처리를 제공한다. Spring Batch 채택은 미정이다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>분할 처리·진행률·체크포인트·재개를 지원하는 업무 배치 모듈이 없다.</li></ul></div>
 </article>
 <article id="REQ-076" data-scope="후속" data-state="충족">
 <div class="bar"><h4><a href="#REQ-076">REQ-076</a> 처리 단위</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-076"><span class="충족">충족</span></a> 5 후속 · 상 </div>
@@ -1443,6 +1442,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="ebc78957b931e86d0150c9ca5114d3ad9b934f7ae0fccc96f13468685ebbe2de"></script>
+<script src="prd-live.js" data-version="561d4c47d4b54e09388b32be857f582dab718e4f275fd7f1c55bb67cf2d13346"></script>
 </body>
 </html>

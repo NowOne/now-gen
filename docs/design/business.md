@@ -442,3 +442,9 @@ REQ-026의 [설정 변경 감사](../../components/reference/application/src/mai
 [기능](../ref/share.md) · [저장](../ref/db-share.md) · [구현·테스트](../ref/now-share.md)
 
 `DefaultShareModelInterService`의 코드·설정 조회는 여러 업무에서 사용한다. 저장형 캐시는 해시와 실제 키를 함께 대조하고, 유일 인덱스와 그룹 갱신을 구분한다. SHARE1은 삭제 대상 외 행을 보존한다. 만료 없음, 경계 시각, 정리 중 갱신, 그룹 변경은 `ShareCacheTtlContractTest`와 `ShareCacheKeyContractTest`에서 확인한다. 이력 변경은 생산자의 커밋·롤백과 조회 소비자를 같이 점검한다.
+
+### 분할 실행과 재개
+
+실행 앱이 `now-cm-batch`를 선택하고 `ShareCodeBatch.start(rows, new ChunkBatch(2, 1, JobRetry.NONE))`가 반환한 실행 객체를 보관한다. `advance(1)`은 다음 두 행을 한 트랜잭션에서 처리한다. 호출마다 회사·스키마·등록자와 등록 권한을 재확인한다. 처리율은 결과가 확정된 묶음의 행 수 기준이며 실제 저장 건수는 `saved()`로 구분한다. 입력 오류로 롤백한 묶음은 처리 결과에 남는다.
+
+예약할 때는 회사별 실행 객체를 등록한 BATCH 콜백에서 같은 업무 문맥으로 호출한다. 재시도는 예외가 난 묶음에만 적용하며 외부 부수효과가 멱등한 업무에서만 켠다. 독립적인 묶음에 한해 동시 처리 수를 2~32로 설정한다. 같은 실행 객체의 호출은 직렬화하고 병렬 완료 순서와 무관하게 결과는 입력 순서로 돌려준다. 체크포인트는 실행 객체에 있으므로 프로세스 종료 후에는 유지되지 않는다.

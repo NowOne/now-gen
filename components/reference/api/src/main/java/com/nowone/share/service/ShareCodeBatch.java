@@ -1,5 +1,6 @@
 package com.nowone.share.service;
 
+import com.nowone.cm.service.BatchRunner;
 import com.nowone.cm.service.BatchTransactions;
 import com.nowone.cm.service.BatchTransactions.Outcome;
 import com.nowone.share.cmm.dto.ShareCode;
@@ -7,6 +8,9 @@ import java.util.List;
 
 /** 현재 회사의 공통 코드 신규 등록 전용 서버 계약이다. */
 public interface ShareCodeBatch {
+    /** 첫 실행 및 재개 시 같은 회사와 등록자 권한을 확인하는 실행 객체를 만든다. */
+    BatchRunner.Run start(List<ShareCode.DTO> rows, BatchRunner runner);
+
     /** 등록 권한과 모든 행의 회사를 먼저 확인한 뒤 저장 없이 입력을 검사한다. */
     List<Outcome> validate(List<ShareCode.DTO> rows);
 
