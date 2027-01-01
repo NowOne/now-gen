@@ -31,7 +31,13 @@ public class ChatController {
         this.chatService = chatService;
     }
 
-    record Home(Actor actor, List<String> peers, List<Conversation> rooms, String csrf, List<ChatCardView> cards) {}
+    record Home(
+            Actor actor,
+            List<String> peers,
+            List<Conversation> rooms,
+            String csrf,
+            List<ChatCardView> cards,
+            List<String> companies) {}
 
     record Open(String peer) {}
 
@@ -39,8 +45,21 @@ public class ChatController {
     Home home(CsrfToken csrfToken) {
         return chatSession.inCompany(() -> {
             Actor actor = chatSession.current();
-            return new Home(actor, chatSession.peers(actor), chatService.rooms(), csrfToken.getToken(), chatCardViews);
+            return new Home(
+                    actor,
+                    chatSession.peers(actor),
+                    chatService.rooms(),
+                    csrfToken.getToken(),
+                    chatCardViews,
+                    chatSession.companies(actor));
         });
+    }
+
+    record Selection(String company) {}
+
+    @PostMapping("/company")
+    Actor select(@RequestBody Selection selection) {
+        return chatSession.select(selection.company());
     }
 
     @PostMapping("/open")

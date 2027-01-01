@@ -18,13 +18,13 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   const jar = 'solutions/'+folder+'/build/libs/'+fs.readdirSync('solutions/'+folder+'/build/libs')
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
-  fs.writeFileSync(init, 'create schema if not exists OTHERCO;\n' +
+  fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
     ['room','room_member','message','card_response'].map(t=>
-      'create table if not exists OTHERCO.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
+      'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   const child = spawn('java',['-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c','--now.chat.companies[OTHERCO]=x', ...config, ...(process.argv[2]==='recovery'?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(process.argv[2]==='recovery'?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -52,7 +52,7 @@ async function login(browser,url,user){
 }
 const api=(p,route,body)=>p.evaluate(async ([route,body])=>{
   const r=await fetch('api/'+route,{method:body?'POST':'GET',redirect:'manual',
-    headers:{'Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('#me')?.dataset.csrf||''},
+    headers:{'Content-Type':'application/json','X-Chat-Company':document.querySelector('#me')?.dataset.company||'PUBLIC','X-CSRF-TOKEN':document.querySelector('#me')?.dataset.csrf||''},
     body:JSON.stringify(body)})
   return [r.status,await r.json().catch(()=>null)]
 },[route,body])
@@ -365,7 +365,103 @@ async function cards(browser,{url}){
     await Promise.all([a,b,c].map(p=>p.close()))
   }
 }
+function watch(page){
+  const frames=[]
+  page.on('websocket',ws=>ws.on('framereceived',f=>{if(f.payload!=='ready')frames.push(f.payload)}))
+  return frames
+}
+async function noSocket(p,room,company='PUBLIC'){
+  const result=await p.evaluate(([room,company])=>new Promise(resolve=>{
+    const ws=new WebSocket(new URL('signal/'+company+'/'+room,location.href).href.replace(/^http/,'ws'))
+    ws.onmessage=()=>{resolve('leak');ws.close()}
+    ws.onclose=()=>resolve('closed')
+    setTimeout(()=>{resolve('timeout');ws.close()},5000)
+  }),[room,company])
+  assert.equal(result,'closed')
+}
+async function selectCompany(p,company){
+  await p.selectOption('#company',company)
+  await p.waitForFunction(company=>document.querySelector('#me')?.dataset.company===company,company)
+}
+async function security(browser,{url}){
+  const [a,b,c,x,y]=await Promise.all(['a','b','c','a','b'].map(u=>login(browser,url,u)))
+  const {roomId:id}=await ok(a,'open',{peer:'b'})
+  const other=(await ok(a,'open',{peer:'c'})).roomId
+  await ok(a,'mirror',{room:id})
+  const open=async p=>{await p.reload();await p.click('[data-room="'+id+'"]');await connected(p)}
+  const pub=watch(b), alt=watch(y)
+  await Promise.all([open(a),open(b)])
+  for(const p of [x,y]){
+    await selectCompany(p,'ZETA')
+    await open(p)
+    assert.equal(await p.locator('[data-room]').count(),1)
+  }
+  const original=await ok(a,'send',send(id,'same','회사 A','YES_NO'))
+  await at(b,1)
+  assert.equal(await y.locator('article').count(),0)
+  const remote=await ok(x,'send',send(id,'same','회사 Z','YES_NO'))
+  await at(y,1)
+  await y.click('[data-value="NO"]')
+  await answer(x,1,'NO')
+  assert.equal(await b.locator('[data-answer]').count(),0)
+  assert.deepEqual(pub,['1']);assert.deepEqual(alt,['1','2'])
+  const query='history?roomId='+id
+  const changes='changes?roomId='+id+'&after=0'
+  const response={roomId:id,messageId:original.messageId,value:'YES'}
+  const before=await ok(a,'probe')
+  const anon=await browser.newPage()
+  await anon.goto(url+'login')
+  for(const p of [anon,c]){
+    for(const args of [[query],[changes],['send',send(id,'deny','拒')],['respond',response]]){
+      assert.ok([0,401,403].includes((await api(p,...args))[0]))
+    }
+    await noSocket(p,id)
+  }
+  for(const args of [['respond',response],['respond',{...response,roomId:other}],
+    ['send',{...send(id,'bad','변조'),company:'ZETA'}],['send',{...send(id,'bad','변조'),sender:'b'}],
+    ['respond',{...response,messageId:remote.messageId}],['company',{company:'MISSING'}]]) {
+    assert.ok([400,403].includes((await api(a,...args))[0]))
+  }
+  await noSocket(b,id,'ZETA')
+  assert.deepEqual(await ok(a,'probe'),before)
+  assert.deepEqual(pub,['1']);assert.deepEqual(alt,['1','2'])
+  await b.click('[data-value="YES"]')
+  await answer(a,1,'YES')
+  await selectCompany(a,'ZETA')
+  await open(a)
+  await answer(a,1,'NO')
+  assert.equal(await a.locator('article p').innerText(),'회사 Z')
+  await ok(b,'send',send(id,'pub','A 전용'))
+  await at(b,2)
+  await ok(x,'send',send(id,'z','Z 전용'))
+  await at(a,2)
+  assert.deepEqual(await a.locator('article p').allInnerTexts(),['회사 Z','Z 전용'])
+  await selectCompany(a,'PUBLIC')
+  await open(a)
+  await answer(a,1,'YES')
+  assert.deepEqual(await a.locator('article p').allInnerTexts(),['회사 A','A 전용'])
+  assert.deepEqual(alt,['1','2','3'])
+  assert.deepEqual(pub,['1','2','3'])
+  console.log('S09',pub,alt)
+  const expired=await login(browser,url,'b'), stale=watch(expired)
+  await open(expired)
+  await ok(expired,'expire',{})
+  await ok(a,'send',send(id,'after','만료 이후'))
+  await at(b,3)
+  await expired.getByText('접근 권한이 없습니다.',{exact:false}).waitFor()
+  assert.deepEqual(stale,[])
+  assert.ok([0,401,403].includes((await api(expired,query))[0]))
+  await ok(a,'revoke',{room:id})
+  const prev=pub.slice()
+  await ok(a,'send',send(id,'after2','퇴장 이후'))
+  await b.getByText('접근 권한이 없습니다.',{exact:false}).waitFor()
+  assert.deepEqual(pub,prev)
+  assert.equal((await api(b,query))[0],403)
+  assert.equal(await b.locator('article').count(),0)
+  console.log('S10 OK')
+}
 async function main(){
+  if(process.argv[2]==='security')return run('chat-host','/desk',security)
   if(process.argv[2]==='cards')return run('chat-host','/desk',cards)
   if(process.argv[2]==='recovery')return run('chat-host','/desk',recovery)
   if(process.argv[2]==='history')return run('chat-host','/desk',bench)

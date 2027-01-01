@@ -18,7 +18,7 @@ function compose() {
 async function api(route, body) {
   const response = await fetch('api/' + route, {
     method: body ? 'POST' : 'GET', redirect: 'manual',
-    headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': me.dataset.csrf || ''},
+    headers: {'Content-Type': 'application/json', 'X-Chat-Company': actor?.company || '', 'X-CSRF-TOKEN': me.dataset.csrf || ''},
     body: JSON.stringify(body)
   })
   if (!response.ok) throw Object.assign(Error('요청 실패'), {status:response.status})
@@ -37,6 +37,32 @@ async function home() {
   $('#kind').replaceChildren(new Option('메시지','TEXT'), ...views.map(v=>new Option(v.label,v.type)))
   me.textContent = actor.company + ' · ' + actor.user
   me.dataset.csrf = data.csrf
+  me.dataset.company = actor.company
+  const company = $('#company')
+  company.replaceChildren(...data.companies.map(name=>new Option(name,name)))
+  company.hidden = data.companies.length < 2
+  company.value = actor.company
+  company.onchange = async () => {
+    const target = company.value
+    stop()
+    ++view
+    pending.clear()
+    entriesById.clear()
+    timeline.replaceChildren()
+    $('#rooms').replaceChildren()
+    $('#peers').replaceChildren()
+    $('#title').textContent = '대화를 선택하세요'
+    $('#state').textContent = ''
+    $('#notice').textContent = ''
+    input.value = ''
+    form.hidden = true
+    company.disabled = true
+    try {
+      await api('company',{company:target})
+      await home()
+    } catch { denied() }
+    finally { company.disabled = false }
+  }
   $('#peers').replaceChildren(...data.peers.map(peer => {
     const button = element('button', peer)
     button.dataset.peer = peer
@@ -158,7 +184,7 @@ async function reconcile(stream = active) {
 }
 function connect(stream) {
   if (active !== stream) return
-  const url = new URL('signal/'+encodeURIComponent(room),location.href)
+  const url = new URL('signal/'+encodeURIComponent(actor.company)+'/'+encodeURIComponent(room),location.href)
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
   const socket = stream.socket = new WebSocket(url)
   socket.onmessage = async event => {

@@ -60,7 +60,7 @@ public class ChatSignals {
                 return type.cast(new Channel());
             }
         };
-        container.addEndpoint(ServerEndpointConfig.Builder.create(Channel.class, "/signal/{room}")
+        container.addEndpoint(ServerEndpointConfig.Builder.create(Channel.class, "/signal/{company}/{room}")
                 .configurator(config)
                 .build());
         delivery.scheduleWithFixedDelay(() -> clients.forEach(client -> client.check(null)), 2, 2, TimeUnit.SECONDS);
@@ -74,6 +74,10 @@ public class ChatSignals {
             HttpSession http = (HttpSession) config.getUserProperties().get("http");
             try {
                 Actor actor = identify(http);
+                if (!actor.company().equals(session.getPathParameters().get("company"))) {
+                    close(session);
+                    return;
+                }
                 subscription = new Subscription(
                         session, http, actor, session.getPathParameters().get("room"));
                 clients.add(subscription);
