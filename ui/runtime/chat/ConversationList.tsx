@@ -20,7 +20,7 @@ export function ConversationList({ home, session, state }: Props) {
         </select>
       </header>
       {!roomId && state.notice && <output className="mobile">{state.notice}</output>}
-      <Search key={roomId} session={session} home={home} />
+      <Search key={'search-' + roomId} session={session} home={home} />
       <h2>대화</h2>
       <nav id="rooms" aria-label="대화">
         {!home.rooms.length && <small className="hint">아직 대화가 없습니다.</small>}
@@ -34,7 +34,7 @@ export function ConversationList({ home, session, state }: Props) {
         })}
       </nav>
       <h2><Users size={15} aria-hidden />직원</h2>
-      <Employees key={roomId} home={home} session={session} />
+      <Employees key={'employees-' + roomId} home={home} session={session} />
     </aside>
   )
 }
