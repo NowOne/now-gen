@@ -59,4 +59,18 @@ public class ChatWeb {
     ChatAssistantModel localAssistantModel() {
         return new LocalAssistantModel();
     }
+
+    @Bean
+    ChatAssistantModel.Policy assistantPolicy(
+            List<ChatAssistantModel> models,
+            @org.springframework.beans.factory.annotation.Value("${now.chat.assist-models:}") String policy) {
+        var allowed =
+                java.util.Arrays.stream(policy.split(",")).map(String::strip).toList();
+        return actor -> {
+            var matches = models.stream()
+                    .filter(m -> allowed.contains(actor.company() + "/" + m.name()))
+                    .toList();
+            return matches.size() == 1 ? java.util.Optional.of(matches.getFirst()) : java.util.Optional.empty();
+        };
+    }
 }

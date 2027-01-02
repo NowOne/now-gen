@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 public class ChatController {
-    private final ChatAssistant chatAssistant;
+    private final ChatAssistantModel.Policy assistantPolicy;
     private final ChatSession chatSession;
     private final String brand;
     private final ChatService chatService;
@@ -20,7 +20,7 @@ public class ChatController {
     private final List<ChatCardView> chatCardViews;
 
     ChatController(
-            ChatAssistant chatAssistant,
+            ChatAssistantModel.Policy assistantPolicy,
             ChatSession chatSession,
             ChatService chatService,
             @Value("${now.chat.brand:default}") String brand,
@@ -34,7 +34,7 @@ public class ChatController {
                         == 1)
                 .toList();
         this.brand = "teal".equals(brand) ? brand : "default";
-        this.chatAssistant = chatAssistant;
+        this.assistantPolicy = assistantPolicy;
         this.chatSession = chatSession;
         this.chatService = chatService;
     }
@@ -69,7 +69,7 @@ public class ChatController {
                     chatSession.companies(actor),
                     chatService.alerts(),
                     chatSession.retentionAdmin(actor),
-                    chatAssistant.enabled(actor));
+                    assistantPolicy.selectFor(actor).isPresent());
         });
     }
 

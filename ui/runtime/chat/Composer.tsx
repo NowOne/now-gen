@@ -53,7 +53,7 @@ export function Composer({ state, session, home }: Props) {
       const time=new Date(due)
       if (!people.length || !Number.isFinite(time.getTime())) return
       if(window.confirm([state.title,selected?.label,body,people.join(', '),time.toLocaleString()].join('\n')))
-        void session.send({type,version,body},undefined,{people,due:time.getTime()})
+        void session.send({type,version,body},undefined,{people,due:time.getTime()},!!proposal)
       return
     }
     if (!state.pending && !state.reply && type==='APPROVAL' && !confirm(state.title+' · 공지 게시 결재를 요청할까요?\n'+body)) return

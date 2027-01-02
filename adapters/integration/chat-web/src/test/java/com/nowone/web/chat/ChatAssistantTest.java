@@ -27,12 +27,14 @@ class ChatAssistantTest {
         var query = new ChatAssistant.Query("r", 1, 1, null);
         ChatAssistantModel model = mock(ChatAssistantModel.class);
         when(model.name()).thenReturn("test");
-        ChatAssistant disabled = new ChatAssistant(session, service, List.of(model), "");
-        assertFalse(disabled.enabled(actor));
+        var web = new ChatWeb();
+        var off = web.assistantPolicy(List.of(model), "");
+        ChatAssistant disabled = new ChatAssistant(session, service, off);
+        assertTrue(off.selectFor(actor).isEmpty());
         assertEquals(403, disabled.suggest(query).getStatusCode().value());
         verifyNoInteractions(service);
         verify(model, never()).select(anyList());
-        ChatAssistant enabled = new ChatAssistant(session, service, List.of(model), "PUBLIC/test");
+        ChatAssistant enabled = new ChatAssistant(session, service, web.assistantPolicy(List.of(model), "PUBLIC/test"));
         when(service.history("r", 2L, 1)).thenReturn(page("TEXT"), page("TEXT"), page("DELETED"), page("TEXT"));
         when(model.select(List.of("자료를 준비해 주세요")))
                 .thenThrow(new IllegalStateException("offline"))
