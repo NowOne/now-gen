@@ -1,3 +1,6 @@
+import {keepUntil,retention} from './widgetFailure'
+import {WidgetDenied} from './widgetData'
+import {AccessError} from '../network/api'
 import {useEffect,useRef,useState} from 'react'
 import {RefreshClock,refreshPlan} from './widgetRefresh'
 import {readWidget} from './widgetData'
@@ -5,7 +8,7 @@ import type {RecoveryScope} from './recovery'
 import type {WidgetTemplate} from './widgetCatalog'
 
 type Data=Awaited<ReturnType<typeof readWidget>>
-type State={data?:Data;last?:number;error?:boolean;loading?:boolean}
+type State={data?:Data;last?:number;error?:boolean;paused?:boolean;loading?:boolean}
 export function useWidget(scope:RecoveryScope,item:WidgetTemplate){
   const container=useRef<HTMLElement>(null)
   const [state,update]=useState<State>({})
@@ -15,6 +18,7 @@ export function useWidget(scope:RecoveryScope,item:WidgetTemplate){
     const controller=new AbortController()
     const {signal}=controller
     let timer:number|undefined
+    let expiry:number|undefined
     let visible=false
     function schedule(){
       clearTimeout(timer)
@@ -28,12 +32,21 @@ export function useWidget(scope:RecoveryScope,item:WidgetTemplate){
       try{
         const data=await readWidget(scope,item,signal)
         if(signal.aborted)return
+        clearTimeout(expiry)
         clock.finish(Date.now())
         update({data,last:clock.lastSuccess})
-      }catch{
+      }catch(error){
         if(signal.aborted)return
-        clock.finish(Date.now(),false)
-        update({error:true,last:clock.lastSuccess})
+        const denied=error instanceof WidgetDenied||error instanceof AccessError
+        const now=Date.now()
+        clock.finish(now,false,denied)
+        const policy=item.retention??retention.parse({mode:'CLEAR'})
+        const until=keepUntil(policy,clock.lastSuccess,denied,item.expiration)
+        clearTimeout(expiry)
+        update(previous=>({error:true,last:clock.lastSuccess,paused:clock.retry.paused,
+          data:until>now?previous.data:undefined}))
+        if(until>now&&Number.isFinite(until))
+          expiry=window.setTimeout(()=>update(previous=>({...previous,data:undefined})),until-now)
       }
       schedule()
     }
@@ -51,7 +64,7 @@ export function useWidget(scope:RecoveryScope,item:WidgetTemplate){
       if((e as CustomEvent).detail===clock.plan.event)void run('event')
     },{signal})
     manual.current=()=>void run('manual')
-    return ()=>{controller.abort();observer.disconnect();clearTimeout(timer)}
+    return ()=>{controller.abort();clearTimeout(expiry);observer.disconnect();clearTimeout(timer)}
   },[scope,item])
   return {...state,container,refresh:()=>manual.current()}
 }

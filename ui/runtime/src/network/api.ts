@@ -32,6 +32,7 @@ export function headers() {
   if (meta('_csrf_header') && meta('_csrf')) headers.set(meta('_csrf_header'), meta('_csrf'))
   return headers
 }
+export class AccessError extends Error {}
 export async function request(path: string, init: RequestInit = {}) {
   if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) throw Error('URL')
   const h = headers()
@@ -40,7 +41,9 @@ export async function request(path: string, init: RequestInit = {}) {
   if (response.status === 401) invalidateExpiredSession()
   if (!response.ok) {
     const body = await response.json().catch(() => null)
-    throw Error(body?.message ? publicError(body,companyMessage) : response.status + ' ' + response.statusText)
+    const message=body?.message ? publicError(body,companyMessage) : response.status + ' ' + response.statusText
+    if(response.status===401||response.status===403)throw new AccessError(message)
+    throw Error(message)
   }
   recordActivity()
   if (response.status === 204) return null
@@ -64,7 +67,7 @@ export async function execute(name: string, variables: Row = {}, signal?: AbortS
   let result = await request(base + '/graphql', { method: 'POST', body, signal })
   if (cipher && result.data?.encData) result = JSON.parse(await cipher.open(result.data.encData.enc_d_a))
   signal?.throwIfAborted()
-  if (result.errors?.length) throw Error(result.errors.map((e: { message: string }) => publicError(e, companyMessage)).join('\n'))
+  if (result.errors?.length) throw new AccessError(result.errors.map((e: { message: string }) => publicError(e, companyMessage)).join('\n'))
   const root = Object.values(result.data ?? {})[0]
   if (!root || typeof root !== 'object') throw Error(t('응답 데이터가 없습니다.', 'Missing response data'))
   return root as Row

@@ -46,3 +46,25 @@ test('최소 간격과 중복 제한, 비활성·가시성 복귀 및 실시간 
   expect(clock.due(3200)).toBe(1900)
   expect(refreshPlan.safeParse({minimum:0}).success).toBe(false)
 })
+
+import {retention,keepUntil,RetryState} from '../src/domain/widgetFailure'
+test('취소·권한 오류는 유지 정책보다 우선하고 만료 기준은 마지막 성공 시각이다',()=>{
+  const now=5000
+  const end=(mode:string,denied=false)=>keepUntil(retention.parse({mode,ttl:3000}),now,denied,()=>1200)
+  expect(end('CLEAR')).toBe(0)
+  expect(end('KEEP_LAST')).toBe(Infinity)
+  expect(end('KEEP_UNTIL_EXPIRED')).toBe(8000)
+  expect(end('CUSTOM')).toBe(6200)
+  expect(end('KEEP_LAST',true)).toBe(0)
+  expect(end('CUSTOM',true)).toBe(0)
+})
+test('점진적 재시도 한도와 수동 복구는 개별 위젯에만 적용한다',()=>{
+  const failed=new RetryState(),other=new RetryState()
+  expect([failed.fail(),failed.fail(),failed.fail()]).toEqual([2000,4000,8000])
+  expect(failed.fail()).toBeUndefined()
+  expect(failed.paused).toBe(true)
+  expect(other.paused).toBe(false)
+  failed.recover()
+  expect(failed.paused).toBe(false)
+  expect(failed.fail()).toBe(2000)
+})

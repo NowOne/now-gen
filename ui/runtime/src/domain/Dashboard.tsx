@@ -15,7 +15,11 @@ function Card({item,scope}:{item:WidgetTemplate;scope:RecoveryScope}){
   const display=(value:unknown,key:string)=>formatters.display(String(value??''),source.source,source.entity+'.'+key,item.formatter)
   return <section ref={result.container} className="rounded-lg border p-3 min-w-0" data-widget={item.id}>
     <h3 className="font-bold">{item.title}</h3>
-    {result.error?<p role="alert">조회할 수 없습니다.</p>:!data?<p>불러오는 중…</p>:<>
+    {result.error&&<p role="alert">
+      {data?'조회 실패 · 이전 결과입니다.':'조회할 수 없습니다.'}
+      {result.paused?' 자동 갱신 중단 · 새로고침으로 복구하세요.':' 다시 시도합니다.'}
+    </p>}
+    {!data?(!result.error&&<p>불러오는 중…</p>):<>
       {item.component==='A2ViewUI'?<strong className="text-2xl">{display(data.total,'totalCount')}</strong>:
         data.list.length?<ul>{data.list.map((row,i)=><li className="truncate" key={i}>
           {source.columns.map(k=>display(row[k],k)).join(' · ')}
