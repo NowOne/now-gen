@@ -189,12 +189,16 @@ public class DefaultChatService implements ChatService {
         Actor actor = current();
         if (send == null
                 || send.content() == null
+                || "DELETED".equals(send.content().type())
                 || "FILE".equals(send.content().type())) throw new ChatException(INVALID);
         requireText(send.requestId());
         Room room = memberRoom(actor, send.roomId(), true);
         if (send.replyTo() != null) {
             if (!"TEXT".equals(send.content().type())) throw new ChatException(INVALID);
-            source(actor, send.roomId(), send.replyTo());
+            if ("DELETED"
+                    .equals(source(actor, send.roomId(), send.replyTo())
+                            .content()
+                            .type())) throw new ChatException(DENIED);
         }
         Optional<Message> prior = chatRepository.findRequest(actor, room.roomId(), send.requestId());
         if (prior.isPresent()) {
@@ -312,5 +316,30 @@ public class DefaultChatService implements ChatService {
                 }
             }
         });
+    }
+
+    @Override
+    @Transactional
+    public Message revise(Revise command) {
+        Actor actor = current();
+        requireText(command.requestId());
+        if (command.requestId().length() > 128 || command.expected() < 1) throw new ChatException(INVALID);
+        if ("EDIT".equals(command.action())) requireText(command.body());
+        else if (!"DELETE".equals(command.action()) || command.body() != null) throw new ChatException(INVALID);
+        memberRoom(actor, command.roomId(), true);
+        Message m = source(actor, command.roomId(), command.messageId());
+        if (!actor.user().equals(m.sender())) throw new ChatException(DENIED);
+        Message saved = chatRepository.revise(actor, command);
+        if (saved.changeSeq() != m.changeSeq()) afterCommit(actor, saved);
+        return saved;
+    }
+
+    @Override
+    public List<Revision> revisions(String roomId, String messageId) {
+        Actor actor = current();
+        memberRoom(actor, roomId, false);
+        Message m = source(actor, roomId, messageId);
+        if (!actor.user().equals(m.sender()) || !"TEXT".equals(m.content().type())) throw new ChatException(DENIED);
+        return chatRepository.revisions(actor, messageId);
     }
 }

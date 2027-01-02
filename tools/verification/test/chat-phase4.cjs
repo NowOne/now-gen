@@ -1,0 +1,67 @@
+const assert = require('node:assert/strict')
+module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browser,{url}) => {
+  const stage = Number(process.argv[2].slice(1))
+  const [a,b,c] = await Promise.all(['a','b','c'].map(u=>login(browser,url,u)))
+  const {roomId} = await ok(a,'open',{peer:'b'})
+  const enter = async (p,id=roomId) => {
+    await p.reload()
+    await p.click('[data-room="'+id+'"]')
+    await p.waitForSelector('#body')
+  }
+  const denied = async (p,path,data) => assert.ok([400,403,409].includes((await api(p,path,data))[0]),path)
+  const history = (p,id=roomId)=>ok(p,'history?roomId='+id)
+  const m = await ok(a,'send',send(roomId,'first','수정할원본'))
+  const {messageId} = m
+  const edit = {roomId,messageId,requestId:'edit',expected:m.changeSeq,body:'새본문',action:'EDIT'}
+  await denied(b,'revise',edit)
+  await denied(c,'revise',edit)
+  const quote = await ok(b,'send',{...send(roomId,'quote','인용'),replyTo:messageId})
+  const target = (await ok(b,'open',{peer:'c'})).roomId
+  const forward = {roomId,messageId,target,requestId:'copy'}
+  await ok(b,'forward',forward)
+  await Promise.all([enter(a),enter(b)])
+  const saved = await ok(a,'revise',edit)
+  for(const k of ['messageId','sentAt','messageSeq']) assert.equal(saved[k],m[k])
+  assert.deepEqual(await ok(a,'revise',edit), saved)
+  const revisions = 'revisions?roomId='+roomId+'&messageId='+messageId
+  await denied(b,revisions)
+  assert.equal((await ok(a,revisions)).length,1)
+  await denied(a,'revise',{...edit,requestId:'stale'})
+  for(const p of [a,b]) await p.waitForSelector('article:has-text("새본문"):has-text("수정됨")')
+  assert.equal((await ok(b,'search?q=수정할원본&roomId='+roomId)).length,0)
+  const row = a.locator('[data-id="'+messageId+'"]')
+  a.once('dialog',dialog=>dialog.dismiss())
+  await row.locator('[data-delete]').click()
+  assert.equal((await ok(a,revisions)).length,1)
+  a.once('dialog',dialog=>dialog.accept())
+  await row.locator('[data-delete]').click()
+  await b.waitForSelector('article:has-text("삭제된 메시지")')
+  await denied(b,'forward',{...forward,requestId:'copy2'})
+  await denied(a,revisions)
+  assert.equal((await history(b,target)).entries[0].message.content.body,'수정할원본')
+  const delta = await ok(b,'changes?roomId='+roomId+'&after=0')
+  assert.deepEqual(delta.items.map(x=>x.changeSeq),[1,2,3,4])
+  assert.ok(!JSON.stringify(delta).includes('새본문'))
+  await enter(b)
+  await b.waitForSelector('article:has-text("삭제된 메시지")')
+  assert.ok(!(await b.locator('body').innerText()).includes('새본문'))
+  console.log(url,'#113 수정, 충돌, 삭제, 복구, 전달 사본')
+  const [link] = await ok(b,'interactions',{roomId,messageIds:[quote.messageId]})
+  assert.ok(!link.quote)
+  const group = (await ok(a,'groups',{members:['b','c'],requestId:'edit-group'})).roomId
+  const card = await ok(a,'send',send(group,'card','진행할까요?','YES_NO'))
+  await denied(a,'revise',{...edit,roomId:group,messageId:card.messageId,expected:card.changeSeq})
+  const previous = await ok(a,'send',send(group,'prior','이전 가입 원문'))
+  const request = {...edit,roomId:group,messageId:previous.messageId,expected:previous.changeSeq}
+  await ok(c,'leave',{roomId:group})
+  const floor = await ok(b,'invite',{roomId:group,members:['c']})
+  const race=await Promise.all([api(a,'revise',request),api(a,'revise',{...request,requestId:'parallel'})])
+  assert.deepEqual(race.map(x=>x[0]).sort(),[200,409])
+  assert.ok((await ok(c,'changes?roomId='+group+'&after='+floor.changeSeq)).items[0].skipped)
+  await ok(a,'leave',{roomId:group})
+  await denied(a,'revise',request)
+  await selectCompany(a,'ZETA')
+  await denied(a,'revise',edit)
+  await selectCompany(a,'PUBLIC')
+  if(stage===113)return
+}

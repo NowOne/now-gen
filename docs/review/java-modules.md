@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,523개 · 메서드와 생성자 9,704개 · 동일 본문 후보 68개
+운영 파일 1,524개 · 메서드와 생성자 9,715개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -16,7 +16,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 
 | 모듈 | 파일 | 선언 | 동일 본문 | 분기가 가장 많은 선언 |
 |---|---:|---:|---:|---|
-| [now-chat-web](../../adapters/integration/chat-web/build.gradle) | 12 | 68 | 0 | [ChatPush.register](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatPush.java#L62) · 18 |
+| [now-chat-web](../../adapters/integration/chat-web/build.gradle) | 12 | 70 | 0 | [ChatPush.register](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatPush.java#L62) · 18 |
 | [common](../../adapters/integration/common/build.gradle) | 26 | 107 | 0 | [AjaxGqlDTO.getExtensionsMap](../../adapters/integration/common/src/main/java/com/nowone/common/dto/AjaxGqlDTO.java#L182) · 6 |
 | [common-impl](../../adapters/integration/common-impl/build.gradle) | 31 | 147 | 1 | [PasswordCharacterPool.selectGroups](../../adapters/integration/common-impl/src/main/java/com/nowone/common/validator/impl/PasswordCharacterPool.java#L114) · 18 |
 | [security-impl](../../adapters/integration/security-impl/build.gradle) | 20 | 172 | 1 | [SecurityAuthenticationProvider.authenticate](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java#L251) · 25 |
@@ -36,9 +36,9 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-am-graphql](../../components/authorization/graphql/build.gradle) | 25 | 107 | 2 | — |
 | [now-am-persistence-jpa](../../components/authorization/persistence-jpa/build.gradle) | 31 | 98 | 0 | [AmResourceJPAdapterRepository.updateToEntity](../../components/authorization/persistence-jpa/src/main/java/com/nowone/am/persistence/jpa/AmResourceJPAdapterRepository.java#L156) · 18 |
 | [now-am-starter](../../components/authorization/starter/build.gradle) | 1 | 10 | 0 | — |
-| [now-chat-api](../../components/chat/api/build.gradle) | 7 | 58 | 0 | [Chat.생성자](../../components/chat/api/src/main/java/com/nowone/chat/cmm/Chat.java#L34) · 5 |
-| [now-chat-application](../../components/chat/application/build.gradle) | 2 | 29 | 0 | [DefaultChatService.send](../../components/chat/application/src/main/java/com/nowone/chat/service/impl/DefaultChatService.java#L186) · 10 |
-| [now-chat-persistence-jpa](../../components/chat/persistence-jpa/build.gradle) | 8 | 44 | 0 | [JpaChatRepository.openDirect](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/JpaChatRepository.java#L51) · 6 |
+| [now-chat-api](../../components/chat/api/build.gradle) | 7 | 62 | 0 | [Chat.생성자](../../components/chat/api/src/main/java/com/nowone/chat/cmm/Chat.java#L34) · 5 |
+| [now-chat-application](../../components/chat/application/build.gradle) | 2 | 31 | 0 | [DefaultChatService.send](../../components/chat/application/src/main/java/com/nowone/chat/service/impl/DefaultChatService.java#L186) · 12 |
+| [now-chat-persistence-jpa](../../components/chat/persistence-jpa/build.gradle) | 9 | 47 | 0 | [JpaChatRepository.revise](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/JpaChatRepository.java#L576) · 10 |
 | [now-chat-starter](../../components/chat/starter/build.gradle) | 1 | 3 | 0 | — |
 | [now-ct-api](../../components/client/api/build.gradle) | 12 | 59 | 0 | [CtClientUser.isYn](../../components/client/api/src/main/java/com/nowone/ct/cmm/dto/CtClientUser.java#L102) · 1 |
 | [now-ct-application](../../components/client/application/build.gradle) | 8 | 43 | 0 | [DefaultCtClientService.add](../../components/client/application/src/main/java/com/nowone/ct/service/impl/DefaultCtClientService.java#L88) · 2 |

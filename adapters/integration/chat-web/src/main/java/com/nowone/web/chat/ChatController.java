@@ -177,4 +177,14 @@ public class ChatController {
         };
         return ResponseEntity.status(status).body(failure.code().name());
     }
+
+    @PostMapping("/revise")
+    Message revise(@RequestBody Revise command) {
+        return chatSession.inCompany(() -> chatService.revise(command));
+    }
+
+    @GetMapping("/revisions")
+    List<Revision> revisions(@RequestParam String roomId, @RequestParam String messageId) {
+        return chatSession.inCompany(() -> chatService.revisions(roomId, messageId));
+    }
 }

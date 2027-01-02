@@ -35,6 +35,8 @@ export class ChatSession {
   private view = 0
   private pending = new Map<string, Command>()
   private stream?: ReturnType<typeof subscribe>
+  private liveFrom = 0
+  private pageEdits?: Map<string, Message>
   private pageAnswers?: Map<string, Answer>
   private freshHome?: Promise<Home>
   private roomRequest?: object
@@ -66,6 +68,7 @@ export class ChatSession {
     this.stream?.close()
     this.stream = undefined
     this.pageAnswers = undefined
+    this.pageEdits = undefined
     this.freshHome = undefined
     this.roomRequest = undefined
   }
@@ -230,7 +233,12 @@ export class ChatSession {
     if (stamp !== this.view) return
     const pending = this.pending.get(roomId)
     this.update({ roomId, pending, entries: history.entries, status: '연결 중', notice: pending ? retryNotice : '' })
-    this.stream = subscribe(roomId, history.snapshot.changeSeq, {
+    this.liveFrom = history.entries[0]?.message.messageSeq ?? 0
+    this.follow(roomId, history.snapshot.changeSeq, stamp)
+  }
+
+  private follow(roomId:string, cursor:number, stamp:number) {
+    this.stream = subscribe(roomId, cursor, {
       home: () => this.state.home!,
       refresh: () => this.refresh(() => stamp === this.view),
       apply: items => this.apply(items),
@@ -244,14 +252,20 @@ export class ChatSession {
     for (const item of items) {
       if ('skipped' in item) continue
       if ('messageSeq' in item) {
-        entries.push({ message: item })
+        const index = entries.findIndex(e => e.message.messageId === item.messageId)
+        if (index >= 0) entries[index] = { message: item }
+        else if (!this.state.target && item.messageSeq >= this.liveFrom) {
+          entries.push({ message: item })
+        } else this.pageEdits?.set(item.messageId, item)
       } else {
         const index = entries.findIndex(entry => entry.message.messageId === item.messageId)
         if (index < 0) this.pageAnswers?.set(item.messageId, item)
         else if (!entries[index].answer) entries[index] = { ...entries[index], answer: item }
       }
     }
-    this.update({ entries })
+    entries.sort((a,b)=>a.message.messageSeq-b.message.messageSeq)
+    const reply = entries.find(e=>e.message.messageId===this.state.reply?.messageId)?.message
+    this.update({ entries, reply:reply?.content.type==='DELETED'?undefined:reply })
   }
 
   private reading?: string
@@ -296,6 +310,7 @@ export class ChatSession {
       if (stamp !== this.view) return
       if (!page.entries.some(e => e.message.messageId === hit.messageId)) throw Error()
       this.update({ roomId: hit.roomId, entries: page.entries, target: hit.messageId, status: '검색한 대화' })
+      this.follow(hit.roomId, page.snapshot.changeSeq, stamp)
     } catch {
       if (stamp === this.view) this.update({ ...idle, notice: '원문을 열 수 없습니다.' })
     }
@@ -324,19 +339,34 @@ export class ChatSession {
     if (!roomId || !before || before <= 1 || this.pageAnswers) return
     // 조회가 진행되는 동안 복구 순번이 앞서가도 늦게 도착한 카드에 확정 답을 합친다.
     const answers = new Map<string, Answer>()
+    const edits = this.pageEdits = new Map<string, Message>()
     this.pageAnswers = answers
     try {
       const page = await request<History>(home, 'history?roomId=' + encodeURIComponent(roomId) + '&before=' + before)
       if (this.pageAnswers !== answers) return
-      const older = page.entries.map(({ message, answer }) => ({ message, answer: answer ?? answers.get(message.messageId) }))
+      const older = page.entries.map(({ message, answer }) => ({ message: edits.get(message.messageId) ?? message, answer: answer ?? answers.get(message.messageId) }))
       this.update({ entries: [...older, ...this.state.entries] })
     } catch (error) {
       if (this.pageAnswers !== answers) return
       if (unauthorized(error)) return this.deny()
       this.update({ notice: loadError })
     } finally {
-      if (this.pageAnswers === answers) this.pageAnswers = undefined
+      if (this.pageAnswers === answers) { this.pageAnswers = undefined; this.pageEdits = undefined }
     }
+  }
+
+  async revise(m:Message, body?:string) {
+    const stream = this.stream
+    if (!stream) return
+    try {
+      await request(this.state.home,'revise',{roomId:m.roomId,messageId:m.messageId,
+        expected:m.changeSeq,requestId:crypto.randomUUID(),action:body===undefined?'DELETE':'EDIT',body})
+      if (stream === this.stream) this.update({notice:''})
+    } catch (e) {
+      if (stream===this.stream) this.update({notice:e instanceof HttpError && e.status===409 ?
+        '다른 변경이 먼저 저장됐습니다. 최신 내용을 확인하세요.' : '변경 결과를 확인하지 못했습니다.'})
+    }
+    await stream.reconcile()
   }
 
   async respond(messageId: string, value: string) {
