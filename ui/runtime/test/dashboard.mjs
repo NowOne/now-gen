@@ -6,12 +6,14 @@ export async function dashboard(server,chrome){
   page.setDefaultTimeout(10000)
   const sources=JSON.parse(readFileSync('src/data/sources.json','utf8'))
   let company='one',grants=['users','codes'],count=1234
+  let failing=false
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/api/session',r=>r.fulfill({json:{owner:'me:'+company+':1',clientOid:'web',generation:'g'}}))
   await page.route('**/api/a2ui/catalog',r=>r.fulfill({json:{dataSources:Object.fromEntries(grants.map(k=>[k,sources[k]]))}}))
   await page.route('**/api/a2ui/commands',r=>r.fulfill({json:grants.map(k=>sources[k].access)}))
-  await page.route('**/graphql',r=>r.fulfill({json:{data:{records:{result:{list:[],totalCount:count}}}}}))
+  await page.route('**/graphql',r=>failing&&r.request().postDataJSON().operationName===sources.users.operation?
+    r.fulfill({status:503}):r.fulfill({json:{data:{records:{result:{list:[],totalCount:count}}}}}))
   const btn=name=>page.getByRole('button',{name,exact:true})
   const card=id=>page.locator('[data-widget="'+id+'"]')
   const open=async()=>{
@@ -34,6 +36,22 @@ export async function dashboard(server,chrome){
     await refresh.click()
     await refresh.click()
     await card('people').getByText('2,345',{exact:true}).waitFor()
+    failing=true
+    await refresh.click()
+    await card('people').getByText(/이전 결과/).waitFor()
+    assert.match(await card('people').innerText(),/2,345/)
+    await card('codes').getByRole('button',{name:'새로고침'}).click()
+    await card('people').getByText(/자동 갱신 중단/).waitFor({timeout:25000})
+    assert.equal(await card('codes').getByRole('alert').count(),0)
+    failing=false
+    count=3456
+    await refresh.click()
+    await card('people').getByText('3,456',{exact:true}).waitFor()
+    grants=['codes']
+    await refresh.click()
+    await card('people').getByText(/자동 갱신 중단/).waitFor()
+    assert.doesNotMatch(await card('people').innerText(),/3,456/)
+    grants=['codes','users']
     count=1234
     assert.equal(await card('members').count(),0)
     await btn('위젯 편집').click()

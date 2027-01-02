@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 169 · 부분 4 · 미구현 3 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 170 · 부분 3 · 미구현 3 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 50 | 3 | 3 | 0 | 0 |
+| 후속 | 56 | 51 | 2 | 3 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 169 | 4 | 3 | 0 | 5 |
+| 전체 | 181 | 170 | 3 | 3 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2352,10 +2352,11 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-159"></a>
-## REQ-159 · 조회 실패 · 후속 · 부분
+## REQ-159 · 조회 실패 · 후속 · 충족
 
-- **부분** · 패널별 쿼리와 오류 표시가 분리돼 있다. 점진적 재시도, 이전 값 유지·만료와 자동 갱신 중단·재개 정책이 없다.
-- 검토 근거 · [Panel.tsx](../../ui/runtime/src/Panel.tsx) · [main.tsx](../../ui/runtime/src/main.tsx)
+- **충족** · 위젯마다 이전 결과 제거·유지·기한부 유지·개발자 지정 만료를 선택한다. 실패와 마지막 성공 시각을 표시하고 세 번의 점진적 재시도 이후에는 수동 성공으로 자동 갱신을 재개한다. 권한과 세션을 확인할 수 없는 응답에는 이전 값을 표시하지 않는다.
+- 구현 · [widgetFailure.ts](../../ui/runtime/src/domain/widgetFailure.ts) · [widgetRefresh.ts](../../ui/runtime/src/domain/widgetRefresh.ts) · [useWidget.ts](../../ui/runtime/src/domain/useWidget.ts) · [Dashboard.tsx](../../ui/runtime/src/domain/Dashboard.tsx) · [api.ts](../../ui/runtime/src/network/api.ts)
+- 검사 · [widgets.test.ts](../../ui/runtime/test/widgets.test.ts) · [dashboard.mjs](../../ui/runtime/test/dashboard.mjs)
 
 
 <a id="req-160"></a>
