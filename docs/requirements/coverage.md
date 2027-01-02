@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 152 · 부분 13 · 미구현 11 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 153 · 부분 13 · 미구현 10 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 33 | 12 | 11 | 0 | 0 |
+| 후속 | 56 | 34 | 12 | 10 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 152 | 13 | 11 | 0 | 5 |
+| 전체 | 181 | 153 | 13 | 10 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1890,10 +1890,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-121"></a>
-## REQ-121 · 일괄 동작 · 후속 · 미구현
+## REQ-121 · 일괄 동작 · 후속 · 충족
 
-- **미구현** · 개별 명령만 지원한다. 공통 일괄 동작과 배치 연결, 실행 직전 대상별 자격 재판정이 없다.
-- 검토 근거 · [Actions.tsx](../../ui/runtime/src/domain/Actions.tsx)
+- **충족** · 메뉴·자원 그리드에서 선택한 권한을 일괄 등록한다. 서버가 같은 트랜잭션에서 모든 행의 사용 상태와 클라이언트를 다시 확인하고 화면은 최종 연결 목록과 대조한다.
+- 모듈과 직접·간접 소비자 · [now-am-application](../ref/now-am.md#now-am-application) · [now-cm-service](../ref/now-cm.md#now-cm-service)
+- 구현 · [DefaultAmResourceService](../../components/authorization/application/src/main/java/com/nowone/am/service/impl/DefaultAmResourceService.java) · [BatchTransactions](../../platform/transaction/src/main/java/com/nowone/cm/service/BatchTransactions.java) · [Actions.tsx](../../ui/runtime/src/domain/Actions.tsx) · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx)
+- 검사 · [DefaultAmResourceServiceTest](../../components/authorization/application/src/test/java/com/nowone/am/service/impl/DefaultAmResourceServiceTest.java) · [pickerSelection.mjs](../../ui/runtime/test/pickerSelection.mjs)
 
 
 <a id="req-122"></a>
