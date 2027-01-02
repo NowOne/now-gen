@@ -33,6 +33,12 @@ import org.hibernate.annotations.DynamicUpdate;
         indexes = {@Index(name = "idx_now_share_group_parent_oid", columnList = "parent_oid")})
 @DynamicUpdate
 public class ShareGroupEntity extends AbstractTreeEntity {
+    @Column(name = "deletion_id", length = 36)
+    private String deletionId;
+
+    @Column(name = "prior_status", length = 20)
+    private String priorStatus;
+
     private static final long serialVersionUID = 1L;
 
     @NotNull

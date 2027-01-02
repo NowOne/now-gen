@@ -38,7 +38,7 @@ tags:
 
 ## now_share_group
 
-- [now-share-persistence-jpa/ShareGroupEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/entity/ShareGroupEntity.java) · 스키마 미지정 · group_type!:String(50) group_name!:String(100) group_id:String(50) group_note:String(250) sort_order:Long first_str:String(250) second_str:String(250) third_str:String(250) #oid!:String(50) parent_oid:String(50) full_path:String(500) sort_order:Long node_depth:Integer item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long
+- [now-share-persistence-jpa/ShareGroupEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/entity/ShareGroupEntity.java) · 스키마 미지정 · deletion_id:String(36) prior_status:String(20) group_type!:String(50) group_name!:String(100) group_id:String(50) group_note:String(250) sort_order:Long first_str:String(250) second_str:String(250) third_str:String(250) #oid!:String(50) parent_oid:String(50) full_path:String(500) sort_order:Long node_depth:Integer item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long
   - 상속 [AbstractTreeEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractTreeEntity.java) → [AbstractEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractEntity.java) → [AbstractEditEntity](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/entity/AbstractEditEntity.java)
   - `Index name = "idx_now_share_group_parent_oid", columnList = "parent_oid"`
 

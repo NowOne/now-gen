@@ -95,6 +95,8 @@ public class ShareGroup {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class DTO extends CmmTree.DTO {
+        private String deletionId;
+        private String priorStatus;
         private static final long serialVersionUID = 1L;
 
         private String groupType;

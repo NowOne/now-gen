@@ -132,6 +132,8 @@ public class ShareGroupJPAdapterRepository extends AbstractTreeJPAAdapter<ShareG
                 .builder()
                 .oid(entity.getOid())
                 .parentOid(entity.getParentOid())
+                .deletionId(entity.getDeletionId())
+                .priorStatus(entity.getPriorStatus())
                 .groupType(entity.getGroupType())
                 .groupName(entity.getGroupName())
                 .groupId(entity.getGroupId())
@@ -208,6 +210,8 @@ public class ShareGroupJPAdapterRepository extends AbstractTreeJPAAdapter<ShareG
         }
 
         if (dto.getItemStatus() != null) {
+            entity.setDeletionId(dto.getDeletionId());
+            entity.setPriorStatus(dto.getPriorStatus());
             entity.setItemStatus(dto.getItemStatus());
         }
 

@@ -526,6 +526,34 @@ class ShareGroupTreeIntegrationTest {
                 shareGroupService.get(GRANDCHILD).getFullPath());
     }
 
+    /** 서로 다른 시점에 지운 손자는 유지하고 원래 부모 삭제 시에만 다른 위치로 복원한다. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void restoreOperation(boolean missing) {
+        treeTestSupport.seedTree();
+        shareGroupService.remove(shareGroupService.get(GRANDCHILD));
+        shareGroupService.changeUseYn(CHILD, CmConst.NO);
+        shareGroupService.removeWithChildren(
+                shareGroupService.get(TARGET), Map.of(CHILD, new ChildPlan(ChildAction.DELETE_LEAF, null)));
+        if (missing) shareGroupService.remove(shareGroupService.get(SOURCE));
+        assertThrows(CmException.class, () -> shareGroupService.restore("A", TARGET, DESTINATION));
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "s", "A", "A"))
+                .run(() -> {
+                    assertThrows(CmException.class, () -> shareGroupService.restore("B", TARGET, DESTINATION));
+                    if (missing) assertThrows(CmException.class, () -> shareGroupService.restore("A", TARGET, null));
+                    assertEquals("DELETED", shareGroupService.get(TARGET).getItemStatus());
+                    assertEquals(2, shareGroupService.restore("A", TARGET, DESTINATION));
+                    assertThrows(CmException.class, () -> shareGroupService.restore("A", TARGET, DESTINATION));
+                });
+        String base = missing ? "/destination-root/destination/target" : "/source/target";
+        assertEquals(base, shareGroupService.get(TARGET).getFullPath());
+        assertEquals(base + "/child", shareGroupService.get(CHILD).getFullPath());
+        assertEquals("DISABLED", shareGroupService.get(CHILD).getItemStatus());
+        assertEquals("DELETED", shareGroupService.get(GRANDCHILD).getItemStatus());
+    }
+
     /** 부모 이동 후 자손과 새 형제의 위치를 검증한다. */
     private void assertMovedTree() {
         assertPosition(TARGET, DESTINATION, "/destination-root/destination/target", 2, 1L);
@@ -601,13 +629,30 @@ class ShareGroupTreeIntegrationTest {
                     """,
                     childrenPathSql());
             DefaultShareGroupService defaultShareGroupService =
-                    new DefaultShareGroupService(idGenerator, shareGroupJPAdapterRepository, eventPublisher);
+                    restoreService(idGenerator, shareGroupJPAdapterRepository, eventPublisher);
             ProxyFactory proxyFactory = new ProxyFactory(defaultShareGroupService);
             TransactionInterceptor transactionInterceptor = new TransactionInterceptor();
             transactionInterceptor.setTransactionManager(transactionManager);
             transactionInterceptor.setTransactionAttributeSource(new AnnotationTransactionAttributeSource());
             proxyFactory.addAdvice(transactionInterceptor);
             return (ShareGroupService) proxyFactory.getProxy();
+        }
+
+        private DefaultShareGroupService restoreService(
+                IdGenerator ids, ShareGroupJPAdapterRepository repository, EventPublisher publisher) {
+            com.nowone.cm.service.LoggedInfoService login = mock(com.nowone.cm.service.LoggedInfoService.class);
+            org.mockito.Mockito.when(login.isLogin()).thenReturn(true);
+            org.mockito.Mockito.when(login.loginUser())
+                    .thenReturn(com.nowone.cm.dto.CmUserInfo.builder()
+                            .oid("u")
+                            .compOid("A")
+                            .build());
+            return new DefaultShareGroupService(
+                    ids,
+                    repository,
+                    publisher,
+                    java.util.Optional.of(login),
+                    java.util.Optional.of((who, path) -> who.equals("u")));
         }
 
         /** 두 루트와 하위 그룹을 독립 트랜잭션에 저장한다. */

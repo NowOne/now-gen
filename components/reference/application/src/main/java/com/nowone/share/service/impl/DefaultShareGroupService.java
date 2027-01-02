@@ -34,7 +34,23 @@ public class DefaultShareGroupService extends AbstractTreeService<ShareGroup.DTO
 
     public DefaultShareGroupService(
             IdGenerator idGenerator, ShareGroupRepository shareGroupRepository, EventPublisher eventPublisher) {
+        this(idGenerator, shareGroupRepository, eventPublisher, java.util.Optional.empty(), java.util.Optional.empty());
+    }
+
+    private final java.util.Optional<com.nowone.cm.service.LoggedInfoService> loggedInfoService;
+    private final java.util.Optional<com.nowone.cm.service.CmAccessChecker> cmAccessChecker;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DefaultShareGroupService(
+            IdGenerator idGenerator,
+            ShareGroupRepository shareGroupRepository,
+            EventPublisher eventPublisher,
+            java.util.Optional<com.nowone.cm.service.LoggedInfoService> loggedInfoService,
+            @org.springframework.beans.factory.annotation.Qualifier("gqlAmAccessChecker")
+                    java.util.Optional<com.nowone.cm.service.CmAccessChecker> cmAccessChecker) {
         super(idGenerator, shareGroupRepository);
+        this.loggedInfoService = loggedInfoService;
+        this.cmAccessChecker = cmAccessChecker;
         this.eventPublisher = eventPublisher;
     }
 
@@ -112,6 +128,10 @@ public class DefaultShareGroupService extends AbstractTreeService<ShareGroup.DTO
     @Override
     @Transactional
     public ShareGroup.DTO remove(ShareGroup.DTO dto) {
+        return markDeleted(dto, java.util.UUID.randomUUID().toString());
+    }
+
+    private ShareGroup.DTO markDeleted(ShareGroup.DTO dto, String operation) {
         ShareGroup.DTO beforeDTO = get(dto.getOid());
 
         if (beforeDTO == null) {
@@ -127,7 +147,12 @@ public class DefaultShareGroupService extends AbstractTreeService<ShareGroup.DTO
         if (repository.count(children) > 0) {
             throw new CmException(CmErrorCode.HAS_CHILDREN, new String[] {beforeDTO.getOid()});
         }
-        ShareGroup.DTO psDTO = processRemove(beforeDTO, false);
+        if (CmConst.ItemStatus.DELETED.equals(beforeDTO.getItemStatus()))
+            throw new CmException(CmErrorCode.INVALID_STATUS);
+        ShareGroup.DTO psDTO = processRemove(beforeDTO, false).toBuilder()
+                .deletionId(operation)
+                .priorStatus(beforeDTO.getItemStatus())
+                .build();
 
         ShareGroup.DTO savedDTO = super.edit(psDTO);
 
@@ -156,6 +181,7 @@ public class DefaultShareGroupService extends AbstractTreeService<ShareGroup.DTO
                 || children.stream().anyMatch(child -> plan.get(child.getOid()) == null)) {
             throw new CmException(CmErrorCode.HAS_CHILDREN, new String[] {parent.getOid()});
         }
+        String operation = java.util.UUID.randomUUID().toString();
         for (ShareGroup.DTO child : children) {
             ShareGroup.DTO current = repository.lockByOid(child.getOid());
             ChildPlan instruction = plan.get(child.getOid());
@@ -163,7 +189,7 @@ public class DefaultShareGroupService extends AbstractTreeService<ShareGroup.DTO
                 throw new CmException(CmErrorCode.INVALID_STATUS, new String[] {"parentOid"});
             }
             switch (instruction.action()) {
-                case DELETE_LEAF -> remove(current);
+                case DELETE_LEAF -> markDeleted(current, operation);
                 case PROMOTE -> changeParentOrder(current.getOid(), parent.getParentOid(), null);
                 case MOVE -> {
                     String destination = normalizeParentOid(instruction.destination());
@@ -173,7 +199,79 @@ public class DefaultShareGroupService extends AbstractTreeService<ShareGroup.DTO
                 }
             }
         }
-        return remove(parent);
+        return markDeleted(parent, operation);
+    }
+
+    @Override
+    @Transactional
+    public int restore(String company, String oid, String alternative) {
+        com.nowone.cm.context.CmRequestContext context = com.nowone.cm.context.CmScopedHelper.ctx();
+        com.nowone.cm.dto.CmUserInfo user = loggedInfoService
+                .filter(com.nowone.cm.service.LoggedInfoService::isLogin)
+                .map(com.nowone.cm.service.LoggedInfoService::loginUser)
+                .orElse(null);
+        if (company == null
+                || company.isBlank()
+                || user == null
+                || user.getOid() == null
+                || user.getOid().isBlank()
+                || context == null
+                || context.getSchemaId().isBlank()
+                || !company.equals(context.getCompOid())
+                || !company.equals(user.getCompOid())
+                || cmAccessChecker.isEmpty()
+                || !cmAccessChecker.get().check(user.getOid(), "GQL:ShareGroupMutation.edit"))
+            throw new CmException(CmErrorCode.ACCESS_DENIED);
+        ShareGroup.DTO root = repository.lockByOid(oid);
+        if (!CmConst.ItemStatus.DELETED.equals(root.getItemStatus()) || root.getDeletionId() == null)
+            throw new CmException(CmErrorCode.INVALID_STATUS);
+        String original = normalizeParentOid(root.getParentOid());
+        ShareGroup.DTO parent = null;
+        if (original == null) lockParentScope(null);
+        else {
+            if (get(original) != null) parent = repository.lockByOid(original);
+            if (parent != null && root.getDeletionId().equals(parent.getDeletionId()))
+                throw new CmException(CmErrorCode.INVALID_STATUS);
+            if (parent == null || CmConst.ItemStatus.DELETED.equals(parent.getItemStatus())) {
+                if (normalizeParentOid(alternative) == null
+                        || !cmAccessChecker.get().check(user.getOid(), "GQL:ShareGroupMutation.changeParentOrder"))
+                    throw new CmException(CmErrorCode.ACCESS_DENIED);
+                parent = repository.lockByOid(alternative);
+            }
+            validateParent(root, parent);
+            if ((parent.getFullPath() + "/").startsWith(root.getFullPath() + "/"))
+                throw new CmException(CmErrorCode.INVALID_STATUS);
+        }
+        return revive(root, parent, user.getOid());
+    }
+
+    private int revive(ShareGroup.DTO node, ShareGroup.DTO parent, String actor) {
+        if (!CmConst.ItemStatus.DELETED.equals(node.getItemStatus()) || node.getPriorStatus() == null)
+            throw new CmException(CmErrorCode.INVALID_STATUS);
+        String destination = parent == null ? null : parent.getOid();
+        long order =
+                Objects.equals(destination, node.getParentOid()) ? node.getSortOrder() : nextSortOrder(destination);
+        ShareGroup.DTO change = prepareTreePosition(node, parent, order).toBuilder()
+                .deletionId(null)
+                .priorStatus(null)
+                .itemStatus(node.getPriorStatus())
+                .updateUser(actor)
+                .build();
+        ShareGroup.DTO saved = super.edit(change);
+        if (eventPublisher != null) eventPublisher.publish(new ShareGroup.Event(ShareGroup.Event.EDIT, saved, node));
+        int count = 1;
+        for (ShareGroup.DTO child : repository.list(SearchParam.builder()
+                .isOr(false)
+                .addColumn("parentOid", node.getOid())
+                .addColumn("deletionId", node.getDeletionId())
+                .isAll(true)
+                .build())) {
+            ShareGroup.DTO current = repository.lockByOid(child.getOid());
+            if (!node.getDeletionId().equals(current.getDeletionId())
+                    || !node.getOid().equals(current.getParentOid())) throw new CmException(CmErrorCode.INVALID_STATUS);
+            count += revive(current, saved, actor);
+        }
+        return count;
     }
 
     private void validateParent(ShareGroup.DTO node, ShareGroup.DTO parent) {
