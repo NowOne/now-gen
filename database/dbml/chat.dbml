@@ -46,6 +46,13 @@ Table now_chat_message {
     }
 }
 
+// 업무 호스트가 공지 결재를 사용할 때만 결재 원본과 같은 회사 스키마에 둔다.
+Table now_desk_notice_draft {
+    oid VARCHAR(50) [pk, not null]
+    room_oid VARCHAR(50) [not null]
+    body VARCHAR(1000) [not null]
+}
+
 Table now_chat_attachment {
     message_oid VARCHAR(50) [pk, not null, ref: > now_chat_message.oid]
     file_name VARCHAR(200) [not null]

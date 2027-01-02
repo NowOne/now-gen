@@ -26,10 +26,10 @@ tags:
 
 [solutions/chat-host](../../solutions/chat-host/build.gradle)
 - **신규** · CHAT-06~08의 채팅 계약과 업무 규칙을 분리하고 저장·전달·카드 구현을 조립한다. [REQ-003](../requirements/coverage.md#req-003) · [REQ-006](../requirements/coverage.md#req-006)
-- 사용 implementation→now-chat-web, runtimeOnly→now-chat-ui, runtimeOnly→now-chat-starter, testImplementation→now-chat-api
+- 사용 implementation→now-chat-web, implementation→now-approval-api, runtimeOnly→now-approval-application, runtimeOnly→now-approval-persistence-jpa, implementation→now-chat-api, runtimeOnly→now-chat-ui, runtimeOnly→now-chat-starter
 - 참조 없음
 - 간접 소비자 없음
-- 구현 1개 [DeskApplication](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/DeskApplication.java)
+- 구현 4개 [DeskApplication](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/DeskApplication.java) · [ChatNoticeDraftEntity](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/ChatNoticeDraftEntity.java) · [NoticeAction](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/NoticeAction.java) · [NoticeApproval](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/NoticeApproval.java)
 - 검사 4개 [ChatProbe](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ChatProbe.java) · [DirectDelivery](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/DirectDelivery.java) · [ExtraCard](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ExtraCard.java) · [ResumeLogin](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ResumeLogin.java)
 
 ## now-minimal

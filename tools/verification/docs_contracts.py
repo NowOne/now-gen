@@ -302,6 +302,11 @@ def dbml(review, included):
     # 선택 연동 모듈의 엔티티도 같은 업무 DBML과 대조한다.
     owners = {path: group for group in groups for name, path in review.modules.items()
               if path.startswith("components/") and name.startswith(group + "-")}
+    # 업무 호스트의 선택 결재 초안도 채팅 DBML과 동일하게 테이블과 모든 명시 컬럼을 검사한다.
+    host = review.modules.get("now-chat-host")
+    if host and "now-chat" in groups:
+        owners[host] = "now-chat"
+        included = included | {host}
     models = {g: f"database/dbml/{g[4:]}.dbml" for g in groups}
     tables = {}
     for g, path in sorted(models.items()):

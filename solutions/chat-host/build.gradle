@@ -3,6 +3,13 @@ plugins {
 }
 dependencies {
     implementation project(':now-chat-web')
+    implementation project(':now-approval-api')
+    runtimeOnly project(':now-approval-application')
+    runtimeOnly project(':now-approval-persistence-jpa')
+    implementation project(':now-chat-api')
+    implementation 'org.springframework.boot:spring-boot-persistence'
+    implementation 'jakarta.persistence:jakarta.persistence-api'
+    implementation 'org.springframework:spring-tx'
     runtimeOnly project(':now-chat-ui')
     runtimeOnly project(':now-chat-starter')
     runtimeOnly 'com.h2database:h2'
@@ -10,7 +17,6 @@ dependencies {
 
 // 격리된 로컬 시험에서만 계측 코드를 포함한다.
 dependencies {
-    testImplementation project(':now-chat-api')
     testImplementation 'org.springframework:spring-jdbc'
 }
 tasks.register('probeJar', org.springframework.boot.gradle.tasks.bundling.BootJar) {

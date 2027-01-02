@@ -107,7 +107,7 @@ public class ChatSession implements ChatIdentity {
                 page.size() > 20);
     }
 
-    <T> T inCompany(Supplier<T> action) {
+    public <T> T inCompany(Supplier<T> action) {
         Actor actor = current();
         CmRequestContext ctx = new CmRequestContext(
                 httpServletRequest.getRequestId(),

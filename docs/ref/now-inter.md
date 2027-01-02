@@ -88,7 +88,7 @@ tags:
 - **개선** · 이벤트 계약과 저장·재시도를 분리해 업무 트랜잭션과 전달 실패를 구분한다. [REQ-064](../requirements/coverage.md#req-064) · [REQ-065](../requirements/coverage.md#req-065)
 - 사용 api→now-cm-event, api→now-cm-service
 - 참조 now-admin-mvc-server, now-approval-application, now-content
-- 간접 소비자 now-cms-application, now-cms-starter, now-hr-application, now-hr-starter
+- 간접 소비자 now-chat-host, now-cms-application, now-cms-starter, now-hr-application, now-hr-starter
 - 구현 3개 [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [JdbcNoticeTemplates](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeTemplates.java) · [SpringEventPublisher](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/SpringEventPublisher.java)
 - 검사 2개 [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)
 

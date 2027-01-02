@@ -22,6 +22,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
     ['room','room_member','message','card_response','attachment'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
+  if(process.argv[2]==='p99' && folder==='chat-host' && !port)extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
   if(process.argv[2]==='p94' && folder==='chat-host'){
     extra.push('--now.chat.hr=true')
     fs.appendFileSync(init,`
@@ -968,7 +969,86 @@ async function searchBenchmark(browser,{url}){
     console.log('검색 100000',q,(performance.now()-t).toFixed(1),'ms')
   }
 }
+async function p99(browser,server,dir){
+  const {url}=server
+  const [a,b,c]=await Promise.all(['a','b','c'].map(u=>login(browser,url,u)))
+  const {roomId}=await ok(a,'groups',{requestId:'group',members:['b','c']})
+  const supported=(await ok(a,'home')).cards.some(v=>v.type==='APPROVAL')
+  assert.equal(supported,url.includes('/desk/'))
+  const cmd=send(roomId,'notice','내일 회의는 10시입니다','APPROVAL')
+  assert.equal((await api(a,'send',cmd))[0],400)
+  if(!supported){
+    await ok(a,'send',send(roomId,'no','질문','YES_NO'))
+    await ok(b,'send',send(roomId,'plain','메시지'))
+    console.log('P99 no provider OK',url)
+    return
+  }
+  await Promise.all([visit(a),visit(b),visit(c)])
+  await a.selectOption('#kind','APPROVAL')
+  await a.fill('#body',cmd.content.body)
+  const submitted=a.waitForResponse('**/api/approval')
+  await a.click('#send')
+  const response=await submitted
+  assert.equal(response.status(),200)
+  const card=await response.json()
+  assert.equal((await ok(a,'approval',response.request().postDataJSON())).messageId,card.messageId)
+  const ref={roomId,messageId:card.messageId}
+  const info='approval?'+new URLSearchParams(ref)
+  const {version}=await ok(b,info)
+  for(const p of [a,b])await p.waitForFunction(s=>document.body.innerText.includes(s),'내일 회의')
+  await at(c,1)
+  assert.equal((await api(c,info))[0],403)
+  assert.ok(!(await c.textContent('#timeline')).includes('회의'))
+  const choice={...ref,version,status:'APPROVED',key:'accept'}
+  for(const p of [a,c]){
+    assert.equal(await p.locator('[data-decision]').count(),0)
+    assert.equal((await api(p,'approval/decision',choice))[0],403)
+  }
+  await b.click('[data-decision=APPROVED]:visible')
+  assert.equal((await ok(a,info)).status,'PENDING')
+  await b.route('**/api/approval/decision',async route=>{await route.fetch();await route.abort()},{times:1})
+  await b.click('[data-confirm]:visible')
+  for(const p of [a,b])await p.waitForSelector('[data-status=APPROVED]')
+  await at(c,2)
+  assert.equal((await ok(c,'history?roomId='+roomId)).entries.length,2)
+  const second=await ok(a,'approval',send(roomId,'two','다음 공지','APPROVAL'))
+  const other=await login(browser,url,'b')
+  const vote={roomId,messageId:second.messageId,version}
+  const votes=await Promise.all([api(b,'approval/decision',{...vote,status:'REJECTED',key:'reject'}),api(other,'approval/decision',{...vote,status:'APPROVED',key:'yes'})])
+  assert.equal(votes.filter(v=>v[0]===200).length,1)
+  const outcome=(await ok(a,'approval?'+new URLSearchParams({roomId,messageId:second.messageId}))).status
+  await visit(a)
+  await a.waitForSelector('[data-seq="3"] [data-status='+outcome+']')
+  assert.equal((await ok(a,'history?roomId='+roomId)).entries.length,outcome==='APPROVED'?4:3)
+  const third=await ok(a,'approval',send(roomId,'three','보류할 공지','APPROVAL'))
+  await b.waitForSelector('[data-id="'+third.messageId+'"] [data-detail]')
+  await b.click('[data-id="'+third.messageId+'"] [data-detail]')
+  await b.click('dialog [data-decision=REJECTED]')
+  await b.click('dialog [data-confirm]')
+  await a.waitForSelector('[data-id="'+third.messageId+'"] [data-status=REJECTED]')
+  await ok(b,'leave',{roomId})
+  assert.equal((await api(other,info))[0],403)
+  await Promise.all([a,b,c,other].map(p=>p.close()))
+  await server.stop()
+  Object.assign(server,await launch('chat-host','/desk',dir,server.port))
+  const legacy=await login(browser,url,'a')
+  await visit(legacy)
+  await legacy.waitForSelector('[data-seq="1"]')
+  assert.match(await legacy.textContent('[data-seq="1"]'),/지원하지 않는 카드/)
+  assert.equal(await legacy.locator('[data-decision]').count(),0)
+  const plain=await ok(legacy,'send',send(roomId,'fallback','결재 제외 메시지'))
+  const question=await ok(legacy,'send',send(roomId,'fallback2','응답 가능','YES_NO'))
+  const peer=await login(browser,url,'c')
+  await ok(peer,'respond',{roomId,messageId:question.messageId,value:'YES'})
+  await at(legacy,plain.messageSeq)
+  await answer(legacy,question.messageSeq,'YES')
+  console.log('P99 OK',url)
+}
 async function main(){
+  if(process.argv[2]==='p99'){
+    for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p99)
+    return
+  }
   if(process.argv[2]==='p98'){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p98)
     return

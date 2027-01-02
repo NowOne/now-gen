@@ -48,3 +48,7 @@ tags: [code-index]
   - `UniqueConstraint columnNames = {"room_oid", "user_oid"}`
   - `Index columnList = "user_oid,room_oid"`
   - `JoinColumn name = "room_oid", nullable = false`
+
+## now_desk_notice_draft
+
+- [now-chat-host/ChatNoticeDraftEntity](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/ChatNoticeDraftEntity.java) · 스키마 미지정 · #oid:String(50) room_oid!:String(50) body!:String(1000)

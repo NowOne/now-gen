@@ -23,7 +23,7 @@ public record ChatCardView(String type, int version, String label, List<Choice> 
                     "label",
                     choice.label(),
                     "action",
-                    Map.of("name", "respond", "value", choice.value())));
+                    Map.of("name", "APPROVAL".equals(type) ? "decide" : "respond", "value", choice.value())));
         }
         nodes.addFirst(Map.of("id", "root", "component", "Column", "children", children));
         return Map.of(

@@ -327,7 +327,7 @@ export class ChatSession {
     this.update({ sending: true, notice: '' })
     try {
       if (pending && !await this.refresh(current)) return
-      await request(this.state.home, 'send', cmd)
+      await request(this.state.home, cmd.content.type === 'APPROVAL' ? 'approval' : 'send', cmd)
     } catch (error) {
       if (!current()) return
       const rejected = error instanceof HttpError && [400, 403, 409].includes(error.status)
