@@ -50,6 +50,10 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
   if (stage >= 103) {
     assert.equal(await p.locator('article time[datetime]').count(), 1)
     await p.focus('#body')
+    await p.fill('#body', '   ')
+    await p.keyboard.press('Enter')
+    await p.getByText('내용을 입력하세요.').waitFor()
+    assert.equal(sent, 1)
     await p.fill('#body', '한글 조합')
     await p.dispatchEvent('#body', 'compositionstart')
     await p.keyboard.press('Enter')
@@ -89,6 +93,17 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
     await p.locator('#body').waitFor()
     await p.screenshot({path:'build/mobile-'+new URL(url).pathname.split('/')[1]+'.png'})
     await p.setViewportSize({width:1280,height:720})
+  }
+  if (stage >= 105) {
+    assert.equal(await p.locator('#message-search').count(), 1)
+    assert.equal(await p.locator('#peers').count(), 1)
+    const timeline = p.locator('#timeline')
+    assert.equal(await timeline.getAttribute('data-count'),'4')
+    await timeline.focus()
+    await p.keyboard.press('Home')
+    await p.locator('article[data-seq="1"]').waitFor()
+    await p.keyboard.press('End')
+    await p.locator('article[data-seq="4"]').waitFor()
   }
   await p.fill('#body', '전환 전 입력')
   await selectCompany(p,'ZETA')

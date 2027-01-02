@@ -11,7 +11,7 @@ export function Composer({ state, session, home }: Props) {
   const locked = state.sending || !!state.pending
   return <form onSubmit={event => {
     event.preventDefault()
-    if (composing.current || !body.trim()) return
+    if (composing.current) return
     const version = home.cards.find(v => v.type === type)?.version ?? 1
     void session.send({ type, version, body })
   }}>

@@ -134,14 +134,14 @@ async function first(browser,server){
   for(const p of [a,b]){
     await visit(p)
     await at(p,53)
-    assert.equal(await p.locator('article').count(),50)
+    assert.equal(await p.getAttribute('#timeline','data-count'),'50')
     await p.evaluate(()=>document.querySelector('#timeline').scrollTop=0)
     await at(p,1)
     await answer(p,3,'YES')
-    assert.deepEqual(await p.locator('article').evaluateAll(rows=>rows.map(r=>+r.dataset.seq)),seqs(1,53))
+    assert.deepEqual((await renderedRange(p)).map(r=>r.seq),seqs(1,53))
     assert.equal((await ok(p,'history?roomId='+room)).snapshot.changeSeq,54)
   }
-  assert.deepEqual(await a.locator('article p').allInnerTexts(),await b.locator('article p').allInnerTexts())
+  assert.deepEqual((await renderedRange(a)).map(r=>r.body),(await renderedRange(b)).map(r=>r.body))
   console.log('S11',url,'53 messages, 54 changes',room)
 }
 // 실제 서버 응답을 보류해 순서만 바꾼다.
@@ -236,7 +236,7 @@ async function uiRecovery(browser,{url}){
   const card=await ok(b,'send',send(ab,'old','과거 질문','YES_NO'))
   await bulk(b,ab,2,50)
   await pick(ab)
-  assert.equal(await a.locator('article').count(),50)
+  assert.equal(await a.getAttribute('#timeline','data-count'),'50')
   const old=await holdResponse(a,'**/api/history?*before=*')
   await a.locator('#timeline').evaluate(t=>t.scrollTop=0)
   const snapshot=await old.captured
@@ -331,7 +331,7 @@ async function concurrent(browser,{url}){
     await p.click('[data-room]')
     await p.waitForSelector('[data-seq="12"]')
     assert.equal(await p.locator('[data-room]').count(),1)
-    assert.deepEqual(await p.locator('article').evaluateAll(rows=>rows.map(r=>r.dataset.id)),db.ids)
+    assert.deepEqual((await renderedRange(p)).map(r=>r.id),db.ids)
   }
   const requests=[]
   a.on('request',req=>{if(req.url().includes('before='))requests.push(req.url())})
@@ -341,6 +341,65 @@ async function concurrent(browser,{url}){
   console.log('S01 S02 S03',id,db.ids.length,db.events.length)
 }
 const seqs=(start,count)=>Array.from({length:count},(_,i)=>start+i)
+// 동일한 H2 기록을 미리 조회해 네트워크 시간과 브라우저 렌더링을 분리한다.
+async function virtualBench(browser,{url}) {
+  const p = await login(browser,url,'a')
+  const {roomId} = await ok(p,'open',{peer:'b'})
+  await ok(p,'seed',{room:roomId})
+  const records = []
+  const start = performance.now()
+  let snapshot
+  for (let before=100001; before>90001; before-=50) {
+    const page = await ok(p,'history?roomId='+roomId+'&before='+before)
+    snapshot ??= page.snapshot
+    records.unshift(...page.entries)
+  }
+  assert.deepEqual(records.map(e=>e.message.messageSeq),seqs(90001,10000))
+  console.log('H2+HTTP 200 pages ms',Math.round(performance.now()-start),browser.version())
+  const cdp = await p.context().newCDPSession(p)
+  for (const count of [100,1000,10000]) {
+    await p.reload()
+    await p.waitForSelector('[data-room]')
+    await p.route('**/api/history?*', r=>r.fulfill({json:{snapshot,entries:records.slice(-count)}}),{times:1})
+    await p.click('[data-room]')
+    await p.waitForSelector('[data-seq="100000"]')
+    await cdp.send('HeapProfiler.collectGarbage')
+    const heap = (await cdp.send('Runtime.getHeapUsage')).usedSize
+    const stats = await p.evaluate(async () => {
+      const el = document.querySelector('#timeline')
+      const samples = []
+      let rows = 0
+      for (let i=1;i<=25;i++) {
+        const t = performance.now()
+        el.scrollTop = (el.scrollHeight-el.clientHeight)*(1-i/30)
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+        samples.push(performance.now()-t)
+        rows = Math.max(rows,el.querySelectorAll('article').length)
+      }
+      return {rows,p95:samples.sort((a,b)=>a-b)[23]}
+    })
+    console.log('virtual',JSON.stringify({count,heap,...stats}))
+    if (process.argv[3] !== 'baseline') {
+      assert.ok(stats.rows>0 && stats.rows<60)
+      const drift = await p.locator('#timeline').evaluate(async el => {
+        const top = el.getBoundingClientRect().top
+        const rows = [...el.querySelectorAll('article')]
+        const visible = rows.find(r=>r.getBoundingClientRect().top >= top)
+        const before = visible.getBoundingClientRect().top
+        // 화면 밖에서 뒤늦게 이미지 높이가 확정되는 상황을 재현한다.
+        const img = document.createElement('img')
+        img.alt = '늦은 첨부'
+        rows[0].append(img)
+        img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="120"/>'
+        await img.decode()
+        await new Promise(done=>setTimeout(done,250))
+        return Math.abs(visible.getBoundingClientRect().top - before)
+      })
+      assert.ok(drift<2, 'image drift '+drift)
+    }
+  }
+}
+
 async function bench(browser,{url}){
   const [a,b]=await Promise.all(['a','b'].map(u=>login(browser,url,u)))
   const {roomId:room}=await ok(a,'open',{peer:'b'})
@@ -364,17 +423,17 @@ async function bench(browser,{url}){
   }
   await a.reload()
   await a.click('[data-room]')
-  await a.waitForSelector('[data-seq="99951"]')
+  await a.waitForSelector('[data-seq="100000"]')
   await a.evaluate(()=>document.querySelector('#timeline').scrollTop=0)
-  await a.waitForSelector('[data-seq="99901"]')
+  await a.waitForSelector('#timeline[data-first="99901"]')
   const anchor=a.locator('[data-seq="99951"]')
-  const top=await anchor.evaluate(e=>e.offsetTop-e.parentElement.scrollTop)
+  const top=await anchor.evaluate(e=>e.getBoundingClientRect().top)
   await ok(b,'send',send(room,'more','새 기록'))
   await a.fill('#body','마지막')
   await a.click('#send')
-  await a.waitForSelector('[data-seq="100002"]')
-  assert.equal(await anchor.evaluate(e=>e.offsetTop-e.parentElement.scrollTop),top)
-  assert.deepEqual(await a.locator('article').evaluateAll(nodes=>nodes.map(n=>+n.dataset.seq)),seqs(99901,102))
+  await a.waitForSelector('#timeline[data-last="100002"]')
+  assert.equal(await anchor.evaluate(e=>e.getBoundingClientRect().top),top)
+  assert.deepEqual((await renderedRange(a)).map(r=>r.seq),seqs(99901,102))
   console.log('S14 OK')
 }
 const connected=p=>p.waitForFunction(()=>document.querySelector('#state')?.textContent==='연결됨')
@@ -383,12 +442,40 @@ async function visit(p){
   await p.click('[data-room]')
   await connected(p)
 }
+// 화면 밖 행은 DOM에서 빠지므로 실제로 스크롤하며 적재 구간과 원문을 대조한다.
 async function at(p,n){
-  await p.waitForSelector('[data-seq="'+n+'"]',{timeout:20000})
+  await p.waitForFunction(n=>{
+    const el=document.querySelector('#timeline')
+    return +el?.dataset.first<=n && +el?.dataset.last>=n
+  },n,{timeout:20000})
+  await p.evaluate(n=>{
+    const el=document.querySelector('#timeline')
+    if(!el.querySelector('[data-seq="'+n+'"]'))
+      el.scrollTop=Math.max(15,(n-Number(el.dataset.first))*el.scrollHeight/Number(el.dataset.count)-el.clientHeight/2)
+  },n)
+  await p.waitForSelector('[data-seq="'+n+'"]',{timeout:5000})
+}
+async function renderedRange(p){
+  return p.locator('#timeline').evaluate(async el=>{
+    const rows=new Map()
+    el.scrollTop=15
+    for(let i=0;i<Number(el.dataset.count)+2;i++){
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+      for(const r of el.querySelectorAll('article')){
+        const {id,seq}=r.dataset
+        if(rows.has(+seq) && rows.get(+seq).id!==id) throw Error('순번 충돌')
+        rows.set(+seq,{id,seq:+seq,body:r.querySelector('p')?.innerText})
+      }
+      if(el.scrollTop+el.clientHeight>=el.scrollHeight-1)break
+      el.scrollTop+=el.clientHeight*0.8
+    }
+    if(rows.size!==Number(el.dataset.count)) throw Error('렌더링 누락 '+rows.size+'/'+el.dataset.count)
+    return [...rows.values()]
+  })
 }
 async function same(p,ids){
   await at(p,ids.length)
-  assert.deepEqual(await p.locator('article').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),ids)
+  assert.deepEqual((await renderedRange(p)).map(r=>r.id),ids)
 }
 async function recovery(browser,server,dir){
   const [a,b]=await Promise.all(['a','b'].map(u=>login(browser,server.url,u)))
@@ -477,7 +564,7 @@ async function recovery(browser,server,dir){
 async function bulk(p,room,start,count) {
   for(let i=start;i<start+count;i+=6)await Promise.all(seqs(i,Math.min(6,start+count-i)).map(n=>ok(p,'send',send(room,'n'+n,'메시지'+n))))
 }
-const answer=(p,n,value)=>p.waitForSelector('[data-seq="'+n+'"] [data-answer="'+value+'"]')
+const answer=async(p,n,value)=>{await at(p,n);return p.waitForSelector('[data-seq="'+n+'"] [data-answer="'+value+'"]')}
 async function cards(browser,{url}){
   for(const next of [false,true]){
     const who=next?'c':'b'
@@ -496,6 +583,7 @@ async function cards(browser,{url}){
     const messageId=await b.locator('[data-seq="80"]').getAttribute('data-id')
     await bulk(a,roomId,81,20)
     await at(a,100); await at(c,100)
+    await at(b,80); await at(c,80)
     await a.context().setOffline(true)
     const before=await ok(b,'probe')
     await ok(b,'rejectAnswer',{})
@@ -1173,6 +1261,7 @@ async function p100(browser,server,dir){
   }finally{await second.stop()}
 }
 async function main(){
+  if(process.argv[2]==='virtual') return run('chat-host','/desk',virtualBench)
   if (/^p(10[1-9]|110)$/.test(process.argv[2])) {
     const scenario = require('./chat-ui.cjs')({login, ok, api, send, selectCompany, delay})
     await Promise.all([run('chat','/chat',scenario), run('chat-host','/desk',scenario)])
