@@ -136,3 +136,9 @@ test('솔루션·회사·Client·역할 순서로 적용하고 승인·알림이
   expect(widgetKey(scope,'custom')).not.toBe(widgetKey(scope,'main'))
   expect(()=>dashboards(plain,['{"dashboards":[{"id":"main","url":"bad"}]}'])).toThrow()
 })
+
+test('마지막 칸의 충돌은 범위 안에서 순환하고 고정 위치는 유지한다',()=>{
+  const last:DefaultSlot[]=[{...base[0],position:71,width:1},{...base[1],position:71}]
+  expect(mergeLayout(last,{}).map(s=>s.position)).toEqual([0,71])
+  expect(mergeLayout([base[1]],{people:{position:71,width:3}})[0].position).toBe(0)
+})

@@ -1,6 +1,6 @@
 import {keepUntil,retention} from './widgetFailure'
-import {WidgetDenied} from './widgetData'
-import {AccessError} from '../network/api'
+import {WidgetDenied,ScopeChanged,type BoardAccess} from './widgetData'
+import {AccessError,backgroundRead} from '../network/api'
 import {useEffect,useRef,useState} from 'react'
 import {RefreshClock,refreshPlan} from './widgetRefresh'
 import {readWidget} from './widgetData'
@@ -9,7 +9,7 @@ import type {WidgetTemplate} from './widgetCatalog'
 
 type Data=Awaited<ReturnType<typeof readWidget>>
 type State={data?:Data;last?:number;error?:boolean;paused?:boolean;loading?:boolean}
-export function useWidget(scope:RecoveryScope,item:WidgetTemplate,query:string){
+export function useWidget(scope:RecoveryScope,item:WidgetTemplate,query:string,access:BoardAccess){
   const container=useRef<HTMLElement>(null)
   const [state,update]=useState<State>({})
   const manual=useRef(()=>{})
@@ -20,23 +20,29 @@ export function useWidget(scope:RecoveryScope,item:WidgetTemplate,query:string){
     let timer:number|undefined
     let expiry:number|undefined
     let visible=false
+    let manualPending=false
     function schedule(){
       clearTimeout(timer)
       const delay=clock.due(Date.now())
       if(delay!==undefined)timer=window.setTimeout(()=>void run('period'),delay)
     }
     async function run(reason:Parameters<RefreshClock['request']>[0]){
+      if(reason==='manual'&&clock.active)manualPending=true
       if(!clock.request(reason,Date.now())){schedule();return}
       clearTimeout(timer)
       update(previous=>({...previous,loading:true}))
       try{
-        const data=await readWidget(scope,item,signal,JSON.parse(query))
+        // 최소 간격 뒤 실행하더라도 수동 요청의 출처를 보존한다.
+        const requestSignal=manualPending?signal:backgroundRead(signal)
+        manualPending=false
+        const data=await readWidget(scope,item,requestSignal,JSON.parse(query),access)
         if(signal.aborted)return
         clearTimeout(expiry)
         clock.finish(Date.now())
         update({data,last:clock.lastSuccess})
       }catch(error){
         if(signal.aborted)return
+        if(error instanceof ScopeChanged){access.expire();return}
         const denied=error instanceof WidgetDenied||error instanceof AccessError
         const now=Date.now()
         clock.finish(now,false,denied)
@@ -65,6 +71,6 @@ export function useWidget(scope:RecoveryScope,item:WidgetTemplate,query:string){
     },{signal})
     manual.current=()=>void run('manual')
     return ()=>{controller.abort();clearTimeout(expiry);observer.disconnect();clearTimeout(timer)}
-  },[scope,item,query])
+  },[scope,item,query,access])
   return {...state,container,refresh:()=>manual.current()}
 }
