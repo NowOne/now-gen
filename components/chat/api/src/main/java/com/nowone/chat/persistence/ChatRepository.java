@@ -6,6 +6,18 @@ import java.util.Optional;
 
 /** 모든 접근은 인증 회사 스키마와 지정한 방에 한정한다. 쓰기는 호출자 트랜잭션에 참여한다. */
 public interface ChatRepository {
+    /** 참여 이전 인용 원문과 다른 방의 정보는 제외하고 반응 수를 일괄 조회한다. */
+    List<Interaction> interactions(Actor actor, String roomId, List<String> messageIds);
+
+    /** 잠근 방의 열람 가능한 메시지에 본인의 반응을 한 번만 기록하거나 제거한다. */
+    void react(Actor actor, Reaction command);
+
+    /** 같은 요청 번호가 서로 다른 인용이나 전달에 재사용되는지 확인한다. */
+    boolean sameReference(Actor actor, String messageId, String replyTo, String forwardedFrom);
+
+    /** 방금 저장한 전달 메시지의 원본 키를 서버에서만 보관한다. */
+    void linkForward(Actor actor, String messageId, String sourceId);
+
     /** 마지막 가입·읽음 이후 수신한 원문의 방별 최대 순번이다. */
     java.util.Map<String, Long> incoming(Actor actor);
 

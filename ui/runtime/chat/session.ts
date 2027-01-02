@@ -17,11 +17,12 @@ type State = {
   pending?: Command
   sending: boolean
   revision: number
+  reply?: Message
   rejected?: Content
 }
 
 const idle = {
-  selected: undefined, title: '대화를 선택하세요', status: '', notice: '', entries: [], roomId: undefined,
+  reply: undefined, selected: undefined, title: '대화를 선택하세요', status: '', notice: '', entries: [], roomId: undefined,
   target: undefined, pending: undefined, sending: false, revision: 0, rejected: undefined,
 }
 const loadError = '대화를 불러오지 못했습니다. 다시 시도하세요.'
@@ -285,7 +286,7 @@ export class ChatSession {
     }
   }
 
-  async jump(hit: Message, title: string) {
+  async jump(hit: Pick<Message,'messageId'|'messageSeq'|'roomId'>, title: string) {
     this.leave()
     const stamp = this.view
     this.update({ ...idle, title, status: '원문 확인 중' })
@@ -353,11 +354,21 @@ export class ChatSession {
     await stream.reconcile()
   }
 
+  reply(message?:Message) {
+    if (message && message.roomId !== this.state.roomId) return
+    this.update({reply:message})
+    document.getElementById('body')?.focus()
+  }
+
+  forwarded(roomId:string) {
+    if (this.state.roomId === roomId) this.update({notice:'메시지를 전달했습니다.'})
+  }
+
   async send(content: Content) {
     const { roomId, home, pending, sending } = this.state
     if (!roomId || !home || sending) return
     if (!content.body.trim()) return this.update({ notice: '내용을 입력하세요.' })
-    const cmd = pending ?? { roomId, requestId: crypto.randomUUID(), content }
+    const cmd = pending ?? { roomId, requestId: crypto.randomUUID(), content, replyTo:this.state.reply?.messageId }
     const current = () => this.pending.get(roomId) === cmd
     this.pending.set(roomId, cmd)
     savePending(home.actor, this.pending)
@@ -383,7 +394,7 @@ export class ChatSession {
     this.pending.delete(roomId)
     savePending(home.actor, this.pending)
     if (roomId !== this.state.roomId) return
-    this.update({ sending: false, pending: undefined, rejected: undefined, revision: this.state.revision + 1, notice: '' })
+    this.update({ reply: undefined, sending: false, pending: undefined, rejected: undefined, revision: this.state.revision + 1, notice: '' })
     await this.stream?.reconcile()
   }
 }

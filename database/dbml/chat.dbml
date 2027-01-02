@@ -38,6 +38,8 @@ Table now_chat_message {
     content_type VARCHAR(64) [not null]
     content_version INT [not null]
     body CLOB [not null]
+    reply_to VARCHAR(50)
+    forwarded_from VARCHAR(50)
     sent_at BIGINT [note: '서버 전송 시각(Unix 밀리초), 과거 기록은 NULL 허용']
     indexes {
         (room_oid, message_seq) [unique]
@@ -52,6 +54,15 @@ Table now_desk_notice_draft {
     oid VARCHAR(50) [pk, not null]
     room_oid VARCHAR(50) [not null]
     body VARCHAR(1000) [not null]
+}
+
+Table now_chat_reaction {
+    oid VARCHAR(50) [pk, not null]
+    message_oid VARCHAR(50) [not null, ref: > now_chat_message.oid]
+    user_oid VARCHAR(50) [not null]
+    indexes {
+        (message_oid, user_oid) [unique]
+    }
 }
 
 Table now_chat_attachment {

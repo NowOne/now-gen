@@ -243,6 +243,7 @@ final class JpaChatRepository implements ChatRepository {
         m.contentVersion = send.content().version();
         m.body = send.content().body();
         m.sentAt = System.currentTimeMillis();
+        m.replyTo = send.replyTo();
         entityManager.persist(m);
         return message(m);
     }
@@ -416,6 +417,89 @@ final class JpaChatRepository implements ChatRepository {
         if (cursorRoom != null) rows.setParameter("cursor", cursorRoom).setParameter("before", before);
         return rows.setMaxResults(20).getResultList().stream()
                 .map(this::message)
+                .toList();
+    }
+
+    @Override
+    public boolean sameReference(Actor actor, String messageId, String replyTo, String forwardedFrom) {
+        checkCompany(actor);
+        ChatMessageEntity row = entityManager.find(ChatMessageEntity.class, messageId);
+        return Objects.equals(row.replyTo, replyTo) && Objects.equals(row.forwardedFrom, forwardedFrom);
+    }
+
+    @Override
+    public void linkForward(Actor actor, String messageId, String sourceId) {
+        checkCompany(actor);
+        entityManager.find(ChatMessageEntity.class, messageId).forwardedFrom = sourceId;
+    }
+
+    @Override
+    public void react(Actor actor, Reaction command) {
+        checkCompany(actor);
+        List<ChatReactionEntity> existing = entityManager
+                .createQuery(
+                        "from ChatReactionEntity r where r.message.oid=:id and r.userOid=:user",
+                        ChatReactionEntity.class)
+                .setParameter("id", command.messageId())
+                .setParameter("user", actor.user())
+                .getResultList();
+        if (command.active() && existing.isEmpty()) {
+            ChatReactionEntity reaction = new ChatReactionEntity();
+            reaction.oid = id();
+            reaction.message = entityManager.getReference(ChatMessageEntity.class, command.messageId());
+            reaction.userOid = actor.user();
+            entityManager.persist(reaction);
+        } else if (!command.active()) {
+            existing.forEach(entityManager::remove);
+        }
+    }
+
+    @Override
+    public List<Interaction> interactions(Actor actor, String roomId, List<String> messageIds) {
+        checkCompany(actor);
+        long floor = membership(actor, roomId).visibleAfter;
+        List<Object[]> totals = entityManager
+                .createQuery("""
+                select m.oid, m.forwardedFrom, m.replyTo, count(u.oid), sum(case when u.userOid=:user then 1 else 0 end)
+                from ChatMessageEntity m left join ChatReactionEntity u on u.message=m
+                where m.room.oid=:room and m.messageSeq>:floor and m.oid in :ids
+                group by m.oid, m.forwardedFrom, m.replyTo
+                """, Object[].class)
+                .setParameter("user", actor.user())
+                .setParameter("room", roomId)
+                .setParameter("floor", floor)
+                .setParameter("ids", messageIds)
+                .getResultList();
+        Set<String> ids = totals.stream()
+                .map(row -> (String) row[2])
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<String, Quote> quotes = new HashMap<>();
+        if (!ids.isEmpty()) {
+            List<ChatMessageEntity> originals = entityManager
+                    .createQuery(
+                            "from ChatMessageEntity m where m.room.oid=:room and m.messageSeq>:floor and m.oid in :ids",
+                            ChatMessageEntity.class)
+                    .setParameter("room", roomId)
+                    .setParameter("floor", floor)
+                    .setParameter("ids", ids)
+                    .getResultList();
+            for (ChatMessageEntity original : originals) {
+                String summary = switch (original.contentType) {
+                    case "TEXT" ->
+                        original.body.substring(
+                                0,
+                                original.body.offsetByCodePoints(
+                                        0, Math.min(80, original.body.codePointCount(0, original.body.length()))));
+                    case "FILE" -> "첨부 파일";
+                    default -> "업무 카드";
+                };
+                quotes.put(original.oid, new Quote(original.oid, original.messageSeq, original.senderOid, summary));
+            }
+        }
+        return totals.stream()
+                .map(row -> new Interaction(
+                        (String) row[0], (Long) row[3], (Long) row[4] > 0, row[1] != null, quotes.get(row[2])))
                 .toList();
     }
 

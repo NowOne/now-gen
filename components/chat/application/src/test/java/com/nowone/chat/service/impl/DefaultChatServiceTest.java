@@ -41,6 +41,7 @@ class DefaultChatServiceTest {
         when(identity.current()).thenReturn(actor);
         when(repository.memberRoom(actor, "r", true)).thenReturn(Optional.of(room));
         when(repository.findRequest(actor, "r", "req")).thenReturn(Optional.of(message));
+        when(repository.sameReference(actor, "m", null, null)).thenReturn(true);
         assertEquals(message, service.send(send));
         Send changed = new Send("r", "req", new Content("TEXT", 1, "other"));
         assertEquals(

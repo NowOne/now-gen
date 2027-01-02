@@ -1,5 +1,6 @@
 import { Approval } from './Approval'
 import { Attachment } from './Attachment'
+import { MessageActions, Reference, type Actions } from './Interactions'
 import { memo } from 'react'
 import { Card } from './Card'
 import type { CardView, Entry } from './api'
@@ -15,7 +16,7 @@ export type MessageProps = {
   session: ChatSession
 }
 
-export const MessageRow = memo(function MessageRow(props: MessageProps) {
+export const MessageRow = memo(function MessageRow(props: MessageProps & Actions) {
   const { message } = props.entry
   const sent = message.sentAt == null ? null : new Date(message.sentAt)
   return <article data-grouped={props.grouped || undefined} data-target={props.target || undefined} data-id={message.messageId} data-seq={message.messageSeq} className={props.mine ? 'mine' : undefined}>
@@ -24,10 +25,12 @@ export const MessageRow = memo(function MessageRow(props: MessageProps) {
       {sent.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
     </time>}
     {props.mine && props.read && <small data-read> · 읽음</small>}
+    <Reference info={props.info} message={message} session={props.session} />
     {message.content.type === 'TEXT' ? <p>{message.content.body}</p> : message.content.type === 'FILE'
       ? <Attachment message={message} company={props.session.snapshot().home!.actor.company} />
       : message.content.type === 'APPROVAL' && props.view
         ? <Approval message={message} view={props.view} session={props.session} />
         : <Card {...props} />}
+    <MessageActions message={message} info={props.info} session={props.session} react={props.react} />
   </article>
 })

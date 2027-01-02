@@ -49,6 +49,12 @@ public class ChatMessageEntity {
     @Column(name = "sent_at")
     protected Long sentAt;
 
+    @Column(name = "reply_to", length = 50)
+    protected String replyTo;
+
+    @Column(name = "forwarded_from", length = 50)
+    protected String forwardedFrom;
+
     @Lob
     @Column(name = "body", nullable = false)
     protected String body;

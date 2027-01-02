@@ -20,7 +20,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
   fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
-    ['room','room_member','message','card_response','attachment'].map(t=>
+    ['room','room_member','message','card_response','attachment','reaction'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   if(process.argv[2]==='p99' && folder==='chat-host' && !port)extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
   if(process.argv[2]==='p94' && folder==='chat-host'){
@@ -251,7 +251,7 @@ async function uiRecovery(browser,{url}){
   await at(a,1)
   assert.equal((await api(other,'respond',{...command,value:'NO'}))[0],409)
   assert.equal((await ok(b,'history?roomId='+ab+'&before=2')).entries[0].answer.value,'YES')
-  check('늦은 과거 기록과 응답',[1,0],[await a.locator('[data-answer=YES]').count(),await a.locator('article button:enabled').count()])
+  check('늦은 과거 기록과 응답',[1,0],[await a.locator('[data-answer=YES]').count(),await a.locator('article [data-surface] button:enabled').count()])
   assert.deepEqual(failures,[])
 }
 async function run(folder,base,scenario){
@@ -590,7 +590,7 @@ async function cards(browser,{url}){
     const rejected=b.waitForResponse('**/api/respond')
     await b.click('[data-value="YES"]')
     assert.equal((await rejected).status(),500)
-    await b.waitForSelector('article button:enabled')
+    await b.waitForSelector('article [data-surface] button:enabled')
     assert.equal(await b.locator('[data-answer]').count(),0)
     assert.deepEqual(await ok(b,'probe'),before)
     await ok(b,'allowAnswer',{})
