@@ -2,6 +2,15 @@
 body:has(> #root[data-chat]) { margin:0 }
 #root[data-chat] {
   &, * { box-sizing:border-box }
+  & { color-scheme:light }
+  &[data-brand=teal] { --accent:#00675e; --active:#daf5ee }
+  &[data-theme=dark] {
+    color-scheme:dark;
+    --ink:#f1f2fa; --soft:#c1c5d5; --line:#52576b; --bg:#12141c; --card:#1c1f2b;
+    --active:#30335a; --muted:#282c39; --accent:#bdc1ff; --negative:#ff99ad; --positive:#74e4be;
+  }
+  &[data-theme=dark][data-brand=teal] { --accent:#77ebd2; --active:#143f3b }
+  #theme { font-size:12px; padding:5px 8px; min-width:0; grid-column:1 / -1 }
   :is(button, a, summary, input, select):focus-visible { outline:2px solid var(--accent, #4648bc); outline-offset:2px }
   & { display:grid; grid-template-columns:clamp(132px,23%,310px) minmax(0,1fr); height:100dvh; font:14px/1.5 var(--body-font, Pretendard, 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif); color:var(--ink, #202126); background:var(--bg, #f7f7f8) }
   aside { background:var(--card, #fff); border-right:1px solid var(--line, #e2e2e6); overflow:auto }

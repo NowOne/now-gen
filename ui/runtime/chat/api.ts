@@ -30,6 +30,7 @@ export type Home = {
   companies: string[]
   rooms: Conversation[]
   receipts: { roomId: string; readSeq: number; unread: number; peerReadSeq: number; roomType: string; visibleAfter: number; joinedAt: number }[]
+  brand?: string
   cards: CardView[]
 }
 

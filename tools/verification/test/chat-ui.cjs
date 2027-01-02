@@ -39,7 +39,7 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
       host.remove()
       return {fallback, override, isolated}
     })
-    assert.deepEqual(result, {fallback:'rgb(70, 72, 188)', override:'rgb(18, 52, 86)', isolated:true})
+    assert.deepEqual(result, {fallback:stage>=109 && url.endsWith('/desk/')?'rgb(0, 103, 94)':'rgb(70, 72, 188)', override:'rgb(18, 52, 86)', isolated:true})
     await p.focus('#body')
     await p.keyboard.press('Tab')
     assert.equal(await p.locator(':focus').evaluate(el=>getComputedStyle(el).outlineStyle), 'solid')
@@ -230,6 +230,64 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
     await selectCompany(p,'ZETA')
     assert.equal((await api(p,'forward',forward))[0],403)
     await selectCompany(p,'PUBLIC')
+    await p.click('[data-room="'+room+'"]')
+  }
+  if (stage >= 109) {
+    const theme = p.locator('#theme')
+    assert.equal(await theme.count(),1)
+    const color = mode=>p.locator('#root[data-theme="'+mode+'"]').waitFor()
+    await p.fill('#body','테마 변경 전 입력')
+    await p.locator('section').first().evaluate(e=>{e.scrollTop=20})
+    const before=await p.locator('section').first().evaluate(e=>e.scrollTop)
+    await theme.selectOption('dark')
+    await color('dark')
+    assert.equal(await p.inputValue('#body'),'테마 변경 전 입력')
+    assert.equal(await p.locator('section').first().evaluate(e=>e.scrollTop),before)
+    for (const mode of ['light','dark']) {
+      await theme.selectOption(mode)
+      await color(mode)
+      await p.focus('#theme')
+      await p.keyboard.press('Tab')
+      assert.equal(await p.locator(':focus').evaluate(e=>getComputedStyle(e).outlineStyle),'solid')
+      await p.locator('[data-forward]:enabled').last().click()
+      await p.locator('dialog[open]').waitFor()
+      const ratios=await p.evaluate(()=>{
+        const lum=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((sum,n,i)=>{
+          const x=n/255
+          return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+        },.05)
+        const selected=document.querySelector('nav .active')
+        const badge=selected.appendChild(document.createElement('span'))
+        badge.dataset.unread='1'
+        const result=['#root','aside','nav .active','[data-unread]','#send','#notice','dialog[open]','[data-surface]','#body','article time'].map(s=>{
+          let e=document.querySelector(s)
+          const fg=lum(getComputedStyle(e).color)
+          while(getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)') e=e.parentElement
+          const bg=lum(getComputedStyle(e).backgroundColor)
+          return [s,Math.max(fg,bg)/Math.min(fg,bg)]
+        })
+        badge.remove()
+        return result
+      })
+      for (const [s,ratio] of ratios) assert.ok(ratio>=4.5,mode+' '+s+' '+ratio)
+      await p.click('#cancel-forward')
+    }
+    await p.reload()
+    await color('dark')
+    assert.equal(await theme.inputValue(),'dark')
+    await selectCompany(p,'ZETA')
+    assert.equal(await theme.inputValue(),'system')
+    await selectCompany(p,'PUBLIC')
+    assert.equal(await theme.inputValue(),'dark')
+    await theme.selectOption('system')
+    for(const colorScheme of ['light','dark','light']){
+      await p.emulateMedia({colorScheme})
+      await color(colorScheme)
+    }
+    await p.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('chat.theme.'));localStorage.setItem(key,'bad')})
+    await p.reload()
+    await color('light')
+    assert.equal(await theme.inputValue(),'system')
     await p.click('[data-room="'+room+'"]')
   }
   await p.fill('#body', '전환 전 입력')

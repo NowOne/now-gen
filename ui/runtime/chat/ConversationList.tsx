@@ -1,13 +1,49 @@
+import { useLayoutEffect, useState } from 'react'
 import { MessagesSquare, Users } from 'lucide-react'
 import { Push } from './Push'
 import { Search } from './Search'
 import { Employees } from './Employees'
 import type { Props } from './props'
 
+function Theme({ storageKey, brand }: { storageKey: string; brand?: string }) {
+  const [mode, change] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved === 'dark' || saved === 'light') return saved
+    } catch { /* 브라우저 저장을 허용하지 않으면 현재 탭에서만 적용한다. */ }
+    return 'system'
+  })
+  useLayoutEffect(() => {
+    const root = document.getElementById('root')!
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      root.dataset.theme = mode === 'system' ? (system.matches ? 'dark' : 'light') : mode
+      root.dataset.brand = brand === 'teal' ? 'teal' : 'default'
+    }
+    apply()
+    if (mode === 'system') system.addEventListener('change', apply)
+    return () => {
+      system.removeEventListener('change', apply)
+      delete root.dataset.theme
+      delete root.dataset.brand
+    }
+  }, [mode, brand])
+  return <select id="theme" aria-label="화면 모드" value={mode} onChange={event => {
+    const value = event.target.value
+    change(value)
+    try { localStorage.setItem(storageKey, value) } catch { /* 탭 내 설정은 유지한다. */ }
+  }}>
+    <option value="system">시스템 설정</option>
+    <option value="light">밝게</option>
+    <option value="dark">어둡게</option>
+  </select>
+}
+
 export function ConversationList({ home, session, state }: Props) {
   const { roomId } = state
   const selected = roomId ?? state.selected
   const { actor } = home
+  const key = 'chat.theme.' + JSON.stringify([location.pathname, actor.company, actor.user])
   return (
     <aside>
       <header>
@@ -18,6 +54,7 @@ export function ConversationList({ home, session, state }: Props) {
           onChange={event => session.changeCompany(event.target.value)}>
           {home.companies.map(name => <option key={name}>{name}</option>)}
         </select>
+        <Theme key={key} storageKey={key} brand={home.brand} />
       </header>
       {!roomId && state.notice && <output className="mobile">{state.notice}</output>}
       <Search key={'search-' + roomId} session={session} home={home} />

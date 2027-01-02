@@ -22,6 +22,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
     ['room','room_member','message','card_response','attachment','reaction'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
+  if(['p109','p110'].includes(process.argv[2])) extra.push('--now.chat.brand='+(folder==='chat-host'?'teal':'invalid'))
   if(process.argv[2]==='p99' && folder==='chat-host' && !port)extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
   if(process.argv[2]==='p94' && folder==='chat-host'){
     extra.push('--now.chat.hr=true')
