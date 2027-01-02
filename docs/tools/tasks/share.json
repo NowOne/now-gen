@@ -19,6 +19,7 @@
     },
     "분류": {
       "tests": [
+        "CodeSheetContractTest",
         "DefaultShareGroupServiceTest",
         "ShareCodeConcurrentOrderTest",
         "ShareCodeRowValidationTest",
@@ -87,7 +88,7 @@
       "req": "REQ-106",
       "group": "분류",
       "locations": ["DefaultShareCodeService.add", "DefaultShareCodeService.edit", "DefaultShareCodeService.remove", "DefaultShareCodeService.requireSelectable", "DefaultShareModelInterService.getCodeMap"],
-      "quick": ["ShareCodeRowValidationTest", "ShareCodeConcurrentOrderTest"]
+      "quick": ["CodeSheetContractTest", "ShareCodeRowValidationTest", "ShareCodeConcurrentOrderTest"]
     },
     {
       "name": "IP 필터",
