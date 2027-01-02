@@ -13,6 +13,7 @@ dependencies {
     runtimeOnly project(':now-chat-ui')
     runtimeOnly project(':now-chat-starter')
     runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'org.postgresql:postgresql'
 }
 
 // 격리된 로컬 시험에서만 계측 코드를 포함한다.

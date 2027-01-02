@@ -6,4 +6,5 @@ dependencies {
     runtimeOnly project(':now-chat-ui')
     runtimeOnly project(':now-chat-starter')
     runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'org.postgresql:postgresql'
 }

@@ -15,11 +15,11 @@ const config = ['a','b','c','d','x'].flatMap((user,i)=>[
   '--solution.access.accounts['+i+'].password='+password,
   '--solution.access.accounts['+i+'].role=READER'
 ])
-async function launch(folder, base, dir, port=0, extra=[], probe=false) {
+async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
   const jar = 'solutions/'+folder+'/build/libs/'+fs.readdirSync('solutions/'+folder+'/build/libs')
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
-  fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
+  if(!pg)fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
     ['room','room_member','message','card_response','attachment','reaction'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   if(['p109','p110'].includes(process.argv[2])) extra.push('--now.chat.brand='+(folder==='chat-host'?'teal':'invalid'))
@@ -36,11 +36,11 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
       insert into ZETA.now_hr_user values('x','Z01','다른회사','g','ENABLED','ACTIVE');`)
   }
   if(process.argv[2]==='p100' && folder==='chat-host')extra.push('--now.chat.cluster=true','--probe.push=true')
-  const child = spawn('java',['-Dh2.bindAddress=127.0.0.1','-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
+  const child = spawn('java',['-Dh2.bindAddress=127.0.0.1','-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode='+(pg?'never':'always'),
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
-    '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+(process.argv[2]==='p100' && folder==='chat-host'?';AUTO_SERVER=TRUE':'')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':(['p94','p95'].includes(process.argv[2]) || /^p(10[1-9]|110)$/.test(process.argv[2]))?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
-    {windowsHide:true})
+    pg?'--spring.datasource.url='+pg.url:'--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+(process.argv[2]==='p100' && folder==='chat-host'?';AUTO_SERVER=TRUE':'')+';WRITE_DELAY=0',
+    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(pg?'a,x':process.argv[2]==='security'?'a,b,x':(['p94','p95'].includes(process.argv[2]) || /^p(10[1-9]|110)$/.test(process.argv[2]))?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    {windowsHide:true,env:pg?{...process.env,SPRING_DATASOURCE_PASSWORD:pg.password}:process.env})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
   const stop = async()=>{if(child.exitCode===null && !child.signalCode){child.kill(); await once(child,'exit')}}
@@ -1289,6 +1289,7 @@ async function p100(browser,server,dir){
   }finally{await second.stop()}
 }
 async function main(){
+  if(process.argv[2]==='p111')return require('./chat-postgres.cjs')({launch,login,api,ok,send,selectCompany,at,renderedRange})
   if(process.argv[2]==='virtual') return run('chat-host','/desk',virtualBench)
   if (/^p(10[1-9]|110)$/.test(process.argv[2])) {
     const scenario = require('./chat-ui.cjs')({login, ok, api, send, selectCompany, delay})
