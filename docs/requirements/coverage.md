@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 158 · 부분 11 · 미구현 7 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 159 · 부분 11 · 미구현 6 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 39 | 10 | 7 | 0 | 0 |
+| 후속 | 56 | 40 | 10 | 6 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 158 | 11 | 7 | 0 | 5 |
+| 전체 | 181 | 159 | 11 | 6 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -948,11 +948,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-058"></a>
-## REQ-058 · 공유 · 후속 · 미구현
+## REQ-058 · 공유 · 후속 · 충족
 
-- **미구현** · 파일 접근 권한은 검사한다. 공유 대상 관리와 허용된 환경에서의 외부 공유 기능이 없다.
-- 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server)
-- 검토 근거 · [AdminFileAccessChecker](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/AdminFileAccessChecker.java)
+- **충족** · 일반 파일의 현재 버전을 지정한 사내 사용자에게 공유한다. 외부 공유는 회사별 허용 정책이 있을 때만 발급·접근을 허용하며 발급자가 철회할 수 있다.
+- 모듈과 직접·간접 소비자 · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [FileShares](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/FileShares.java) · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java)
+- 검사 · [FileScanPolicyTest](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/service/impl/FileScanPolicyTest.java)
 
 
 <a id="req-059"></a>
