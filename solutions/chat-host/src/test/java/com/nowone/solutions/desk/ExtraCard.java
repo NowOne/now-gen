@@ -6,6 +6,7 @@ import com.nowone.chat.service.ChatException;
 import com.nowone.web.chat.ChatCardProvider;
 import com.nowone.web.chat.ChatCardView;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,8 +16,8 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnProperty(name = "probe.extension", havingValue = "true")
 class ExtraCard {
     @Bean
-    ChatCardProvider acknowledgementView() {
-        return () -> new ChatCardView("ACK", 1, "확인 요청", List.of(new ChatCardView.Choice("확인", "ACK")));
+    ChatCardProvider acknowledgementView(@Value("${probe.confirm:확인}") String confirm) {
+        return () -> new ChatCardView("ACK", 1, "확인 요청", List.of(new ChatCardView.Choice(confirm, "ACK")));
     }
 
     @Bean

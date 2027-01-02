@@ -1,5 +1,5 @@
 import {
-  HttpError, request, restorePending, savePending, unauthorized,
+  HttpError, loadCatalog, request, restorePending, savePending, unauthorized,
   type Message, type Answer, type Changes, type Command, type Content, type Entry, type History, type Home,
 } from './api'
 import { subscribe, syncInterval } from './stream'
@@ -89,7 +89,7 @@ export class ChatSession {
   private async loadHome(company?: string) {
     const stamp = this.view
     try {
-      const home = await request<Home>(undefined, 'home')
+      const home = await loadCatalog()
       if (stamp !== this.view) return
       if (company && home.actor.company !== company) return this.deny()
       this.pending = restorePending(home.actor)
@@ -138,7 +138,7 @@ export class ChatSession {
 
   private async refresh(current: () => boolean, rooms = false) {
     // 목록 갱신과 복구가 동시에 시작돼도 로그인 세션은 한 번만 복원한다.
-    const flight = this.freshHome ??= request<Home>(this.state.home, 'home')
+    const flight = this.freshHome ??= loadCatalog(this.state.home)
     let fresh: Home
     try {
       fresh = await flight
@@ -159,7 +159,7 @@ export class ChatSession {
       this.update({ ...idle, home: fresh })
       return false
     }
-    this.update({ home: { ...home, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms, receipts: rooms ? fresh.receipts : home.receipts } })
+    this.update({ home: { ...home, cards: fresh.cards, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms, receipts: rooms ? fresh.receipts : home.receipts } })
     return true
   }
 

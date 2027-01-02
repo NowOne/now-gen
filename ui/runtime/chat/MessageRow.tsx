@@ -1,4 +1,3 @@
-import { Approval } from './Approval'
 import { Attachment } from './Attachment'
 import { MessageActions, Reference, type Actions } from './Interactions'
 import { memo } from 'react'
@@ -28,9 +27,7 @@ export const MessageRow = memo(function MessageRow(props: MessageProps & Actions
     <Reference info={props.info} message={message} session={props.session} />
     {message.content.type === 'TEXT' ? <p>{message.content.body}</p> : message.content.type === 'FILE'
       ? <Attachment message={message} company={props.session.snapshot().home!.actor.company} />
-      : message.content.type === 'APPROVAL' && props.view
-        ? <Approval message={message} view={props.view} session={props.session} />
-        : <Card {...props} />}
+      : <Card {...props} />}
     <MessageActions message={message} info={props.info} session={props.session} react={props.react} />
   </article>
 })
