@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import type { MessageProps as Props } from './MessageRow'
+
+// 서버가 등록한 카탈로그의 본문 바인딩과 응답 버튼만 허용한다.
+export function Card({ entry: { message, answer }, mine, view, session }: Props) {
+  const [busy, setBusy] = useState(false)
+  const surface = view?.surface.createSurface
+  const nodes = new Map(surface?.components.map(node => [node.id, node]))
+  const root = nodes.get('root')
+  if (view?.surface.version !== '1.0' || surface?.catalogId !== 'urn:nowone:a2ui:chat:1.0' ||
+      root?.component !== 'Column') {
+    return <div>지원하지 않는 카드입니다.</div>
+  }
+
+  async function respond(value: string) {
+    setBusy(true)
+    try {
+      await session.respond(message.messageId, value)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <div data-surface={surface.surfaceId}>
+    {root.children.map(id => {
+      const node = nodes.get(id)
+      if (node?.component === 'Text' && node.text['@path'] === '/body') {
+        return <p key={id}>{message.content.body}</p>
+      }
+      if (node?.component !== 'Button' || node.action.name !== 'respond') return null
+      const value = node.action.value
+      if (answer) return answer.value === value
+        ? <strong key={id} data-answer={value}>응답 · {node.label}</strong> : null
+      if (mine) return null
+      return <button key={id} data-value={value} disabled={busy}
+        onClick={() => respond(value)}>{node.label}</button>
+    })}
+  </div>
+}

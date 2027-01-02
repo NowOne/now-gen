@@ -38,7 +38,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   const child = spawn('java',['-Dh2.bindAddress=127.0.0.1','-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+(process.argv[2]==='p100' && folder==='chat-host'?';AUTO_SERVER=TRUE':'')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':['p94','p95'].includes(process.argv[2])?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':(['p94','p95'].includes(process.argv[2]) || /^p(10[1-9]|110)$/.test(process.argv[2]))?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -1173,6 +1173,11 @@ async function p100(browser,server,dir){
   }finally{await second.stop()}
 }
 async function main(){
+  if (/^p(10[1-9]|110)$/.test(process.argv[2])) {
+    const scenario = require('./chat-ui.cjs')({login, ok, api, send, selectCompany, delay})
+    await Promise.all([run('chat','/chat',scenario), run('chat-host','/desk',scenario)])
+    return
+  }
   if(process.argv[2]==='p100'){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p100)
     return
