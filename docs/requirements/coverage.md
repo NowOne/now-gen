@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 162 · 부분 9 · 미구현 5 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 163 · 부분 8 · 미구현 5 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 43 | 8 | 5 | 0 | 0 |
+| 후속 | 56 | 44 | 7 | 5 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 162 | 9 | 5 | 0 | 5 |
+| 전체 | 181 | 163 | 8 | 5 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2484,10 +2484,11 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-168"></a>
-## REQ-168 · 실행 취소 · 후속 · 부분
+## REQ-168 · 실행 취소 · 후속 · 충족
 
-- **부분** · CRUD 원상 복구와 본문 편집기 실행 취소·다시 실행을 제공한다. 공통 다단계 이력과 붙여넣기·비밀값 관리가 없다.
-- 검토 근거 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx) · [BodyEditor.tsx](../../ui/runtime/src/domain/BodyEditor.tsx)
+- **충족** · 기본 원상 복구를 유지하고 A2UI 폼에서 명시한 일반 입력만 한 단계 또는 여러 단계로 취소·재실행한다. 한 번의 붙여넣기는 한 작업으로 기록하고 비밀값은 제외한다.
+- 구현 · [Editor.tsx](../../ui/runtime/src/domain/Editor.tsx) · [editHistory.ts](../../ui/runtime/src/domain/editHistory.ts) · [input.ts](../../ui/runtime/src/domain/input.ts)
+- 검사 · [editHistory.test.ts](../../ui/runtime/test/editHistory.test.ts) · [formEditing.mjs](../../ui/runtime/test/formEditing.mjs)
 
 
 <a id="req-169"></a>

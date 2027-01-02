@@ -1,4 +1,5 @@
 import { BoardAccess, boardInput, boardScope, useDepartments, accessSummary } from './BoardAccess'
+import { useEditHistory, type HistoryPolicy } from './editHistory'
 import { Writing } from './Writing'
 import { Preview } from './Preview'
 import { eligibility } from './eligibility'
@@ -92,6 +93,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   const [picker, setPicker] = useState<Field>()
   const [owner] = useState(()=>currentScope(document))
   let inputs = editable(s,w)
+  let historyPolicy:HistoryPolicy|undefined
   let invalid = false
   let evaluate: ReturnType<typeof compileRules> | undefined
   try {
@@ -100,6 +102,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     inputs = formFields(route,w.entity,inputs,views)
     const layout = views && JSON.parse(views)?.[route]?.form
     const rules = layout?.model === w.entity ? layout.rules : undefined
+    if(layout?.model===w.entity && (mode==='create'||mode==='update')) historyPolicy=layout.history
     if ((mode === 'create' || mode === 'update') && (rules || hasRules(w.entity)))
       evaluate = compileRules(w.entity,inputs,rules)
   } catch { invalid=true }
@@ -153,6 +156,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   const attachment = useAttachment(w.entity === 'CmsContent' && (mode === 'create' || mode === 'update'))
   const plan = savePlan(s.origin??s.route,w.operations[mode],document.documentElement.dataset.solutionViews)
   const [committed, markCommitted] = useState<Row>()
+  const edits=useEditHistory(committed?undefined:historyPolicy,owner,inputs,historyPolicy?watch():{},changes,setValue,change)
   const save = useMutation({
     mutationFn: async (values: Row) => {
       const state = evaluate?.(values,row)
@@ -211,6 +215,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
       if ('item' in result && result.item == null) throw Error(t('반영되지 않았습니다.', 'No changes saved'))
     },
     onSuccess: () => {
+      edits.clear()
       attachment.confirm()
       done()
     },
@@ -511,13 +516,17 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
       )}
       </div>
       <footer className="dialog-actions flex flex-wrap gap-2 justify-end">
+        {edits.enabled && <>
+          <Button variant="outline" disabled={!edits.back||save.isPending} onClick={()=>edits.move(-1)}>{t('실행 취소','Undo')}</Button>
+          <Button variant="outline" disabled={!edits.forward||save.isPending} onClick={()=>edits.move(1)}>{t('다시 실행','Redo')}</Button>
+        </>}
         {mode !== 'delete' && !committed && (w.entity === 'CmsContent' || w.entity === 'CmsContentBoard') && (
           <Preview values={getValues} disabled={save.isPending}
             oid={w.entity === 'CmsContentBoard' ? row.cntOid : row.oid}
             boardOid={w.entity === 'CmsContentBoard' ? defaults.boardOid : undefined} />
         )}
         {mode !== 'delete' && !committed && (isDirty || attachment.selected) && (
-          <Button disabled={save.isPending} onClick={() => { reset(); change({}); attachment.reset(); save.reset() }}>
+          <Button disabled={save.isPending} onClick={() => { edits.clear(); reset(); change({}); attachment.reset(); save.reset() }}>
             {t('원래대로', 'Reset')}
           </Button>
         )}

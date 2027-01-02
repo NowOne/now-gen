@@ -36,6 +36,7 @@ export function fieldValue(entity:string, field:Field, row:Row, values:Row, chan
 }
 
 export const formLayout = z.strictObject({
+  history:z.strictObject({limit:z.number().int().min(1).max(50),fields:z.array(z.string()).min(1).max(100)}).optional(),
   rules:formRules.optional(),
   model:z.string(), mode:z.enum(['partial','dedicated']), order:z.array(z.string()).min(1),
 })
