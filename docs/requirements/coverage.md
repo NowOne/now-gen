@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 156 · 부분 12 · 미구현 8 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 157 · 부분 12 · 미구현 7 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 37 | 11 | 8 | 0 | 0 |
+| 후속 | 56 | 38 | 11 | 7 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 156 | 12 | 8 | 0 | 5 |
+| 전체 | 181 | 157 | 12 | 7 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -474,11 +474,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-029"></a>
-## REQ-029 · 영구 삭제 · 후속 · 미구현
+## REQ-029 · 영구 삭제 · 후속 · 충족
 
-- **미구현** · 만료된 임시 첨부만 정리한다. 영구 삭제 방식과 이중 승인·보류를 선택하는 정책이 없다.
-- 모듈과 직접·간접 소비자 · [now-flm-application](../ref/now-flm.md#now-flm-application)
-- 검토 근거 · [DefaultFlmTemporaryCleanup](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmTemporaryCleanup.java)
+- **충족** · 임시 첨부 정리에서 자동·예약·승인·이중 승인·보류를 선택하고 회사·보존 명령·권한과 승인자를 파기 직전에 다시 확인한다. 보류와 파기 결과를 감사한다.
+- 모듈과 직접·간접 소비자 · [now-cm-data](../ref/now-cm.md#now-cm-data) · [now-flm-api](../ref/now-flm.md#now-flm-api) · [now-flm-application](../ref/now-flm.md#now-flm-application)
+- 구현 · [AttachmentDestruction](../../components/file/api/src/main/java/com/nowone/flm/service/AttachmentDestruction.java) · [DefaultFlmTemporaryCleanup](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmTemporaryCleanup.java) · [RetentionPolicy](../../platform/data/model/src/main/java/com/nowone/cm/data/retention/RetentionPolicy.java)
+- 검사 · [CmsAttachmentNoticeIntegrationTest](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java)
 
 
 <a id="req-030"></a>

@@ -42,6 +42,8 @@ import com.nowone.flm.persistence.jpa.entity.FlmAttachEntity;
 import com.nowone.flm.persistence.jpa.entity.FlmFileItemEntity;
 import com.nowone.flm.persistence.jpa.repository.FlmAttachJPARepository;
 import com.nowone.flm.persistence.jpa.repository.FlmFileItemJPARepository;
+import com.nowone.flm.service.AttachmentDestruction;
+import com.nowone.flm.service.AttachmentDestruction.Mode;
 import com.nowone.flm.service.FlmArtifactRemoval;
 import com.nowone.flm.service.FlmAttachService;
 import com.nowone.flm.service.FlmFileFolderService;
@@ -106,6 +108,14 @@ class CmsAttachmentNoticeIntegrationTest {
     private FlmAttachService attachments;
     private NoticeCenter notices;
     private FlmTemporaryCleanup cleanup;
+    private Mode mode = Mode.AUTO;
+    private boolean authorized = true;
+    private List<String> approvers = List.of();
+    private List<Hold> orders = List.of();
+    private long scheduled;
+    private int checks;
+    private int revokeAt;
+    private final List<String> audit = new java.util.ArrayList<>();
 
     @TempDir
     Path directory;
@@ -180,7 +190,24 @@ class CmsAttachmentNoticeIntegrationTest {
                 attachments,
                 removal,
                 manager,
-                List.of(group -> draftHeld && "group".equals(group.getOid())));
+                List.of(group -> draftHeld && "group".equals(group.getOid())),
+                List.of(new AttachmentDestruction() {
+                    public Decision current(String oid) {
+                        return new Decision(
+                                "actor",
+                                oid,
+                                new RetentionPolicy(
+                                        "company", "FlmFileItem", Duration.ofMillis(1), Action.DESTROY, orders),
+                                mode,
+                                scheduled,
+                                approvers,
+                                authorized && ++checks != revokeAt);
+                    }
+
+                    public void audit(Decision decision, String result) {
+                        audit.add(result);
+                    }
+                }));
         var contents = new CmsContentJPAdapterRepository(
                 repositories.getRepository(CmsContentJPARepository.class), em, mapper, ids);
         var revisions = new CmsContentRevisionJPAdapterRepository(
@@ -353,26 +380,64 @@ class CmsAttachmentNoticeIntegrationTest {
         assertUncommitted();
     }
 
+    /** 보류·중복 승인·보존 명령·직전 철회는 실파일과 행을 유지하며 다른 두 명이 승인해야 파기한다. */
+    @Test
+    void guardedDestruction() throws IOException {
+        upload();
+        Path file = Files.writeString(directory.resolve("file-key"), "example");
+        List<Map<String, Object>> before = db.queryForList("select * from now_flm_file_item");
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "other", "other"))
+                .run(() -> assertThrows(CmException.class, () -> cleanup.expireBefore(System.currentTimeMillis(), 10)));
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "company", "company"))
+                .run(() -> {
+                    mode = Mode.HOLD;
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    mode = Mode.SCHEDULED;
+                    scheduled = Long.MAX_VALUE;
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    mode = Mode.DOUBLE;
+                    approvers = List.of("one", "one");
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    approvers = List.of("one", "two");
+                    orders = List.of(new Hold("item", 0, null));
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    orders = List.of();
+                    revokeAt = checks + 2;
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    assertTrue(Files.exists(file));
+                    assertEquals(before, db.queryForList("select * from now_flm_file_item"));
+                    assertTrue(audit.contains("BLOCKED"));
+                    assertEquals(1, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    assertFalse(Files.exists(file));
+                    assertEquals("DESTROYED", audit.getLast());
+                });
+    }
+
     /** 저장소 장애 시 비활성 행으로 정리 의도를 유지하고 다음 실행에서 물리 파일을 한 번만 정리한다. */
     @Test
     void expiredUploadCanRetryPhysicalCleanup() throws IOException {
-        upload();
-        Path file = Files.writeString(directory.resolve("file-key"), "example");
-        assertEquals(0, cleanup.expireBefore(1L, 10));
-        draftHeld = true;
-        assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
-        assertTrue(Files.exists(file));
-        assertEquals(1, attachments.activeItems("group").size());
-        draftHeld = false;
-        storageDown = true;
-        assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
-        assertTrue(Files.exists(file));
-        assertThrows(IllegalArgumentException.class, () -> tx.execute(status -> content.add(post("actor"))));
-        assertUncommitted();
-        storageDown = false;
-        assertEquals(1, cleanup.expireBefore(System.currentTimeMillis(), 10));
-        assertFalse(Files.exists(file));
-        assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "company", "company"))
+                .call(() -> {
+                    upload();
+                    Path file = Files.writeString(directory.resolve("file-key"), "example");
+                    assertEquals(0, cleanup.expireBefore(1L, 10));
+                    draftHeld = true;
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    assertTrue(Files.exists(file));
+                    assertEquals(1, attachments.activeItems("group").size());
+                    draftHeld = false;
+                    storageDown = true;
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    assertTrue(Files.exists(file));
+                    assertThrows(
+                            IllegalArgumentException.class, () -> tx.execute(status -> content.add(post("actor"))));
+                    assertUncommitted();
+                    storageDown = false;
+                    assertEquals(1, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    assertFalse(Files.exists(file));
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    return null;
+                });
     }
 
     /** 확정 뒤 읽기는 허용하지만 취소는 막는다. 메뉴를 회수하거나 원문을 비활성화하면 이전 URL도 거부한다. */
