@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 159 · 부분 11 · 미구현 6 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 160 · 부분 10 · 미구현 6 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 40 | 10 | 6 | 0 | 0 |
+| 후속 | 56 | 41 | 9 | 6 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 159 | 11 | 6 | 0 | 5 |
+| 전체 | 181 | 160 | 10 | 6 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -975,11 +975,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-060"></a>
-## REQ-060 · 변환 · 후속 · 부분
+## REQ-060 · 변환 · 후속 · 충족
 
-- **부분** · 원본과 썸네일에 같은 접근 검사를 적용한다. 선택형 문서 변환기와 PDF 변환 결과의 접근 검증이 없다.
+- **충족** · 논리 파일의 PDF 미리보기는 원본 권한과 버전을 변환 전후에 검사한다. 썸네일과 변환 응답은 저장을 금지한다.
 - 모듈과 직접·간접 소비자 · [now-cm-webmvc-upload](../ref/now-inter.md#now-cm-webmvc-upload)
-- 검토 근거 · [DefaultFileDownloadController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/DefaultFileDownloadController.java)
+- 구현 · [DefaultFileDownloadController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/DefaultFileDownloadController.java) · [AbstractFileDownController](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/abst/AbstractFileDownController.java) · [DocumentConverter](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/DocumentConverter.java)
+- 검사 · [AttachmentConversionTest](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/controller/AttachmentConversionTest.java)
 
 
 <a id="req-061"></a>

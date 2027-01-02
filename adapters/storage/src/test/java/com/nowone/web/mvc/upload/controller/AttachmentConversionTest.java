@@ -20,6 +20,68 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.web.server.ResponseStatusException;
 
 class AttachmentConversionTest {
+    /** 미설치, 권한 회수, 타 회사 및 변환 중 원본 교체를 검사한다. */
+    @Test
+    void preview(@TempDir Path root) throws Exception {
+        Files.writeString(root.resolve("source"), "test");
+        javax.imageio.ImageIO.write(
+                new java.awt.image.BufferedImage(2, 2, 1),
+                "jpg",
+                root.resolve("source_thumb.jpg").toFile());
+        FileDownInfo file = new FileDownInfo(
+                "v1", "test.txt", "txt", "LOCAL", null, "source", null, "source_thumb.jpg", "text/plain", 4);
+        FileUploadService service = mock();
+        when(service.getFileDownInfo("id")).thenReturn(file);
+        FileStreamActionRegistry registry = new FileStreamActionRegistry(Map.of());
+        DefaultFileDownloadController plain =
+                new DefaultFileDownloadController(service, (name, params) -> true, registry, root.toString());
+        assertEquals(
+                404,
+                assertThrows(ResponseStatusException.class, () -> plain.preview("id"))
+                        .getStatusCode()
+                        .value());
+        ByteArrayOutputStream original = new ByteArrayOutputStream();
+        plain.download("id").getBody().writeTo(original);
+        assertEquals("test", original.toString(java.nio.charset.StandardCharsets.UTF_8));
+        java.util.concurrent.atomic.AtomicBoolean allowed = new java.util.concurrent.atomic.AtomicBoolean(true);
+        byte[] pdf = "%PDF-1.7".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        DefaultFileDownloadController controller = new DefaultFileDownloadController(
+                service,
+                (name, params) -> allowed.get() && "id".equals(params.get("fileId")),
+                registry,
+                root.toString(),
+                Optional.of((name, input) -> {
+                    assertArrayEquals(original.toByteArray(), input.readAllBytes());
+                    return new com.nowone.web.mvc.upload.DocumentConverter.Result("test.pdf", "application/pdf", pdf);
+                }));
+        org.springframework.http.ResponseEntity<byte[]> response = controller.preview("id");
+        assertArrayEquals(pdf, response.getBody());
+        assertTrue(response.getHeaders().getContentDisposition().isInline());
+        assertEquals("no-store", response.getHeaders().getCacheControl());
+        assertEquals("no-store", controller.thumbnail("id").getHeaders().getCacheControl());
+        assertEquals(
+                403,
+                assertThrows(ResponseStatusException.class, () -> controller.preview("other"))
+                        .getStatusCode()
+                        .value());
+        verify(service, never()).getFileDownInfo("other");
+        when(service.getFileDownInfo("id")).thenReturn(file).thenReturn(null);
+        assertThrows(ResponseStatusException.class, () -> controller.preview("id"));
+        allowed.set(false);
+        clearInvocations(service);
+        assertEquals(
+                403,
+                assertThrows(ResponseStatusException.class, () -> controller.preview("id"))
+                        .getStatusCode()
+                        .value());
+        assertEquals(
+                403,
+                assertThrows(ResponseStatusException.class, () -> controller.thumbnail("id"))
+                        .getStatusCode()
+                        .value());
+        verifyNoInteractions(service);
+    }
+
     /** 최신 링크의 바이트만 바뀌고 고정·시점 링크는 원본을 유지하며 권한 회수 직후 차단된다. */
     @Test
     void references(@TempDir Path root) throws Exception {
