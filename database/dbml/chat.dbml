@@ -87,4 +87,21 @@ Table now_chat_card_response {
 }
 Ref: now_chat_card_response.(room_oid, message_oid) > now_chat_message.(room_oid, oid)
 Ref: now_chat_card_response.(room_oid, responder_oid) > now_chat_room_member.(room_oid, user_oid)
+
+Table now_chat_revision {
+    oid VARCHAR(50) [pk, not null]
+    message_oid VARCHAR(50) [not null, ref: > now_chat_message.oid]
+    room_oid VARCHAR(50) [not null]
+    request_id VARCHAR(128) [not null]
+    actor VARCHAR(50) [not null]
+    changed_at BIGINT [not null]
+    action VARCHAR(12) [not null]
+    previous_seq BIGINT [not null]
+    next_seq BIGINT [not null]
+    body TEXT
+    indexes {
+        (message_oid, request_id) [unique]
+        (room_oid, previous_seq) [unique]
+    }
+}
 Ref: now_chat_message.(room_oid, sender_oid) > now_chat_room_member.(room_oid, user_oid)

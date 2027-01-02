@@ -35,6 +35,10 @@ tags: [code-index]
 
 - 저장 [now_chat_card_response](db-chat.md#now_chat_card_response)
 
+## ChatRevision
+
+- 저장 [now_chat_revision](db-chat.md#now_chat_revision)
+
 ## ChatRoom
 
 - 저장 [now_chat_room](db-chat.md#now_chat_room)

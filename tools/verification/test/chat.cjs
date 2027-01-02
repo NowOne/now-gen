@@ -20,7 +20,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
   if(!pg)fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
-    ['room','room_member','message','card_response','attachment','reaction'].map(t=>
+    ['room','room_member','message','card_response','attachment','revision','reaction'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   if(['p109','p110'].includes(process.argv[2])) extra.push('--now.chat.brand='+(folder==='chat-host'?'teal':'invalid'))
   if(process.argv[2]==='p99' && folder==='chat-host' && !port)extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
@@ -39,7 +39,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
   const child = spawn('java',['-Dh2.bindAddress=127.0.0.1','-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode='+(pg?'never':'always'),
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     pg?'--spring.datasource.url='+pg.url:'--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+(process.argv[2]==='p100' && folder==='chat-host'?';AUTO_SERVER=TRUE':'')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(pg?'a,x':process.argv[2]==='security'?'a,b,x':(['p94','p95'].includes(process.argv[2]) || /^p(10[1-9]|110)$/.test(process.argv[2]))?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(pg?'a,x':process.argv[2]==='security'?'a,b,x':(['p94','p95'].includes(process.argv[2]) || /^p(10[1-9]|11[03-8])$/.test(process.argv[2]))?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true,env:pg?{...process.env,SPRING_DATASOURCE_PASSWORD:pg.password}:process.env})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -1290,6 +1290,11 @@ async function p100(browser,server,dir){
 }
 async function main(){
   if(process.argv[2]==='p111')return require('./chat-postgres.cjs')({launch,login,api,ok,send,selectCompany,at,renderedRange})
+  if (/^p11[3-8]$/.test(process.argv[2])) {
+    const scenario = require('./chat-phase4.cjs')({login, ok, api, send, selectCompany, delay})
+    await Promise.all([run('chat','/chat',scenario), run('chat-host','/desk',scenario)])
+    return
+  }
   if(process.argv[2]==='virtual') return run('chat-host','/desk',virtualBench)
   if (/^p(10[1-9]|110)$/.test(process.argv[2])) {
     const scenario = require('./chat-ui.cjs')({login, ok, api, send, selectCompany, delay})

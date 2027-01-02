@@ -43,6 +43,13 @@ tags: [code-index]
   - `UniqueConstraint columnNames = {"message_oid", "user_oid"}`
   - `JoinColumn name = "message_oid", nullable = false`
 
+## now_chat_revision
+
+- [now-chat-persistence-jpa/ChatRevisionEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatRevisionEntity.java) · 스키마 미지정 · #—:String(50) room_oid!:String(50) request_id!:String(128) —!:String(50) changed_at!:long —!:String(12) previous_seq!:long next_seq!:long —:String
+  - `UniqueConstraint columnNames = {"message_oid", "request_id"}`
+  - `UniqueConstraint columnNames = {"room_oid", "previous_seq"}`
+  - `JoinColumn name = "message_oid", nullable = false`
+
 ## now_chat_room
 
 - [now-chat-persistence-jpa/ChatRoomEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatRoomEntity.java) · 스키마 미지정 · #oid!:String(50) room_type!:String(32) direct_first:String(50) direct_second:String(50) message_seq!:long change_seq!:long

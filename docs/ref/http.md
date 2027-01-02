@@ -33,6 +33,8 @@ tags:
 - `GetMapping "/history"`
 - `PostMapping "/respond"`
 - `GetMapping "/changes"`
+- `PostMapping "/revise"`
+- `GetMapping "/revisions"`
 
 ## ChatFiles
 

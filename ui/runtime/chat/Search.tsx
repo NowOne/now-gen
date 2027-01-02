@@ -51,6 +51,9 @@ export function Search({ home, session }: { home: Home; session: ChatSession }) 
     </div>
     <nav>
       {hits.map(m => {
+        if (!home.rooms.some(r=>r.roomId===m.roomId)) return null
+        const latest=session.snapshot().entries.find(e=>e.message.messageId===m.messageId)?.message
+        if (latest && latest.changeSeq!==m.changeSeq) return null
         const room = home.rooms.find(r => r.roomId === m.roomId)
         const title = room?.members.join(', ') ?? m.roomId
         return <button data-hit={m.messageId} key={m.messageId} onClick={() => { clear(); void session.jump(m, title) }}>

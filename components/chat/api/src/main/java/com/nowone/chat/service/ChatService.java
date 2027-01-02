@@ -47,4 +47,9 @@ public interface ChatService {
     Changes changes(String roomId, long after, Long through, int limit);
     /** 수신자의 최초 답을 유지한다. 같은 답이면 원래 결과를 반환한다. */
     Answer respond(Respond respond);
+
+    /** 본인 텍스트의 지정한 버전을 교체한다. */
+    Message revise(Revise command);
+    /** 삭제 전 본인 메시지의 변경 내역을 조회한다. */
+    java.util.List<Revision> revisions(String roomId, String messageId);
 }

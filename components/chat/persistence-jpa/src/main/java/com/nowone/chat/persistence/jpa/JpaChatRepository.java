@@ -323,7 +323,19 @@ final class JpaChatRepository implements ChatRepository {
                 .setParameter("upper", through)
                 .setMaxResults(limit)
                 .getResultList()
-                .forEach(m -> changes.add(message(m)));
+                .forEach(m -> changes.add(
+                        m.messageSeq <= member.visibleAfter ? new Skipped(roomId, "", m.changeSeq, true) : message(m)));
+        // 교체된 순번도 복구 구간을 채우되 과거 본문과 식별자는 내보내지 않는다.
+        entityManager
+                .createQuery(
+                        "select r.previous from ChatRevisionEntity r where r.roomOid=:room and r.previous>:after and r.previous<=:upper order by r.previous",
+                        Long.class)
+                .setParameter("room", roomId)
+                .setParameter("after", after)
+                .setParameter("upper", through)
+                .setMaxResults(limit)
+                .getResultList()
+                .forEach(seq -> changes.add(new Skipped(roomId, "", seq, true)));
         entityManager
                 .createQuery(
                         "from ChatResponseEntity a join fetch a.message m where m.room.oid=:room and a.changeSeq>:after and a.changeSeq<=:upper order by a.changeSeq",
@@ -485,6 +497,7 @@ final class JpaChatRepository implements ChatRepository {
                     .setParameter("ids", ids)
                     .getResultList();
             for (ChatMessageEntity original : originals) {
+                if ("DELETED".equals(original.contentType)) continue;
                 String summary = switch (original.contentType) {
                     case "TEXT" ->
                         original.body.substring(
@@ -544,5 +557,71 @@ final class JpaChatRepository implements ChatRepository {
 
     private Answer answer(ChatResponseEntity a) {
         return new Answer(a.message.room.oid, a.message.oid, a.responderOid, a.responseValue, a.changeSeq);
+    }
+
+    @Override
+    public List<Revision> revisions(Actor actor, String messageId) {
+        checkCompany(actor);
+        return entityManager
+                .createQuery(
+                        "from ChatRevisionEntity r where r.message.oid=:id order by r.previous",
+                        ChatRevisionEntity.class)
+                .setParameter("id", messageId)
+                .getResultList()
+                .stream()
+                .map(r -> new Revision(r.actor, r.at, r.action, r.previous, r.version, r.body))
+                .toList();
+    }
+
+    @Override
+    public Message revise(Actor actor, Revise command) {
+        checkCompany(actor);
+        ChatMessageEntity m = entityManager.find(ChatMessageEntity.class, command.messageId());
+        var old = entityManager
+                .createQuery(
+                        "from ChatRevisionEntity r where r.message=:message and r.requestId=:req",
+                        ChatRevisionEntity.class)
+                .setParameter("message", m)
+                .setParameter("req", command.requestId())
+                .getResultList();
+        boolean delete = "DELETE".equals(command.action());
+        if (!old.isEmpty()) {
+            ChatRevisionEntity r = old.getFirst();
+            if (r.previous != command.expected()
+                    || !r.action.equals(command.action())
+                    || (!delete
+                            && !Objects.equals(
+                                    command.body(),
+                                    r.version == m.changeSeq
+                                            ? m.body
+                                            : entityManager
+                                                    .createQuery(
+                                                            "select v.body from ChatRevisionEntity v where v.message=:m and v.previous=:v",
+                                                            String.class)
+                                                    .setParameter("m", m)
+                                                    .setParameter("v", r.version)
+                                                    .getSingleResult())))
+                throw new ChatException(ChatException.Code.REQUEST_CONFLICT);
+            return message(m);
+        }
+        if (command.expected() != m.changeSeq) throw new ChatException(ChatException.Code.REQUEST_CONFLICT);
+        if (!"TEXT".equals(m.contentType)) throw new ChatException(ChatException.Code.DENIED);
+        ChatRevisionEntity r = new ChatRevisionEntity();
+        r.oid = id();
+        r.message = m;
+        r.roomOid = m.room.oid;
+        r.actor = actor.user();
+        r.at = System.currentTimeMillis();
+        r.previous = m.changeSeq;
+        r.version = ++m.room.changeSeq;
+        r.body = m.body;
+        r.action = command.action();
+        r.requestId = command.requestId();
+        entityManager.persist(r);
+        m.changeSeq = r.version;
+        m.contentVersion++;
+        m.body = delete ? "삭제된 메시지" : command.body();
+        if (delete) m.contentType = "DELETED";
+        return message(m);
     }
 }

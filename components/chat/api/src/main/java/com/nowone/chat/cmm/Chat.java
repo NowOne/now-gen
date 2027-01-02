@@ -106,4 +106,9 @@ public final class Chat {
     }
 
     public record Changed(String company, String roomId, long changeSeq) {}
+
+    public record Revise(
+            String roomId, String messageId, String requestId, long expected, String action, String body) {}
+
+    public record Revision(String actor, long at, String action, long previous, long version, String body) {}
 }

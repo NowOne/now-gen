@@ -46,7 +46,7 @@ export type Actions = {
 
 export function Reference({info, message, session}: {info?:Interaction; message:Message; session:ChatSession}) {
   const q = info?.quote
-  if (q) return <button className="quote" data-quote onClick={() =>
+  if (q && !session.snapshot().entries.some(e=>e.message.messageId===q.messageId && e.message.content.type==='DELETED')) return <button className="quote" data-quote onClick={() =>
     session.jump({...q,roomId:message.roomId},session.snapshot().title)}>
     <strong>{q.sender}</strong> · {q.summary}
   </button>
@@ -95,6 +95,22 @@ export function MessageActions({message, session, info, react}: Actions & {messa
       if (!retry) {setDestination(''); setError('')}
       setOpen(true)
     }}><Forward size={15} /></button>}
+    {!target && content.type==='TEXT' && home.actor.user===message.sender && <>
+      <button data-edit onClick={()=>{
+        const body=window.prompt('메시지 수정',content.body)
+        if(body?.trim() && body!==content.body) void session.revise(message,body)
+      }}>수정</button>
+      <button data-delete onClick={()=>{
+        if(window.confirm('메시지를 삭제할까요? 이미 전달된 사본은 유지됩니다.')) void session.revise(message)
+      }}>삭제</button>
+      {content.version>1 && <button onClick={async()=>{
+        try {
+          const rows=await request<{version:number;body:string;at:number}[]>(home,'revisions?'+new URLSearchParams({roomId,messageId}))
+          if(session.snapshot().entries.some(e=>e.message===message))
+            window.alert(rows.map(r=>new Date(r.at).toLocaleString()+' · 변경 전 '+r.body).join('\n'))
+        } catch { setError('이력을 열 수 없습니다.') }
+      }}>이력</button>}
+    </>}
     {error && !open && <small role="alert">{error}</small>}
     {open && <dialog onClose={()=>setOpen(false)} className="forward" ref={dialog} aria-label="메시지 전달" onCancel={e=>{if (busy) e.preventDefault()}}>
       <strong>메시지 전달</strong>

@@ -65,4 +65,9 @@ public interface ChatRepository {
     List<Entry> history(Actor actor, Room snapshot, Long before, int limit);
     /** (after, through] 안의 생성과 응답을 변경 순번 오름차순으로 최대 limit건 반환한다. */
     List<Change> changes(Actor actor, String roomId, long after, long through, int limit);
+
+    /** 방 잠금 안에서 재시도와 버전을 검사한 후 원문과 변경 이력을 함께 보관한다. */
+    Message revise(Actor actor, Revise command);
+    /** 권한을 확인한 원문의 이전 본문과 버전 목록이다. */
+    List<Revision> revisions(Actor actor, String messageId);
 }
