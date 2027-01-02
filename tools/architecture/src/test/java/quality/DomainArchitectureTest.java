@@ -47,6 +47,8 @@ class DomainArchitectureTest {
                                     .and()
                                     .resideInAnyPackage("..inter..", "..service..", "..http..", "..controller..");
                     };
+                    // 연동 도메인에 속한 채팅 컨트롤러에도 실행 앱과 동일한 영속성 경계를 적용한다.
+                    if (domain.equals("now-inter")) boundary = boundary.or().haveSimpleNameEndingWith("Controller");
                     boundary.should()
                             .dependOnClassesThat()
                             .resideInAnyPackage(

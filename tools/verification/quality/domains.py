@@ -60,8 +60,8 @@ def affected(paths):
                     result.add(domain)
         if path in MODELS:
             result.add(MODELS[path])
-        # 콘텐츠 앱은 CMS와 파일 업무를 조립하며 파일 업무는 공유 API를 사용한다.
-        if path.startswith("components/reference/api/"):
+        # 콘텐츠 앱은 공유 API를, 두 채팅 앱은 연동 어댑터와 별도 UI 번들을 사용한다.
+        if path.startswith(("components/reference/api/", "adapters/integration/chat-web/", "ui/runtime/chat/")):
             result.add("solutions")
     if result.intersection({"now-cms", "now-flm"}):
         result.add("solutions")

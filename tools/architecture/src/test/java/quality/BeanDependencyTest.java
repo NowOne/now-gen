@@ -30,7 +30,6 @@ class BeanDependencyTest {
     /** 같은 선택 범위에 있는 빈의 구체 타입을 직접 주입하면 호출자와 의존 타입을 함께 알린다. */
     @Test
     void componentInjectionUsesContracts() {
-        ArchConfiguration.get().setResolveMissingDependenciesFromClassPath(false);
         List<Path> paths = Arrays.stream(System.getProperty("quality.domains").split(","))
                 .flatMap(domain -> Arrays.stream(
                         System.getProperty("quality.classes." + domain).split(Pattern.quote(File.pathSeparator))))
@@ -38,7 +37,11 @@ class BeanDependencyTest {
                 .distinct()
                 .map(Path::of)
                 .toList();
-        JavaClasses classes = new ClassFileImporter().importPaths(paths);
+        JavaClasses classes = ArchConfiguration.withThreadLocalScope(configuration -> {
+            // 반환 타입의 선언을 읽되, 검사할 호출자는 선택한 도메인으로 한정한다.
+            configuration.setResolveMissingDependenciesFromClassPath(true);
+            return new ClassFileImporter().importPaths(paths);
+        });
         assertTrue(!classes.isEmpty());
         Set<JavaClass> implementations = new java.util.HashSet<>();
         for (JavaClass bean : classes) {
@@ -65,6 +68,31 @@ class BeanDependencyTest {
                     .forEach(f -> check(bean, f.getType(), implementations, violations));
         }
         assertTrue(violations.isEmpty(), violations::toString);
+    }
+
+    private interface Contract {}
+
+    private static class Implementation implements Contract {}
+
+    private static class Consumer {
+        Consumer(List<Contract> contracts, List<Implementation> implementations) {}
+    }
+
+    /** 같은 빈을 제네릭으로 주입할 때 인터페이스는 허용하고 구현 클래스를 직접 선택한 인수만 거절한다. */
+    @Test
+    void distinguishesContractsFromConcreteTypeArguments() {
+        JavaClasses classes =
+                new ClassFileImporter().importClasses(Consumer.class, Contract.class, Implementation.class);
+        JavaClass caller = classes.get(Consumer.class);
+        Set<JavaClass> beans = Set.of(classes.get(Contract.class), classes.get(Implementation.class));
+        Set<String> violations = new TreeSet<>();
+        caller.getConstructors()
+                .iterator()
+                .next()
+                .getParameterTypes()
+                .forEach(type -> check(caller, type, beans, violations));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                Set.of(Consumer.class.getName() + " -> " + Implementation.class.getName()), violations);
     }
 
     private static boolean injected(JavaMember member) {

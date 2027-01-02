@@ -110,6 +110,13 @@ def byDomain = domains.findAll { registry.containsKey(it) }.collectEntries { dom
     [(domain): paths.keySet().collect { project(':' + it) }.findAll { it.file('src/main/java').isDirectory() }]
 }
 def inspected = byDomain.values().flatten()
+// test와 qualityArchitecture 모두 다른 모듈에 선언된 @Bean 반환 타입을 읽어야 한다.
+def contractClasses = files(inspected.collect { module ->
+    module.configurations.compileClasspath.incoming.artifactView {
+        componentFilter { it instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier }
+    }.files
+})
+rules.dependencies.add('testRuntimeOnly', contractClasses)
 rules.tasks.withType(Test).configureEach {
     validateDomains()
     maxHeapSize = '1g'

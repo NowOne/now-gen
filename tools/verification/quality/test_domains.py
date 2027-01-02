@@ -30,6 +30,13 @@ class DomainTests(unittest.TestCase):
             self.assertEqual(domains.affected([path]), set(domains.REGISTRY))
         self.assertEqual(domains.affected(['adapters/integration/security-impl/Example.java']), {'now-inter'})
 
+    def test_chat_web_has_one_owner_and_selects_integration_and_solution_domains(self):
+        path = 'adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java'
+        self.assertEqual([owner for root, owner in domains.FOLDERS.items() if path.startswith(root)], ['now-inter'])
+        self.assertEqual(domains.affected([path]), {'now-inter', 'solutions'})
+        for source in ('ui/chat/build.gradle', 'ui/runtime/chat/src/Example.ts'):
+            self.assertEqual(domains.affected([source]), {'solutions'})
+
     def test_registry_covers_every_domain_root_and_loads_explicit_test_sources(self):
         for folder in MODULES.values():
             if folder.startswith(("tools/ai", "tools/architecture")):

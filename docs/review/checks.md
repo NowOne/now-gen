@@ -59,11 +59,13 @@ pnpm --dir ui/runtime test
 .\gradlew.bat :now-quality:qualityArchitecture -Pdomain=now-hr
 ```
 
-[품질 태스크](../../gradle/quality.gradle)는 [등록된 표본](../../gradle/quality-domains.json)을 사용한다. `qualityFull`도 등록 범위가 정해져 있다. 일반 `test`와 품질 태스크는 별도 호출한다. 도메인 인자를 생략하면 기본값은 `now-am`이다. UI는 [package.json](../../ui/runtime/package.json)의 `test` 대상과 `test/*.test.ts`, `test/js/a2ui-e2e.cjs`, 브라우저 실행 범위를 따로 확인한다.
+[품질 태스크](../../gradle/quality.gradle)는 [등록된 표본](../../gradle/quality-domains.json)을 사용한다. `qualityFull`도 등록 범위가 정해져 있다. 일반 `test`와 품질 태스크는 별도 호출한다. 도메인 인자를 생략하면 기본값은 `now-am`이다. 빈 주입 검사는 선택한 도메인의 호출자만 검사하며 다른 모듈에 선언된 `@Bean` 반환 타입도 컴파일 의존성에서 읽는다. 기본 시험과 별도 아키텍처 시험은 이 클래스 경로를 공유한다. UI는 [package.json](../../ui/runtime/package.json)의 `test` 대상과 `test/*.test.ts`, `test/js/a2ui-e2e.cjs`, 브라우저 실행 범위를 따로 확인한다.
 
 ## 구조 변경 확인
 
 [아키텍처](../design/architecture.md#source-layout)와 코드의 일치 여부를 먼저 확인한다. `./gradlew checkArchitectureLayout`은 필수 경로, 실제 빌드 파일, 모듈 등록부와 소스 디렉터리를 대조한다. `./gradlew checkComponents`는 이 검사에 모듈 의존 방향과 순환 검사까지 포함한다. 새 업무가 들어오면 해당 업무의 계약을 등록한 다음 구현과 어댑터를 추가한다. 기존 8개 업무와 새로 추가하는 업무의 역할 검사 범위는 [검사 코드](../../gradle/component-check.gradle)에서 확인한다.
+
+[도메인 등록표](../../gradle/quality-domains.json)에서 각 모듈은 한 도메인에만 속한다. [변경 영향](../../tools/verification/quality/domains.py)에는 소비자도 포함한다. 예를 들어 `adapters/integration/chat-web`은 `now-inter`가 소유하며 변경하면 `solutions`도 검사한다. `ui/chat`과 번들 소스 `ui/runtime/chat`은 `solutions`를 선택한다. 채팅 앱을 기동하는 [두 호스트 인수 시험](../guide/run.md#채팅-인수-시험)은 별도로 실행한다.
 
 ## 실행 앱과 화면 회귀 재현
 
