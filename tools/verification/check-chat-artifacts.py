@@ -36,7 +36,13 @@ def inspect(host, entry):
     with ZipFile(jars[0]) as jar:
         files = {path for path in jar.namelist() if not path.endswith("/")}
         own = {n.removeprefix("BOOT-INF/classes/") for n in files if n.startswith("BOOT-INF/classes/")}
-        verify(own == {"application.properties", f"com/nowone/solutions/{entry}.class"}, str(own))
+        expected = {"application.properties", f"com/nowone/solutions/{entry}.class"}
+        if host == "chat-host":
+            expected.update(f"com/nowone/solutions/desk/notice/{name}.class" for name in
+                            ("NoticeAction", "ChatNoticeDraftEntity", "NoticeApproval", "NoticeApproval$Vote", "NoticeApproval$View"))
+        verify(own == expected, str(own))
+        verify(any(n.startswith("BOOT-INF/lib/now-approval-application-") for n in files) == (host == "chat-host"),
+               "업무 호스트 전용 결재 의존성 확인")
         verify(not any(n.startswith("BOOT-INF/lib/now-cm-webui-") for n in files),
                "채팅 앱에 관리자 WebJar가 포함됐습니다.")
         modules = {n for n in files if n.startswith("BOOT-INF/lib/now-chat-")}

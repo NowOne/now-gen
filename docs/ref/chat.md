@@ -23,6 +23,10 @@ tags: [code-index]
 
 - 저장 [now_chat_message](db-chat.md#now_chat_message)
 
+## ChatNoticeDraft
+
+- 저장 [now_desk_notice_draft](db-chat.md#now_desk_notice_draft)
+
 ## ChatResponse
 
 - 저장 [now_chat_card_response](db-chat.md#now_chat_card_response)

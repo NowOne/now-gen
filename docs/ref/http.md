@@ -280,6 +280,14 @@ tags:
 - `PostMapping "/comment"`
 - `PostMapping "/remove-comment"`
 
+## NoticeApproval
+
+[NoticeApproval.java](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/NoticeApproval.java)
+- `RequestMapping "/api/approval"`
+- `PostMapping `
+- `GetMapping `
+- `PostMapping "/decision"`
+
 ## SpaceController
 
 [SpaceController.java](../../solutions/sample/src/main/java/com/nowone/solutions/content/SpaceController.java)

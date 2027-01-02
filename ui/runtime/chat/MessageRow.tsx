@@ -1,3 +1,4 @@
+import { Approval } from './Approval'
 import { Attachment } from './Attachment'
 import { memo, useState } from 'react'
 import type { CardView, Entry } from './api'
@@ -56,6 +57,8 @@ export const MessageRow = memo(function MessageRow(props: Props) {
     {props.mine && props.read && <small data-read> · 읽음</small>}
     {message.content.type === 'TEXT' ? <p>{message.content.body}</p> : message.content.type === 'FILE'
       ? <Attachment message={message} company={props.session.snapshot().home!.actor.company} />
-      : <Card {...props} />}
+      : message.content.type === 'APPROVAL' && props.view
+        ? <Approval message={message} view={props.view} session={props.session} />
+        : <Card {...props} />}
   </article>
 })
