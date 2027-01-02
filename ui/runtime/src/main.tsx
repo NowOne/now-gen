@@ -1,3 +1,6 @@
+import { Keyboard } from 'lucide-react'
+import { ShortcutHelp } from './domain/ShortcutHelp'
+import { combine, defaults, loadKeys, dispatchKey, displayKey } from './domain/shortcuts'
 import { NavigationCatalog } from './domain/catalog'
 import { displayLayer } from './domain/views'
 import { memory } from './domain/recovery'
@@ -329,18 +332,19 @@ function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
   }, [dark])
-  useEffect(() => {
-    function key(e: KeyboardEvent) {
-      if (e.isComposing || e.defaultPrevented || e.keyCode === 229) return
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        if (!document.querySelector('[role=dialog]')) setFind(true)
-      }
-      if (e.key === 'Escape') setNav(false)
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [])
+  const [help,setHelp]=useState(false)
+  const pageName=current?.origin??current?.route??''
+  const keyId=preferenceId+'.keys.'+pageName
+  const baseKeys=combine(defaults,displayLayer(document.documentElement.dataset.solutionViews,pageName).shortcuts)
+  const bindings=loadKeys(keyId,baseKeys)
+  useEffect(()=>{
+    if(locked)return
+    const key=(event:KeyboardEvent)=>dispatchKey(event,bindings,{
+      find:()=>setFind(true),help:()=>setHelp(true),escape:()=>setNav(false)
+    })
+    window.addEventListener('keydown',key)
+    return ()=>window.removeEventListener('keydown',key)
+  },[bindings,locked])
   const [resuming,busy]=useState(false)
   const [denied,deny]=useState(false)
   async function resume() {
@@ -449,8 +453,9 @@ function App() {
           <Button className="ml-auto menu-search" onClick={() => setFind(true)}>
             <Search />
             {t('메뉴 검색', 'Find')}
-            <kbd>Ctrl K</kbd>
+            {bindings.find&&<kbd>{displayKey(bindings.find)}</kbd>}
           </Button>
+          <Button variant="ghost" aria-label={t('단축키','Shortcuts')} onClick={()=>setHelp(true)}><Keyboard/></Button>
           {document.documentElement.dataset.notices === 'true' && <NoticeInbox />}
           <Button variant="ghost" aria-label="화면 테마" aria-pressed={dark} onClick={() => {
             preferences.theme = dark ? 'light' : 'dark'
@@ -499,6 +504,11 @@ function App() {
         </article>
       </main>
       {settings && <PreferenceDialog close={() => setSettings(false)} password={server?.password} />}
+      {help&&<ShortcutHelp bindings={bindings} base={baseKeys} close={()=>setHelp(false)} apply={next=>{
+        if(JSON.stringify(next)===JSON.stringify(baseKeys))sessionStorage.removeItem(keyId)
+        else sessionStorage.setItem(keyId,JSON.stringify(next))
+        setHelp(false)
+      }}/>}
       {find && <MenuSearch close={() => setFind(false)} />}
     </div>
   )
