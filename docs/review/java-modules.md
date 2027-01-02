@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,510개 · 메서드와 생성자 9,640개 · 동일 본문 후보 68개
+운영 파일 1,511개 · 메서드와 생성자 9,644개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -22,7 +22,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [security-impl](../../adapters/integration/security-impl/build.gradle) | 20 | 172 | 1 | [SecurityAuthenticationProvider.authenticate](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java#L251) · 25 |
 | [web-admin-impl](../../adapters/integration/web-admin-impl/build.gradle) | 7 | 28 | 7 | [DefaultAdminHttpModelService.getRequestInfo](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java#L75) · 8 |
 | [web-common](../../adapters/integration/web-common/build.gradle) | 1 | 3 | 0 | [PasswordChange.decrypt](../../adapters/integration/web-common/src/main/java/com/nowone/web/http/action/PasswordChange.java#L21) · 1 |
-| [web-common-impl](../../adapters/integration/web-common-impl/build.gradle) | 18 | 127 | 10 | [DefaultSnsResultHttpAction.handleCallback](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultSnsResultHttpAction.java#L211) · 22 |
+| [web-common-impl](../../adapters/integration/web-common-impl/build.gradle) | 19 | 131 | 10 | [DefaultSnsResultHttpAction.handleCallback](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultSnsResultHttpAction.java#L211) · 22 |
 | [now-cm-event-spring](../../adapters/messaging/spring/build.gradle) | 1 | 2 | 0 | — |
 | [now-cm-data-jpa](../../adapters/persistence/jpa/build.gradle) | 15 | 170 | 0 | [JpaCriteriaSupport.buildPredicate](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/support/JpaCriteriaSupport.java#L608) · 19 |
 | [now-cm-multi-tenant](../../adapters/persistence/tenancy/build.gradle) | 2 | 14 | 0 | [SchemaMultiTenantConnectionProvider.releaseConnection](../../adapters/persistence/tenancy/src/main/java/com/nowone/cm/tenant/SchemaMultiTenantConnectionProvider.java#L65) · 7 |
@@ -60,7 +60,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cms-graphql](../../components/content/graphql/build.gradle) | 53 | 334 | 14 | [DefaultCmsWritingService.compose](../../components/content/graphql/src/main/java/com/nowone/cms/graphql/service/impl/DefaultCmsWritingService.java#L186) · 62 |
 | [now-cms-persistence-jpa](../../components/content/persistence-jpa/build.gradle) | 42 | 172 | 0 | [CmsContentRevisionJPAdapterRepository.updateToEntity](../../components/content/persistence-jpa/src/main/java/com/nowone/cms/persistence/jpa/CmsContentRevisionJPAdapterRepository.java#L118) · 18 |
 | [now-cms-starter](../../components/content/starter/build.gradle) | 9 | 80 | 0 | [CmsSiteController.render](../../components/content/starter/src/main/java/com/nowone/cms/site/CmsSiteController.java#L95) · 30 |
-| [now-flm-api](../../components/file/api/build.gradle) | 21 | 108 | 0 | [AttachmentDestruction.permits](../../components/file/api/src/main/java/com/nowone/flm/service/AttachmentDestruction.java#L17) · 13 |
+| [now-flm-api](../../components/file/api/build.gradle) | 21 | 108 | 0 | [AttachmentDestruction.permits](../../components/file/api/src/main/java/com/nowone/flm/service/AttachmentDestruction.java#L30) · 13 |
 | [now-flm-application](../../components/file/application/build.gradle) | 13 | 91 | 0 | [DefaultFlmAttachService.saveItem](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmAttachService.java#L155) · 34 |
 | [now-flm-graphql](../../components/file/graphql/build.gradle) | 15 | 55 | 0 | [FlmFileFolderMutationGqlController.inputToDTO](../../components/file/graphql/src/main/java/com/nowone/flm/graphql/controller/FlmFileFolderMutationGqlController.java#L38) · 4 |
 | [now-flm-persistence-jpa](../../components/file/persistence-jpa/build.gradle) | 15 | 47 | 0 | [FlmFileItemJPAdapterRepository.updateToEntity](../../components/file/persistence-jpa/src/main/java/com/nowone/flm/persistence/jpa/FlmFileItemJPAdapterRepository.java#L146) · 29 |

@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 157 · 부분 12 · 미구현 7 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 158 · 부분 11 · 미구현 7 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 38 | 11 | 7 | 0 | 0 |
+| 후속 | 56 | 39 | 10 | 7 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 157 | 12 | 7 | 0 | 5 |
+| 전체 | 181 | 158 | 11 | 7 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -903,11 +903,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-055"></a>
-## REQ-055 · 중복 제거 · 후속 · 부분
+## REQ-055 · 중복 제거 · 후속 · 충족
 
-- **부분** · 같은 소스의 해시가 같으면 새 버전을 만들지 않는다. 회사별 중복 저장 방지 선택은 지원하지 않는다.
-- 모듈과 직접·간접 소비자 · [now-flm-application](../ref/now-flm.md#now-flm-application)
-- 검토 근거 · [DefaultFlmFileService](../../components/file/application/src/main/java/com/nowone/flm/service/impl/DefaultFlmFileService.java)
+- **충족** · 업로드 시 회사와 스키마 안에서만 바이트가 같은 원본을 하드 링크로 저장한다. 파일 식별자와 경로, 권한 및 삭제는 독립적이며 기본 설정은 꺼짐이다.
+- 모듈과 직접·간접 소비자 · [now-cm-webmvc-upload](../ref/now-inter.md#now-cm-webmvc-upload) · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java) · [FileDeduplication](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/FileDeduplication.java) · [FileSystemStorage](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/FileSystemStorage.java)
+- 검사 · [FileScanPolicyTest](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/service/impl/FileScanPolicyTest.java) · [FileSystemStorageTest](../../adapters/storage/src/test/java/com/nowone/web/mvc/upload/FileSystemStorageTest.java)
 
 
 <a id="req-056"></a>

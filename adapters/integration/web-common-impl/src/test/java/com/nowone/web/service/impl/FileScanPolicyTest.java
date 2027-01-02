@@ -34,12 +34,52 @@ class FileScanPolicyTest {
         return new DefaultFileUploadService(files, login, root.toString(), Optional.ofNullable(scanner));
     }
 
+    /** 같은 바이트라도 회사별로 파일을 분리하고 켠 회사에서만 저장 공간을 재사용한다. */
+    @Test
+    void companyDeduplication() throws Exception {
+        when(files.saveFile(anyString(), any(), anyBoolean()))
+                .thenAnswer(call -> FlmFile.DTO
+                        .builder()
+                        .oid(((FlmFileItem.DTO) call.getArgument(1)).getStorageKey())
+                        .build());
+        DefaultFileUploadService adapter = new DefaultFileUploadService(
+                files, login, root.toString(), Optional.empty(), new FileDeduplication(java.util.Set.of("A", "C")));
+        for (String company : java.util.List.of("A", "B", "C")) {
+            when(login.loginUser())
+                    .thenReturn(
+                            CmUserInfo.builder().compOid(company).oid("owner").build());
+            ScopedValue.where(
+                            com.nowone.cm.context.CmScopedHelper.CTX,
+                            new com.nowone.cm.context.CmRequestContext("r", "s", company, company))
+                    .call(() -> {
+                        assertNotEquals(
+                                adapter.uploadFile(uploaded(company + "1")).fileOid(),
+                                adapter.uploadFile(uploaded(company + "2")).fileOid());
+                        return null;
+                    });
+            assertEquals(
+                    !company.equals("B"), Files.isSameFile(root.resolve(company + "1"), root.resolve(company + "2")));
+        }
+        assertFalse(Files.isSameFile(root.resolve("A1"), root.resolve("C1")));
+        Files.delete(root.resolve("A1"));
+        assertEquals(42, Files.readAllBytes(root.resolve("A2"))[0]);
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "s", "A", "A"))
+                .run(() -> assertThrows(IllegalArgumentException.class, () -> adapter.uploadFile(uploaded("foreign"))));
+        verify(files, times(6)).saveFile(anyString(), any(), anyBoolean());
+    }
+
     private FileUploadInfo uploaded() throws IOException {
+        return uploaded("item");
+    }
+
+    private FileUploadInfo uploaded(String key) throws IOException {
         return FileUploadInfo.from(
                 new MockMultipartFile("file", "file.txt", "text/plain", new byte[] {42}),
                 Map.of("folderOid", "folder", "scanStatus", "CLEAN"),
                 root,
-                root.resolve("item"),
+                root.resolve(key),
                 20,
                 20);
     }
