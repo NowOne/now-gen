@@ -1,15 +1,21 @@
 import assert from 'node:assert/strict'
 
 export async function pickerSelection(server, chrome) {
+  await choose(server, chrome, false)
+  await choose(server, chrome, true)
+}
+
+async function choose(server, chrome, revoke) {
   const page = await chrome.newPage({ locale: 'ko-KR' })
   page.setDefaultTimeout(5000)
-  let denied = false, foreign = false, saved
+  let revoked = false, denied = false, foreign = false, saved
   await page.route('**/graphql', route => {
     const {operationName, variables} = route.request().postDataJSON()
     const {page = 0, size = 10} = variables.searchParam ?? {}
     if (operationName === 'listWithPageAmPerm') {
       if (denied && page > 0) return route.fulfill({ status: 403 })
       const list = Array.from({length: 13}, (_,i) => ({oid:'p'+i, permName:'권한 '+i}))
+      if (revoked) list.splice(2,1)
       if (foreign && page > 0) list[11] = {oid:'other',compOid:'B',permName:'타사'}
       return route.fulfill({ json: { data: { records: {result:{list:list.slice(page*size,(page+1)*size),totalCount:13}} } } })
     }
@@ -60,12 +66,18 @@ export async function pickerSelection(server, chrome) {
     await box('p11').waitFor()
     assert.equal(await box('p11').isChecked(),false)
     await button('선택 완료 (12)').click()
+    if (revoke) {
+      revoked = true
+    await page.getByRole('dialog').locator('[type=submit]').click()
+      await page.getByText(/실행 가능 11.*p2 권한 회수/).waitFor()
+      assert.equal(saved,undefined)
+    }
     await page.getByRole('dialog').locator('[type=submit]').click()
     await page.getByRole('dialog').waitFor({state:'hidden'})
     const grid = page.locator('[data-widget=Grid_AmPermHashList]')
     await grid.locator('tbody tr[data-oid=p0]').waitFor()
     assert.equal(await grid.locator('tbody tr[data-oid=p11]').count(),0)
-    assert.deepEqual(saved,Array.from({length:13},(_,i)=>'p'+i).filter(id=>id!=='p11'))
+    assert.deepEqual(saved,Array.from({length:13},(_,i)=>'p'+i).filter(id=>id!=='p11' && (!revoke || id!=='p2')))
   } catch (error) {
     console.error((await page.locator('body').innerText()).slice(-460))
     throw error

@@ -1,6 +1,8 @@
 import { BoardAccess, boardInput, boardScope, useDepartments, accessSummary } from './BoardAccess'
 import { Writing } from './Writing'
 import { Preview } from './Preview'
+import { eligibility } from './eligibility'
+import { currentScope } from './recovery'
 import { Picker } from './Picker'
 import { saveOperation, savePlan } from './composite'
 import { compileRules, hasRules } from './conditions'
@@ -87,6 +89,7 @@ export function Editor(props: Props) {
 }
 export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, page }: Props) {
   const [picker, setPicker] = useState<Field>()
+  const [owner] = useState(()=>currentScope(document))
   let inputs = editable(s,w)
   let invalid = false
   let evaluate: ReturnType<typeof compileRules> | undefined
@@ -165,6 +168,28 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
 
       const input = board ? boardInput(raw, row, values, departments) : raw
       const action = mutation(w, mode, input, parent)
+      if (w.entity==='AmPermHashList' && 'permList' in action.vars && action.vars.permList) {
+        const ids=action.vars.permList
+        const visible=new Set<string>()
+        // 전체 목록 대신 선택한 권한만 같은 회사의 현재 목록과 대조한다.
+        for(let offset=0;offset<ids.length;offset+=50){
+          const part=ids.slice(offset,offset+50)
+          const {list}=await load('listWithPageAmPerm',{searchParam:{
+            needPage:true,page:0,size:50,isOr:true,columnList:part.map(keyword=>({column:'oid',keyword,opType:'EQUAL'})),
+          }})
+          for(const item of list) if((!item.compOid||item.compOid===owner.company) &&
+              (!item.clientOid||!owner.client||item.clientOid===owner.client) &&
+              (!item.itemStatus||item.itemStatus==='ENABLED')) visible.add(value(item.oid))
+        }
+        if(JSON.stringify(currentScope(document))!==JSON.stringify(owner)) throw Error(t('접속 정보가 변경되었습니다.','Session changed.'))
+        const review=eligibility(ids,new Set(),id=>visible.has(id)?undefined:t('권한 회수 또는 비활성','Revoked or disabled'),'confirm',ids)
+        if(!review.ready.length){
+          setValue('permOid',review.valid.join(','),{shouldDirty:true})
+          throw Error(t('실행 가능 ','Eligible ')+review.valid.length+' · '+
+            review.rejected.map(item=>item.id+' '+item.reason).join(', ')+t(' · 대상을 다시 확인하세요.',' · Review selection.'))
+        }
+        action.vars.permList=review.ready
+      }
       // 상세 조회 직후의 경쟁은 서버의 저장 시점 버전 검사로 막는다.
       const {lookup,oid}=recordSource(w,row)
       if (mode==='update' && oid && lookup && (row.updateTime!=null || row.draftRevOid!=null)) {
