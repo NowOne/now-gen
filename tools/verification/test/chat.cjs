@@ -563,9 +563,13 @@ async function recovery(browser,server,dir){
   await d.context().setOffline(false)
   const tail=async(p,n)=>{
     await at(p,n)
-    const rendered=await p.locator('article').evaluateAll(rows=>rows.map(r=>r.dataset.id))
+    // 복구된 전체 구간을 스크롤하며 DOM에서 읽고 서버의 마지막 N개와 순서까지 대조한다.
+    const rendered=await renderedRange(p)
     assert.ok(rendered.length>=50)
-    assert.deepEqual(rendered,(await ok(a,'probe')).ids.slice(-rendered.length))
+    const ids=(await ok(a,'probe')).ids
+    assert.equal(ids.length,n)
+    assert.deepEqual(rendered.map(r=>r.seq),seqs(n-rendered.length+1,rendered.length))
+    assert.deepEqual(rendered.map(r=>r.id),ids.slice(-rendered.length))
   }
   for(const p of [b,c,d])await tail(p,110)
   await c.close()
