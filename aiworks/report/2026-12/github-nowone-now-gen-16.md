@@ -16,5 +16,5 @@
 
 - CMS API 62건, 애플리케이션 368건, GraphQL 109건, JPA 36건과 HR 부서 시험 10건, 관리자 통합 시험 7건을 통과했다. 최초 회귀 시험에서 게시판 매핑 엔티티가 빠진 H2 구성과 주 소속에 겸직 종료일을 적용한 시험을 수정했다. 주 소속 이동과 겸직 종료를 분리해 재검증했다. 변경 Java 포맷, 컴포넌트 구조, A2UI 카탈로그, 문서 및 공백 검사도 통과했다.
 - UI 단위 시험 75건, CMS 화면 매핑 2건과 Chrome 관리자 화면 56개를 통과했다. UI 빌드는 일부 번들이 500kB를 초과한다는 경고를 냈다.
-- H2 2.5.252에서 [초기 스키마](../../../solutions/sample/src/main/resources/db/h2/V001__content.sql)에 공개 게시판을 추가한 뒤 [버전 2](../../../solutions/sample/src/main/resources/db/h2/V002__staff_board.sql)를 실행했다. 버전 1·2와 기존 행이 유지되고 새 열 세 개는 null이었다. 기존 설치는 스키마와 직원용 AM 자원을 적용해야 한다. 운영 DB, Native Image와 독립 앱 전체 재설치는 검증하지 않았다.
+- H2 2.5.252에서 [초기 스키마](../../../solutions/sample/src/main/resources/db/h2/V001__content.sql)에 공개 게시판을 추가한 뒤 [버전 2](../../../solutions/sample/src/main/resources/db/h2/V002__staff_board.sql)를 실행했다. 버전 1·2와 기존 행이 유지되고 새 열 세 개는 null이었다. 기존 설치는 스키마와 직원용 AM 자원을 적용해야 한다. 운영 DB와 독립 앱 전체 재설치는 검증하지 않았다.
 - 직원의 실제 메뉴·글은 [#17](https://github.com/NowOne/now-gen/issues/17), 댓글·답글은 [#18](https://github.com/NowOne/now-gen/issues/18)에서 연결한다. 계정별 브라우저 인수 시험과 장애 시 노출 검증은 [#11](https://github.com/NowOne/now-gen/issues/11)과 [#13](https://github.com/NowOne/now-gen/issues/13)에 남아 있다.

@@ -12,7 +12,7 @@ tags: [now-msa, 개발, 시작]
 
 now-msa는 전사 신규 솔루션을 위한 표준 프레임워크다. **파생 솔루션은 공통 코어를 수정하지 않고 필요한 업무 모듈을 조립하고 확장한다.** 사용자 1,000명 규모의 단일 서버에서 1억 명 이상의 분산 환경까지 같은 아키텍처로 성장하고, 하나의 Spring Boot 코드베이스를 온프레미스와 클라우드에 배포하는 것이 목표다.
 
-[다섯 가지 공식 설계 기준](../design/architecture.md#design-principles)은 공통 기능의 재사용, 규모에 따른 확장, 인터페이스를 통한 구현 교체, 개방·폐쇄 원칙에 따른 솔루션 확장, OpenJDK와 GraalVM Native Image 간 이식성이다. [현재 실행 구조](../design/architecture.md#current-assembly)와 [검증 결과](../review/analysis.md)는 설계 목표와 구분해 확인한다.
+[다섯 가지 공식 설계 기준](../design/architecture.md#design-principles)은 공통 기능의 재사용, 규모에 따른 확장, 인터페이스를 통한 구현 교체, 개방·폐쇄 원칙에 따른 솔루션 확장, 실행 환경과 배포 형식별 이식성이다. [현재 실행 구조](../design/architecture.md#current-assembly)와 [검증 결과](../review/analysis.md)는 설계 목표와 구분해 확인한다.
 
 ## 개발 시작하기
 

@@ -53,5 +53,5 @@
 
 - 예약 실행은 기본적으로 꺼져 있다. [예약과 게시 중단 설정](../../../docs/design/business.md#예약과-게시-중단)에 따라 워커 활성화, 회사 목록과 스키마 연결을 확인해야 한다. GraphQL 예약 호출에는 미래 시각 `scheduledTime`과 확인한 작업본 `draftRevOid`가 필요하다.
 - 장기 미완료 판정 기한은 이번 구현에서 15분으로 정했다. 운영자는 공개본과 예약 버전을 대조한 뒤 **다시 시도**를 선택하고 다음 실행 후 공개 버전을 확인한다.
-- 재시작 시험은 저장된 선점 시각을 조정해 경과 시간을 재현했다. 운영 DB의 잠금과 회사별 스키마 연결, 프로세스 강제 종료, Native Image 배포는 검증하지 않았다. 실제 장애 복구는 [#13](https://github.com/NowOne/now-gen/issues/13), 목록의 취소·중단 흐름은 [#5](https://github.com/NowOne/now-gen/issues/5)와 연계한다.
+- 재시작 시험은 저장된 선점 시각을 조정해 경과 시간을 재현했다. 운영 DB의 잠금과 회사별 스키마 연결, 프로세스 강제 종료는 검증하지 않았다. 실제 장애 복구는 [#13](https://github.com/NowOne/now-gen/issues/13), 목록의 취소·중단 흐름은 [#5](https://github.com/NowOne/now-gen/issues/5)와 연계한다.
 - 저장소 전체 `check_workflow.py --base HEAD`는 과거 평가 자료와 기준 계획 파일 누락으로 실패했다. 품질 평가 오류 9건과 보고서 검사 실패 1건은 원래 `local/devel`에서도 같은 테스트로 재현했다. 위 CMS·관리자 테스트 집계와 구분했다.

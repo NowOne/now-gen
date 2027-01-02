@@ -20,4 +20,4 @@
 
 ## 적용 범위
 
-관리자 `/adm/cms-content` · `admin/adminCmsContent` · `CmsContentQuery.posts`. CMS가 없는 구성과 글 메뉴 권한이 없는 사용자는 기존 첫 화면을 사용한다. 기존 논리 삭제를 사용하며 휴지통 복구는 [#10](https://github.com/NowOne/now-gen/issues/10) 범위다. 실운영 DB, 대규모 부하와 Native Image 배포는 시험하지 않았다. 후속 연계 검증은 [#12](https://github.com/NowOne/now-gen/issues/12)와 [#14](https://github.com/NowOne/now-gen/issues/14)에 남아 있다.
+관리자 `/adm/cms-content` · `admin/adminCmsContent` · `CmsContentQuery.posts`. CMS가 없는 구성과 글 메뉴 권한이 없는 사용자는 기존 첫 화면을 사용한다. 기존 논리 삭제를 사용하며 휴지통 복구는 [#10](https://github.com/NowOne/now-gen/issues/10) 범위다. 실운영 DB와 대규모 부하는 시험하지 않았다. 후속 연계 검증은 [#12](https://github.com/NowOne/now-gen/issues/12)와 [#14](https://github.com/NowOne/now-gen/issues/14)에 남아 있다.

@@ -95,7 +95,6 @@ def main():
     origin = "ci" if os.environ.get("CI","").lower() in ("1","true") else "local"
     optional = {
         "browser": "브라우저와 독립 JAR은 별도 환경에서 실행하며 도메인 표본에 포함되지 않음",
-        "native": "관리자 Native Image는 1.0 이후 검증",
     }
     result = dict(
         origin=origin, optional=optional,

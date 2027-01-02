@@ -31,4 +31,4 @@ python -X utf8 -B docs/tools/java.py --check
 
 ## 검증 범위
 
-실제 회사별 저장소 구현과 두 호스트의 로그인·첫 대화는 [#84](https://github.com/NowOne/now-gen/issues/84), DB 동시 쓰기와 전송 재시도는 [#85](https://github.com/NowOne/now-gen/issues/85)에서 검증한다. 이번 시험은 실제 채팅 저장소나 브라우저를 동작시킨 결과가 아니다. [#82](https://github.com/NowOne/now-gen/issues/82)의 S01~S15, 전체 앱 빌드, Native Image와 운영 DB 검증은 이번 통과 건수에 포함하지 않았다.
+실제 회사별 저장소 구현과 두 호스트의 로그인·첫 대화는 [#84](https://github.com/NowOne/now-gen/issues/84), DB 동시 쓰기와 전송 재시도는 [#85](https://github.com/NowOne/now-gen/issues/85)에서 검증한다. 이번 시험은 실제 채팅 저장소나 브라우저를 동작시킨 결과가 아니다. [#82](https://github.com/NowOne/now-gen/issues/82)의 S01~S15, 전체 앱 빌드와 운영 DB 검증은 이번 통과 건수에 포함하지 않았다.

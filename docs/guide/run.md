@@ -186,19 +186,6 @@ python -B tools/verification/check-solution-runtime.py "$candidate" --recover --
 
 `candidate`와 `previous`는 각각 새 JAR과 이전 JAR의 경로다. 격리된 새 H2에서 입력과 충돌 응답의 요청 ID를 확인하고 프로세스 종료 후 복사한 DB를 다른 경로에서 이전 버전으로 연다. 로그인·권한 검사와 기존 자료 재조회까지 통과해야 복구 성공이다.
 
-## 독립 앱 Native Image와 복구 시험
+## 독립 앱 복구 시험
 
-[선택 빌드](../../gradle/native.gradle)는 지정한 앱 하나에만 Spring AOT를 적용한다. 일반 JAR 빌드에는 GraalVM이 필요 없다. 아래는 macOS ARM64에서 GraalVM Community JDK 25, C 도구 체인, Python 3.12와 `htpasswd`를 사용한 명령이다. `GRAALVM_HOME`은 `bin/native-image`가 있는 JDK 홈으로 지정한다.
-
-```sh
-./gradlew -PnativeApp=now-minimal :now-minimal:nativeCompile
-python -B tools/verification/check-solution-runtime.py solutions/minimal/build/native/now-minimal
-./gradlew -PnativeApp=now-content :now-content:nativeCompile
-python -B tools/verification/check-solution-runtime.py --recover --trace solutions/sample/build/native/now-content
-```
-
-독립 최소 앱은 `nativeHints`에서 로그인과 역할별 접근을 확인한다. 콘텐츠 앱은 같은 태스크에서 임시 계정과 파일 H2를 사용해 AOT JVM의 생성·조회·충돌·복구 경로를 실제로 실행한다. GraalVM 에이전트가 수집한 접근 정보는 모듈의 `build/native/metadata`에 둔다. 런타임 바이트코드 생성용 서비스는 포함하지 않는다. 새 JDBC 공급자나 저장 경로가 추가되면 해당 경로를 시험에 포함하고 필요할 때 `-PnativeMetadata=디렉터리`로 추가 정보를 제공한다. 실행 파일과 같은 폴더에 생성된 공유 라이브러리를 함께 유지한다.
-
-[복구 시험](../../tools/verification/check-solution-runtime.py)은 실행 파일 대신 JAR도 받는다. 생성·중복 저장의 응답과 로그에서 `X-Request-ID`와 `requestId`를 대조하고 프로세스를 정상 종료한 뒤 새 경로로 DB를 복제한다. 새 프로세스는 스키마 검증 모드에서 기존 자료를 재조회한다. 이전 후보를 지정하려면 새 JAR의 실행 명령에 `--recover --trace --previous 이전파일`을 붙인다. 외부 DB와 기존 계정은 사용하지 않는다. 실서비스에서는 DB별 백업 절차와 이행 이력을 먼저 확인해야 한다.
-
-관리자 Native Image는 1.0 이후에 다시 검토한다. 현재 관리자 실행과 검증에는 위의 JVM 경로를 사용한다. 환경별 결과는 [아키텍처 가이드](../design/architecture.md)를 참조한다.
+[복구 시험](../../tools/verification/check-solution-runtime.py)은 실행 JAR을 임시 설정으로 기동해 생성·중복 저장의 응답과 로그에서 `X-Request-ID`와 `requestId`를 대조하고 프로세스를 정상 종료한 뒤 새 경로로 DB를 복제한다. 새 프로세스는 스키마 검증 모드에서 기존 자료를 재조회한다. 이전 후보를 지정하려면 새 JAR의 실행 명령에 `--recover --trace --previous 이전파일`을 붙인다. 외부 DB와 기존 계정은 사용하지 않는다. 실서비스에서는 DB별 백업 절차와 이행 이력을 먼저 확인해야 한다.

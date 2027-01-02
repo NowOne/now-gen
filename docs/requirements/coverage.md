@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 173 · 부분 2 · 미구현 1 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 173 · 부분 2 · 미구현 0 · 미검증 0 · 해당 없음 6
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 54 | 1 | 1 | 0 | 0 |
-| 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 173 | 2 | 1 | 0 | 5 |
+| 후속 | 55 | 54 | 1 | 0 | 0 | 0 |
+| 제외 | 6 | 0 | 0 | 0 | 0 | 6 |
+| 전체 | 181 | 173 | 2 | 0 | 0 | 6 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -573,11 +573,11 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-036"></a>
-## REQ-036 · 동적 모델 · 후속 · 미구현
+## REQ-036 · 동적 모델 · 제외 · 해당 없음
 
-- **미구현** · 정적 모델 생성기를 사용한다. 선택 설치하는 동적 모델 실행·저장 모듈이 없다.
-- 모듈과 직접·간접 소비자 · [now-cm-gen](../ref/now-misc.md#now-cm-gen)
-- 검토 근거 · [SourceGenMain](../../tools/ai/src/main/java/com/nowone/cm/gen/source/SourceGenMain.java)
+- **해당 없음** · 동적 모델은 철회했다. 런타임에 업무를 정의하고 저장하는 모듈은 없고 선택 모듈은 의존성 설정과 Spring 빈 조립으로 구성한다.
+- 모듈과 직접·간접 소비자 · [now-cm-gen](../ref/now-misc.md#now-cm-gen) · [now-cm-scheduler](../ref/now-cm.md#now-cm-scheduler)
+- 검토 근거 · [SourceGenMain](../../tools/ai/src/main/java/com/nowone/cm/gen/source/SourceGenMain.java) · [EmbeddedScheduler](../../platform/scheduler/src/main/java/com/nowone/cm/scheduler/EmbeddedScheduler.java)
 
 
 <a id="req-037"></a>

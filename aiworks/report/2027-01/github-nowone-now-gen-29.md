@@ -15,4 +15,4 @@
 
 ## 적용 범위
 
-모의 판정 전용이다. 명령 저장소와 운영 작업 예약, 실제 보관·익명화·파기는 추가하지 않았다. 기존 실제 첨부 정리 메서드 expireBefore는 별도 경로이며 모의 실행에 제공한 명령을 참조하지 않는다. 이번 시험에서는 이 메서드를 호출하지 않았다. 외부에서 ShareHistoryService 또는 FlmTemporaryCleanup을 직접 구현한 경우 새 previewRetention 메서드 구현이 필요하다. 운영 DB 및 Native Image는 시험하지 않았다.
+모의 판정 전용이다. 명령 저장소와 운영 작업 예약, 실제 보관·익명화·파기는 추가하지 않았다. 기존 실제 첨부 정리 메서드 expireBefore는 별도 경로이며 모의 실행에 제공한 명령을 참조하지 않는다. 이번 시험에서는 이 메서드를 호출하지 않았다. 외부에서 ShareHistoryService 또는 FlmTemporaryCleanup을 직접 구현한 경우 새 previewRetention 메서드 구현이 필요하다. 운영 DB는 시험하지 않았다.

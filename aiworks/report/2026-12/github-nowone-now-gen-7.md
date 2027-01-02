@@ -21,4 +21,4 @@
 
 ## 적용 범위
 
-기존 로컬 파일 저장소, H2와 Chrome을 사용했다. 공개 허용은 한 리비전의 사진과 첨부에 함께 적용한다. 본문 사진은 여러 장, 대표 이미지와 일반 첨부는 각각 한 건이다. 운영 DB, 실제 NAS, Native Image 배포는 검증하지 않았다. 검색 화면은 [#9](https://github.com/NowOne/now-gen/issues/9)에서 같은 공개 판정을 사용해야 한다. 후속 연계 검증은 [#12](https://github.com/NowOne/now-gen/issues/12), [#13](https://github.com/NowOne/now-gen/issues/13), [#15](https://github.com/NowOne/now-gen/issues/15)에 남아 있다.
+기존 로컬 파일 저장소, H2와 Chrome을 사용했다. 공개 허용은 한 리비전의 사진과 첨부에 함께 적용한다. 본문 사진은 여러 장, 대표 이미지와 일반 첨부는 각각 한 건이다. 운영 DB와 실제 NAS는 검증하지 않았다. 검색 화면은 [#9](https://github.com/NowOne/now-gen/issues/9)에서 같은 공개 판정을 사용해야 한다. 후속 연계 검증은 [#12](https://github.com/NowOne/now-gen/issues/12), [#13](https://github.com/NowOne/now-gen/issues/13), [#15](https://github.com/NowOne/now-gen/issues/15)에 남아 있다.

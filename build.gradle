@@ -105,7 +105,3 @@ configure([project(':now-minimal'), project(':now-content')]) { app ->
 
 apply from: 'gradle/quality.gradle'
 apply from: 'gradle/component-check.gradle'
-
-if (providers.gradleProperty('nativeApp').isPresent()) {
-    apply from: 'gradle/native.gradle'
-}

@@ -1,4 +1,4 @@
-"""독립 앱 JAR 또는 Native Image를 임시 설정으로 기동해 같은 HTTP 계약을 확인한다."""
+"""독립 앱 JAR를 임시 설정으로 기동해 같은 HTTP 계약을 확인한다."""
 import argparse
 import base64
 import http.cookiejar
@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 
 
-def exercise(binary, content, database=None, previous=None, trace=False, aot=None):
+def exercise(binary, content, database=None, previous=None, trace=False):
     secret = secrets.token_urlsafe(24)
     hashed = subprocess.check_output(
         ["htpasswd", "-niBC", "6", "editor"], input=secret + "\n", text=True
@@ -23,13 +23,8 @@ def exercise(binary, content, database=None, previous=None, trace=False, aot=Non
     for index, user in enumerate(["reader", "editor"]):
         for key, value in dict(USERNAME=user, ROLE=user.upper(), PASSWORD=hashed).items():
             env[f"SOLUTION_ACCESS_ACCOUNTS_{index}_{key}"] = value
-    command = (["java", "-jar"] if binary.suffix == ".jar" else []) + [
-        str(binary.resolve()), "--server.address=127.0.0.1", "--server.port=0",
-    ]
-    if aot:
-        java, cp, main, metadata = aot
-        command = [java, "-agentlib:native-image-agent=config-merge-dir=" + metadata,
-                   "-Dspring.aot.enabled=true", "-cp", cp, main, *command[-2:]]
+    command = ["java", "-jar", str(binary.resolve()),
+               "--server.address=127.0.0.1", "--server.port=0"]
     if content and not database:
         command.append("--spring.profiles.active=demo")
     with tempfile.TemporaryDirectory() as tmp:
@@ -83,14 +78,14 @@ def exercise(binary, content, database=None, previous=None, trace=False, aot=Non
                     raise AssertionError("본인 조회 응답 확인 필요")
                 request("/api/manage/status", 200, "editor")
                 if content:
-                    payload = b'{"name":"native-test"}'
+                    payload = b'{"name":"runtime-test"}'
                     request("/api/manage/spaces", 403, "editor", payload)
                     if previous:
                         saved, item = previous
                     else:
                         saved, item = request("/api/manage/spaces", 201, "editor", payload, headers["X-CSRF-TOKEN"])
                     _, found = request(saved["Location"], 200, "editor")
-                    if json.loads(item) != json.loads(found) or json.loads(item)["name"] != "native-test":
+                    if json.loads(item) != json.loads(found) or json.loads(item)["name"] != "runtime-test":
                         raise AssertionError("저장 결과와 조회 결과가 다릅니다")
                     conflict, _ = request("/api/manage/spaces", 409, "editor", payload, headers["X-CSRF-TOKEN"])
                     if trace:
@@ -118,36 +113,20 @@ if __name__ == "__main__":
     parser.add_argument("binary", type=Path)
     parser.add_argument("--content", action="store_true")
     parser.add_argument("--recover", action="store_true", help="임시 DB 백업을 다른 경로로 복구하고 새 프로세스로 조회")
-    parser.add_argument("--previous", type=Path, help="복구 DB를 조회할 이전 실행 파일")
+    parser.add_argument("--previous", type=Path, help="복구 DB를 조회할 이전 JAR")
     parser.add_argument("--trace", action="store_true", help="409 응답과 서버 로그의 요청 ID 대조")
-    parser.add_argument("--aot", nargs=4, metavar=("JAVA", "CLASSPATH", "MAIN", "METADATA"))
     args = parser.parse_args()
     if args.previous and not args.recover:
         parser.error("--previous는 --recover와 함께 사용합니다")
-    if args.aot:
-        # 동일한 실행 안에서 최초 생성과 복구 조회의 힌트만 합친다.
-        collection = tempfile.TemporaryDirectory()
-        target = Path(args.aot[3])
-        args.aot[3] = collection.name
     if args.recover:
         import shutil
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp, "initial")
             restored = Path(tmp, "restored")
-            state = exercise(args.binary, True, db, trace=args.trace, aot=args.aot)
+            state = exercise(args.binary, True, db, trace=args.trace)
             shutil.copyfile(db.with_suffix(".mv.db"), restored.with_suffix(".mv.db"))
             start = time.monotonic()
-            exercise(args.previous or args.binary, True, restored, state, args.trace and not args.previous, args.aot)
+            exercise(args.previous or args.binary, True, restored, state, args.trace and not args.previous)
             print(f"PASS restored H2, validate schema and prior record, {time.monotonic()-start:.2f}s")
     else:
-        exercise(args.binary, args.content, trace=args.trace, aot=args.aot)
-
-    if args.aot:
-        hints = json.loads(Path(collection.name, "reachability-metadata.json").read_text())
-        # 런타임 코드 생성은 Native Image에서 지원하지 않는다. Spring ORM의 서비스 제외 설정을 유지한다.
-        hints["resources"] = [r for r in hints["resources"] if "BytecodeProvider" not in str(r)]
-        hints["reflection"] = [r for r in hints["reflection"] if "net.bytebuddy" not in str(r["type"])
-                               and not str(r["type"]).startswith(("jdk.internal", "sun."))]
-        target.mkdir(parents=True, exist_ok=True)
-        (target / "reachability-metadata.json").write_text(json.dumps(hints, ensure_ascii=False, indent=2))
-        collection.cleanup()
+        exercise(args.binary, args.content, trace=args.trace)

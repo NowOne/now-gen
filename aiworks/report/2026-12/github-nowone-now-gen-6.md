@@ -20,4 +20,4 @@
 
 ## 남은 범위
 
-첨부는 파일 원본 없이 참조만 복원한다. 파일을 다시 선택하거나 참조를 해제해야 한다. 실제 파일 선택·복원 권한과 방문자 표시 검증은 [#7](https://github.com/NowOne/now-gen/issues/7), 후속 연계 검증은 [#12](https://github.com/NowOne/now-gen/issues/12)와 [#13](https://github.com/NowOne/now-gen/issues/13)에서 수행한다. 운영 DB와 Native Image 배포는 시험하지 않았다.
+첨부는 파일 원본 없이 참조만 복원한다. 파일을 다시 선택하거나 참조를 해제해야 한다. 실제 파일 선택·복원 권한과 방문자 표시 검증은 [#7](https://github.com/NowOne/now-gen/issues/7), 후속 연계 검증은 [#12](https://github.com/NowOne/now-gen/issues/12)와 [#13](https://github.com/NowOne/now-gen/issues/13)에서 수행한다. 운영 DB는 시험하지 않았다.
