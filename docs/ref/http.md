@@ -291,6 +291,11 @@ tags:
 - `PostMapping {"/adm", "/adm/", "/adm/{route}", "/adm/a2ui/{slug}"}`
 - `PostMapping value = "/adm/api/a2ui/pageinfo", produces = MediaType.APPLICATION_JSON_VALUE`
 
+## FavoritesController
+
+[FavoritesController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/FavoritesController.java)
+- `PostMapping "/adm/api/a2ui/favorites"`
+
 ## StaffBoardController
 
 [StaffBoardController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/StaffBoardController.java)

@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">91.7%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">92.3%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 166건</p>
+<p id="total">후속·제외 포함 181건 중 완료 167건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -183,7 +183,7 @@ details>*{display:block}
 <tr><td><a href="#flow-147">승인 결과와 업무 반영</a></td><td>승인 이후 실제 처리가 실패하면 어떻게 구분할까?</td><td>147–154</td><td><span class="충족">충족 8</span></td></tr>
 <tr><td><a href="#flow-155">대시보드와 위젯</a></td><td>위젯 하나가 실패하면 어디까지 갱신할까?</td><td>155–160</td><td><span class="부분">부분 4</span> <span class="미구현">미구현 2</span></td></tr>
 <tr><td><a href="#flow-161">화면 이동과 재인증</a></td><td>세션이 만료되면 입력을 누구에게 돌려줄까?</td><td>161–167</td><td><span class="충족">충족 7</span></td></tr>
-<tr><td><a href="#flow-168">편집 도구와 단일 탭</a></td><td>명령 실행 후 화면 상태를 어떻게 정리할까?</td><td>168–174</td><td><span class="충족">충족 5</span> <span class="미구현">미구현 1</span> <span class="해당 없음">해당 없음 1</span></td></tr>
+<tr><td><a href="#flow-168">편집 도구와 단일 탭</a></td><td>명령 실행 후 화면 상태를 어떻게 정리할까?</td><td>168–174</td><td><span class="충족">충족 6</span> <span class="해당 없음">해당 없음 1</span></td></tr>
 <tr><td><a href="#flow-175">프로필과 연락처</a></td><td>새 연락처는 언제부터 인증에 쓸 수 있을까?</td><td>175–177</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-178">배포와 복구</a></td><td>독립 솔루션이 장애 후에도 동작할까?</td><td>178–180</td><td><span class="충족">충족 2</span> <span class="부분">부분 1</span></td></tr>
 </tbody>
@@ -1214,10 +1214,9 @@ details>*{display:block}
 <div class="bar"><h4><a href="#REQ-170">REQ-170</a> 명령 팔레트</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-170"><span class="충족">충족</span></a> 5 후속 · 하 </div>
 <p>Ctrl+K 등으로 메뉴와 현재 실행할 수 있는 명령을 찾는다. 등록된 동작에 기존 권한·확인·승인 절차를 적용한다. 이후 최근 항목·업무 검색·인수·다단계 명령을 지원하고 장기적으로 AI를 연결한다.</p>
 </article>
-<article id="REQ-171" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-171">REQ-171</a> 즐겨찾기</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-171"><span class="미구현">미구현</span></a> 5 후속 · 하 </div>
+<article id="REQ-171" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-171">REQ-171</a> 즐겨찾기</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-171"><span class="충족">충족</span></a> 5 후속 · 하 </div>
 <p>사용자·회사·Client별로 서버에 참조를 저장한다. 메뉴·화면·최근 방문·순서·고정을 우선한다. 폴더, 업무 데이터, 검색 조건, 명령, 대시보드로 확장한다. 권한 재검사, 보관 한도, 직접 삭제와 기록 해제를 지원한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>사용자·회사·Client별 즐겨찾기를 서버에 저장하고 순서·고정·삭제·권한 재검사를 관리하는 기능이 없다.</li></ul></div>
 </article>
 <article id="REQ-172" data-scope="출시" data-state="충족">
 <div class="bar"><h4><a href="#REQ-172">REQ-172</a> 최종 화면 방식</h4><span class="출시">출시</span> <a href="../requirements/coverage.md#req-172"><span class="충족">충족</span></a> 3 업무 · 상 <a href="#AC-10">AC-10</a></div>
@@ -1427,6 +1426,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="55a78ef7905651292ac056c14ecbdbf88e52f237839f03b4a1090e7569ddb6ce"></script>
+<script src="prd-live.js" data-version="d2bfb92e5265f2c4f1e43e0325e191ffd202b1b6516868a43e368f081cef44a4"></script>
 </body>
 </html>

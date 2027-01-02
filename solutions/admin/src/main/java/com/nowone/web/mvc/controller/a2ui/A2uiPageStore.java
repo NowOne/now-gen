@@ -38,6 +38,12 @@ public class A2uiPageStore {
     }
 
     @Bean
+    com.nowone.cm.a2ui.A2uiFavorites a2uiFavorites(ObjectMapper mapper, Settings settings) {
+        return new com.nowone.cm.a2ui.impl.DefaultA2uiFavorites(
+                mapper, root(settings).resolve("navigation"));
+    }
+
+    @Bean
     A2uiDraftService a2uiDraftService(ObjectMapper objectMapper, Settings settings) {
         return new DefaultA2uiDraftService(
                 new FileA2uiPageRepository(objectMapper, root(settings).resolve("editor-drafts")), objectMapper);
