@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">86.7%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">87.3%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 157건</p>
+<p id="total">후속·제외 포함 181건 중 완료 158건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -161,7 +161,7 @@ details>*{display:block}
 <tr><td><a href="#flow-040">CMS 콘텐츠 발행</a></td><td>어느 시점에 방문자에게 새 글이 보일까?</td><td>040</td><td><span class="충족">충족 1</span></td></tr>
 <tr><td><a href="#flow-041">A2UI 화면 제작</a></td><td>입력 형식과 실행 동작을 어떻게 검증할까?</td><td>041–044 (042-1 포함)</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-045">개인화와 접근성</a></td><td>사용자별로 무엇을 바꿀 수 있을까?</td><td>045–050</td><td><span class="충족">충족 6</span></td></tr>
-<tr><td><a href="#flow-051">첨부와 파일 버전</a></td><td>업무 저장이 취소되면 첨부는 어떻게 될까?</td><td>051–055</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
+<tr><td><a href="#flow-051">첨부와 파일 버전</a></td><td>업무 저장이 취소되면 첨부는 어떻게 될까?</td><td>051–055</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 3</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 4</span></td></tr>
@@ -536,10 +536,9 @@ details>*{display:block}
 <p>TEMP 업로드를 업무 저장 성공 시 확정한다. 실패·취소·만료된 임시 파일은 정리하고 정리 실패는 재시도한다.</p>
 <details><summary>수락 조건 2건</summary><ul><li id="REQ-054.1"><b>REQ-054.1</b> TEMP 업로드 뒤 업무 저장 성공 시에만 연결된 첨부가 확정된다.</li><li id="REQ-054.2"><b>REQ-054.2</b> 저장 실패·취소·만료 후 임시 파일이 정리되고 첫 정리 실패 후 재시도해도 확정 파일은 유지된다.</li></ul></details>
 </article>
-<article id="REQ-055" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-055">REQ-055</a> 중복 제거</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-055"><span class="부분">부분</span></a> 5 후속 · 하 </div>
+<article id="REQ-055" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-055">REQ-055</a> 중복 제거</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-055"><span class="충족">충족</span></a> 5 후속 · 하 </div>
 <p>회사별로 중복 저장 방지를 선택한다. 회사 간 파일이나 접근 권한을 공유하지 않는다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>같은 소스의 해시가 같으면 새 버전을 만들지 않는다. 회사별 중복 저장 방지 선택은 지원하지 않는다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-03.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-056">
@@ -1436,6 +1435,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="a0fc335909b999d24575c8f0878ab84d63e21bfe3cc755f8ddcb3b21338e15a1"></script>
+<script src="prd-live.js" data-version="10e3a4feede6e02b6582db316c7ec70a029b8f83e26a661fe7a74f1b1f64fabd"></script>
 </body>
 </html>

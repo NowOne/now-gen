@@ -42,12 +42,43 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
         this(flmFileInterService, loggedInfoService, uploadRoot, Optional.empty());
     }
 
-    @Autowired
+    private final FileDeduplication fileDeduplication;
+
     public DefaultFileUploadService(
             FlmFileInterService flmFileInterService,
             LoggedInfoService loggedInfoService,
             @Value("${file.upload.path:./uploads}") String uploadRoot,
             Optional<FileScanner> fileScanner) {
+        this(
+                flmFileInterService,
+                loggedInfoService,
+                uploadRoot,
+                fileScanner,
+                new FileDeduplication(java.util.Set.of()));
+    }
+
+    @Autowired
+    public DefaultFileUploadService(
+            FlmFileInterService flmFileInterService,
+            LoggedInfoService loggedInfoService,
+            @Value("${file.upload.path:./uploads}") String uploadRoot,
+            Optional<FileScanner> fileScanner,
+            Optional<FileDeduplication> fileDeduplication) {
+        this(
+                flmFileInterService,
+                loggedInfoService,
+                uploadRoot,
+                fileScanner,
+                fileDeduplication.orElseGet(() -> new FileDeduplication(java.util.Set.of())));
+    }
+
+    DefaultFileUploadService(
+            FlmFileInterService flmFileInterService,
+            LoggedInfoService loggedInfoService,
+            String uploadRoot,
+            Optional<FileScanner> fileScanner,
+            FileDeduplication fileDeduplication) {
+        this.fileDeduplication = fileDeduplication;
         this.fileScanner = fileScanner;
         this.flmFileInterService = flmFileInterService;
         this.loggedInfoService = loggedInfoService;
@@ -308,7 +339,7 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
         } catch (IOException failure) {
             throw new UncheckedIOException("등록할 파일을 저장소에서 확인할 수 없습니다.", failure);
         }
-        return FlmFileItem.DTO
+        FlmFileItem.DTO checked = FlmFileItem.DTO
                 .builder()
                 .compOid(user.getCompOid())
                 .insertUser(user.getOid())
@@ -327,5 +358,7 @@ public class DefaultFileUploadService implements FileUploadService, FlmArtifactR
                 .sourceType(FlmConst.SourceType.UPLOAD)
                 .itemStatus(CmConst.ItemStatus.ENABLED)
                 .build();
+        fileDeduplication.store(fileSystemStorage, checked);
+        return checked;
     }
 }
