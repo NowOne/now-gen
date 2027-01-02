@@ -7,6 +7,8 @@ import com.nowone.flm.cmm.dto.FlmAttach;
 import com.nowone.flm.cmm.dto.FlmFileItem;
 import com.nowone.flm.persistence.FlmAttachRepository;
 import com.nowone.flm.persistence.FlmFileItemRepository;
+import com.nowone.flm.service.AttachmentDestruction;
+import com.nowone.flm.service.AttachmentDestruction.Decision;
 import com.nowone.flm.service.FlmArtifactRemoval;
 import com.nowone.flm.service.FlmAttachService;
 import com.nowone.flm.service.FlmTemporaryCleanup;
@@ -42,7 +44,8 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
         this(groups, items, attachments, removal, manager, java.util.List.of());
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
+    private final AttachmentDestruction policy;
+
     public DefaultFlmTemporaryCleanup(
             FlmAttachRepository groups,
             FlmFileItemRepository items,
@@ -50,6 +53,20 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
             FlmArtifactRemoval removal,
             PlatformTransactionManager manager,
             java.util.List<com.nowone.flm.service.AttachmentHold> holds) {
+        this(groups, items, attachments, removal, manager, holds, List.of());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DefaultFlmTemporaryCleanup(
+            FlmAttachRepository groups,
+            FlmFileItemRepository items,
+            FlmAttachService attachments,
+            FlmArtifactRemoval removal,
+            PlatformTransactionManager manager,
+            List<com.nowone.flm.service.AttachmentHold> holds,
+            List<AttachmentDestruction> policies) {
+        if (policies.size() > 1) throw new IllegalArgumentException("파기 정책은 한 개만 설치합니다");
+        this.policy = policies.isEmpty() ? null : policies.getFirst();
         this.holds = holds;
         this.groups = groups;
         this.items = items;
@@ -88,10 +105,14 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
         }
         int completed = 0;
         for (FlmFileItem.DTO candidate : items.expiredTemporary(cutoff, limit)) {
+            Decision preview = decision(candidate);
+            if (!eligible(preview, candidate)) continue;
             FlmFileItem.DTO item = tx.execute(status -> claim(candidate, cutoff));
             if (item == null) {
                 continue;
             }
+            Decision execution = decision(item);
+            if (!eligible(execution, item)) continue;
             try {
                 removal.deleteExpired(item);
                 tx.executeWithoutResult(status -> items.edit(FlmFileItem.DTO
@@ -100,11 +121,31 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
                         .deleteTime(DateUtil.currentTime())
                         .build()));
                 completed++;
+                audit(execution, "DESTROYED");
             } catch (RuntimeException failure) {
+                audit(execution, "FAILED");
                 LOG.log(System.Logger.Level.WARNING, "임시 파일 정리 미완료. 다음 실행에서 재시도합니다.");
             }
         }
         return completed;
+    }
+
+    private Decision decision(FlmFileItem.DTO item) {
+        if (policy == null) return null;
+        Decision result = java.util.Objects.requireNonNull(policy.current(item.getOid()));
+        result.retention().cutoff("FlmFileItem", DateUtil.currentTime());
+        return result;
+    }
+
+    private boolean eligible(Decision decision, FlmFileItem.DTO item) {
+        if (policy == null || decision.permits(item.getOid(), item.getInsertTime(), DateUtil.currentTime()))
+            return true;
+        audit(decision, "BLOCKED");
+        return false;
+    }
+
+    private void audit(Decision decision, String result) {
+        if (policy != null) policy.audit(decision, result);
     }
 
     private FlmFileItem.DTO claim(FlmFileItem.DTO candidate, long cutoff) {
@@ -125,6 +166,7 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
                 || item.getDeleteTime() != null && item.getDeleteTime() > 0) {
             return null;
         }
+        if (!eligible(decision(item), item)) return null;
         if (CmConst.ItemStatus.ENABLED.equals(item.getItemStatus())) {
             item = attachments.removeItem(
                     item.toBuilder().updateUser(item.getInsertUser()).build());

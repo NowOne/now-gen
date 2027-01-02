@@ -54,6 +54,12 @@ DB의 `DECIMAL(p,s)`와 일치하도록 전체 자릿수와 저장 소수 자릿
 
 호출자는 해당 회사·업무에 속하는 전체 명령 목록을 제공한다. 명령을 확인하지 못한 경우 빈 목록으로 대체하지 않는다. 결과에는 OID와 예정 처리 방식만 담는다. 모의 실행은 명령을 저장하거나 실제 처리를 예약하지 않는다. 기존 `expireBefore`는 별도의 실제 정리 경로이며 모의 실행에 전달한 명령을 사용하지 않는다.
 
+## 임시 첨부의 영구 삭제
+
+[REQ-029](../requirements/coverage.md#req-029)는 `attachment-cleanup` 프로필의 기존 정리 작업에 [AttachmentDestruction](../../components/file/api/src/main/java/com/nowone/flm/service/AttachmentDestruction.java)을 한 개 등록해 적용한다. 정책을 설치하지 않은 기존 앱은 이전의 만료 정리 방식을 유지한다. 보존·승인 정책이 필요한 앱은 원장 조회 실패 시 파기를 중단해야 한다.
+
+실행 앱은 현재 회사와 대상별로 실행자 권한, 최신 보존 명령과 유효 승인자만 제공한다. 자동·예약 시각 도달·승인 1인·서로 다른 2인 승인을 구분한다. 실행자 자신은 승인 정족수에서 제외한다. 보류 또는 보존 명령이 우선한다. 후보를 읽고, 그룹 잠금 안에서 논리 삭제 직전, 파일 제거 직전에 판정을 갱신한다. 완료는 제거와 완료 시각 저장이 끝나야 감사에 기록한다.
+
 ## 회사 분리
 
 [JpaConfig](../../solutions/admin/src/main/java/com/nowone/web/mvc/spring/config/JpaConfig.java)는 기본 스키마를 연결에서 읽고 식별자 해석기와 연결 공급자를 Hibernate에 등록한다. 생성 시 전달하는 매핑은 빈 맵이다. 회사 캐시가 자동으로 연결됐다고 추정하지 않는다.
