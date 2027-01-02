@@ -218,6 +218,11 @@ class ShareCodeConcurrentOrderTest {
             tx.execute(s -> service.add(row("EXT", "x")));
             for (ShareCode.DTO item : service.list(
                     com.nowone.cm.data.search.SearchParam.builder().isAll(true).build())) {
+                if (List.of("f", "e").contains(item.getCode()))
+                    assertThrows(
+                            CmException.class,
+                            () -> tx.execute(s -> service.edit(
+                                    item.toBuilder().itemStatus("DISABLED").build())));
                 ShareCode.DTO edit = item.toBuilder().codeName("local").build();
                 if ("SYS".equals(item.getCodeType()))
                     assertThrows(CmException.class, () -> tx.execute(s -> service.edit(edit)));

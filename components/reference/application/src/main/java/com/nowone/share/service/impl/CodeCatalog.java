@@ -74,6 +74,10 @@ final class CodeCatalog {
             if (fixed.contains(List.of(type, change.getCode()))) deny();
         } else if (change == null) {
             if (policy == Policy.STANDARD || fixed.contains(List.of(type, before.getCode()))) deny();
+        } else if ((policy == Policy.STANDARD || fixed.contains(List.of(type, before.getCode())))
+                && change.getItemStatus() != null
+                && !change.getItemStatus().equals(before.getItemStatus())) {
+            deny();
         } else if (change.getCodeType() != null && !type.equals(change.getCodeType())
                 || change.getCode() != null && !before.getCode().equals(change.getCode())) deny();
     }

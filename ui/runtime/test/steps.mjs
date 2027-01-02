@@ -4,14 +4,15 @@ import {editPage} from './formEditing.mjs'
 export async function steps(server,chrome){
   const {page,button,edit,writes,deny}=await editPage(server,chrome,{steps:[
     {title:'기본',fields:['codeType','code']},
-    {title:'설명',fields:['codeNote'],when:{field:'code',equals:'A'}},
-    {title:'확인',fields:['codeName','sortOrder','itemStatus']}
+    {title:'설명',fields:['codeNote','sortOrder'],when:{field:'code',equals:'A'}},
+    {title:'확인',fields:['codeName','itemStatus']}
   ]})
   try {
     const code=page.locator('#edit-code')
     const note=page.locator('#edit-codeNote')
     const name=page.locator('#edit-codeName')
     await button('다음 단계').click()
+    await page.locator('#edit-sortOrder').fill('oops')
     await note.fill('이전 분기의 입력')
     assert.ok(await code.isHidden())
     await button('이전 단계').click()
@@ -37,7 +38,20 @@ export async function steps(server,chrome){
     await button('저장').click()
     await name.waitFor({state:'hidden'})
     assert.equal(writes.at(-1).codeNote,'보존')
+    assert.equal(Number(writes.at(-1).sortOrder),1)
     assert.equal(writes.at(-1).code,'B')
+    await edit.click()
+    await code.fill('A')
+    await button('다음 단계').click()
+    await page.locator('#edit-sortOrder').fill('oops')
+    await button('이전 단계').click()
+    await code.fill('D')
+    await button('다음 단계').click()
+    await name.fill('분기 변경')
+    await button('저장').click()
+    await name.waitFor({state:'hidden'})
+    assert.equal(writes.at(-1).code,'D')
+    assert.equal(Number(writes.at(-1).sortOrder),1)
     await edit.click()
     await code.fill('C')
     await button('중단').click()

@@ -23,6 +23,7 @@ export async function studio(server,browser) {
   await page.route('**/graphql',route=>route.fulfill({json:{data:{records:{result:{list:[],totalCount:0}}}}}))
   await page.route('**/adm/api/a2ui/**',route=>{
     const path = new URL(route.request().url())
+    if(path.pathname.endsWith('/favorites'))return route.fulfill({json:{favorites:[],recent:[],recording:false}})
     if (path.pathname.endsWith('/manage')) return route.fulfill({json:[]})
     const {spec} = route.request().postDataJSON()
     if (!spec.title || spec.widgets[0].entity!=='ShareCode') return route.fulfill({status:400,json:{message:'허용되지 않은 화면'}})

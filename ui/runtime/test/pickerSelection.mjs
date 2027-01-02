@@ -14,13 +14,13 @@ async function choose(server, chrome, revoke) {
     const {page = 0, size = 10} = variables.searchParam ?? {}
     if (operationName === 'listWithPageAmPerm') {
       if (denied && page > 0) return route.fulfill({ status: 403 })
-      const list = Array.from({length: 13}, (_,i) => ({oid:'p'+i, permName:'권한 '+i}))
+      const list = Array.from({length: 13}, (_,i) => ({oid:'p'+i,clientOid:'target-client',permName:'권한 '+i}))
       if (revoked) list.splice(2,1)
       if (foreign && page > 0) list[11] = {oid:'other',compOid:'B',permName:'타사'}
       return route.fulfill({ json: { data: { records: {result:{list:list.slice(page*size,(page+1)*size),totalCount:13}} } } })
     }
     if (operationName === 'addPermListAmResource') saved = variables.permList
-    const list = operationName === 'listWithPageAmResource' ? [{oid:'r1',resName:'자원'}]
+    const list = operationName === 'listWithPageAmResource' ? [{oid:'r1',clientOid:'target-client',resName:'자원'}]
       : operationName === 'listPermsAmResource' && saved ? saved.map(oid => ({oid,permOid:oid,permName:'저장한 '+oid})) : []
     if(operationName==='listPermsAmResource' && saved) return route.fulfill({json:{data:{records:{list}}}})
     return route.fulfill({json:{data:{records:{result:{list,totalCount:list.length}}}}})
@@ -30,6 +30,7 @@ async function choose(server, chrome, revoke) {
     await page.evaluate(() => {
       const marker = document.getElementById('server-val-id') ?? document.body.appendChild(document.createElement('div'))
       marker.id = 'server-val-id'
+      document.documentElement.dataset.clientOid='login-client'
       marker.dataset.company = 'A'
     })
     await page.locator('[data-oid=r1]').first().click()
