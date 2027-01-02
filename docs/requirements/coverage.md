@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 171 · 부분 2 · 미구현 3 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 172 · 부분 2 · 미구현 2 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 52 | 1 | 3 | 0 | 0 |
+| 후속 | 56 | 53 | 1 | 2 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 171 | 2 | 3 | 0 | 5 |
+| 전체 | 181 | 172 | 2 | 2 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2337,10 +2337,11 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-157"></a>
-## REQ-157 · 기본 배치 · 후속 · 미구현
+## REQ-157 · 기본 배치 · 후속 · 충족
 
-- **미구현** · 화면 표시 설정은 있지만 위젯 배치 등급, 개인 변경 병합, 충돌 재배치와 복원 정책이 없다.
-- 검토 근거 · [schema.ts](../../ui/runtime/src/schema.ts) · [views.ts](../../ui/runtime/src/domain/views.ts)
+- **충족** · 대시보드에서 부서 목록은 고정하고 사용자 수는 필수로 표시한다. 기본 위젯은 숨길 수 있고 선택 위젯은 추가할 수 있다. 허용된 기본 배치에 개인 변경분만 병합하고 충돌은 다음 빈칸으로 옮긴다. 편집 화면에서 개별·전체 복원 후 저장한다.
+- 구현 · [widgetLayout.ts](../../ui/runtime/src/domain/widgetLayout.ts) · [Dashboard.tsx](../../ui/runtime/src/domain/Dashboard.tsx) · [widgetCatalog.ts](../../ui/runtime/src/domain/widgetCatalog.ts) · [dashboard.css](../../ui/runtime/src/styles/dashboard.css)
+- 검사 · [widgets.test.ts](../../ui/runtime/test/widgets.test.ts) · [dashboard.mjs](../../ui/runtime/test/dashboard.mjs)
 
 
 <a id="req-158"></a>
