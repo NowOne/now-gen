@@ -770,8 +770,13 @@ async function p95(browser,{url}){
   await b.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}))
   await b.click('[data-room]'); await at(b,2)
   assert.equal((await read(b)).readSeq,0)
+  // 재인증 직후 첫 자동 읽음이 이전 세션의 CSRF 토큰으로 거부되는 순서를 고정한다.
+  let rejected=0
+  await b.route('**/api/read',route=>{rejected++;return route.fulfill({status:403})},{times:1})
   await b.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))})
   await a.waitForSelector('[data-seq="2"] [data-read]')
+  assert.equal(rejected,1)
+  await connected(b)
   assert.equal((await mark(second,1))[1],2)
   await visit(second); await at(second,2)
   assert.equal((await read(second)).unread,0)
