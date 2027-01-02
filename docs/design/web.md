@@ -144,6 +144,23 @@ ssx.web.grid.engines={"screens":{"share-code":"tabulator"},"solution":"datatable
 
 모듈은 `META-INF/now/messages/` 아래의 [한국어](../../ui/components/src/main/resources/META-INF/now/messages/ko.json)와 [영어](../../ui/components/src/main/resources/META-INF/now/messages/en.json) JSON에 키와 문구를 등록한다. [서버 서비스](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareMessageService.java)는 같은 언어에서 다른 모듈의 키와 문구가 충돌하면 시작을 중단한다. [관리 API](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/AdminMessageController.java)는 로그인한 회사의 값만 반환한다. [화면](../../ui/runtime/src/network/messages.ts)에서 `message('action.save')`는 저장 버튼, `field.codeName`은 목록과 편집 폼의 공통 필드 이름에 적용된다. 아직 등록하지 않은 고유 문구는 기존 화면 번역을 따른다. [H2 시험](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareMessageIntegrationTest.java)은 같은 DB에 있는 두 회사와 언어별 변경·원복을 검사한다.
 
+### 업무 대시보드
+
+관리자 메뉴의 **대시보드**에서 업무 현황과 나의 업무를 전환한다. 업무 현황은 권한별 지표와 목록을 보여 준다. 부서를 선택하면 소속 목록을 조회한다. 나의 업무는 바로가기와 공지·일정을 보여 주며 알림, 결재함, 최근 콘텐츠 상태 분포는 해당 원본을 사용할 수 있을 때 표시한다. 조회 범위는 현재 계정의 카탈로그와 각 업무 API에서 결정한다. 조회 결과는 저장하지 않는다.
+
+**위젯 편집**에서 표시 여부·위치·너비를 선택하고 배치를 저장한다. 위치는 화면에서 1부터, 설정 파일에서 0부터 세며 너비는 1~3칸이다. 고정(FIXED)은 변경할 수 없고 필수(REQUIRED)는 숨길 수 없다. 기본(DEFAULT)은 숨김, 선택(OPTIONAL)은 추가가 가능하다. 고정 위치부터 확보하고 겹치는 항목은 다음 빈칸으로 보낸다. 너비 800px 이하에서 두 열, 540px 이하에서 한 열로 바뀐다. 개별 복원 또는 전체 복원 후 저장하면 해당 변경분을 지운다. [배치 변경분](../../ui/runtime/src/domain/widgetLayout.ts)은 현재 탭의 계정·회사·Client·대시보드별로 보관한다.
+
+[기본 배치](../../ui/runtime/src/domain/dashboards.ts)는 공통, 솔루션, 회사, Client, 역할 순서로 적용한다. 같은 ID에 제목만 지정하면 앞 단계의 배치를 유지하고 `slots`를 지정하면 해당 목록을 교체한다. 서버에서 선택한 회사와 Client의 설정만 전달한다. 기존 화면 설정 JSON의 최상위에 다음 항목을 함께 둔다.
+
+```properties
+ssx.web.views.solution={"dashboards":[{"id":"main","title":"업무 현황"}]}
+ssx.web.views.company.co1={"announcements":["월말 정산 안내"],"agenda":[{"date":"2027-01-29","title":"마감"}]}
+ssx.web.views.client.co1.web={"dashboards":[{"id":"work","title":"오늘의 업무"}]}
+ssx.web.views.role.ADMIN={"dashboards":[{"id":"team","title":"팀 현황","slots":[{"id":"people","mode":"REQUIRED","position":0,"width":1},{"id":"departments","mode":"FIXED","position":1,"width":2},{"id":"members","mode":"DEFAULT","position":3,"width":3}]}]}
+```
+
+개발자는 [createWidgets](../../ui/runtime/src/domain/widgetCatalog.ts)에 등록된 원본·구성요소·동작·포매터를 조합해 템플릿을 추가하고 `Dashboard`에 카탈로그를 넘긴다. `common`은 공통 입력 이름을 조회 열에, `binding.filter`는 조회 열을 상위 선택 필드에 연결한다. [갱신 설정](../../ui/runtime/src/domain/widgetRefresh.ts)의 최소 간격과 주기, [오류 정책](../../ui/runtime/src/domain/widgetFailure.ts)의 유지 시간은 밀리초 단위다. `refreshWidgets(topic)`으로 같은 주제를 구독하는 위젯의 갱신을 요청한다. AI 업무 안내는 `ssx.web.studio.ai=true`와 [공급자 등록](../../ui/runtime/src/domain/widgetData.ts)이 모두 필요하다. 기본 제공 외부 모델은 없다.
+
 ### 화면 설정과 권한
 
 다음은 관리자 앱의 시작 설정 예시다. JSON 문자열은 한 줄에 쓴다. 화면 이름은 카탈로그의 route를 사용한다.

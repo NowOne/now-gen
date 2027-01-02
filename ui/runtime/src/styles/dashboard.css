@@ -33,3 +33,8 @@
   .widget-grid { grid-template-columns: minmax(0,1fr); }
   .widget-grid > div { grid-column: auto; }
 }
+.dialog-card:has([data-dashboard]) .dialog-body { overflow-y: auto; }
+[data-dashboard] input { max-width: 100%; }
+[data-dashboard] .widget-grid section { overflow-wrap: anywhere; }
+[data-dashboard] .widget-grid .picker { max-width: 100%; white-space: normal; }
+[data-dashboard] meter { width: min(8rem,45%); }

@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 172 · 부분 2 · 미구현 2 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 173 · 부분 2 · 미구현 1 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 53 | 1 | 2 | 0 | 0 |
+| 후속 | 56 | 54 | 1 | 1 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 172 | 2 | 2 | 0 | 5 |
+| 전체 | 181 | 173 | 2 | 1 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2322,10 +2322,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-155"></a>
-## REQ-155 · 대시보드 · 후속 · 미구현
+## REQ-155 · 대시보드 · 후속 · 충족
 
-- **미구현** · Dashboard_FlmAttach는 파일 업로드 화면이다. 회사·역할·개인별 업무 대시보드를 구성하는 기능이 없다.
-- 검토 근거 · [screens.json](../../ui/runtime/src/data/screens.json) · [Panel.tsx](../../ui/runtime/src/Panel.tsx)
+- **충족** · 관리자 메뉴에서 업무 현황과 나의 업무를 전환하고 A2UI Studio로 크기와 위치를 편집한다. 공통·솔루션·회사·Client·역할별 기본 배치 위에 개인 변경분을 적용한다. 지표·바로가기·공지·일정·목록과 상태 분포를 제공하며 결재 대기와 알림은 현재 사용자의 업무 API를 사용한다.
+- 모듈과 직접·간접 소비자 · [now-cm-webui](../ref/ui-components.md#now-cm-webui) · [web-admin-impl](../ref/now-inter.md#web-admin-impl)
+- 구현 · [dashboards.ts](../../ui/runtime/src/domain/dashboards.ts) · [Dashboard.tsx](../../ui/runtime/src/domain/Dashboard.tsx) · [widgetData.ts](../../ui/runtime/src/domain/widgetData.ts) · [widgetCatalog.ts](../../ui/runtime/src/domain/widgetCatalog.ts) · [dashboard.css](../../ui/runtime/src/styles/dashboard.css) · [DefaultAdminHttpModelService.java](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java) · [admin.html](../../ui/components/src/main/resources/templates/a2ui/admin.html)
+- 검사 · [widgets.test.ts](../../ui/runtime/test/widgets.test.ts) · [dashboard.mjs](../../ui/runtime/test/dashboard.mjs) · [a2ui-e2e.cjs](../../ui/runtime/test/js/a2ui-e2e.cjs) · [DefaultAdminHttpModelServiceTest](../../adapters/integration/web-admin-impl/src/test/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelServiceTest.java) · [A2uiBrowserTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/A2uiBrowserTest.java) · [AdminStateControllerTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/AdminStateControllerTest.java) · [ApprovalInboxControllerTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/ApprovalInboxControllerTest.java)
 
 
 <a id="req-156"></a>

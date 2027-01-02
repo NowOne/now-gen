@@ -18,7 +18,7 @@ export function suspendInput() {
 function menu(doc:Document) {
   return JSON.stringify([...doc.querySelectorAll('#allowed a[href]')].map(a=>a.getAttribute('href')).sort())
 }
-const checkedProperties=['companyFormats','clientFormats','solutionViews','companyViews','roleViews','draftPolicy','attachments','notices','studioAi']
+const checkedProperties=['companyFormats','clientFormats','solutionViews','companyViews','clientViews','roleViews','draftPolicy','attachments','notices','studioAi']
 const metadata=['_csrf','_csrf_header']
 
 // 기존 탭이 다시 인증된 경우에도 화면 권한과 정책이 그대로인지 서버의 최신 응답으로 확인한다.
