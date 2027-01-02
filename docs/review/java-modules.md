@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,503개 · 메서드와 생성자 9,576개 · 동일 본문 후보 68개
+운영 파일 1,505개 · 메서드와 생성자 9,589개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -83,7 +83,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-hr-persistence-jpa](../../components/organization/persistence-jpa/build.gradle) | 16 | 78 | 0 | [HrUserJPAdapterRepository.updateToEntity](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java#L232) · 32 |
 | [now-hr-starter](../../components/organization/starter/build.gradle) | 1 | 10 | 0 | — |
 | [now-share-api](../../components/reference/api/build.gradle) | 42 | 213 | 0 | [ShareSetting.생성자](../../components/reference/api/src/main/java/com/nowone/share/cmm/dto/ShareSetting.java#L22) · 16 |
-| [now-share-application](../../components/reference/application/build.gradle) | 24 | 144 | 2 | [DefaultShareCodeBatch.resolve](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java#L104) · 23 |
+| [now-share-application](../../components/reference/application/build.gradle) | 26 | 157 | 2 | [DefaultShareCodeBatch.resolve](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java#L104) · 23 |
 | [now-share-graphql](../../components/reference/graphql/build.gradle) | 31 | 120 | 4 | [DefaultShareGroupGqlService.project](../../components/reference/graphql/src/main/java/com/nowone/share/graphql/service/impl/DefaultShareGroupGqlService.java#L107) · 15 |
 | [now-share-persistence-jpa](../../components/reference/persistence-jpa/build.gradle) | 31 | 135 | 2 | [ShareGroupJPAdapterRepository.updateToEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/ShareGroupJPAdapterRepository.java#L159) · 14 |
 | [now-share-starter](../../components/reference/starter/build.gradle) | 1 | 2 | 0 | — |
