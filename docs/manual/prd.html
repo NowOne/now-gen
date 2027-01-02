@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">84.5%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">85.1%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 153건</p>
+<p id="total">후속·제외 포함 181건 중 완료 154건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -171,7 +171,7 @@ details>*{display:block}
 <tr><td><a href="#flow-082">외부 연계 보류</a></td><td>파일 입력과 외부 동기화의 경계는 어디일까?</td><td>082–085</td><td><span class="해당 없음">해당 없음 4</span></td></tr>
 <tr><td><a href="#flow-086">검색과 메뉴</a></td><td>검색 결과에서 실행까지 어떤 권한을 볼까?</td><td>086–089</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-090">Client 선택과 로그인·로그아웃</a></td><td>매핑이 없거나 잘못된 경우 어디로 갈까?</td><td>090–097</td><td><span class="충족">충족 8</span></td></tr>
-<tr><td><a href="#flow-098">운영 설정과 캐시</a></td><td>설정 변경은 언제 조회에 반영할까?</td><td>098–105</td><td><span class="충족">충족 7</span> <span class="부분">부분 1</span></td></tr>
+<tr><td><a href="#flow-098">운영 설정과 캐시</a></td><td>설정 변경은 언제 조회에 반영할까?</td><td>098–105</td><td><span class="충족">충족 8</span></td></tr>
 <tr><td><a href="#flow-106">코드와 그룹</a></td><td>비활성 코드가 기존 문서에 남아도 될까?</td><td>106–109</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-110">트리 이동과 복원</a></td><td>상위 조직을 이동할 때 무엇을 확인할까?</td><td>110–115</td><td><span class="충족">충족 5</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-116">그리드와 일괄 실행</a></td><td>전체 선택 후 대상이 달라지면 어떻게 할까?</td><td>116–122</td><td><span class="충족">충족 7</span></td></tr>
@@ -845,10 +845,9 @@ details>*{display:block}
 <p>기존 Caffeine과 DB 기반 SolidCache를 활용한다. 필요에 따라 Redis, 로컬과 공유 캐시 조합, 사용자 정의 공급자와 항목별 TTL을 지원한다.</p>
 <details><summary>수락 조건 2건</summary><ul><li id="REQ-104.1"><b>REQ-104.1</b> Caffeine과 SolidCache 각각으로 저장·조회·무효화·만료를 확인한다.</li><li id="REQ-104.2"><b>REQ-104.2</b> 선택한 공유 또는 혼합 구성에서 항목별 만료 정책이 적용되고 미설치 공급자 연결을 요구하지 않는다.</li></ul></details>
 </article>
-<article id="REQ-105" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-105">REQ-105</a> 캐시 운영</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-105"><span class="부분">부분</span></a> 5 후속 · 하 </div>
+<article id="REQ-105" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-105">REQ-105</a> 캐시 운영</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-105"><span class="충족">충족</span></a> 5 후속 · 하 </div>
 <p>관리자가 허용된 범위만 초기화하고 작업을 감사한다. P1에서 통계를 제공하며 인증 토큰은 일반 캐시 관리에서 제외한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>권한 캐시 무효화와 키별 조회가 있다. 관리자 범위 지정 초기화, 감사와 통계가 없다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-05.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-106">
@@ -1440,6 +1439,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="dead82596b09bb7fad320d8c8d0b4c82f83b0037800090a40b3b0c2068de9763"></script>
+<script src="prd-live.js" data-version="74ea97cb02a7e718e174bb7ffb577b93478373ffe1ca38a509abcb8ee4196161"></script>
 </body>
 </html>

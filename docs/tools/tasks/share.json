@@ -59,6 +59,7 @@
         "ShareSolidCacheJpaLoggingTest",
         "ShareSolidCacheJsonContractTest",
         "ShareSolidCacheLoggingTest",
+        "CacheOperationsTest",
         "CacheConfigTest"
       ]
     }

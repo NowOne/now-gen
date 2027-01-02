@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 153 · 부분 13 · 미구현 10 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 154 · 부분 12 · 미구현 10 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 34 | 12 | 10 | 0 | 0 |
+| 후속 | 56 | 35 | 11 | 10 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 153 | 13 | 10 | 0 | 5 |
+| 전체 | 181 | 154 | 12 | 10 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1646,12 +1646,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-105"></a>
-## REQ-105 · 캐시 운영 · 후속 · 부분
+## REQ-105 · 캐시 운영 · 후속 · 충족
 
-- **부분** · 권한 캐시 무효화와 키별 조회가 있다. 관리자 범위 지정 초기화, 감사와 통계가 없다.
-- 모듈과 직접·간접 소비자 · [now-am-application](../ref/now-am.md#now-am-application)
-- 검토 근거 · [DefaultAmCacheInvalidationService](../../components/authorization/application/src/main/java/com/nowone/am/service/impl/DefaultAmCacheInvalidationService.java) · [cache.ts](../../ui/runtime/src/domain/cache.ts)
-- 검사 · [DefaultAmCacheInvalidationServiceTest](../../components/authorization/application/src/test/java/com/nowone/am/service/impl/DefaultAmCacheInvalidationServiceTest.java)
+- **충족** · 로그인한 회사 관리자만 자사 설정, 공통 IP, 분류별 공통 코드 캐시를 초기화하고 최근 처리 이력과 통계를 조회할 수 있다. 인증 키와 전체 삭제는 선택할 수 없다.
+- 모듈과 직접·간접 소비자 · [now-share-application](../ref/now-share.md#now-share-application)
+- 구현 · [CacheOperations](../../components/reference/application/src/main/java/com/nowone/share/service/impl/CacheOperations.java) · [ShareModelCacheListener](../../components/reference/application/src/main/java/com/nowone/share/service/event/ShareModelCacheListener.java)
+- 검사 · [CacheOperationsTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/CacheOperationsTest.java) · [ShareModelCacheIntegrationTest](../../components/reference/application/src/test/java/com/nowone/share/service/event/ShareModelCacheIntegrationTest.java)
 
 
 <a id="req-106"></a>
