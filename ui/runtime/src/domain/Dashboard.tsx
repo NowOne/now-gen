@@ -12,11 +12,11 @@ import {sources} from './widgetCatalog'
 import {dashboards,displayLayers,type BoardSpec} from './dashboards'
 import {currentScope,type RecoveryScope} from './recovery'
 import {createWidgets,widgetKey,type WidgetCatalog,type WidgetTemplate} from './widgetCatalog'
-import {widgetGrants} from './widgetData'
+import {widgetGrants,readWidget,type BoardAccess} from './widgetData'
 
-function Card({item,scope,query,selected,select}:{item:WidgetTemplate;scope:RecoveryScope;query:string;selected?:Row;select:(row?:Row)=>void}){
+function Card({item,scope,query,selected,select,access}:{access:BoardAccess;item:WidgetTemplate;scope:RecoveryScope;query:string;selected?:Row;select:(row?:Row)=>void}){
   const source=sources[item.dataSource]
-  const result=useWidget(scope,item,query)
+  const result=useWidget(scope,item,query,access)
   const data=result.data
   useEffect(()=>{
     if(selected&&!data?.list.some(row=>row.oid===selected.oid))select()
@@ -105,25 +105,39 @@ function Board({catalog,active,select}:{catalog:WidgetCatalog;active:string;sele
     }).catch(()=>fail(true))
     return ()=>lifetime.abort()
   },[catalog,scope,lifetime,active])
+  function expire(){
+    lifetime.abort()
+    set({})
+    edit(undefined)
+    offer(undefined)
+    list([])
+    fail(true)
+  }
   async function save(){
     if(!choices||!editing||pending)return
     busy(true)
     try{
       const grants=await widgetGrants(scope,lifetime.signal)
       if(choices.some(w=>!grants.has(w.dataSource)))throw Error()
+      // HTML의 초기 메뉴만으로는 결재함과 알림함의 현재 권한을 확인할 수 없다.
+      for(const item of choices){
+        if(item.dataSource==='inbox'||item.dataSource==='alerts')
+          await readWidget(scope,item,lifetime.signal,{})
+      }
+      lifetime.signal.throwIfAborted()
       const next=saveLayout(catalog,defaults,scope,currentScope(document),editing,grants,
         {set:(key,data)=>sessionStorage.setItem(key,data)},board.id)
       set(next)
       edit(undefined)
       fail(false)
-    }catch{edit(undefined);offer(undefined);list([]);fail(true)}
+    }catch{expire()}
     finally{busy(false)}
   }
   return <div data-dashboard className="space-y-3">
     {error&&<p role="alert">권한과 위젯 설정을 확인하세요.</p>}
     {choices&&<div className="flex gap-2 flex-wrap" aria-label="대시보드 선택">
       {boards.map(d=><Button key={d.id} variant={board.id===d.id?'default':'outline'} aria-pressed={board.id===d.id}
-        disabled={pending||!!editing} onClick={()=>select(d.id)}>{d.title}</Button>)}
+        disabled={pending||!!editing} onClick={()=>{if(board.id!==d.id)select(d.id)}}>{d.title}</Button>)}
     </div>}
     {choices&&!readonly&&!editing&&<Button onClick={()=>edit(delta)}>위젯 편집</Button>}
     {choices&&editing&&<fieldset disabled={pending} className="space-y-2">
@@ -151,12 +165,31 @@ function Board({catalog,active,select}:{catalog:WidgetCatalog;active:string;sele
       <Button onClick={save}>배치 저장</Button><Button onClick={()=>edit(undefined)}>취소</Button>
     </fieldset>}
     {choices&&!items.length&&<p>표시할 위젯이 없습니다.</p>}
-    {choices&&<Connected key={JSON.stringify(items.map(item=>item.id))} items={items} scope={scope} layout={layout}/>}
+    {choices&&<Connected key={JSON.stringify(items.map(item=>item.id))} items={items} scope={scope} layout={layout} expire={expire}/>}
   </div>
 }
 
-function Connected({items,scope,layout}:{layout:DefaultSlot[];items:WidgetTemplate[];scope:RecoveryScope}){
+function Connected({items,scope,layout,expire}:{layout:DefaultSlot[];items:WidgetTemplate[];scope:RecoveryScope;expire:()=>void}){
   const [filters,apply]=useState<FilterState>(emptyFilters)
+  const [revoked,block]=useState(new Set<string>())
+  const [access]=useState<BoardAccess>(()=>({
+    expire,
+    ancestors(item){
+      const parents:WidgetTemplate[]=[]
+      let cursor:WidgetTemplate|undefined=item
+      while(cursor?.binding){
+        const id:string=cursor.binding.source
+        cursor=items.find(w=>w.id===id)
+        if(!cursor)throw Error('상위 위젯 누락')
+        parents.unshift(cursor)
+      }
+      return parents
+    },
+    revoke(id){
+      block(previous=>new Set([...previous,id]))
+      apply(previous=>changeSelection(items,previous,id))
+    },
+  }))
   const names=[...new Set(items.flatMap(item=>Object.keys(item.common??{})))]
   return <div className="space-y-3">
     {names.length>0&&<form className="flex flex-wrap gap-2" onSubmit={event=>{
@@ -171,12 +204,13 @@ function Connected({items,scope,layout}:{layout:DefaultSlot[];items:WidgetTempla
       <Button type="submit">조건 적용</Button>
     </form>}
     <div className="widget-grid">{items.map((item,i)=>{
+      if(revoked.has(item.id)||access.ancestors(item).some(parent=>revoked.has(parent.id)))return null
       const params=conditions(item,filters)
       const query=JSON.stringify(params)
       const {position,width}=layout[i]
       const style={'--start':position%3+1,'--width':width,'--line':Math.floor(position/3)+1} as CSSProperties
       return <div key={item.id} style={style} data-position={position}>
-        {!params?<p>{item.title} · 상위 항목을 선택하세요.</p>:<Card key={item.id+query} item={item} scope={scope} query={query}
+        {!params?<p>{item.title} · 상위 항목을 선택하세요.</p>:<Card key={item.id+query} item={item} scope={scope} query={query} access={access}
         selected={filters.selected[item.id]}
         select={row=>apply(previous=>changeSelection(items,previous,item.id,row))}/>}
       </div>

@@ -40,11 +40,24 @@ export async function dashboard(server,chrome){
     await open()
     await card('people').getByText('1,234',{exact:true}).waitFor()
     await card('people').locator('time').waitFor()
+    const initial=await card('people').elementHandle()
+    await btn('업무 현황').click()
+    assert.ok(await initial.evaluate(el=>el.isConnected))
+    await card('codes').locator('time').waitFor()
+    count=2000
+    await page.evaluate(()=>{
+      window.requestActivity=0
+      window.addEventListener('now:session-active',()=>window.requestActivity++)
+      window.dispatchEvent(new CustomEvent('now:widget-refresh',{detail:'people'}))
+    })
+    await card('people').getByText('2,000',{exact:true}).waitFor()
+    assert.equal(await page.evaluate(()=>window.requestActivity),0)
     count=2345
     const refresh=card('people').getByRole('button',{name:'새로고침'})
     await refresh.click()
     await refresh.click()
     await card('people').getByText('2,345',{exact:true}).waitFor()
+    assert.ok(await page.evaluate(()=>window.requestActivity>0),'대기 후 수동 갱신 활동')
     failing=true
     await refresh.click()
     await card('people').getByText(/이전 결과/).waitFor()
@@ -103,6 +116,22 @@ export async function dashboard(server,chrome){
     assert.equal(links.length,1)
     assert.deepEqual(links[0].columns.map(c=>c.keyword),['d1','김직원'])
     assert.equal(await department.getAttribute('aria-pressed'),'true')
+    grants=['users','members','codes']
+    calls.length=0
+    await page.locator('[data-dashboard] input[name=name]').fill('새이름')
+    await btn('조건 적용').click()
+    await department.waitFor({state:'detached'})
+    assert.equal(calls.filter(c=>c.name===sources.members.operation).length,0)
+    assert.equal(await card('members').count(),0)
+    await card('codes').locator('time').waitFor()
+    company='two'
+    await card('people').getByRole('button',{name:'새로고침'}).click()
+    await page.locator('[data-dashboard] > [role=alert]').waitFor()
+    assert.equal(await page.locator('[data-dashboard] [data-widget]').count(),0)
+    company='one'
+    grants=['users','departments','members','codes']
+    await page.keyboard.press('Escape')
+    await open()
     await btn('나의 업무').click()
     await card('links').getByRole('link').first().waitFor()
     assert.equal(await card('approval').count()+await card('notices').count(),0)
@@ -133,10 +162,24 @@ export async function dashboard(server,chrome){
       assert.ok(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+1))
     }
     await page.setViewportSize({width:1280,height:800})
+    await btn('위젯 편집').click()
+    await page.getByLabel('결재 대기 너비').selectOption('2')
+    await btn('배치 저장').click()
+    await btn('위젯 편집').waitFor()
+    const saved=()=>page.evaluate(()=>Object.entries(sessionStorage).filter(([k])=>k.startsWith('now.widgets.')))
+    const snapshot=await saved()
+    assert.ok(snapshot.some(([,v])=>JSON.parse(v).approval?.width===2))
     denied=true
     await card('approval').getByRole('button',{name:'새로고침'}).click()
     await card('approval').getByRole('alert').waitFor()
     assert.doesNotMatch(await card('approval').innerText(),/권한 신청/)
+    await btn('위젯 편집').click()
+    await page.getByLabel('결재 대기 너비').selectOption('3')
+    await btn('배치 저장').click()
+    await page.locator('[data-dashboard] > [role=alert]').waitFor()
+    assert.deepEqual(await saved(),snapshot)
+    await page.keyboard.press('Escape')
+    await open()
     await btn('업무 현황').click()
     await btn('위젯 편집').click()
     company='two'

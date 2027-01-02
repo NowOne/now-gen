@@ -49,7 +49,8 @@ export function mergeLayout(base:DefaultSlot[],input:Changes){
     const cells=Array.from({length:span},(_,i)=>i)
     while(start%3+span>3||cells.some(i=>occupied.has(start+i))){
       if(item.mode==='FIXED')throw Error('고정 위치 충돌')
-      start++
+      start=(start+1)%72
+      if(start===(patch.position??item.position))throw Error('배치 공간 부족')
     }
     cells.forEach(i=>occupied.add(start+i))
     result.push({...item,width:span,position:start})

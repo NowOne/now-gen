@@ -32,6 +32,13 @@ export function headers() {
   if (meta('_csrf_header') && meta('_csrf')) headers.set(meta('_csrf_header'), meta('_csrf'))
   return headers
 }
+// 자동 갱신은 키보드나 포인터를 사용한 세션 활동으로 간주하지 않는다.
+const backgroundReads=new WeakSet<AbortSignal>()
+export function backgroundRead(parent:AbortSignal){
+  const signal=AbortSignal.any([parent])
+  backgroundReads.add(signal)
+  return signal
+}
 export class AccessError extends Error {}
 export async function request(path: string, init: RequestInit = {}) {
   if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) throw Error('URL')
@@ -45,7 +52,7 @@ export async function request(path: string, init: RequestInit = {}) {
     if(response.status===401||response.status===403)throw new AccessError(message)
     throw Error(message)
   }
-  recordActivity()
+  if(!init.signal||!backgroundReads.has(init.signal))recordActivity()
   if (response.status === 204) return null
   return response.headers.get('content-type')?.includes('json') ? response.json() : response.text()
 }
