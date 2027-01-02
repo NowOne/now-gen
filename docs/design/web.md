@@ -347,3 +347,7 @@ A2UI_E2E=true ./gradlew --offline --max-workers=3 -I tools/verification/a2ui-dom
 | 서버의 도메인 오류 변환 | 권한 거절 403, 없음 404. 메뉴 진입 POST는 405 |
 
 409가 발생하면 최신 버전과 저장하려던 변경 차이를 확인한다. 자동 덮어쓰기를 피한다. UI 단위 검증 후에는 브라우저에서 저장·새로고침·재진입·다른 회사 접근을 확인한다.
+
+## 편집 이력
+
+일반 CRUD는 원상 복구가 기본이다. 실행 앱의 `ssx.web.views.solution`에서 각 화면의 `form`에 `"history":{"limit":2,"fields":["codeName","codeNote"]}`를 추가하면 지정한 입력만 취소·재실행한다. 1~50단계이며 한 상태가 64 KiB를 넘으면 이력을 비운다. 비밀값·숨김·읽기 전용 항목은 제외한다. 저장, 원상 복구, 편집 종료와 사용자·회사·Client 변경은 복원 경계다.
