@@ -52,8 +52,8 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
     throw Error(log.split('\n').filter(l=>/Caused by|ERROR|failed|Exception/.test(l)&&!l.includes('at org.')).slice(-14).join('\n'))
   }catch(e){await stop();throw e}
 }
-async function login(browser,url,user){
-  const p=await browser.newPage()
+async function login(browser,url,user,options){
+  const p=await browser.newPage(options)
   p.setDefaultTimeout(18000)
   p.on('pageerror',e=>console.error(e))
   await p.goto(url)

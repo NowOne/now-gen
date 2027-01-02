@@ -4,7 +4,7 @@ const fs = require('node:fs')
 
 module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browser, {url}) => {
   const stage = Number(process.argv[2].slice(1))
-  const p = await login(browser, url, 'a')
+  const p = await login(browser, url, 'a', {hasTouch:stage>=107})
   const errors = []
   p.on('pageerror', e => errors.push(e.message))
   let sent = 0, sockets = 0
@@ -125,6 +125,39 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
     assert.equal(await p.locator('[data-day]').count(), 2)
     assert.equal(await p.locator('#timeline').getAttribute('data-count'),'4')
     assert.equal((await ok(p,'home')).receipts.find(r=>r.roomId===room).readSeq,4)
+  }
+  if (stage >= 107) {
+    const paste = () => p.locator('#body').evaluate(async el => {
+      const canvas=document.createElement('canvas')
+      canvas.width=80; canvas.height=60
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve))
+      const clip=new DataTransfer()
+      clip.items.add(new File([blob],'붙여넣기.png',{type:'image/png'}))
+      return el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:clip,bubbles:true,cancelable:true}))
+    })
+    assert.equal(await paste(),false)
+    await p.click('#cancel-file')
+    assert.equal((await ok(p,'history?roomId='+room)).entries.length,4)
+    await paste()
+    await p.click('#send-file')
+    const trigger=p.locator('[data-zoom]')
+    await trigger.focus()
+    await p.keyboard.press('Enter')
+    await p.locator('dialog[open]').waitFor()
+    await p.click('[aria-label="확대"]')
+    assert.equal(await p.locator('dialog output').innerText(),'125%')
+    await p.keyboard.press('Escape')
+    await p.locator('dialog[open]').waitFor({state:'hidden'})
+    assert.equal(await trigger.evaluate(e=>e===document.activeElement),true)
+    await trigger.click()
+    await p.setViewportSize({width:360,height:500})
+    await p.tap('dialog [aria-label="확대"]')
+    await p.tap('dialog [aria-label="축소"]')
+    await p.tap('dialog [aria-label="닫기"]')
+    await trigger.tap()
+    await p.tap('dialog [aria-label="닫기"]')
+    await p.setViewportSize({width:1280,height:720})
+    assert.equal((await ok(p,'history?roomId='+room)).entries.length,5)
   }
   await p.fill('#body', '전환 전 입력')
   await selectCompany(p,'ZETA')

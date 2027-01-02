@@ -120,4 +120,13 @@ body:has(> #root[data-chat]) { margin:0 }
   .separator::before, .separator::after { content:''; flex:1; height:1px; background:var(--line, #e2e2e6) }
   [data-unread-start] { font-weight:700; color:var(--accent, #4648bc) }
   [data-unread-start]::before, [data-unread-start]::after { background:currentColor }
+  [data-zoom] { padding:0; background:transparent; max-width:100%; cursor:zoom-in }
+  [data-zoom] img { display:block }
+  .viewer { border:0; border-radius:16px; padding:8px; width:min(92vw, 900px); color:inherit; background:var(--card, #fff) }
+  .viewer::backdrop { background:rgb(12 14 24 / 75%) }
+  .viewer > div { display:flex; justify-content:center; align-items:center; gap:10px; padding:6px }
+  .viewer button { min-height:44px; min-width:44px }
+  .viewer output { color:inherit; min-width:46px }
+  .viewer section { max-height:calc(86dvh - 76px); overflow:auto; padding:0; overscroll-behavior:contain }
+  .viewer section img { display:block; margin:auto; max-height:none; max-width:none }
 }
