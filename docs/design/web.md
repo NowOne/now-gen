@@ -69,6 +69,24 @@ ssx.web.grid.engines={"screens":{"share-code":"tabulator"},"solution":"datatable
 
 메뉴·리소스 권한에서 ‘현재 페이지 선택’은 화면에 보이는 권한을 기존 선택에 더한다. ‘검색 결과 전체 선택’은 적용한 검색 조건으로 모든 페이지를 다시 읽고 성공했을 때만 선택 목록을 교체한다. 체크를 해제한 행은 페이지를 이동하거나 정렬해도 제외된다. 다른 검색어를 적용하면 선택을 지운다. 조회가 거절되거나 건수가 달라지면 다시 조회하거나 선택을 해제한다. 최종 저장 요청은 기존 권한 목록 API를 사용한다.
 
+### 숫자·통화·날짜 표시
+
+관리자 앱은 로그인한 회사의 `ssx.web.formats.company.<회사 OID>`와 해당 Client의 `ssx.web.formats.client.<회사 OID>.<Client OID>`에 설정한 JSON만 전달한다. [표시 형식 목록](../../ui/runtime/src/domain/formatters.ts)은 회사와 Client에서 각각 언어별 값, 기본값을 읽고 개인 환경설정, 화면, 필드 순서로 적용한다. 같은 단계에서는 Client가 우선한다.
+
+```json
+{
+  "languages": {"ko": {"locale": "ko-KR"}},
+  "defaults": {"currency": "KRW"},
+  "screens": {"share-code": {"timeZone": "Asia/Seoul"}},
+  "fields": {
+    "ShareCode.sortOrder": {"kind": "number", "digits": 0},
+    "ShareCode.code": {"kind": "custom", "pattern": "분류 {value}"}
+  }
+}
+```
+
+금액 필드는 `kind`를 `currency`, 일시 필드는 `date`로 지정한다. 환경설정의 표시 통화는 기호와 소수 표시를 바꾸며 환산하지 않는다. 정밀 소수는 문자열로 전달한다. 자릿수를 줄일 때는 짝수 반올림을 사용한다. 사용자 정의 패턴은 실행 코드 없이 값 한 곳만 치환한다. 조회 결과, 편집 원본과 저장 요청에는 표시 문구를 넣지 않는다.
+
 ### 편집 보호와 환경설정
 
 관리자 메뉴는 `Ctrl+K`로 검색한다. [편집 창](../../ui/runtime/src/domain/Editor.tsx)에서 값을 바꾼 뒤 닫기, 취소, Esc 또는 다른 메뉴로 이동을 선택하면 변경을 버릴지 확인한다. 저장에 실패하면 입력한 값이 남고, 초기화하면 편집을 시작할 때 읽은 값으로 돌아간다. 새로고침과 탭 닫기에는 [브라우저 이탈 경고](../../ui/runtime/src/domain/lifecycle.ts)를 사용한다.

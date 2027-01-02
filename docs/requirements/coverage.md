@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 147 · 부분 15 · 미구현 14 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 148 · 부분 14 · 미구현 14 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 28 | 14 | 14 | 0 | 0 |
+| 후속 | 56 | 29 | 13 | 14 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 147 | 15 | 14 | 0 | 5 |
+| 전체 | 181 | 148 | 14 | 14 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2024,10 +2024,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-130"></a>
-## REQ-130 · 표시 형식 · 후속 · 부분
+## REQ-130 · 표시 형식 · 후속 · 충족
 
-- **부분** · 지역별 정수·시간과 선택값을 표시한다. 통화·맞춤 포매터 목록과 계층별 적용 정책이 없다.
-- 검토 근거 · [policy.ts](../../ui/runtime/src/domain/policy.ts) · [preferences.ts](../../ui/runtime/src/domain/preferences.ts)
+- **충족** · 숫자·통화·일시·맞춤 형식과 설정 우선순위를 확인했다. 두 회사와 미인증 요청의 설정을 분리했고 표시를 바꿔도 편집 원본과 저장 요청, H2 정밀 소수 값이 같았다.
+- 모듈과 직접·간접 소비자 · [web-admin-impl](../ref/now-inter.md#web-admin-impl)
+- 구현 · [formatters.ts](../../ui/runtime/src/domain/formatters.ts) · [preferences.ts](../../ui/runtime/src/domain/preferences.ts) · [policy.ts](../../ui/runtime/src/domain/policy.ts) · [DefaultAdminHttpModelService](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java)
+- 검사 · [formatters.test.ts](../../ui/runtime/test/formatters.test.ts) · [formatterDisplay.mjs](../../ui/runtime/test/formatterDisplay.mjs) · [DefaultAdminHttpModelServiceTest](../../adapters/integration/web-admin-impl/src/test/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelServiceTest.java) · [AmountPrecisionIntegrationTest](../../adapters/persistence/jpa/src/test/java/com/nowone/cm/data/jpa/AmountPrecisionIntegrationTest.java)
 
 
 <a id="req-131"></a>

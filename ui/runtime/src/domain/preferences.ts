@@ -53,11 +53,12 @@ export function preferenceKey(owner: string, company: string, client: string) {
 }
 
 export const regions = ['ko-KR', 'en-US', 'en-GB', 'de-DE', 'fr-FR', 'ja-JP'] as const
-export type Preferences = { region?: string; theme?: 'light' | 'dark'; selectedLang?: string; userZone?: string }
+export type Preferences = { currency?: string; region?: string; theme?: 'light' | 'dark'; selectedLang?: string; userZone?: string }
 export function readPreferences(key: string): Preferences {
   try {
     const saved = JSON.parse(sessionStorage[key] ?? '{}')
     return {
+      currency: typeof saved.currency === 'string' && /^[A-Z]{3}$/.test(saved.currency) ? saved.currency : '',
       region: regions.includes(saved.region) ? saved.region : '',
       theme: saved.theme === 'dark' || saved.theme === 'light' ? saved.theme : undefined,
       selectedLang: saved.selectedLang === 'ko' || saved.selectedLang === 'en' ? saved.selectedLang : '',

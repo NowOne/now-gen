@@ -1,3 +1,4 @@
+import { FormatterCatalog } from '../domain/formatters'
 import { publicError } from './publicError'
 import { companyMessage } from './messages'
 import { ProviderRegistry } from './providers'
@@ -21,6 +22,8 @@ export const language = languageFor({
 }, true)
 export const regionalLocale = preferences.region || (navigator.language.split('-')[0]===language ? navigator.language : language)
 export const timeZone = timeZoneFor({ ...data, userZone: preferences.userZone || data.userZone })
+export const formatters = new FormatterCatalog(language, regionalLocale, timeZone,
+  data.companyFormats ?? '', data.clientFormats ?? '', preferences)
 export const ko = language === 'ko'
 document.documentElement.lang = language
 export const t = (kr: string, en: string) => (ko ? kr : en)

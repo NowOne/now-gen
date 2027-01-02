@@ -60,6 +60,7 @@ tags:
 - 참조 now-admin-mvc-server
 - 간접 소비자 없음
 - 구현 7개 [AbstractAdminHttpActionController](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/controller/abst/AbstractAdminHttpActionController.java) · [AbstractAdminTemplateController](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/controller/abst/AbstractAdminTemplateController.java) · [DefaultAdminChangePwHttpAction](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/action/impl/DefaultAdminChangePwHttpAction.java) · [DefaultAdminLoginHttpAction](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/action/impl/DefaultAdminLoginHttpAction.java) · [DefaultAdminTemplateHtmlHttpAction](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/action/impl/DefaultAdminTemplateHtmlHttpAction.java) · [DefaultChangeCompanyRestHttpAction](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/action/impl/DefaultChangeCompanyRestHttpAction.java) · [DefaultAdminHttpModelService](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java)
+- 검사 1개 [DefaultAdminHttpModelServiceTest](../../adapters/integration/web-admin-impl/src/test/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelServiceTest.java)
 
 ## web-common
 
