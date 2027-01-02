@@ -157,6 +157,11 @@ tags:
 - `GetMapping "/{oid}"`
 - `PostMapping "/{oid}/decision"`
 
+## HrFieldController
+
+[HrFieldController.java](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrFieldController.java)
+- `PostMapping "/adm/api/hr/field-approvals"`
+
 ## AccountController
 
 [AccountController.java](../../platform/security/access/src/main/java/com/nowone/solutions/access/AccountController.java)
