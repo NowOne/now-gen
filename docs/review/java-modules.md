@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,482개 · 메서드와 생성자 9,396개 · 동일 본문 후보 68개
+운영 파일 1,483개 · 메서드와 생성자 9,400개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -16,7 +16,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 
 | 모듈 | 파일 | 선언 | 동일 본문 | 분기가 가장 많은 선언 |
 |---|---:|---:|---:|---|
-| [now-chat-web](../../adapters/integration/chat-web/build.gradle) | 7 | 34 | 0 | [ChatSignals.check](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSignals.java#L116) · 8 |
+| [now-chat-web](../../adapters/integration/chat-web/build.gradle) | 8 | 37 | 0 | [ChatSignals.check](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSignals.java#L116) · 8 |
 | [common](../../adapters/integration/common/build.gradle) | 26 | 107 | 0 | [AjaxGqlDTO.getExtensionsMap](../../adapters/integration/common/src/main/java/com/nowone/common/dto/AjaxGqlDTO.java#L182) · 6 |
 | [common-impl](../../adapters/integration/common-impl/build.gradle) | 31 | 147 | 1 | [PasswordCharacterPool.selectGroups](../../adapters/integration/common-impl/src/main/java/com/nowone/common/validator/impl/PasswordCharacterPool.java#L114) · 18 |
 | [security-impl](../../adapters/integration/security-impl/build.gradle) | 20 | 172 | 1 | [SecurityAuthenticationProvider.authenticate](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java#L251) · 25 |
@@ -116,7 +116,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-restclient-service](../../platform/web/rest-client/build.gradle) | 10 | 96 | 0 | [AbstractRepositoryRestController.callByType](../../platform/web/rest-client/src/main/java/com/nowone/cm/restclient/controller/AbstractRepositoryRestController.java#L129) · 2 |
 | [now-admin-mvc-server](../../solutions/admin/build.gradle) | 59 | 305 | 0 | [A2uiDraftController.apply](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiDraftController.java#L98) · 26 |
 | [now-chat](../../solutions/chat/build.gradle) | 1 | 1 | 0 | — |
-| [now-chat-host](../../solutions/chat-host/build.gradle) | 1 | 1 | 0 | — |
+| [now-chat-host](../../solutions/chat-host/build.gradle) | 1 | 2 | 0 | [DeskApplication.employeeLookup](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/DeskApplication.java#L19) · 4 |
 | [now-minimal](../../solutions/minimal/build.gradle) | 1 | 1 | 0 | — |
 | [now-content](../../solutions/sample/build.gradle) | 5 | 16 | 0 | [DefaultSpaceService.find](../../solutions/sample/src/main/java/com/nowone/solutions/content/DefaultSpaceService.java#L72) · 8 |
 | [now-cm-gen](../../tools/ai/build.gradle) | 80 | 367 | 0 | [SourceGenMain.run](../../tools/ai/src/main/java/com/nowone/cm/gen/source/SourceGenMain.java#L35) · 42 |

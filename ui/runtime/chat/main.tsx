@@ -1,3 +1,4 @@
+import { Employees } from './Employees'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Home } from './api'
@@ -89,9 +90,7 @@ function Chat() {
         })}
       </nav>
       <h2>직원</h2>
-      <nav id="peers" aria-label="직원">
-        {home.peers.map(peer => <button key={peer} data-peer={peer} onClick={() => session.enter(peer)}>{peer}</button>)}
-      </nav>
+      <Employees home={home} session={session} />
     </aside>
     <main>
       <header><strong id="title">{state.title}</strong><small id="state" role="status">{state.status}</small></header>

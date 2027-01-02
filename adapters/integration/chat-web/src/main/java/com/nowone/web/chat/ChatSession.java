@@ -13,7 +13,13 @@ public class ChatSession implements ChatIdentity {
     private final HttpServletRequest httpServletRequest;
     private final EmployeeDirectory employeeDirectory;
 
-    ChatSession(HttpServletRequest httpServletRequest, EmployeeDirectory employeeDirectory) {
+    private final EmployeeLookup lookup;
+
+    ChatSession(
+            HttpServletRequest httpServletRequest,
+            EmployeeDirectory employeeDirectory,
+            org.springframework.beans.factory.ObjectProvider<EmployeeLookup> employeeLookup) {
+        this.lookup = employeeLookup.getIfAvailable();
         this.httpServletRequest = httpServletRequest;
         this.employeeDirectory = employeeDirectory;
     }
@@ -54,13 +60,51 @@ public class ChatSession implements ChatIdentity {
 
     @Override
     public boolean canChatWith(Actor actor, String peer) {
-        return peers(actor).contains(peer);
+        if (actor.user().equals(peer)
+                || !employeeDirectory.companies().get(actor.company()).contains(peer)) return false;
+        return lookup == null
+                || lookup.find(actor.company(), actor.user(), "", peer).stream().anyMatch(p -> peer.equals(p.id()));
     }
 
     List<String> peers(Actor actor) {
-        return employeeDirectory.companies().get(actor.company()).stream()
-                .filter(u -> !u.equals(actor.user()))
+        return lookup == null
+                ? employeeDirectory.companies().get(actor.company()).stream()
+                        .filter(u -> !u.equals(actor.user()))
+                        .limit(20)
+                        .toList()
+                : List.of();
+    }
+
+    EmployeeLookup.Result employees(String query, String department, int offset) {
+        Actor actor = current();
+        if (query.length() > 100 || offset < 0) throw new ChatException(ChatException.Code.INVALID);
+        java.util.Set<String> allowed =
+                new java.util.HashSet<>(employeeDirectory.companies().get(actor.company()));
+        allowed.remove(actor.user());
+        String term = query.strip().toLowerCase(java.util.Locale.ROOT);
+        List<EmployeeLookup.Person> matches = lookup == null
+                ? allowed.stream()
+                        .sorted()
+                        .filter(id -> id.toLowerCase(java.util.Locale.ROOT).contains(term))
+                        .map(id -> new EmployeeLookup.Person(id, id, id, ""))
+                        .toList()
+                : lookup.find(actor.company(), actor.user(), term, null).stream()
+                        .filter(p -> allowed.contains(p.id()))
+                        .toList();
+        List<EmployeeLookup.Person> page = matches.stream()
+                .filter(p -> department.isEmpty() || department.equals(p.department()))
+                .skip(offset)
+                .limit(21)
                 .toList();
+        return new EmployeeLookup.Result(
+                page.stream().limit(20).toList(),
+                matches.stream()
+                        .map(EmployeeLookup.Person::department)
+                        .filter(d -> !d.isBlank())
+                        .distinct()
+                        .sorted()
+                        .toList(),
+                page.size() > 20);
     }
 
     <T> T inCompany(Supplier<T> action) {

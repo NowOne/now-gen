@@ -22,10 +22,21 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
     ['room','room_member','message','card_response'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
+  if(process.argv[2]==='p94' && folder==='chat-host'){
+    extra.push('--now.chat.hr=true')
+    fs.appendFileSync(init,`
+      create table now_hr_group(oid varchar primary key,group_name varchar,item_status varchar);
+      create table now_hr_user(oid varchar primary key,user_id varchar,user_name varchar,dept_oid varchar,item_status varchar,user_status varchar);
+      insert into now_hr_group values('g','개발','ENABLED'),('h','기획','ENABLED');
+      insert into now_hr_user values ('a','E01','나','g','ENABLED','ACTIVE'),('b','E02','동명','g','ENABLED','ACTIVE'),('c','E03','동명','h','ENABLED','ACTIVE'),('d','E04','휴직','h','ENABLED','INACTIVE'),('outside','E05','외부','h','ENABLED','ACTIVE');
+      create table ZETA.now_hr_group as select * from now_hr_group;
+      create table ZETA.now_hr_user as select * from now_hr_user where oid='a';
+      insert into ZETA.now_hr_user values('x','Z01','다른회사','g','ENABLED','ACTIVE');`)
+  }
   const child = spawn('java',['-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':process.argv[2]==='p94'?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -246,7 +257,7 @@ async function run(folder,base,scenario){
   const browser=await chromium.launch({channel:process.env.CHAT_BROWSER||'chrome',headless:true})
   let server
   try{
-    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],scenario!==first && scenario!==uiRecovery)
+    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],scenario!==first && scenario!==uiRecovery && !/^p\d+$/.test(process.argv[2]))
     await scenario(browser,server,dir)
   }catch(e){
     for(const ctx of browser.contexts())for(const page of ctx.pages())console.error(page.url(),(await page.locator('body').innerText({timeout:1000}).catch(()=>'' )).slice(-65))
@@ -697,7 +708,50 @@ async function trio(browser,{url}){
   for(const f of frames)assert.deepEqual(f,['1','2','3'])
   console.log('S15',frames)
 }
+async function p94(browser,{url}){
+  const [a,b]=await Promise.all(['a','b'].map(u=>login(browser,url,u)))
+  const hr=url.includes('/desk/')
+  const result=await ok(a,'employees?q=b')
+  assert.ok(result.people.every(e=>e.id!=='a'&&e.id!=='x'))
+  if(hr){
+    assert.equal((await ok(a,'employees?q=동명')).people.length,2)
+    assert.deepEqual((await ok(a,'employees?q=E02')).people.map(p=>p.id),['b'])
+    assert.deepEqual((await ok(a,'employees?department=개발')).people.map(p=>p.id),['b'])
+    assert.equal((await api(a,'open',{peer:'d'}))[0],403)
+  }
+  for(const peer of ['a','x','outside'])assert.equal((await api(a,'open',{peer}))[0],403)
+  await a.fill('#employee-query','없는이름')
+  await a.click('#find-employee')
+  await a.getByText('검색 결과가 없습니다.').waitFor()
+  await a.route('**/api/employees?*',r=>r.abort(),{times:1})
+  await a.fill('#employee-query',hr?'동명':'b')
+  await a.click('#find-employee')
+  await a.getByText('직원 조회 실패').waitFor()
+  await a.click('#find-employee')
+  await a.waitForSelector('[data-peer=b]')
+  if(hr){
+    await a.selectOption('#department','개발')
+    await a.waitForFunction(()=>!document.querySelector('[data-peer=c]'))
+    assert.match(await a.textContent('[data-peer=b]'),/개발/)
+  }
+  const [x,y]=await Promise.all([ok(a,'open',{peer:'b'}),ok(b,'open',{peer:'a'})])
+  assert.equal(x.roomId,y.roomId)
+  await ok(b,'send',send(x.roomId,'first','계속'))
+  await a.click('[data-peer=b]')
+  await at(a,1)
+  assert.equal((await ok(a,'home')).rooms.length,1)
+  await selectCompany(a,'ZETA')
+  await a.waitForSelector('[data-peer=x]')
+  assert.equal(await a.locator('[data-peer=b]').count(),0)
+  assert.equal((await api(a,'open',{peer:'b'}))[0],403)
+  assert.equal((await ok(a,'home')).rooms.length,0)
+  console.log('P94 OK',url)
+}
 async function main(){
+  if(process.argv[2]==='p94'){
+    for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p94)
+    return
+  }
   if(process.argv[2]==='trio')return run('chat-host','/desk',trio)
   if(process.argv[2]==='extension')return run('chat-host','/desk',extension)
   if(process.argv[2]==='swap'){
