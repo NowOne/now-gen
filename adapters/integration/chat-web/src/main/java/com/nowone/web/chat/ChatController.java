@@ -56,6 +56,14 @@ public class ChatController {
         });
     }
 
+    @GetMapping("/employees")
+    EmployeeLookup.Result employees(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String department,
+            @RequestParam(defaultValue = "0") int offset) {
+        return chatSession.inCompany(() -> chatSession.employees(q, department, offset));
+    }
+
     record Selection(String company) {}
 
     @PostMapping("/company")

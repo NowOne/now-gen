@@ -20,7 +20,7 @@ tags:
 - 사용 api→now-cm-access, implementation→now-chat-api, implementation→now-cm-multi-tenant
 - 참조 now-chat, now-chat-host
 - 간접 소비자 없음
-- 구현 7개 [ChatCardProvider](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatCardProvider.java) · [ChatCardView](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatCardView.java) · [ChatController](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java) · [ChatSession](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSession.java) · [ChatSignals](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSignals.java) · [ChatWeb](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatWeb.java) · [EmployeeDirectory](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/EmployeeDirectory.java)
+- 구현 8개 [ChatCardProvider](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatCardProvider.java) · [ChatCardView](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatCardView.java) · [ChatController](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatController.java) · [ChatSession](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSession.java) · [ChatSignals](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatSignals.java) · [ChatWeb](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatWeb.java) · [EmployeeDirectory](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/EmployeeDirectory.java) · [EmployeeLookup](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/EmployeeLookup.java)
 
 ## common
 
