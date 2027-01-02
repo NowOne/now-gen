@@ -52,4 +52,11 @@ public interface ChatService {
     Message revise(Revise command);
     /** 삭제 전 본인 메시지의 변경 내역을 조회한다. */
     java.util.List<Revision> revisions(String roomId, String messageId);
+
+    /** 본인의 멘션 위치를 최근 순으로 조회한다. */
+    java.util.List<Mention> mentions();
+    /** 본인의 알림 정책과 알림 대상을 읽는다. */
+    Alerts alerts();
+    /** 본인의 알림을 설정하거나 상속으로 되돌린다. */
+    Alerts configure(AlertSetting setting);
 }

@@ -38,7 +38,11 @@ public final class Chat {
         }
     }
 
-    public record Send(String roomId, String requestId, Content content, String replyTo) {
+    public record Send(String roomId, String requestId, Content content, String replyTo, List<String> mentions) {
+        public Send(String roomId, String requestId, Content content, String replyTo) {
+            this(roomId, requestId, content, replyTo, null);
+        }
+
         public Send(String roomId, String requestId, Content content) {
             this(roomId, requestId, content, null);
         }
@@ -111,4 +115,10 @@ public final class Chat {
             String roomId, String messageId, String requestId, long expected, String action, String body) {}
 
     public record Revision(String actor, long at, String action, long previous, long version, String body) {}
+
+    public record AlertSetting(String roomId, String mode) {}
+
+    public record Alerts(java.util.Map<String, String> modes, java.util.Map<String, Long> incoming) {}
+
+    public record Mention(String roomId, String messageId, long messageSeq, String sender) {}
 }

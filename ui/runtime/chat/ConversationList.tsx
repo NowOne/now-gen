@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { MessagesSquare, Users } from 'lucide-react'
+import { AlertsMenu } from './AlertsMenu'
 import { Push } from './Push'
 import { Search } from './Search'
 import { Employees } from './Employees'
@@ -57,6 +58,7 @@ export function ConversationList({ home, session, state }: Props) {
         <Theme key={key} storageKey={key} brand={home.brand} />
       </header>
       {!roomId && state.notice && <output className="mobile">{state.notice}</output>}
+      <AlertsMenu home={home} session={session} state={state} />
       <Search key={'search-' + roomId} session={session} home={home} />
       <h2>대화</h2>
       <nav id="rooms" aria-label="대화">

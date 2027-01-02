@@ -21,6 +21,8 @@ class ChatSchemaTest {
                 .addAnnotatedClass(ChatMemberEntity.class)
                 .addAnnotatedClass(ChatMessageEntity.class)
                 .addAnnotatedClass(ChatRevisionEntity.class)
+                .addAnnotatedClass(ChatMentionEntity.class)
+                .addAnnotatedClass(ChatPreferenceEntity.class)
                 .addAnnotatedClass(ChatReactionEntity.class)
                 .addAnnotatedClass(ChatResponseEntity.class)
                 .buildSessionFactory()) {

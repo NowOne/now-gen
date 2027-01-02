@@ -20,7 +20,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
   if(!pg)fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
-    ['room','room_member','message','card_response','attachment','revision','reaction'].map(t=>
+    ['room','room_member','message','card_response','attachment','revision','mention','preference','reaction'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   if(['p109','p110'].includes(process.argv[2])) extra.push('--now.chat.brand='+(folder==='chat-host'?'teal':'invalid'))
   if(process.argv[2]==='p99' && folder==='chat-host' && !port)extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
@@ -35,6 +35,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
       create table ZETA.now_hr_user as select * from now_hr_user where oid='a';
       insert into ZETA.now_hr_user values('x','Z01','다른회사','g','ENABLED','ACTIVE');`)
   }
+  if(/^p11[4-8]$/.test(process.argv[2]) && folder==='chat-host')extra.push('--probe.push=true')
   if(process.argv[2]==='p100' && folder==='chat-host')extra.push('--now.chat.cluster=true','--probe.push=true')
   const child = spawn('java',['-Dh2.bindAddress=127.0.0.1','-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode='+(pg?'never':'always'),
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
@@ -260,7 +261,7 @@ async function run(folder,base,scenario){
   const browser=await chromium.launch({channel:process.env.CHAT_BROWSER||'chrome',headless:true})
   let server
   try{
-    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],(scenario===p100 && folder==='chat-host') || scenario!==first && scenario!==uiRecovery && !/^p\d+$/.test(process.argv[2]))
+    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],((scenario===p100 || /^p11[4-8]$/.test(process.argv[2])) && folder==='chat-host') || scenario!==first && scenario!==uiRecovery && !/^p\d+$/.test(process.argv[2]))
     await scenario(browser,server,dir)
   }catch(e){
     for(const ctx of browser.contexts())for(const page of ctx.pages())console.error(page.url(),(await page.locator('body').innerText({timeout:1000}).catch(()=>'' )).slice(-65))

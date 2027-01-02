@@ -44,7 +44,8 @@ public class ChatController {
             String csrf,
             List<ChatCardView> cards,
             String brand,
-            List<String> companies) {}
+            List<String> companies,
+            Alerts alerts) {}
 
     record Open(String peer) {}
 
@@ -60,7 +61,8 @@ public class ChatController {
                     csrfToken.getToken(),
                     chatCardViews,
                     brand,
-                    chatSession.companies(actor));
+                    chatSession.companies(actor),
+                    chatService.alerts());
         });
     }
 
@@ -186,5 +188,15 @@ public class ChatController {
     @GetMapping("/revisions")
     List<Revision> revisions(@RequestParam String roomId, @RequestParam String messageId) {
         return chatSession.inCompany(() -> chatService.revisions(roomId, messageId));
+    }
+
+    @PostMapping("/alerts")
+    Alerts configure(@RequestBody AlertSetting setting) {
+        return chatSession.inCompany(() -> chatService.configure(setting));
+    }
+
+    @GetMapping("/mentions")
+    List<Mention> mentions() {
+        return chatSession.inCompany(chatService::mentions);
     }
 }
