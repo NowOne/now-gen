@@ -1,6 +1,6 @@
 import {
   HttpError, request, restorePending, savePending, unauthorized,
-  type Answer, type Changes, type Command, type Content, type Entry, type History, type Home,
+  type Message, type Answer, type Changes, type Command, type Content, type Entry, type History, type Home,
 } from './api'
 import { subscribe, syncInterval } from './stream'
 
@@ -11,6 +11,7 @@ type State = {
   title: string
   status: string
   notice: string
+  target?: string
   entries: Entry[]
   pending?: Command
   sending: boolean
@@ -20,7 +21,7 @@ type State = {
 
 const idle = {
   title: '대화를 선택하세요', status: '', notice: '', entries: [], roomId: undefined,
-  pending: undefined, sending: false, revision: 0, rejected: undefined,
+  target: undefined, pending: undefined, sending: false, revision: 0, rejected: undefined,
 }
 const loadError = '대화를 불러오지 못했습니다. 다시 시도하세요.'
 const retryNotice = '전송 결과를 확인하지 못했습니다.'
@@ -244,6 +245,38 @@ export class ChatSession {
       if (stamp === this.view && unauthorized(error)) this.deny()
     } finally {
       if (this.reading === roomId) this.reading = undefined
+    }
+  }
+
+  async jump(hit: Message, title: string) {
+    this.leave()
+    const stamp = this.view
+    this.update({ ...idle, title, status: '원문 확인 중' })
+    try {
+      const params = new URLSearchParams({ roomId: hit.roomId, before: String(hit.messageSeq + 25) })
+      const page = await request<History>(this.state.home, 'history?' + params)
+      if (stamp !== this.view) return
+      if (!page.entries.some(e => e.message.messageId === hit.messageId)) throw Error()
+      this.update({ roomId: hit.roomId, entries: page.entries, target: hit.messageId, status: '검색한 대화' })
+    } catch {
+      if (stamp === this.view) this.update({ ...idle, notice: '원문을 열 수 없습니다.' })
+    }
+  }
+
+  async later() {
+    const { roomId, entries, target, home } = this.state
+    const last = entries.at(-1)
+    if (!roomId || !target || !last) return
+    const stamp = this.view
+    try {
+      const params = new URLSearchParams({ roomId, after: String(last.message.messageSeq) })
+      const page = await request<History>(home, 'history?' + params)
+      if (stamp !== this.view || this.state.entries.at(-1) !== last) return
+      this.update({ entries: [...this.state.entries, ...page.entries], notice: page.entries.length ? '' : '마지막 기록입니다.' })
+    } catch (error) {
+      if (stamp !== this.view) return
+      if (unauthorized(error)) return this.deny()
+      this.update({ notice: loadError })
     }
   }
 

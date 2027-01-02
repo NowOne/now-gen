@@ -3,6 +3,8 @@ package com.nowone.chat.service;
 import com.nowone.chat.cmm.Chat.*;
 
 public interface ChatService {
+    java.util.List<Message> search(String q, String roomId, String cursorRoom, Long before);
+
     Message attach(String roomId, String requestId, Attachment file);
 
     Attachment download(String roomId, String messageId);

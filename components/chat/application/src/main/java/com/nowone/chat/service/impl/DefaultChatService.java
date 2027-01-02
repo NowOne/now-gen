@@ -74,6 +74,14 @@ public class DefaultChatService implements ChatService {
     }
 
     @Override
+    public List<Message> search(String q, String roomId, String cursorRoom, Long before) {
+        requireText(q);
+        if (q.length() > 200 || (cursorRoom == null) != (before == null) || (before != null && before <= 0))
+            throw new ChatException(INVALID);
+        return chatRepository.search(current(), q.strip(), roomId, cursorRoom, before);
+    }
+
+    @Override
     @Transactional
     public Message attach(String roomId, String requestId, Attachment file) {
         Actor actor = current();

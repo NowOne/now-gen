@@ -379,6 +379,28 @@ final class JpaChatRepository implements ChatRepository {
     }
 
     @Override
+    public List<Message> search(Actor actor, String term, String roomId, String cursorRoom, Long before) {
+        checkCompany(actor);
+        String query = """
+            select x from ChatMemberEntity m join ChatMessageEntity x on x.room=m.room join fetch x.room
+            where m.userOid=:user and x.messageSeq>m.visibleAfter
+            and x.contentType in ('TEXT','YES_NO') and locate(:term,cast(x.body as String))>0 and
+            """ + ACTIVE;
+        if (roomId != null) query += " and x.room.oid=:room";
+        if (cursorRoom != null) query += " and (x.room.oid<:cursor or (x.room.oid=:cursor and x.messageSeq<:before))";
+        var rows = entityManager
+                .createQuery(query + " order by x.room.oid desc,x.messageSeq desc", ChatMessageEntity.class)
+                .setParameter("user", actor.user())
+                .setParameter("now", System.currentTimeMillis())
+                .setParameter("term", term);
+        if (roomId != null) rows.setParameter("room", roomId);
+        if (cursorRoom != null) rows.setParameter("cursor", cursorRoom).setParameter("before", before);
+        return rows.setMaxResults(20).getResultList().stream()
+                .map(this::message)
+                .toList();
+    }
+
+    @Override
     public void store(Actor actor, String messageId, Attachment file) {
         checkCompany(actor);
         ChatAttachmentEntity item = new ChatAttachmentEntity();

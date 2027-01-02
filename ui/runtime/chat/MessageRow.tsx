@@ -6,6 +6,7 @@ import type { ChatSession } from './session'
 type Props = {
   entry: Entry
   mine: boolean
+  target: boolean
   read: boolean
   view?: CardView
   session: ChatSession
@@ -50,7 +51,7 @@ function Card({ entry: { message, answer }, mine, view, session }: Props) {
 
 export const MessageRow = memo(function MessageRow(props: Props) {
   const { message } = props.entry
-  return <article data-id={message.messageId} data-seq={message.messageSeq} className={props.mine ? 'mine' : undefined}>
+  return <article data-target={props.target || undefined} data-id={message.messageId} data-seq={message.messageSeq} className={props.mine ? 'mine' : undefined}>
     <small>{props.mine ? '나' : message.sender}</small>
     {props.mine && props.read && <small data-read> · 읽음</small>}
     {message.content.type === 'TEXT' ? <p>{message.content.body}</p> : message.content.type === 'FILE'

@@ -6,6 +6,8 @@ import java.util.Optional;
 
 /** 모든 접근은 인증 회사 스키마와 지정한 방에 한정한다. 쓰기는 호출자 트랜잭션에 참여한다. */
 public interface ChatRepository {
+    List<Message> search(Actor actor, String term, String roomId, String cursorRoom, Long before);
+
     void store(Actor actor, String messageId, Attachment file);
 
     Attachment attachment(Actor actor, String messageId);

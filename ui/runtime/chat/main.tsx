@@ -1,3 +1,4 @@
+import { Search } from './Search'
 import { Upload } from './Attachment'
 import { Employees } from './Employees'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -16,6 +17,11 @@ function Timeline({ state, home, session }: Props) {
 
   useLayoutEffect(() => {
     const list = timeline.current!
+    if (state.target && follow.current) {
+      list.querySelector('[data-target]')?.scrollIntoView({ block: 'center' })
+      follow.current = false
+      return
+    }
     const saved = anchor.current
     if (saved && list.firstElementChild !== saved.first) {
       list.scrollTop += saved.first.getBoundingClientRect().top - saved.top
@@ -30,7 +36,7 @@ function Timeline({ state, home, session }: Props) {
   useEffect(() => {
     const list = timeline.current!
     const check = () => {
-      if (last && list.clientHeight && list.scrollHeight - list.scrollTop - list.clientHeight < 2) {
+      if (!state.target && last && list.clientHeight && list.scrollHeight - list.scrollTop - list.clientHeight < 2) {
         void session.markRead(last)
       }
     }
@@ -41,7 +47,7 @@ function Timeline({ state, home, session }: Props) {
       list.removeEventListener('scroll', check)
       document.removeEventListener('visibilitychange', check)
     }
-  }, [last, receipt, session])
+  }, [last, receipt, session, state.target])
 
   function scroll() {
     const list = timeline.current!
@@ -57,7 +63,7 @@ function Timeline({ state, home, session }: Props) {
     {state.entries.map(entry => {
       const { messageId, sender, content } = entry.message
       const view = home.cards.find(v => v.type === content.type && v.version === content.version)
-      return <MessageRow key={messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
+      return <MessageRow target={state.target === messageId} key={messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
     })}
   </section>
 }
@@ -101,6 +107,7 @@ function Chat() {
           {home.companies.map(name => <option key={name}>{name}</option>)}
         </select>
       </header>
+      <Search key={roomId} session={session} home={home} />
       <h2>대화</h2>
       <nav id="rooms" aria-label="대화">
         {home.rooms.map(room => {
@@ -120,7 +127,12 @@ function Chat() {
         ? '그룹 · ' + home.rooms.find(r => r.roomId === roomId)?.members.join(', ') : state.title}</strong><small id="state" role="status">{state.status}</small></header>
       <Timeline key={roomId} state={state} home={home} session={session} />
       <output id="notice" role="alert">{state.notice}</output>
-      {roomId && <Composer key={state.revision} state={state} home={home} session={session} />}
+      {roomId && state.target && <div className="filters">
+        <button id="earlier" onClick={() => session.older()}>이전 기록</button>
+        <button id="later" onClick={() => session.later()}>다음 기록</button>
+        <button id="latest" onClick={() => session.enter(state.title, roomId)}>최신 대화</button>
+      </div>}
+      {roomId && !state.target && <Composer key={state.revision} state={state} home={home} session={session} />}
     </main>
   </>
 }
