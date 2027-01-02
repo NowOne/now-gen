@@ -1,3 +1,4 @@
+import { Attachment } from './Attachment'
 import { memo, useState } from 'react'
 import type { CardView, Entry } from './api'
 import type { ChatSession } from './session'
@@ -52,6 +53,8 @@ export const MessageRow = memo(function MessageRow(props: Props) {
   return <article data-id={message.messageId} data-seq={message.messageSeq} className={props.mine ? 'mine' : undefined}>
     <small>{props.mine ? '나' : message.sender}</small>
     {props.mine && props.read && <small data-read> · 읽음</small>}
-    {message.content.type === 'TEXT' ? <p>{message.content.body}</p> : <Card {...props} />}
+    {message.content.type === 'TEXT' ? <p>{message.content.body}</p> : message.content.type === 'FILE'
+      ? <Attachment message={message} company={props.session.snapshot().home!.actor.company} />
+      : <Card {...props} />}
   </article>
 })

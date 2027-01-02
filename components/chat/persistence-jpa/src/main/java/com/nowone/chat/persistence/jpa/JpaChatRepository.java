@@ -378,6 +378,25 @@ final class JpaChatRepository implements ChatRepository {
         return member.readSeq;
     }
 
+    @Override
+    public void store(Actor actor, String messageId, Attachment file) {
+        checkCompany(actor);
+        ChatAttachmentEntity item = new ChatAttachmentEntity();
+        item.message = entityManager.getReference(ChatMessageEntity.class, messageId);
+        item.fileName = file.name();
+        item.mediaType = file.mediaType();
+        item.payload = file.data();
+        entityManager.persist(item);
+    }
+
+    @Override
+    public Attachment attachment(Actor actor, String messageId) {
+        checkCompany(actor);
+        ChatAttachmentEntity item = entityManager.find(ChatAttachmentEntity.class, messageId);
+        if (item == null) throw new ChatException(ChatException.Code.DENIED);
+        return new Attachment(item.fileName, item.mediaType, item.payload);
+    }
+
     private String id() {
         return UUID.randomUUID().toString();
     }

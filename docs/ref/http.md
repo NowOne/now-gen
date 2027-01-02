@@ -30,6 +30,13 @@ tags:
 - `PostMapping "/respond"`
 - `GetMapping "/changes"`
 
+## ChatFiles
+
+[ChatFiles.java](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatFiles.java)
+- `RequestMapping "/api/attachment"`
+- `PostMapping consumes = "application/octet-stream"`
+- `GetMapping `
+
 ## AbstractAdminHttpActionController
 
 [AbstractAdminHttpActionController.java](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/controller/abst/AbstractAdminHttpActionController.java)

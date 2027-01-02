@@ -28,6 +28,8 @@ public final class Chat {
 
     public record Room(String roomId, long messageSeq, long changeSeq) {}
 
+    public record Attachment(String name, String mediaType, byte[] data) {}
+
     public record Content(String type, int version, String body) {
         public Content {
             if (type == null || type.isBlank() || version <= 0 || body == null || body.isBlank()) {

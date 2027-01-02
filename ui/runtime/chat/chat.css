@@ -9,6 +9,12 @@ h2 { margin:26px 18px 6px }
 main { display:grid; grid-template-rows:auto 1fr auto auto; min-width:0; min-height:0 }
 section { overflow:auto; padding:20px; overflow-anchor:none }
 article { width:fit-content; max-width:76%; margin-bottom:14px }
+.file { display:flex; flex-wrap:wrap; align-items:center; gap:6px; overflow-wrap:anywhere }
+.file img { max-width:min(100%,320px); max-height:240px; object-fit:contain }
+.file [role=alert] { color:#a13429 }
+.attach { position:relative; color:#08685f; font-weight:600; padding:8px }
+.attach:focus-within { outline:2px solid #08685f }
+#attachment { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
 article.mine { margin-left:auto; text-align:right }
 article p { margin:3px 0; padding:10px 15px; background:white; border-radius:3px 16px 16px; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
 .mine p { background:#d0f4ec; border-radius:16px 3px 16px 16px }

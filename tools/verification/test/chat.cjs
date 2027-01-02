@@ -20,7 +20,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
   fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
-    ['room','room_member','message','card_response'].map(t=>
+    ['room','room_member','message','card_response','attachment'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   if(process.argv[2]==='p94' && folder==='chat-host'){
     extra.push('--now.chat.hr=true')
@@ -837,7 +837,82 @@ async function p96(browser,{url}){
   assert.equal((await api(d,'changes?roomId='+roomId+'&after=0'))[0],403)
   console.log('P96 OK',url)
 }
+async function p97(browser,{url}){
+  const [a,b,c,d,x]=await Promise.all(['a','b','c','d','x'].map(u=>login(browser,url,u)))
+  const {roomId}=await ok(a,'open',{peer:'b'})
+  await visit(a)
+  await a.setInputFiles('#attachment',{name:'취소.txt',mimeType:'text/plain',buffer:Buffer.from('no')})
+  await a.click('#cancel-file')
+  assert.equal((await ok(b,'history?roomId='+roomId)).entries.length,0)
+  const upload=async(name,buffer,mimeType='text/plain')=>{
+    await a.setInputFiles('#attachment',{name,mimeType,buffer})
+    await a.click('#send-file')
+  }
+  for(const [name,bytes,error] of [['큰.txt',Buffer.alloc(1048577),'크기'],['문서.exe',Buffer.from('no'),'유형'],['가짜.png',Buffer.from('fake'),'검사']]){
+    await upload(name,bytes)
+    await a.waitForFunction(e=>document.body.innerText.includes(e),error)
+    await a.click('#cancel-file')
+  }
+  assert.equal((await ok(b,'history?roomId='+roomId)).entries.length,0)
+  const lost=async route=>{await route.fetch();await route.abort()}
+  await a.route('**/api/attachment?*',lost,{times:1})
+  await upload('기록.txt',Buffer.from('처음'))
+  await a.waitForFunction(()=>document.querySelector('#send-file')?.textContent.includes('재시도'))
+  await a.click('#send-file')
+  await a.waitForSelector('#send-file',{state:'detached'})
+  await upload('기록.txt',Buffer.from('변경'))
+  await a.waitForSelector('#send-file',{state:'detached'})
+  const entries=(await ok(b,'history?roomId='+roomId)).entries
+  assert.equal(entries.length,2)
+  const get=(p,m,preview=false)=>p.evaluate(async({roomId,messageId,preview})=>{
+    const res=await fetch('api/attachment?'+new URLSearchParams({roomId,messageId,preview}),{headers:{'X-Chat-Company':document.querySelector('#me').dataset.company}})
+    return [res.status,await res.text(),res.headers.get('Content-Disposition')]
+  },{...m,preview})
+  assert.deepEqual((await get(b,entries[0].message)).slice(0,2),[200,'처음'])
+  assert.deepEqual((await get(b,entries[1].message)).slice(0,2),[200,'변경'])
+  await visit(b)
+  const download=b.waitForEvent('download')
+  await b.locator('[data-download]').first().click()
+  assert.equal((await download).suggestedFilename(),'기록.txt')
+  const group=await ok(a,'groups',{requestId:'img',members:['b','c']})
+  await a.reload()
+  await a.click('[data-room="'+group.roomId+'"]')
+  const png=await a.screenshot({clip:{x:0,y:0,width:32,height:32}})
+  await upload('사진.png',png,'image/png')
+  await a.waitForSelector('#send-file',{state:'detached'})
+  const img=(await ok(c,'history?roomId='+group.roomId)).entries[0].message
+  await c.reload()
+  await c.click('[data-room="'+group.roomId+'"]')
+  await c.waitForFunction(()=>document.querySelector('article img')?.naturalWidth===32)
+  await c.click('#leave-group')
+  await c.waitForFunction(()=>!document.querySelector('.active'))
+  for(const p of [c,d,x])for(const mode of [true,false]){
+    const [status,body,header]=await get(p,img,mode)
+    assert.deepEqual([status,body,header],[403,'DENIED',null])
+  }
+  await ok(a,'invite',{roomId:group.roomId,members:['c','d']})
+  for(const p of [c,d])assert.equal((await get(p,img,true))[0],403)
+  await upload('그룹.txt',Buffer.from('기록'))
+  await a.waitForSelector('#send-file',{state:'detached'})
+  const latest=(await ok(c,'history?roomId='+group.roomId)).entries
+  assert.equal(latest.length,1)
+  assert.equal((await get(c,latest[0].message))[1],'기록')
+  await a.click('[data-room="'+roomId+'"]')
+  await connected(a)
+  await upload('확인.png',png,'image/png')
+  await a.waitForSelector('#send-file',{state:'detached'})
+  await b.reload()
+  await b.click('[data-room="'+roomId+'"]')
+  await b.waitForFunction(()=>document.querySelector('article img')?.naturalWidth===32)
+  assert.equal((await ok(b,'history?roomId='+roomId+'&before=3')).entries.length,2)
+  assert.equal((await get(b,entries[0].message))[1],'처음')
+  console.log('P97 OK',url)
+}
 async function main(){
+  if(process.argv[2]==='p97'){
+    for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p97)
+    return
+  }
   if(process.argv[2]==='p96'){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p96)
     return

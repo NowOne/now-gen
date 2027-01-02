@@ -11,6 +11,11 @@ tags: [code-index]
 
 `!`는 nullable=false, `#`는 @Id, 괄호는 명시한 길이다. 상속 필드는 직접 선언 뒤에 표시한다. 실제 제약과 정밀도는 원본과 DB에서 대조한다.
 
+## now_chat_attachment
+
+- [now-chat-persistence-jpa/ChatAttachmentEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatAttachmentEntity.java) · 스키마 미지정 · #message_oid:String(50) file_name!:String(200) media_type!:String(64) —!:byte[]
+  - `JoinColumn name = "message_oid"`
+
 ## now_chat_card_response
 
 - [now-chat-persistence-jpa/ChatResponseEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatResponseEntity.java) · 스키마 미지정 · #oid!:String(50) responder_oid!:String(50) response_value!:String(128) change_seq!:long
