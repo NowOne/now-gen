@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">87.8%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">88.4%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 159건</p>
+<p id="total">후속·제외 포함 181건 중 완료 160건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -162,7 +162,7 @@ details>*{display:block}
 <tr><td><a href="#flow-041">A2UI 화면 제작</a></td><td>입력 형식과 실행 동작을 어떻게 검증할까?</td><td>041–044 (042-1 포함)</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-045">개인화와 접근성</a></td><td>사용자별로 무엇을 바꿀 수 있을까?</td><td>045–050</td><td><span class="충족">충족 6</span></td></tr>
 <tr><td><a href="#flow-051">첨부와 파일 버전</a></td><td>업무 저장이 취소되면 첨부는 어떻게 될까?</td><td>051–055</td><td><span class="충족">충족 5</span></td></tr>
-<tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
+<tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
@@ -565,10 +565,9 @@ details>*{display:block}
 <p>기본 후처리는 썸네일과 문서 변환까지만 제공한다. 텍스트·메타정보 추출, OCR, 내용 분석은 제외한다. 필요하면 별도 외부 모듈로 검토한다.</p>
 <details><summary>수락 조건 2건</summary><ul><li id="REQ-059.1"><b>REQ-059.1</b> 이미지 썸네일과 선택한 문서 변환 결과를 확인한다. 변환기를 빼도 기본 첨부가 동작한다.</li><li id="REQ-059.2"><b>REQ-059.2</b> 실행 작업과 산출물에서 텍스트·메타정보 추출, OCR, 내용 분석이 모두 제외된다.</li></ul></details>
 </article>
-<article id="REQ-060" data-scope="후속" data-state="부분">
-<div class="bar"><h4><a href="#REQ-060">REQ-060</a> 변환</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-060"><span class="부분">부분</span></a> 5 후속 · 하 </div>
+<article id="REQ-060" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-060">REQ-060</a> 변환</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-060"><span class="충족">충족</span></a> 5 후속 · 하 </div>
 <p>변환기 연동은 선택 사항이다. PDF 미리보기 등 변환 결과에도 원본 접근 정책을 적용한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>원본과 썸네일에 같은 접근 검사를 적용한다. 선택형 문서 변환기와 PDF 변환 결과의 접근 검증이 없다.</li></ul></div>
 </article>
 <p class="refs"><a href="../requirements/product-03.md">요구 원문</a> · <a href="#index">요약표 ↑</a></p></section>
 <section id="flow-061">
@@ -1434,6 +1433,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="8b7e2be4092999756ec474f76307f25ad60b103833600d70cca8d46d5c0038c8"></script>
+<script src="prd-live.js" data-version="f6bfa412781c09092167d15cedab851df169c4d858134d0a6cd5bbf7581b4280"></script>
 </body>
 </html>

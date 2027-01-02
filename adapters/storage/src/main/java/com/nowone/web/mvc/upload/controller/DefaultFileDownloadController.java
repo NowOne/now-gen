@@ -103,6 +103,31 @@ public class DefaultFileDownloadController extends AbstractFileStreamController 
         return downloadFile(info, false);
     }
 
+    /** 변환기는 신뢰된 서버 빈으로만 제공하며, 원본과 독립된 공개 URL을 발급하지 않는다. */
+    @GetMapping("/api/files/preview/{fileId}")
+    public ResponseEntity<byte[]> preview(@PathVariable String fileId) throws IOException {
+        checkAccess(fileId);
+        DocumentConverter selected = converter.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        FileDownInfo file = fileUploadService.getFileDownInfo(fileId);
+        try (InputStream input = getInputStream(file)) {
+            DocumentConverter.Result result = selected.convert(file.fileName(), input);
+            checkAccess(fileId);
+            if (!file.equals(fileUploadService.getFileDownInfo(fileId)))
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+            if (!MediaType.APPLICATION_PDF_VALUE.equalsIgnoreCase(result.mediaType())) {
+                throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+            }
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.noStore())
+                    .header(
+                            HttpHeaders.CONTENT_DISPOSITION,
+                            getContentDisposition(result.fileName(), true).toString())
+                    .header(X_CONTENT_TYPE_OPTIONS, "nosniff")
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .body(result.content());
+        }
+    }
+
     @GetMapping("/api/files/thumb/{fileId}")
     public ResponseEntity<Resource> thumbnail(@PathVariable("fileId") String fileId) throws IOException {
         checkAccess(fileId);
@@ -176,6 +201,9 @@ public class DefaultFileDownloadController extends AbstractFileStreamController 
         FileDownInfo file = fileUploadService.getAttachDownInfo(fileId);
         try (InputStream input = getInputStream(file)) {
             var result = selected.convert(file.fileName(), input);
+            checkAccessAttach(fileId, request);
+            if (!file.equals(fileUploadService.getAttachDownInfo(fileId)))
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
             return ResponseEntity.ok()
                     .cacheControl(CacheControl.noStore())
                     .header(

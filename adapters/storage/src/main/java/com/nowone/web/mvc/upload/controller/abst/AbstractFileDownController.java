@@ -202,7 +202,7 @@ public abstract class AbstractFileDownController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition.toString())
                 .header(X_CONTENT_TYPE_OPTIONS, "nosniff")
-                .cacheControl(CacheControl.noCache())
+                .cacheControl(CacheControl.noStore())
                 .contentType(MediaType.IMAGE_JPEG)
                 .contentLength(resource.contentLength())
                 .body(resource);
