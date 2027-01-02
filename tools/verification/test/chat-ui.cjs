@@ -10,7 +10,8 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
   let sent = 0, sockets = 0
   p.on('request', r => { if (r.url().endsWith('/api/send')) sent++ })
   p.on('websocket', () => sockets++)
-  await p.click('[data-peer=b]')
+  await p.focus('[data-peer=b]')
+  await p.keyboard.press('Enter')
   await p.fill('#body', '한 번만')
   await p.click('#send')
   await p.getByText('한 번만', {exact:true}).waitFor()
@@ -45,6 +46,25 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
   }
   if (stage === 102) {
     await p.screenshot({path:'build/before-' + new URL(url).pathname.split('/')[1] + '.png'})
+  }
+  if (stage >= 103) {
+    assert.equal(await p.locator('article time[datetime]').count(), 1)
+    await p.focus('#body')
+    await p.fill('#body', '한글 조합')
+    await p.dispatchEvent('#body', 'compositionstart')
+    await p.keyboard.press('Enter')
+    await p.dispatchEvent('#body', 'compositionend')
+    assert.equal(sent, 1)
+    assert.equal(await p.inputValue('#body'),'한글 조합')
+    await p.keyboard.press('Enter')
+    await p.getByText('한글 조합',{exact:true}).waitFor()
+    assert.equal(sent,2)
+    await p.locator('article[data-grouped]').first().waitFor()
+    await p.fill('#body','https://example.org/'+'가'.repeat(350))
+    await p.keyboard.press('Enter')
+    await p.locator('article').nth(2).waitFor()
+    assert.ok(await p.locator('#timeline').evaluate(e=>e.scrollWidth<=e.clientWidth))
+    await p.screenshot({path:'build/after-' + new URL(url).pathname.split('/')[1] + '.png'})
   }
   await p.fill('#body', '전환 전 입력')
   await selectCompany(p,'ZETA')

@@ -45,4 +45,47 @@ body:has(> #root[data-chat]) { margin:0 }
   #peers label { display:block; padding:8px 16px }
   #title, #rooms button { overflow-wrap:anywhere }
   #peers small { overflow-wrap:anywhere }
+  /* 대화 목록과 메시지의 시각적 계층 */
+  & { grid-template-columns: min(34vw, 326px) minmax(0, 1fr); letter-spacing:-.015em }
+  header, .filters, form { min-width:0 }
+  aside { padding:0 14px; scrollbar-width:thin }
+  aside header { padding:18px 4px; gap:10px; display:grid; grid-template-columns:1fr auto }
+  .brand, h2, #send, #message-search summary, #title { display:flex; align-items:center; gap:8px }
+  .brand, #title { font-size:17px; letter-spacing:-.04em }
+  .brand svg, #message-search svg { color:var(--accent, #4648bc) }
+  #logout, #push, #new-group { background:var(--muted, #f1f1f4); color:var(--ink, #202126); font-size:12px; padding:7px 10px }
+  #me { grid-row:2; overflow-wrap:anywhere }
+  #company { font-size:12px; padding:5px 8px }
+  #message-search summary { border-radius:10px; margin-top:16px; background:var(--bg, #f7f7f8); color:var(--soft, #60616c); padding:11px 14px }
+  h2 { margin:22px 6px 10px }
+  .hint { padding-inline:8px }
+  .filters { padding:4px 0 }
+  .filters button, .filters input { border-radius:9px }
+  [data-avatar]::before { content:attr(data-avatar); display:inline-grid; place-items:center; width:34px; height:34px; flex:none; background:var(--active, #ebecff); color:var(--accent, #4648bc); border-radius:50%; font-weight:700; font-size:14px; text-transform:uppercase }
+  nav button { display:flex; gap:10px; align-items:center; border-radius:12px; padding:9px 10px; overflow-wrap:anywhere }
+  nav button.active::before { background:var(--accent, #4648bc); color:var(--card, #fff) }
+  [data-unread] { margin-left:auto }
+  #title { min-width:0; flex:1; gap:12px }
+  #state { color:var(--soft, #60616c); font-size:12px }
+  #state:not(:empty)::before { content:''; display:inline-block; margin-right:6px; height:7px; width:7px; border-radius:50%; background:currentColor }
+  #state[data-connected=true] { color:var(--positive, #067552) }
+  main header { padding:16px 26px }
+  .empty { height:100%; display:grid; align-content:center; justify-items:center; color:var(--soft, #60616c); gap:10px }
+  .empty strong { color:var(--ink, #202126); font-size:18px }
+  .empty svg { color:var(--accent, #4648bc) }
+  #timeline { padding:22px clamp(16px, 3vw, 56px); min-height:0 }
+  article { max-width:min(76%, 660px); margin:0 0 15px; overflow-wrap:anywhere }
+  article time { margin-left:7px; font-size:11px; color:var(--soft, #60616c) }
+  article .sender { font-weight:600; color:var(--ink, #202126) }
+  article[data-grouped] { margin-top:-8px }
+  article[data-grouped] .sender { position:absolute; clip-path:inset(50%) }
+  article p, [data-surface], .file { box-shadow:0 1px 3px #0000000a }
+  article p { font-size:15px; line-height:1.65; margin-top:5px }
+  .file { background:var(--card, #fff); padding:8px; border-radius:12px; max-width:100%; min-width:0 }
+  .file button { overflow-wrap:anywhere; max-width:100% }
+  main form { gap:8px; padding:10px; margin:12px 22px 20px; border:1px solid var(--line, #e2e2e6); border-radius:16px; box-shadow:0 3px 14px #17174308 }
+  #body { background:transparent; padding:10px 6px; font-size:15px }
+  #send { border-radius:10px; justify-content:center; white-space:nowrap }
+  #kind { font-size:13px; border:none; background:var(--bg, #f7f7f8); border-radius:9px }
+  #notice:not(:empty) { padding:8px; font-weight:600 }
 }

@@ -47,6 +47,8 @@ Buildship이 관리하는 `.settings`는 Git에 포함하지 않는다. 루트�
 
 ## 독립 채팅과 시험 호스트
 
+기존 DB에서는 업그레이드 전에 각 회사 스키마의 `now_chat_message`에 NULL을 허용하는 `sent_at BIGINT` 열을 추가한다. 신규 메시지는 서버 시각을 Unix 밀리초로 기록한다. 이전 기록은 시각을 추정하지 않는다.
+
 [독립 앱](../../solutions/chat/build.gradle)은 `/chat/`, [시험 호스트](../../solutions/chat-host/build.gradle)는 `/desk/`에서 같은 채팅 화면과 스타터를 사용한다. 각 앱에서 공통 계정 설정 `solution.access.accounts`에 username, BCrypt password와 role을 제공하고 `now.chat.companies[PUBLIC]=a,b`처럼 해당 회사의 직원 ID를 설정한다. 회사 키는 DB 스키마와 대소문자가 일치해야 한다. 기본 H2 파일의 PUBLIC 이외에는 [채팅 테이블](../../database/dbml/chat.dbml)과 제약을 해당 스키마에도 먼저 준비한다. 운영 계정과 암호를 소스에 넣지 않는다.
 
 [채팅 React 진입점](../../ui/runtime/chat/main.tsx)은 관리자와 Node.js·pnpm 버전 및 잠금 파일을 공유한다. `./gradlew :now-chat-ui:jar`는 `buildNowJsChat`에서 채팅 전용 TypeScript 검사와 Vite 빌드를 실행하고 상대 경로의 HTML·JS·CSS를 `ui/chat/build/libs/now-chat-ui-*.jar`에 넣는다. 관리자 WebJar와 Node.js는 채팅 실행 시 필요하지 않다.

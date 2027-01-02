@@ -1,3 +1,4 @@
+import { SearchIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { request, type Home, type Message } from './api'
 import type { ChatSession } from './session'
@@ -39,7 +40,7 @@ export function Search({ home, session }: { home: Home; session: ChatSession }) 
     }
   }
   return <details id="message-search">
-    <summary>대화 검색</summary>
+    <summary><SearchIcon size={16} aria-hidden />대화 검색</summary>
     <div className="filters">
       <input id="query" placeholder="메시지 검색" aria-label="메시지 검색" maxLength={200} value={term}
         onChange={e => { clear(); setTerm(e.target.value) }} onKeyDown={e => { if (e.key === 'Enter') void find() }} />

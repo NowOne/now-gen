@@ -60,8 +60,21 @@ public final class Chat {
             String requestId,
             long messageSeq,
             long changeSeq,
-            Content content)
-            implements Change {}
+            Content content,
+            Long sentAt)
+            implements Change {
+        /** 시각이 저장되지 않은 이전 메시지도 읽을 수 있게 한다. */
+        public Message(
+                String messageId,
+                String roomId,
+                String sender,
+                String requestId,
+                long messageSeq,
+                long changeSeq,
+                Content content) {
+            this(messageId, roomId, sender, requestId, messageSeq, changeSeq, content, null);
+        }
+    }
 
     public record Answer(String roomId, String messageId, String responder, String value, long changeSeq)
             implements Change {}
