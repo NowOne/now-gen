@@ -1,44 +1,48 @@
-* { box-sizing: border-box }
-body { margin:0 }
-#root { display:grid; grid-template-columns:clamp(132px,23%,310px) minmax(0,1fr); height:100dvh; font:16px/1.55 system-ui,sans-serif; color:#162e41; background:#f3f7fa }
-aside { background:white; border-right:1px solid #dee7ef; overflow:auto }
-header,form { display:flex; align-items:center; gap:12px; padding:18px; background:white }
-header { justify-content:space-between; flex-wrap:wrap; min-height:72px; border-bottom:1px solid #dee7ef }
-small,h2 { font-size:13px; color:#496779 }
-h2 { margin:26px 18px 6px }
-main { display:grid; grid-template-rows:auto 1fr auto auto; min-width:0; min-height:0 }
-section { overflow:auto; padding:20px; overflow-anchor:none }
-article { width:fit-content; max-width:76%; margin-bottom:14px }
-.file { display:flex; flex-wrap:wrap; align-items:center; gap:6px; overflow-wrap:anywhere }
-.file img { max-width:min(100%,320px); max-height:240px; object-fit:contain }
-.file [role=alert] { color:#a13429 }
-.attach { position:relative; color:#08685f; font-weight:600; padding:8px }
-.attach:focus-within { outline:2px solid #08685f }
-#attachment { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
-#message-search summary { cursor:pointer; padding:12px 18px; color:#08685f; font-weight:600 }
-[data-hit] { overflow-wrap:anywhere; white-space:pre-wrap }
-[data-target] { outline:3px solid #e5ae32; outline-offset:4px; border-radius:10px }
-article.mine { margin-left:auto; text-align:right }
-article p { margin:3px 0; padding:10px 15px; background:white; border-radius:3px 16px 16px; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
-.mine p { background:#d0f4ec; border-radius:16px 3px 16px 16px }
-button,input { font:inherit; padding:10px 14px; border-radius:10px; border:0 }
-button { cursor:pointer; color:white; background:#08685f; font-weight:600 }
-button:hover { filter:brightness(.93) }
-button:disabled { opacity:.6 }
-nav button { text-align:left; width:100%; border-radius:0; background:white; color:inherit; padding-inline:20px }
-nav button.active { background:#e0f6f0; color:#08685f }
-input { flex:1; min-width:0; background:#f3f7fa }
-output { text-align:center; color:#a13429 }
-[hidden] { display:none }
-select { padding:10px 6px; font:inherit; border:1px solid #dee7ef; border-radius:8px }
-[data-surface] { padding:12px; border-radius:16px; border:1px solid #c5d9dd; background:white }
-[data-surface] strong { color:#08685f }
-[data-surface] button { margin:6px 8px 0 0 }
-@media(max-width:640px){form{flex-wrap:wrap}select{width:100%}}
-[data-unread] { float:right; background:#08685f; color:white; border-radius:12px; padding:0 7px }
-.filters { display:flex; gap:6px; padding:8px; flex-wrap:wrap }
-.filters input { min-width:60px }
-.filters select { width:100% }
-#peers label { display:block; padding:8px 16px }
-#title, #rooms button { overflow-wrap:anywhere }
-#peers small { overflow-wrap:anywhere }
+/* 공통 테마가 없는 독립 호스트에서도 같은 기본값으로 표시한다. */
+body:has(> #root[data-chat]) { margin:0 }
+#root[data-chat] {
+  &, * { box-sizing:border-box }
+  :is(button, a, summary, input, select):focus-visible { outline:2px solid var(--accent, #4648bc); outline-offset:2px }
+  & { display:grid; grid-template-columns:clamp(132px,23%,310px) minmax(0,1fr); height:100dvh; font:14px/1.5 var(--body-font, Pretendard, 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif); color:var(--ink, #202126); background:var(--bg, #f7f7f8) }
+  aside { background:var(--card, #fff); border-right:1px solid var(--line, #e2e2e6); overflow:auto }
+  header,form { display:flex; align-items:center; gap:var(--form-gap, 15px); padding:18px; background:var(--card, #fff) }
+  header { justify-content:space-between; flex-wrap:wrap; min-height:72px; border-bottom:1px solid var(--line, #e2e2e6) }
+  small,h2 { font-size:13px; color:var(--soft, #60616c) }
+  h2 { margin:26px 18px 6px }
+  main { display:grid; grid-template-rows:auto 1fr auto auto; min-width:0; min-height:0 }
+  section { overflow:auto; padding:20px; overflow-anchor:none }
+  article { width:fit-content; max-width:76%; margin-bottom:14px }
+  .file { display:flex; flex-wrap:wrap; align-items:center; gap:6px; overflow-wrap:anywhere }
+  .file img { max-width:min(100%,320px); max-height:240px; object-fit:contain }
+  .file [role=alert] { color:var(--negative, #ae3347) }
+  .attach { position:relative; color:var(--accent, #4648bc); font-weight:600; padding:8px }
+  .attach:focus-within { outline:2px solid var(--accent, #4648bc) }
+  #attachment { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+  #message-search summary { cursor:pointer; padding:12px 18px; color:var(--accent, #4648bc); font-weight:600 }
+  [data-hit] { overflow-wrap:anywhere; white-space:pre-wrap }
+  [data-target] { outline:3px solid var(--accent, #4648bc); outline-offset:4px; border-radius:10px }
+  article.mine { margin-left:auto; text-align:right }
+  article p { margin:3px 0; padding:10px 15px; background:var(--card, #fff); border-radius:3px 16px 16px; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
+  .mine p { background:var(--active, #ebecff); border-radius:16px 3px 16px 16px }
+  button,input { font:inherit; padding:10px 14px; border-radius:var(--control-radius, 4px); border:0 }
+  button { cursor:pointer; color:var(--card, #fff); background:var(--accent, #4648bc); font-weight:600 }
+  button:hover { filter:brightness(.93) }
+  button:disabled { cursor:default; opacity:.6 }
+  nav button { text-align:left; width:100%; border-radius:0; background:var(--card, #fff); color:inherit; padding-inline:20px }
+  nav button.active { background:var(--active, #ebecff); color:var(--accent, #4648bc) }
+  input { color:inherit; flex:1; min-width:0; background:var(--bg, #f7f7f8) }
+  output { text-align:center; color:var(--negative, #ae3347) }
+  [hidden] { display:none }
+  select { color:inherit; background:var(--card, #fff); padding:10px 6px; font:inherit; border:1px solid var(--line, #e2e2e6); border-radius:var(--control-radius, 4px) }
+  [data-surface] { padding:12px; border-radius:16px; border:1px solid var(--line, #e2e2e6); background:var(--card, #fff) }
+  [data-surface] strong { color:var(--accent, #4648bc) }
+  [data-surface] button { margin:6px 8px 0 0 }
+  @media(max-width:640px){form{flex-wrap:wrap}select{width:100%}}
+  [data-unread] { float:right; background:var(--accent, #4648bc); color:var(--card, #fff); border-radius:12px; padding:0 7px }
+  .filters { display:flex; gap:6px; padding:8px; flex-wrap:wrap }
+  .filters input { min-width:60px }
+  .filters select { width:100% }
+  #peers label { display:block; padding:8px 16px }
+  #title, #rooms button { overflow-wrap:anywhere }
+  #peers small { overflow-wrap:anywhere }
+}
