@@ -1,3 +1,5 @@
+import {changeCommon,changeSelection,conditions,emptyFilters,type FilterState} from './widgetFilters'
+import type {Row} from '../contracts'
 import {useEffect,useState} from 'react'
 import {LayoutDashboard} from 'lucide-react'
 import {useWidget} from './useWidget'
@@ -8,10 +10,13 @@ import {currentScope,type RecoveryScope} from './recovery'
 import {createWidgets,saveWidgets,widgetKey,type WidgetCatalog,type WidgetTemplate} from './widgetCatalog'
 import {widgetGrants} from './widgetData'
 
-function Card({item,scope}:{item:WidgetTemplate;scope:RecoveryScope}){
+function Card({item,scope,query,selected,select}:{item:WidgetTemplate;scope:RecoveryScope;query:string;selected?:Row;select:(row?:Row)=>void}){
   const source=sources[item.dataSource]
-  const result=useWidget(scope,item)
+  const result=useWidget(scope,item,query)
   const data=result.data
+  useEffect(()=>{
+    if(selected&&!data?.list.some(row=>row.oid===selected.oid))select()
+  },[data,selected,select])
   const display=(value:unknown,key:string)=>formatters.display(String(value??''),source.source,source.entity+'.'+key,item.formatter)
   return <section ref={result.container} className="rounded-lg border p-3 min-w-0" data-widget={item.id}>
     <h3 className="font-bold">{item.title}</h3>
@@ -22,7 +27,10 @@ function Card({item,scope}:{item:WidgetTemplate;scope:RecoveryScope}){
     {!data?(!result.error&&<p>불러오는 중…</p>):<>
       {item.component==='A2ViewUI'?<strong className="text-2xl">{display(data.total,'totalCount')}</strong>:
         data.list.length?<ul>{data.list.map((row,i)=><li className="truncate" key={i}>
-          {source.columns.map(k=>display(row[k],k)).join(' · ')}
+          <button className="picker" aria-pressed={!!selected&&selected.oid===row.oid}
+            onClick={()=>select(selected?.oid===row.oid?undefined:row)}>
+            {source.columns.map(k=>display(row[k],k)).join(' · ')}
+          </button>
         </li>)}</ul>:<p>결과 없음</p>}
       {item.action==='open'&&<a href={admin+'/'+source.source} className="text-link">{source.label} 열기</a>}
     </>}
@@ -87,6 +95,32 @@ function Board({catalog}:{catalog:WidgetCatalog}){
       <Button onClick={save}>배치 저장</Button><Button onClick={()=>edit(undefined)}>취소</Button>
     </fieldset>}
     {items?.length===0&&<p>표시할 위젯이 없습니다.</p>}
-    {items?.map(item=><Card key={item.id} item={item} scope={scope}/>)}
+    {items&&<Connected key={JSON.stringify(items.map(item=>item.id))} items={items} scope={scope}/>}
+  </div>
+}
+
+function Connected({items,scope}:{items:WidgetTemplate[];scope:RecoveryScope}){
+  const [filters,apply]=useState<FilterState>(emptyFilters)
+  const names=[...new Set(items.flatMap(item=>Object.keys(item.common??{})))]
+  return <div className="space-y-3">
+    {names.length>0&&<form className="flex flex-wrap gap-2" onSubmit={event=>{
+      event.preventDefault()
+      const data=new FormData(event.currentTarget)
+      const common=Object.fromEntries(names.map(name=>[name,String(data.get(name)??'').trim()]))
+      apply(previous=>changeCommon(items,previous,common))
+    }}>
+      {names.map(name=><label key={name}>{name==='name'?'사용자 이름':name}
+        <input name={name} maxLength={100} className="border rounded px-2"/>
+      </label>)}
+      <Button type="submit">조건 적용</Button>
+    </form>}
+    {items.map(item=>{
+      const params=conditions(item,filters)
+      if(!params)return <p key={item.id}>{item.title} · 상위 항목을 선택하세요.</p>
+      const query=JSON.stringify(params)
+      return <Card key={item.id+query} item={item} scope={scope} query={query}
+        selected={filters.selected[item.id]}
+        select={row=>apply(previous=>changeSelection(items,previous,item.id,row))}/>
+    })}
   </div>
 }

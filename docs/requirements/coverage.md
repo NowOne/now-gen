@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 170 · 부분 3 · 미구현 3 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 171 · 부분 2 · 미구현 3 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 51 | 2 | 3 | 0 | 0 |
+| 후속 | 56 | 52 | 1 | 3 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 170 | 3 | 3 | 0 | 5 |
+| 전체 | 181 | 171 | 2 | 3 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2360,10 +2360,11 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-160"></a>
-## REQ-160 · 조건 연결 · 후속 · 부분
+## REQ-160 · 조건 연결 · 후속 · 충족
 
-- **부분** · 상위 선택을 하위 조회 조건과 연결하고 앞서 정의한 위젯만 참조한다. 공통 조건 매핑과 범용 교차 필터가 없다.
-- 검토 근거 · [schema.ts](../../ui/runtime/src/schema.ts) · [main.tsx](../../ui/runtime/src/main.tsx) · [relations.ts](../../ui/runtime/src/domain/relations.ts)
+- **충족** · 대시보드에서 공통 사용자 이름을 선택한 원본에만 매핑한다. 선택한 부서의 ID와 사용자 이름을 소속 조회에 결합하며 검색 조건이 달라진 가지에서만 선택을 해제한다. 순환·중복·잘못된 참조와 고정 조건 변경을 차단한다.
+- 구현 · [widgetFilters.ts](../../ui/runtime/src/domain/widgetFilters.ts) · [widgetData.ts](../../ui/runtime/src/domain/widgetData.ts) · [widgetCatalog.ts](../../ui/runtime/src/domain/widgetCatalog.ts) · [Dashboard.tsx](../../ui/runtime/src/domain/Dashboard.tsx)
+- 검사 · [widgets.test.ts](../../ui/runtime/test/widgets.test.ts) · [dashboard.mjs](../../ui/runtime/test/dashboard.mjs)
 
 
 <a id="req-161"></a>
