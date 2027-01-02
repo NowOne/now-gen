@@ -1,6 +1,6 @@
 import type {Row} from '../contracts'
 import type {WidgetTemplate} from './widgetCatalog'
-import sources from '../data/sources.json'
+import {sources} from './widgetCatalog'
 
 export type FilterState={common:Record<string,string>;selected:Record<string,Row|undefined>}
 export const emptyFilters:FilterState={common:{},selected:{}}

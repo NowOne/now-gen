@@ -1,4 +1,4 @@
-import {mergeLayout,standardSlots,normalize,saveLayout,restoreLayout,type Changes,type DefaultSlot} from './widgetLayout'
+import {mergeLayout,normalize,saveLayout,restoreLayout,type Changes,type DefaultSlot} from './widgetLayout'
 import type {CSSProperties} from 'react'
 import '../styles/dashboard.css'
 import {changeCommon,changeSelection,conditions,emptyFilters,type FilterState} from './widgetFilters'
@@ -8,7 +8,8 @@ import {LayoutDashboard} from 'lucide-react'
 import {useWidget} from './useWidget'
 import {Button,Modal} from '../ui'
 import {admin,formatters,readonly,t} from '../network/api'
-import sources from '../data/sources.json'
+import {sources} from './widgetCatalog'
+import {dashboards,displayLayers,type BoardSpec} from './dashboards'
 import {currentScope,type RecoveryScope} from './recovery'
 import {createWidgets,widgetKey,type WidgetCatalog,type WidgetTemplate} from './widgetCatalog'
 import {widgetGrants} from './widgetData'
@@ -29,11 +30,12 @@ function Card({item,scope,query,selected,select}:{item:WidgetTemplate;scope:Reco
     </p>}
     {!data?(!result.error&&<p>불러오는 중…</p>):<>
       {item.component==='A2ViewUI'?<strong className="text-2xl">{display(data.total,'totalCount')}</strong>:
-        data.list.length?<ul>{data.list.map((row,i)=><li className="truncate" key={i}>
-          <button className="picker" aria-pressed={!!selected&&selected.oid===row.oid}
+        item.id==='chart'?<Distribution rows={data.list}/>:data.list.length?<ul>{data.list.map((row,i)=><li className="truncate" key={i}>
+          {item.id==='links'?<a className="text-link" href={admin+'/'+String(row.route)}>{String(row.title)}</a>:
+          row.oid==null?<span>{String(row.title)}</span>:<button className="picker" aria-pressed={!!selected&&selected.oid===row.oid}
             onClick={()=>select(selected?.oid===row.oid?undefined:row)}>
             {source.columns.map(k=>display(row[k],k)).join(' · ')}
-          </button>
+          </button>}
         </li>)}</ul>:<p>결과 없음</p>}
       {item.action==='open'&&<a href={admin+'/'+source.source} className="text-link">{source.label} 열기</a>}
     </>}
@@ -44,6 +46,20 @@ function Card({item,scope,query,selected,select}:{item:WidgetTemplate;scope:Reco
   </section>
 }
 
+function Distribution({rows}:{rows:Row[]}){
+  const groups=new Map<string,number>()
+  for(const row of rows){
+    const label=String(row.cntStatus??'기타')
+    groups.set(label,(groups.get(label)??0)+1)
+  }
+  return groups.size?<figure>
+    <figcaption>최근 {rows.length}건</figcaption>
+    {[...groups].map(([status,count])=><div key={status}>
+      {status} <meter min={0} max={rows.length} value={count} aria-label={status}/> {count}건
+    </div>)}
+  </figure>:<p>결과 없음</p>
+}
+
 const standard=createWidgets()
 export function Dashboard({catalog=standard}:{catalog?:WidgetCatalog}){
   const [open,show]=useState(false)
@@ -51,11 +67,18 @@ export function Dashboard({catalog=standard}:{catalog?:WidgetCatalog}){
     <Button variant="ghost" className="w-full justify-start" onClick={()=>show(true)}>
       <LayoutDashboard size={16}/>{t('대시보드','Dashboard')}
     </Button>
-    {open&&<Modal title={t('대시보드','Dashboard')} close={()=>show(false)}><Board catalog={catalog}/></Modal>}
+    {open&&<Modal title={t('대시보드','Dashboard')} close={()=>show(false)}><Workspace catalog={catalog}/></Modal>}
   </>
 }
 
-function Board({catalog}:{catalog:WidgetCatalog}){
+function Workspace({catalog}:{catalog:WidgetCatalog}){
+  const [board,select]=useState('')
+  return <Board key={board} catalog={catalog} active={board} select={select}/>
+}
+
+function Board({catalog,active,select}:{catalog:WidgetCatalog;active:string;select:(id:string)=>void}){
+  const [boards,list]=useState<BoardSpec[]>([])
+  const board=boards.find(entry=>entry.id===active)??boards[0]
   const [scope]=useState(()=>currentScope(document))
   const [lifetime]=useState(()=>new AbortController())
   const [choices,offer]=useState<WidgetTemplate[]>()
@@ -63,20 +86,25 @@ function Board({catalog}:{catalog:WidgetCatalog}){
   const [editing,edit]=useState<Changes>()
   const [error,fail]=useState(false)
   const [pending,busy]=useState(false)
-  const defaults=standardSlots(choices??[])
+  const defaults=board?.slots??[]
   const layout=mergeLayout(defaults,delta)
   const items=layout.map(slot=>choices!.find(w=>w.id===slot.id)!)
   useEffect(()=>{
     widgetGrants(scope,lifetime.signal).then(grants=>{
       const available=catalog.available(grants)
-      const stored=sessionStorage.getItem(widgetKey(scope))
+      const entries=dashboards(available,displayLayers())
+      const current=entries.find(entry=>entry.id===active)??entries[0]
+      if(!current)throw Error()
+      const stored=sessionStorage.getItem(widgetKey(scope,current.id))
       const personal=stored?JSON.parse(stored):{}
       const raw=Array.isArray(personal)?Object.fromEntries(available.map(({id})=>[id,{hidden:!personal.includes(id)}])):personal
-      set(normalize(standardSlots(available),raw))
-      offer(available)
+      const normalized=normalize(current.slots,raw)
+      list(entries)
+      set(normalized)
+      offer(current.slots.map(slot=>available.find(w=>w.id===slot.id)!))
     }).catch(()=>fail(true))
     return ()=>lifetime.abort()
-  },[catalog,scope,lifetime])
+  },[catalog,scope,lifetime,active])
   async function save(){
     if(!choices||!editing||pending)return
     busy(true)
@@ -84,15 +112,19 @@ function Board({catalog}:{catalog:WidgetCatalog}){
       const grants=await widgetGrants(scope,lifetime.signal)
       if(choices.some(w=>!grants.has(w.dataSource)))throw Error()
       const next=saveLayout(catalog,defaults,scope,currentScope(document),editing,grants,
-        {set:(key,data)=>sessionStorage.setItem(key,data)})
+        {set:(key,data)=>sessionStorage.setItem(key,data)},board.id)
       set(next)
       edit(undefined)
       fail(false)
-    }catch{edit(undefined);offer(undefined);fail(true)}
+    }catch{edit(undefined);offer(undefined);list([]);fail(true)}
     finally{busy(false)}
   }
   return <div data-dashboard className="space-y-3">
     {error&&<p role="alert">권한과 위젯 설정을 확인하세요.</p>}
+    {choices&&<div className="flex gap-2 flex-wrap" aria-label="대시보드 선택">
+      {boards.map(d=><Button key={d.id} variant={board.id===d.id?'default':'outline'} aria-pressed={board.id===d.id}
+        disabled={pending||!!editing} onClick={()=>select(d.id)}>{d.title}</Button>)}
+    </div>}
     {choices&&!readonly&&!editing&&<Button onClick={()=>edit(delta)}>위젯 편집</Button>}
     {choices&&editing&&<fieldset disabled={pending} className="space-y-2">
       <legend>A2UI Studio</legend>

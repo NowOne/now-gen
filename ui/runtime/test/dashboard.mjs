@@ -7,7 +7,9 @@ export async function dashboard(server,chrome){
   const sources=JSON.parse(readFileSync('src/data/sources.json','utf8'))
   let company='one',grants=['users','codes'],count=1234
   const calls=[]
-  let failing=false
+  let failing=false,denied=false
+  await page.route('**/api/notices',r=>r.fulfill({json:[{title:'내 알림'}]}))
+  await page.route('**/api/approval/list',r=>denied?r.fulfill({status:403}):r.fulfill({json:{enabled:true,items:[{action:'권한 신청'}]}}))
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/api/session',r=>r.fulfill({json:{owner:'me:'+company+':1',clientOid:'web',generation:'g'}}))
@@ -101,6 +103,41 @@ export async function dashboard(server,chrome){
     assert.equal(links.length,1)
     assert.deepEqual(links[0].columns.map(c=>c.keyword),['d1','김직원'])
     assert.equal(await department.getAttribute('aria-pressed'),'true')
+    await btn('나의 업무').click()
+    await card('links').getByRole('link').first().waitFor()
+    assert.equal(await card('approval').count()+await card('notices').count(),0)
+    await page.keyboard.press('Escape')
+    await page.evaluate(()=>{
+      const allowed=document.createElement('div')
+      allowed.id='allowed'
+      allowed.hidden=true
+      const anchor=document.createElement('a')
+      anchor.href='/adm/approval-inbox'
+      allowed.append(anchor)
+      document.body.append(allowed)
+      Object.assign(document.documentElement.dataset,{
+        notices:'true',companyViews:JSON.stringify({announcements:['새 공지'],agenda:[{date:'2027-01-02',title:'정기 점검'}]}),
+        roleViews:JSON.stringify({dashboards:[{id:'work',title:'역할별 업무'}]})
+      })
+    })
+    await open()
+    await btn('역할별 업무').click()
+    await card('approval').getByText('권한 신청').waitFor()
+    await card('notices').getByText('내 알림').waitFor()
+    await card('announcements').getByText('새 공지').waitFor()
+    await card('agenda').getByText(/정기 점검/).waitFor()
+    for(const [width,columns] of [[1280,3],[768,2],[390,1],[320,1]]){
+      await page.setViewportSize({width,height:800})
+      const grid=page.locator('.widget-grid')
+      assert.equal(await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),columns)
+      assert.ok(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+1))
+    }
+    await page.setViewportSize({width:1280,height:800})
+    denied=true
+    await card('approval').getByRole('button',{name:'새로고침'}).click()
+    await card('approval').getByRole('alert').waitFor()
+    assert.doesNotMatch(await card('approval').innerText(),/권한 신청/)
+    await btn('업무 현황').click()
     await btn('위젯 편집').click()
     company='two'
     await btn('배치 저장').click()

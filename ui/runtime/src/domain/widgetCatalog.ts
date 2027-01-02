@@ -2,7 +2,11 @@ import {checkBindings} from './widgetFilters'
 import {retention,type Expiration} from './widgetFailure'
 import {refreshPlan} from './widgetRefresh'
 import { z } from 'zod'
-import sources from '../data/sources.json'
+import registered from '../data/sources.json'
+const business={label:'내 업무',source:'index',entity:'Dashboard',columns:['title'],searchable:[] as string[],fixedFilters:{}}
+export const sources={...registered,home:business,alerts:business,inbox:{...business,source:'approval-inbox',label:'결재함'},
+  assistant:business}
+
 import { type RecoveryScope } from './recovery'
 
 export const widgetId=z.string().regex(/^[a-z][a-zA-Z0-9-]{0,47}$/)
@@ -56,6 +60,14 @@ export function createWidgets(extra:WidgetTemplate[]=[]){
     {id:'members',common:{name:'userName'},binding:{source:'departments',filter:{groupOid:'oid'}},title:'소속 사용자',component:'A2GridUI',dataSource:'members',action:'open',formatter:'text'},
     {id:'codes',title:'공통 코드',component:'A2GridUI',dataSource:'codes',action:'open',formatter:'text'},
     {id:'posts',title:'최근 콘텐츠',component:'A2GridUI',dataSource:'posts',action:'refresh',formatter:'text'},
+    {id:'links',title:'바로가기',component:'A2GridUI',dataSource:'home',action:'refresh',formatter:'text'},
+    {id:'announcements',title:'공지',component:'A2GridUI',dataSource:'home',action:'refresh',formatter:'text'},
+    {id:'agenda',title:'일정',component:'A2GridUI',dataSource:'home',action:'refresh',formatter:'text'},
+    {id:'notices',title:'최근 알림',component:'A2GridUI',dataSource:'alerts',action:'refresh',formatter:'text',
+      refresh:{interval:60000,event:'notice'}},
+    {id:'approval',title:'결재 대기',component:'A2GridUI',dataSource:'inbox',action:'open',formatter:'text'},
+    {id:'chart',title:'최근 콘텐츠 상태',component:'A2GridUI',dataSource:'posts',action:'open',formatter:'text'},
+    {id:'assistant',title:'AI 업무 안내',component:'A2GridUI',dataSource:'assistant',action:'refresh',formatter:'text'},
     ...extra,
   ])
 }

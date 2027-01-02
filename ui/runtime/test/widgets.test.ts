@@ -120,3 +120,19 @@ test('거절된 개인 배치는 앞서 저장한 설정을 덮어쓰지 않는�
   expect(()=>save({codes:{position:5}},grants)).toThrow()
   expect([...stored]).toEqual(snapshot)
 })
+
+import {dashboards} from '../src/domain/dashboards'
+test('솔루션·회사·Client·역할 순서로 적용하고 승인·알림이 없어도 기본 대시보드가 남는다',()=>{
+  const catalog=createWidgets()
+  const plain=catalog.available(new Set(['users','codes','home']))
+  const layer=(title:string)=>JSON.stringify({dashboards:[{id:'main',title}]})
+  const list=dashboards(plain,[layer('솔루션'),layer('회사'),layer('클라이언트'),layer('내 역할')])
+  expect(list[0].title).toBe('내 역할')
+  expect(list[0].slots.map(w=>w.id)).toContain('people')
+  expect(list.flatMap(d=>d.slots).some(w=>['approval','notices'].includes(w.id))).toBe(false)
+  expect(dashboards(plain,[layer('회사'),layer('Client')])[0].title).toBe('Client')
+  const selected=dashboards(plain,[JSON.stringify({dashboards:[{id:'custom',title:'영업',slots:[base[1]]}]})])
+  expect(selected.find(d=>d.id==='custom')?.slots).toEqual([base[1]])
+  expect(widgetKey(scope,'custom')).not.toBe(widgetKey(scope,'main'))
+  expect(()=>dashboards(plain,['{"dashboards":[{"id":"main","url":"bad"}]}'])).toThrow()
+})
