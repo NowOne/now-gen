@@ -1,9 +1,11 @@
+import {refreshPlan} from './widgetRefresh'
 import { z } from 'zod'
 import sources from '../data/sources.json'
 import { sameScope, type RecoveryScope } from './recovery'
 
 export const widgetId=z.string().regex(/^[a-z][a-zA-Z0-9-]{0,47}$/)
 const template=z.strictObject({
+  refresh:refreshPlan.optional(),
   id:widgetId,title:z.string().trim().min(1).max(60),
   component:z.enum(['A2ViewUI','A2GridUI']),
   dataSource:z.enum(Object.keys(sources) as [keyof typeof sources,...(keyof typeof sources)[]]),
@@ -38,7 +40,7 @@ export class WidgetCatalog {
 // 개발자 확장은 등록된 원본과 동작만 참조한다. 개인 설정에는 템플릿 키만 둔다.
 export function createWidgets(extra:WidgetTemplate[]=[]){
   return new WidgetCatalog([
-    {id:'people',title:'사용자 수',component:'A2ViewUI',dataSource:'users',action:'open',formatter:'number'},
+    {id:'people',refresh:{interval:60000,minimum:2000,event:'people'},title:'사용자 수',component:'A2ViewUI',dataSource:'users',action:'open',formatter:'number'},
     {id:'departments',title:'부서 목록',component:'A2GridUI',dataSource:'departments',action:'open',formatter:'text'},
     {id:'members',title:'소속 사용자',component:'A2GridUI',dataSource:'members',action:'open',formatter:'text'},
     {id:'codes',title:'공통 코드',component:'A2GridUI',dataSource:'codes',action:'open',formatter:'text'},

@@ -25,3 +25,24 @@ test('권한 회수, 회사 변경, 위조한 참조와 중복은 기존 설정�
   expect(()=>save(['forged'])).toThrow()
   expect(store.get(widgetKey(scope))).toBe('["counter"]')
 })
+
+import {refreshPlan,RefreshClock} from '../src/domain/widgetRefresh'
+test('최소 간격과 중복 제한, 비활성·가시성 복귀 및 실시간 신호',()=>{
+  const clock=new RefreshClock(refreshPlan.parse({minimum:2000,interval:1000,event:'people'}))
+  expect(clock.request('visible',0)).toBe(false)
+  clock.active=true
+  expect(clock.request('visible',0)).toBe(true)
+  expect(clock.request('manual',500)).toBe(false)
+  clock.finish(600)
+  expect(clock.lastSuccess).toBe(600)
+  expect(clock.request('manual',1000)).toBe(false)
+  expect(clock.due(1000)).toBe(1600)
+  clock.active=false
+  expect(clock.request('period',3000)).toBe(false)
+  clock.active=true
+  expect(clock.request('visible',3000)).toBe(true)
+  clock.finish(3100)
+  expect(clock.request('event',3200)).toBe(false)
+  expect(clock.due(3200)).toBe(1900)
+  expect(refreshPlan.safeParse({minimum:0}).success).toBe(false)
+})

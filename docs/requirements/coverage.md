@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 168 · 부분 5 · 미구현 3 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 169 · 부분 4 · 미구현 3 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 49 | 4 | 3 | 0 | 0 |
+| 후속 | 56 | 50 | 3 | 3 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 168 | 5 | 3 | 0 | 5 |
+| 전체 | 181 | 169 | 4 | 3 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2344,10 +2344,11 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-158"></a>
-## REQ-158 · 갱신 · 후속 · 부분
+## REQ-158 · 갱신 · 후속 · 충족
 
-- **부분** · 패널 진입과 수동 재조회를 지원한다. 주기·가시성·이벤트별 갱신과 최소 주기 관리가 없다.
-- 검토 근거 · [Panel.tsx](../../ui/runtime/src/Panel.tsx) · [refreshRecords.ts](../../ui/runtime/src/network/refreshRecords.ts)
+- **충족** · 위젯마다 최초 표시·수동·주기 갱신과 주제별 이벤트를 연결한다. 비가시 위젯과 숨은 탭의 타이머를 멈추고 진행 중인 중복 요청을 막는다. 마지막 성공 시각과 최소 간격을 관리한다.
+- 구현 · [widgetRefresh.ts](../../ui/runtime/src/domain/widgetRefresh.ts) · [useWidget.ts](../../ui/runtime/src/domain/useWidget.ts) · [widgetCatalog.ts](../../ui/runtime/src/domain/widgetCatalog.ts) · [Dashboard.tsx](../../ui/runtime/src/domain/Dashboard.tsx)
+- 검사 · [widgets.test.ts](../../ui/runtime/test/widgets.test.ts) · [dashboard.mjs](../../ui/runtime/test/dashboard.mjs)
 
 
 <a id="req-159"></a>

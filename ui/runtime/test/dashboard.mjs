@@ -28,6 +28,13 @@ export async function dashboard(server,chrome){
     await page.goto(server.resolvedUrls.local[0]+'?screen=share-code')
     await open()
     await card('people').getByText('1,234',{exact:true}).waitFor()
+    await card('people').locator('time').waitFor()
+    count=2345
+    const refresh=card('people').getByRole('button',{name:'새로고침'})
+    await refresh.click()
+    await refresh.click()
+    await card('people').getByText('2,345',{exact:true}).waitFor()
+    count=1234
     assert.equal(await card('members').count(),0)
     await btn('위젯 편집').click()
     await page.getByLabel('공통 코드',{exact:true}).uncheck()
