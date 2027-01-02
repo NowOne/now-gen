@@ -949,6 +949,8 @@ CREATE TABLE "now_share_code" (
 );
 
 CREATE TABLE "now_share_group" (
+  "deletion_id" VARCHAR(36),
+  "prior_status" VARCHAR(20),
   "oid" VARCHAR(50) PRIMARY KEY,
   "parent_oid" VARCHAR(50),
   "full_path" VARCHAR(500),

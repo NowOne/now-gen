@@ -19,6 +19,9 @@ import com.nowone.share.cmm.dto.ShareGroup;
  */
 public interface ShareGroupService extends CmTreeService<ShareGroup.DTO, String> {
 
+    /** 같은 삭제 작업에 속하는 그룹만 복원한다. 원래 부모가 사라졌을 때 대체 부모를 지정한다. */
+    int restore(String company, String oid, String alternative);
+
     enum ChildAction {
         DELETE_LEAF,
         PROMOTE,

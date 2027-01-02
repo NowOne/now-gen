@@ -164,6 +164,8 @@ Table now_share_group {
     sort_order BIGINT [default: 0, note: '동일 부모 내 정렬 순서 (AbstractTreeEntity)']
     node_depth INTEGER [default: 0, note: '깊이. 0이면 root (AbstractTreeEntity Integer)']
 
+    deletion_id VARCHAR(36) [note: '일괄 삭제 작업 식별자']
+    prior_status VARCHAR(20) [note: '복원 시 사용할 삭제 직전 상태']
     group_type VARCHAR(50) [not null, note: '그룹 타입 (예: ROLE_GROUP, PERMISSION_GROUP, MENU_GROUP ...)']
     group_id VARCHAR(50) [note: '그룹의 논리 식별자 (트리 노드 내 유니크)']
     group_name VARCHAR(100) [not null, note: '그룹 표시명']

@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,509개 · 메서드와 생성자 9,627개 · 동일 본문 후보 68개
+운영 파일 1,509개 · 메서드와 생성자 9,632개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -82,10 +82,10 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-hr-graphql](../../components/organization/graphql/build.gradle) | 18 | 93 | 0 | [DefaultHrUserGqlService.processList](../../components/organization/graphql/src/main/java/com/nowone/hr/graphql/service/impl/DefaultHrUserGqlService.java#L56) · 7 |
 | [now-hr-persistence-jpa](../../components/organization/persistence-jpa/build.gradle) | 16 | 78 | 0 | [HrUserJPAdapterRepository.updateToEntity](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/HrUserJPAdapterRepository.java#L232) · 32 |
 | [now-hr-starter](../../components/organization/starter/build.gradle) | 1 | 10 | 0 | — |
-| [now-share-api](../../components/reference/api/build.gradle) | 42 | 213 | 0 | [ShareSetting.생성자](../../components/reference/api/src/main/java/com/nowone/share/cmm/dto/ShareSetting.java#L22) · 16 |
-| [now-share-application](../../components/reference/application/build.gradle) | 29 | 174 | 2 | [DefaultShareCodeBatch.resolve](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java#L104) · 23 |
+| [now-share-api](../../components/reference/api/build.gradle) | 42 | 214 | 0 | [ShareSetting.생성자](../../components/reference/api/src/main/java/com/nowone/share/cmm/dto/ShareSetting.java#L22) · 16 |
+| [now-share-application](../../components/reference/application/build.gradle) | 29 | 178 | 2 | [DefaultShareCodeBatch.resolve](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java#L104) · 23 |
 | [now-share-graphql](../../components/reference/graphql/build.gradle) | 31 | 120 | 4 | [DefaultShareGroupGqlService.project](../../components/reference/graphql/src/main/java/com/nowone/share/graphql/service/impl/DefaultShareGroupGqlService.java#L107) · 15 |
-| [now-share-persistence-jpa](../../components/reference/persistence-jpa/build.gradle) | 31 | 135 | 2 | [ShareGroupJPAdapterRepository.updateToEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/ShareGroupJPAdapterRepository.java#L159) · 14 |
+| [now-share-persistence-jpa](../../components/reference/persistence-jpa/build.gradle) | 31 | 135 | 2 | [ShareGroupJPAdapterRepository.updateToEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/ShareGroupJPAdapterRepository.java#L161) · 14 |
 | [now-share-starter](../../components/reference/starter/build.gradle) | 1 | 2 | 0 | — |
 | [now-cm-batch](../../platform/batch/build.gradle) | 1 | 4 | 0 | [ChunkBatch.advance](../../platform/batch/src/main/java/com/nowone/cm/batch/ChunkBatch.java#L32) · 11 |
 | [now-cm-cache](../../platform/cache/build.gradle) | 12 | 75 | 0 | [AbstractCmCacheManager.clear](../../platform/cache/src/main/java/com/nowone/cm/cache/abst/AbstractCmCacheManager.java#L96) · 3 |

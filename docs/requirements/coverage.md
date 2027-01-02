@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 155 · 부분 12 · 미구현 9 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 156 · 부분 12 · 미구현 8 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 36 | 11 | 9 | 0 | 0 |
+| 후속 | 56 | 37 | 11 | 8 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 155 | 12 | 9 | 0 | 5 |
+| 전체 | 181 | 156 | 12 | 8 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1772,11 +1772,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-113"></a>
-## REQ-113 · 복원 · 후속 · 미구현
+## REQ-113 · 복원 · 후속 · 충족
 
-- **미구현** · 수정 이력은 되돌릴 수 있다. 같은 삭제 묶음의 트리를 원래 위치나 대체 위치로 복원하는 기능이 없다.
-- 모듈과 직접·간접 소비자 · [now-share-application](../ref/now-share.md#now-share-application)
-- 검토 근거 · [DefaultShareHistoryService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareHistoryService.java)
+- **충족** · 공통 그룹에 삭제 작업 식별자와 직전 상태를 기록한다. 원래 부모를 우선하고 삭제된 부모 대신 이동 권한이 있는 대체 위치를 사용한다. 같은 삭제 작업만 경로와 깊이를 다시 계산한다.
+- 모듈과 직접·간접 소비자 · [now-share-application](../ref/now-share.md#now-share-application) · [now-share-persistence-jpa](../ref/now-share.md#now-share-persistence-jpa)
+- 구현 · [DefaultShareGroupService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareGroupService.java) · [ShareGroupJPAdapterRepository](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/ShareGroupJPAdapterRepository.java) · [ShareGroupEntity](../../components/reference/persistence-jpa/src/main/java/com/nowone/share/persistence/jpa/entity/ShareGroupEntity.java)
+- 검사 · [ShareGroupTreeIntegrationTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareGroupTreeIntegrationTest.java)
 
 
 <a id="req-114"></a>
