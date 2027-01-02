@@ -1,4 +1,5 @@
 import { BoardAccess, boardInput, boardScope, useDepartments, accessSummary } from './BoardAccess'
+import { checkSteps,useSteps,type Steps } from './steps'
 import { useEditHistory, type HistoryPolicy } from './editHistory'
 import { Writing } from './Writing'
 import { Preview } from './Preview'
@@ -93,6 +94,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   const [picker, setPicker] = useState<Field>()
   const [owner] = useState(()=>currentScope(document))
   let inputs = editable(s,w)
+  let steps:Steps=[]
   let historyPolicy:HistoryPolicy|undefined
   let invalid = false
   let evaluate: ReturnType<typeof compileRules> | undefined
@@ -103,6 +105,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     const layout = views && JSON.parse(views)?.[route]?.form
     const rules = layout?.model === w.entity ? layout.rules : undefined
     if(layout?.model===w.entity && (mode==='create'||mode==='update')) historyPolicy=layout.history
+    if(layout?.model===w.entity && layout.steps && (mode==='create'||mode==='update')) steps=checkSteps(layout.steps,inputs)
     if ((mode === 'create' || mode === 'update') && (rules || hasRules(w.entity)))
       evaluate = compileRules(w.entity,inputs,rules)
   } catch { invalid=true }
@@ -128,10 +131,16 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     control,
     setValue,
     watch,
+    trigger,
     handleSubmit,
     formState: { errors, isDirty },
   } = useForm<Row>({ defaultValues: defaults })
   const conditions = evaluate?.(watch(),row)
+  const flow=useSteps(steps,owner,[s.route,w.entity,mode,row.oid,row.updateTime,parent?.oid,document.documentElement.dataset.solutionViews],
+    inputs,steps.length?watch():{},changes,setValue,change)
+  async function advance(){
+    if(flow.more && await trigger(flow.current.fields,{shouldFocus:true}))flow.go(flow.index+1)
+  }
   const scope = board ? watch('boardScope') : undefined
   const staffBoard = board && scope !== 'PUBLIC'
   const lookup = useDepartments(scope)
@@ -159,8 +168,12 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   const edits=useEditHistory(committed?undefined:historyPolicy,owner,inputs,historyPolicy?watch():{},changes,setValue,change)
   const save = useMutation({
     mutationFn: async (values: Row) => {
+      if(flow.current&&!flow.valid())throw Error(t('접속 정보가 변경되었습니다.','Session changed.'))
+      values={...values}
+      for(const name of flow.skipped)values[name]=defaults[name]
       const state = evaluate?.(values,row)
       const active = {...changes}
+      for(const name of flow.skipped)delete active[name]
       if (state) for (const [key, rule] of Object.entries(state.states)) {
         if (!rule.enabled || rule.computed) delete active[key]
         if (rule.enabled && rule.computed) {
@@ -215,6 +228,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
       if ('item' in result && result.item == null) throw Error(t('반영되지 않았습니다.', 'No changes saved'))
     },
     onSuccess: () => {
+      flow.clear()
       edits.clear()
       attachment.confirm()
       done()
@@ -291,8 +305,12 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
               ? 'ShareGroup'
               : reference[f.name]
   return (
-    <form className="dialog-form" data-cm-crud={w.entity} onSubmit={handleSubmit((v) => save.mutate(v))}>
+    <form className="dialog-form" data-cm-crud={w.entity} onSubmit={flow.more?event=>{event.preventDefault();void advance()}:handleSubmit(v=>save.mutate(v),errors=>flow.locate(Object.keys(errors)))}>
       <div className="dialog-body">
+      {flow.current && <div className="flex gap-3 items-center mb-3">
+        <strong aria-live="polite">{flow.index+1} / {flow.path.length} · {flow.current.title}</strong>
+        {flow.ready&&!isDirty&&<Button variant="outline" onClick={flow.resume}>{t('이어서 입력','Resume')}</Button>}
+      </div>}
       {plan==='staged' && <p role="status" className="mb-3">{committed
         ? t('콘텐츠가 저장되었습니다. 분류 연결만 다시 시도할 수 있습니다.', 'Content saved. Retry the category link only.')+' '+value(committed.cntOid)
         : t('콘텐츠를 먼저 저장합니다. 분류 연결에 실패해도 콘텐츠가 남습니다.', 'Content is saved first and remains if the category link fails.')}</p>}
@@ -349,7 +367,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
               const state = conditions?.states[field.name]
               const f = state ? {...field,required:state.required} : field
               const name = f.name,
-                disabled = state?.enabled === false || state?.computed,
+                disabled = flow.skipped.has(name) || state?.enabled === false || state?.computed,
                 locked =
                   mode === 'update' && (f.readonly || (name === 'userOid' && w.entity === 'HrGroupUser'))
               const setting = name === 'configValue' ? config : undefined
@@ -402,7 +420,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                     ]
                   : null)
               return (
-                <div key={name} className={(setting ? setting.kind === 'textarea' : f.type === 'Textarea') ? 'span' : ''}>
+                <div key={name} hidden={!!flow.current&&!flow.current.fields.includes(name)&&steps.some(step=>step.fields.includes(name))} className={(setting ? setting.kind === 'textarea' : f.type === 'Textarea') ? 'span' : ''}>
                   <label htmlFor={'edit-' + name}>
                     {board && name === 'boardType' ? t('공개 게시판 유형 코드', 'Public board type code') : label(f)} {f.required && <b aria-hidden className="text-red-500">*</b>}
                   </label>
@@ -499,7 +517,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
           dirty={isDirty} pending={save.isPending} />
       )}
       <ErrorText error={save.error} />
-      {page && isDirty && (mode === 'create' || mode === 'update') && (
+      {page && !flow.current && isDirty && (mode === 'create' || mode === 'update') && (
         <nav className="flex flex-wrap gap-2 items-center mt-4" aria-label={t('목록 페이지', 'List page')}>
           <Button disabled={!page.previous || policy === 'block' || save.isPending}
             onClick={() => changePage(page.previous)}>
@@ -526,16 +544,21 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
             boardOid={w.entity === 'CmsContentBoard' ? defaults.boardOid : undefined} />
         )}
         {mode !== 'delete' && !committed && (isDirty || attachment.selected) && (
-          <Button disabled={save.isPending} onClick={() => { edits.clear(); reset(); change({}); attachment.reset(); save.reset() }}>
+          <Button disabled={save.isPending} onClick={() => { flow.clear(); edits.clear(); reset(); change({}); attachment.reset(); save.reset() }}>
             {t('원래대로', 'Reset')}
           </Button>
         )}
         <Button disabled={save.isPending} onClick={() => mayLeave() && close()}>
           {message('action.cancel')}
         </Button>
+        {flow.current && <>
+          <Button variant="outline" disabled={!flow.index||save.isPending} onClick={()=>flow.go(flow.index-1)}>{t('이전 단계','Previous step')}</Button>
+          <Button variant="outline" disabled={!flow.canPause||save.isPending||!!committed||attachment.selected} onClick={()=>flow.pause(close)}>{t('중단','Pause')}</Button>
+        </>}
+        {flow.more ? <Button type="submit">{t('다음 단계','Next step')}</Button> :
         <Button type="submit" variant={mode === 'delete' ? 'danger' : 'default'} disabled={save.isPending || (staffBoard && !accessSummary(access, departments))}>
           {committed ? t('분류 연결 재시도','Retry category link') : mode === 'delete' ? message('action.delete') : message('action.save')}
-        </Button>
+        </Button>}
       </footer>
     </form>
   )
