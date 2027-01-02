@@ -985,16 +985,16 @@ tags: [요구사항, 검증, 충족도]
 **REQ-061.1** 앱 안에서 수신자가 실시간 알림을 받고 재접속 후 알림 센터에서 같은 항목을 조회한다.
 
 - **충족** · 실제 Chromium이 루프백 관리자에 로그인한 뒤 SSE 연결 중 전달한 항목을 열고 재접속 후 같은 알림을 한 번만 조회했다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [web-admin-impl](../ref/now-inter.md#web-admin-impl) · [web-common-impl](../ref/now-inter.md#web-common-impl)
-- 구현 · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeInboxController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java) · [NoticeInbox.tsx](../../ui/runtime/src/domain/NoticeInbox.tsx) · [main.tsx](../../ui/runtime/src/main.tsx) · [DefaultAdminHttpModelService](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java)
-- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#onlyAuthenticatedRecipientCanRead](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java) · [NoticeDeliveryIntegrationTest#receivesAndReconnects](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/NoticeDeliveryIntegrationTest.java) · [notices.cjs](../../tools/verification/test/notices.cjs)
+- 모듈과 직접·간접 소비자 · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc) · [web-admin-impl](../ref/now-inter.md#web-admin-impl) · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [NoticeInboxController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java) · [NoticeInbox.tsx](../../ui/runtime/src/domain/NoticeInbox.tsx) · [main.tsx](../../ui/runtime/src/main.tsx) · [DefaultAdminHttpModelService](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java)
+- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#onlyAuthenticatedRecipientCanRead](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java) · [NoticeDeliveryIntegrationTest#receivesAndReconnects](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/NoticeDeliveryIntegrationTest.java) · [notices.cjs](../../tools/verification/test/notices.cjs)
 
 **REQ-061.2** 외부 채널이 없어도 내부 알림이 남고 다른 수신자에게 보이지 않는다.
 
 - **충족** · 외부 채널 없이 회사와 수신자 키로 분리된 인박스에서 현재 수신 자격을 다시 확인한다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [web-common-impl](../ref/now-inter.md#web-common-impl)
-- 구현 · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeInboxController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java)
-- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#onlyAuthenticatedRecipientCanRead](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc) · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [NoticeInboxController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java)
+- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#onlyAuthenticatedRecipientCanRead](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java)
 
 
 <a id="req-062"></a>
@@ -1003,16 +1003,16 @@ tags: [요구사항, 검증, 충족도]
 **REQ-062.1** CRITICAL·REQUIRED·NORMAL·OPTIONAL별로 허용된 설정을 바꾼 뒤 실제 수신 여부를 비교한다.
 
 - **충족** · 중요도별 사용자 설정과 실제 발송 여부를 대조했다. 로그인한 브라우저에서 선택 알림을 해제하고 재접속 후에도 이 설정이 남았다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [web-common-impl](../ref/now-inter.md#web-common-impl)
-- 구현 · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeInboxController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java) · [NoticePreferences.tsx](../../ui/runtime/src/domain/NoticePreferences.tsx)
-- 검사 · [JdbcNoticeCenterTest#mandatoryLevelsCannotBeDisabled](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [NoticeDeliveryIntegrationTest#receivesAndReconnects](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/NoticeDeliveryIntegrationTest.java) · [notices.cjs](../../tools/verification/test/notices.cjs)
+- 모듈과 직접·간접 소비자 · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc) · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [NoticeInboxController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java) · [NoticePreferences.tsx](../../ui/runtime/src/domain/NoticePreferences.tsx)
+- 검사 · [JdbcNoticeCenterTest#mandatoryLevelsCannotBeDisabled](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [NoticeDeliveryIntegrationTest#receivesAndReconnects](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/NoticeDeliveryIntegrationTest.java) · [notices.cjs](../../tools/verification/test/notices.cjs)
 
 **REQ-062.2** 개인이 필수 알림을 해제하려 해도 변경이 적용되지 않는다.
 
 - **충족** · 개인이 필수 알림 수신 거부를 요청하면 변경 전에 거절한다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service)
-- 구현 · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
-- 검사 · [JdbcNoticeCenterTest#mandatoryLevelsCannotBeDisabled](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java)
+- 검사 · [JdbcNoticeCenterTest#mandatoryLevelsCannotBeDisabled](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java)
 
 
 <a id="req-063"></a>
@@ -1021,16 +1021,16 @@ tags: [요구사항, 검증, 충족도]
 **REQ-063.1** 업무 커밋과 함께 Outbox 레코드가 남으며 브로커 없이 재기동 후 발송된다.
 
 - **충족** · 별도 JVM 세 개가 같은 임시 H2 파일을 차례로 열었다. 업무·요청 커밋 후 종료, 브로커 없는 기한 도달 시 복구 발송과 다음 기동의 중복 방지를 확인했다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring)
-- 구현 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [notice.sql](../../adapters/messaging/spring/src/main/resources/db/notice/notice.sql)
-- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#rollbackDoesNotDeliver](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest#resumesAfterProcessExit](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [notice.sql](../../components/notice/persistence-jdbc/src/main/resources/db/notice/notice.sql)
+- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#rollbackDoesNotDeliver](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest#resumesAfterProcessExit](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeProcessTest.java)
 
 **REQ-063.2** 업무 롤백 시 발송되지 않는다. 같은 이벤트를 재전달해도 같은 수신자에게 중복 발송되지 않는다.
 
 - **충족** · 롤백한 요청은 사라진다. 회사·이벤트·수신자 유일 키와 처리 전 잠금으로 중복 전달을 차단한다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring)
-- 구현 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
-- 검사 · [JdbcNoticeCenterTest#rollbackDoesNotDeliver](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java)
+- 검사 · [JdbcNoticeCenterTest#rollbackDoesNotDeliver](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#concurrentRegistrationPreservesBothTransactions](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#competingWorkersDeliverOnlyOnce](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java)
 
 
 <a id="req-064"></a>
@@ -1039,16 +1039,16 @@ tags: [요구사항, 검증, 충족도]
 **REQ-064.1** now-cm-event의 동기·커밋 후·복구 가능한 비동기·Outbox 경로마다 처리 시점과 추적 식별자를 확인한다.
 
 - **충족** · 콘텐츠·리비전의 동기 이벤트, 커밋 후 처리, Outbox와 발송 이력이 같은 추적 키로 연결된다. 독립 JVM에서 기한 이전 미발송과 복구 실행 시 같은 키 전달을 확인했다.
-- 모듈과 직접·간접 소비자 · [now-cm-event](../ref/now-cm.md#now-cm-event) · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-flm-application](../ref/now-flm.md#now-flm-application)
-- 구현 · [SpringEventPublisher](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/SpringEventPublisher.java) · [FlmFileItemEventListener](../../components/file/application/src/main/java/com/nowone/flm/service/event/FlmFileItemEventListener.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [AbstractEvent](../../platform/event/src/main/java/com/nowone/cm/event/abst/AbstractEvent.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
-- 검사 · [AbstractEventListenerRoutingTest](../../platform/event/src/test/java/com/nowone/cm/event/abst/AbstractEventListenerRoutingTest.java) · [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [CmsAttachmentNoticeIntegrationTest#commitsAttachmentAndNoticeOnce](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java) · [JdbcNoticeProcessTest#resumesAfterProcessExit](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)
+- 모듈과 직접·간접 소비자 · [now-cm-event](../ref/now-cm.md#now-cm-event) · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-flm-application](../ref/now-flm.md#now-flm-application) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [SpringEventPublisher](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/SpringEventPublisher.java) · [FlmFileItemEventListener](../../components/file/application/src/main/java/com/nowone/flm/service/event/FlmFileItemEventListener.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [AbstractEvent](../../platform/event/src/main/java/com/nowone/cm/event/abst/AbstractEvent.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
+- 검사 · [AbstractEventListenerRoutingTest](../../platform/event/src/test/java/com/nowone/cm/event/abst/AbstractEventListenerRoutingTest.java) · [JdbcNoticeCenterTest](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [CmsAttachmentNoticeIntegrationTest#commitsAttachmentAndNoticeOnce](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java) · [JdbcNoticeProcessTest#resumesAfterProcessExit](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeProcessTest.java)
 
 **REQ-064.2** 롤백한 업무의 커밋 후 처리는 실행되지 않는다. 복구 대상의 실패와 재시도 이력이 연결되고 결과는 한 번만 반영된다.
 
 - **충족** · CMS 트랜잭션 롤백 후 미전달을 확인했다. 알림의 실패·재시도 결과를 같은 이벤트와 수신자의 시도별 행으로 보존하고, 이미 전달된 알림은 다시 전송하지 않는다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 구현 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [DefaultCmsWebhookEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventService.java) · [notice.sql](../../adapters/messaging/spring/src/main/resources/db/notice/notice.sql)
-- 검사 · [JdbcNoticeCenterTest#rollbackDoesNotDeliver](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [CmsAttachmentNoticeIntegrationTest#commitsAttachmentAndNoticeOnce](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java) · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [DefaultCmsWebhookEventService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsWebhookEventService.java) · [notice.sql](../../components/notice/persistence-jdbc/src/main/resources/db/notice/notice.sql)
+- 검사 · [JdbcNoticeCenterTest#rollbackDoesNotDeliver](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#retryLimitAndBoundary](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [CmsWebhookWorkerIntegrationTest](../../components/content/application/src/test/java/com/nowone/cms/service/worker/CmsWebhookWorkerIntegrationTest.java) · [CmsAttachmentNoticeIntegrationTest#commitsAttachmentAndNoticeOnce](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java) · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java)
 
 
 <a id="req-065"></a>
@@ -1057,25 +1057,25 @@ tags: [요구사항, 검증, 충족도]
 **REQ-065.1** 발생 시점의 최소 사실만 저장하고 발송 시 대상·권한·필요성을 재평가한다.
 
 - **충족** · CMS는 첨부 리비전 식별자와 고정 안내 문구만 보관한다. 재시도와 조회 때 사용자 자격, 작성자, 원문·리비전 활성 상태와 필요성을 다시 확인하며 만료 시 OBSOLETE를 남긴다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [now-cms-application](../ref/now-cms.md#now-cms-application)
-- 구현 · [NoticeAudience](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeAudience.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeRule](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeRule.java) · [CmsAttachmentNoticeRule](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsAttachmentNoticeRule.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
-- 검사 · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [CmsAttachmentNoticeIntegrationTest#obsoleteAttachmentIsSkippedOnRetry](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java) · [CmsAttachmentNoticeIntegrationTest#commitsAttachmentAndNoticeOnce](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java)
+- 모듈과 직접·간접 소비자 · [now-cms-application](../ref/now-cms.md#now-cms-application) · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [NoticeAudience](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeAudience.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [NoticeRule](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeRule.java) · [CmsAttachmentNoticeRule](../../components/content/application/src/main/java/com/nowone/cms/service/impl/CmsAttachmentNoticeRule.java) · [DefaultCmsContentService](../../components/content/application/src/main/java/com/nowone/cms/service/impl/DefaultCmsContentService.java)
+- 검사 · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [CmsAttachmentNoticeIntegrationTest#obsoleteAttachmentIsSkippedOnRetry](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java) · [CmsAttachmentNoticeIntegrationTest#commitsAttachmentAndNoticeOnce](../../solutions/admin/src/test/java/com/nowone/cms/graphql/CmsAttachmentNoticeIntegrationTest.java)
 
 **REQ-065.2** 첫 실패 뒤 권한을 회수하면 재시도에서 발송을 생략하고 사유를 추적할 수 있다.
 
 - **충족** · 장애 후 재시도에서 수신 자격이 없어지면 INELIGIBLE을 기록하고 전송하지 않는다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service)
-- 구현 · [NoticeAudience](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeAudience.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
-- 검사 · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [NoticeAudience](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeAudience.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java)
+- 검사 · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java)
 
 
 <a id="req-066"></a>
 ## REQ-066 · 알림 양식 · 후속 · 충족
 
 - **충족** · 기존 직접 알림을 유지하고 회사·언어·채널 양식과 변수 치환을 적용했다. H2에서 한 명에게만 시험 발송하고 이전 버전 복원 후 새 알림만 달라졌다. 회사·권한 위반은 저장과 발송 전에 거절했다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service)
-- 구현 · [NoticeTemplates](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeTemplates.java) · [JdbcNoticeTemplates](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeTemplates.java) · [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
-- 검사 · [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [NoticeTemplates](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeTemplates.java) · [DefaultNoticeTemplates](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeTemplates.java) · [JdbcNoticeTemplateRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeTemplateRepository.java) · [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java)
+- 검사 · [JdbcNoticeCenterTest](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeProcessTest.java)
 
 
 <a id="req-067"></a>
@@ -1084,24 +1084,24 @@ tags: [요구사항, 검증, 충족도]
 **REQ-067.1** 사용자·그룹·회사 수신 대상을 중복 지정해도 자격 있는 사람마다 한 건씩 도착한다.
 
 - **충족** · HR 개인·그룹·회사 범위를 활성 사용자로 좁혀 중복을 제거하고 동일 이벤트를 한 번만 표시한다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [web-common-impl](../ref/now-inter.md#web-common-impl)
-- 구현 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [HrNoticeAudience](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)
-- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#groupAndCompanyTargetsAreScoped](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc) · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [HrNoticeAudience](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)
+- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#groupAndCompanyTargetsAreScoped](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java)
 
 **REQ-067.2** 다른 회사와 자격을 잃은 수신자에게는 발송되지 않는다.
 
 - **충족** · 실제 관리자 HR과 H2에서 회사 문맥이 다르거나 발송 전에 퇴직한 사용자를 제외했다. 회사 정보가 없는 행은 해당 문맥이 바인딩된 경우만 허용한다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring) · [now-cm-service](../ref/now-cm.md#now-cm-service) · [web-common-impl](../ref/now-inter.md#web-common-impl)
-- 구현 · [NoticeAudience](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeAudience.java) · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [HrNoticeAudience](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)
-- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#groupAndCompanyTargetsAreScoped](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java) · [NoticeDeliveryIntegrationTest#usesTenantScopedHrAndRechecksStatus](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/NoticeDeliveryIntegrationTest.java) · [NoticeIntegrationTest#scopedDirectoryRequiresMatchingContext](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-api](../ref/now-notice.md#now-notice-api) · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc) · [web-common-impl](../ref/now-inter.md#web-common-impl)
+- 구현 · [NoticeAudience](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeAudience.java) · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [HrNoticeAudience](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)
+- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#retryRechecksAuthorityAndRecordsReason](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [NoticeIntegrationTest#groupAndCompanyTargetsAreScoped](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java) · [NoticeDeliveryIntegrationTest#usesTenantScopedHrAndRechecksStatus](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/NoticeDeliveryIntegrationTest.java) · [NoticeIntegrationTest#scopedDirectoryRequiresMatchingContext](../../adapters/integration/web-common-impl/src/test/java/com/nowone/web/notice/NoticeIntegrationTest.java)
 
 
 <a id="req-068"></a>
 ## REQ-068 · 확인 · 후속 · 미구현
 
 - **미구현** · 전달 상태를 기록하고 수신함을 제공한다. 읽음·명시적 확인·기한 내 확인·상위 보고를 구분하지 않는다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring)
-- 검토 근거 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [NoticeInbox.tsx](../../ui/runtime/src/domain/NoticeInbox.tsx)
+- 모듈과 직접·간접 소비자 · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 검토 근거 · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [NoticeInbox.tsx](../../ui/runtime/src/domain/NoticeInbox.tsx)
 
 
 <a id="req-069"></a>
@@ -1110,16 +1110,16 @@ tags: [요구사항, 검증, 충족도]
 **REQ-069.1** 즉시 발송과 예약 발송을 구분하고 예약 시각 직전과 도달 시점을 비교한다.
 
 - **충족** · 즉시 요청은 커밋 직후에, 예약 요청은 지정 시각부터 처리한다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring)
-- 구현 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
-- 검사 · [JdbcNoticeCenterTest#mandatoryLevelsCannotBeDisabled](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc)
+- 구현 · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java)
+- 검사 · [JdbcNoticeCenterTest#mandatoryLevelsCannotBeDisabled](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java)
 
 **REQ-069.2** 예약 전에는 전달되지 않고 같은 시각을 다시 처리해도 중복되지 않는다.
 
 - **충족** · 예약 시각 직전에는 전달되지 않으며 같은 시각 재처리 시 중복을 막는다.
-- 모듈과 직접·간접 소비자 · [now-cm-event-spring](../ref/now-inter.md#now-cm-event-spring)
-- 구현 · [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java)
-- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)
+- 모듈과 직접·간접 소비자 · [now-notice-application](../ref/now-notice.md#now-notice-application) · [now-notice-persistence-jdbc](../ref/now-notice.md#now-notice-persistence-jdbc) · [now-notice-starter](../ref/now-notice.md#now-notice-starter)
+- 구현 · [DefaultNoticeCenter](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java) · [JdbcNoticeRepository](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java) · [NoticeWorker](../../components/notice/application/src/main/java/com/nowone/notice/service/NoticeWorker.java) · [NoticeAutoConfiguration](../../components/notice/starter/src/main/java/com/nowone/notice/starter/NoticeAutoConfiguration.java)
+- 검사 · [JdbcNoticeCenterTest#restartAndDuplicateDeliveryAreIsolated](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java) · [NoticeStandaloneTest#deliversWithoutHostActivity](../../components/notice/starter/src/test/java/com/nowone/notice/NoticeStandaloneTest.java)
 
 
 <a id="req-070"></a>

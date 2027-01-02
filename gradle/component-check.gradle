@@ -26,6 +26,8 @@ def rolesFor = { name ->
     switch (name) {
         case 'approval':
             return [api: [], persistence: ['api'], application: ['api', 'persistence'], 'persistence-jpa': ['persistence']]
+        case 'notice':
+            return [api: [], application: ['api'], 'persistence-jdbc': ['api'], starter: ['api', 'application', 'persistence-jdbc']]
         case 'chat':
             return [api: [], application: ['api'], 'persistence-jpa': ['api'], starter: ['api', 'application', 'persistence-jpa']]
         case 'content':
@@ -42,7 +44,7 @@ tasks.register('checkArchitectureLayout') {
     doLast {
         def required = [
             platform: ['core', 'data', 'transaction', 'security', 'event', 'cache', 'web', 'graphql'],
-            components: ['identity', 'authorization', 'organization', 'company', 'client', 'file', 'content', 'reference', 'approval', 'chat'],
+            components: ['identity', 'authorization', 'organization', 'company', 'client', 'file', 'content', 'reference', 'approval', 'chat', 'notice'],
             adapters: ['persistence', 'messaging', 'storage', 'integration'],
             ui: ['runtime', 'catalog', 'components', 'chat'],
             solutions: ['minimal', 'admin', 'sample', 'chat', 'chat-host'],
@@ -92,13 +94,13 @@ tasks.register('checkArchitectureLayout') {
             def byRole = projects.collectEntries { [(role(it)): it] }
             def expected = name in required.components ? ['api', 'application', 'persistence-jpa', 'graphql', 'starter'] : ['api']
             def roles = rolesFor(name)
-            if (name in ['approval', 'chat']) expected = roles.keySet().toList()
+            if (name in ['approval', 'chat', 'notice']) expected = roles.keySet().toList()
             if (expected - byRole.keySet() || byRole.keySet() - roles.keySet()) {
                 throw new GradleException("업무 역할 불일치: ${name} ${byRole.keySet()}")
             }
             if (byRole.starter) {
                 def runtime = dependenciesOf(byRole.starter, ['runtimeClasspath'])
-                def absent = ['application', 'persistence-jpa', 'graphql'].findResults { byRole[it]?.path } - runtime
+                def absent = ['application', 'persistence-jpa', 'persistence-jdbc', 'graphql'].findResults { byRole[it]?.path } - runtime
                 if (absent) throw new GradleException("기본 구현 누락: ${absent}")
                 if (dependenciesOf(byRole.starter, ['api'])) throw new GradleException("스타터의 공개 의존성: ${name}")
             }
@@ -180,6 +182,12 @@ tasks.register('checkComponents') {
         }
         modules.each { module ->
             def paths = reachable(module.path)
+            if (area(module) == 'notice') {
+                def forbidden = paths.findAll { area(project(it)) != 'notice' && it != ':now-cm-cmm' }
+                if (forbidden || (role(module) == 'api' && paths)) {
+                    throw new GradleException("알림 독립 실행 의존성 위반: ${module.path} -> ${paths}")
+                }
+            }
             variants.each { name, projects ->
                 def entities = projects.findAll { role(it).startsWith('persistence-jpa/entity') }
                 if (entities.count { paths.contains(it.path) } > 1) {

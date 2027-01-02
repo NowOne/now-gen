@@ -22,7 +22,7 @@ tags: [도구, 탐색, 검증]
 
 ## 업무명으로 구현과 시험 찾기
 
-저장소 루트에서 `python -B docs/tools/atlas.py --list`로 등록된 업무를 본다. [인사 HR](../tools/tasks/hr.json), [권한 AM](../tools/tasks/am.json), [파일 FLM](../tools/tasks/flm.json), [회사 CORP](../tools/tasks/corp.json), [클라이언트 CT](../tools/tasks/ct.json), [로그인 LOGIN](../tools/tasks/login.json), [공통 업무 SHARE](../tools/tasks/share.json), [콘텐츠 CMS](../tools/tasks/cms.json)를 지원한다. 명령에 업무명이나 화면 경로를 넣으면 판단 메서드와 현재 행 번호, 관련 화면 파일, 빠른 검사와 회귀 검사 명령이 나온다.
+저장소 루트에서 `python -B docs/tools/atlas.py --list`로 등록된 업무를 본다. [인사 HR](../tools/tasks/hr.json), [권한 AM](../tools/tasks/am.json), [파일 FLM](../tools/tasks/flm.json), [회사 CORP](../tools/tasks/corp.json), [클라이언트 CT](../tools/tasks/ct.json), [로그인 LOGIN](../tools/tasks/login.json), [공통 업무 SHARE](../tools/tasks/share.json), [콘텐츠 CMS](../tools/tasks/cms.json), [알림](../tools/tasks/notice.json)를 지원한다. 명령에 업무명이나 화면 경로를 넣으면 판단 메서드와 현재 행 번호, 관련 화면 파일, 빠른 검사와 회귀 검사 명령이 나온다.
 
 | 목적 | 명령 |
 |---|---|

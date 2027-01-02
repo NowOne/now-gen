@@ -67,9 +67,10 @@ now-msa/
 │   ├── cache/      캐시 계약과 기본 구현
 │   ├── web/        HTTP, MVC, A2UI 서비스
 │   └── graphql/    공통 SDL, 컨트롤러와 CRUD
-├── components/     업무마다 api, application, persistence-jpa, graphql, starter
+├── components/     공개 계약, 업무 규칙, 저장소와 선택 조립
 │   ├── approval/       공통 결재 계약과 구현
 │   ├── chat/           1:1 채팅 계약, 참여자 검증과 변경 복구
+│   ├── notice/         사용자 알림 발송·보관·재시도와 양식
 │   ├── identity/       로그인과 인증 상태
 │   ├── authorization/  역할과 권한
 │   ├── organization/   사용자, 조직과 소속
@@ -101,7 +102,7 @@ now-msa/
 └── docs/           개발자 가이드와 업무별 색인
 ```
 
-위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 108개 중 플랫폼 31개, 업무 56개, 어댑터 11개, UI 2개가 배포할 라이브러리다. 실행 앱 5개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
+위 트리는 소스 책임을 표시한다. [인사 데이터 모델 예시](../../database/dbml/hr.dbml)과 Gradle Wrapper, [모듈 등록부](../../gradle/modules.json) 등 공용 입력은 루트에서 관리한다. Java 프로젝트 112개 중 플랫폼 31개, 업무 60개, 어댑터 11개, UI 2개가 배포할 라이브러리다. 실행 앱 5개와 도구·테스트 지원 3개는 BOM에서 제외한다. UI 런타임과 카탈로그는 WebJar의 빌드 입력이다.
 
 ### 폴더에서 실행 명령 찾기
 
@@ -119,6 +120,7 @@ now-msa/
 
 - **플랫폼**은 플랫폼 안의 계약과 구현만 참조한다. 예를 들어 [이벤트 계약](../../platform/event/build.gradle)과 [Spring 발행 구현](../../adapters/messaging/spring/build.gradle)은 분리돼 있다. 앱이 후자를 선택한다.
 - **업무**는 다른 업무의 `api`만 참조한다. 공용 검색 모델과 저장소 계약은 플랫폼에서 가져오고 각 업무의 JPA 구현만 [공통 JPA](../../adapters/persistence/jpa/build.gradle)를 사용한다. 여러 업무를 함께 호출하는 [연동 모듈](../../adapters/integration/common/build.gradle)은 해당 업무들의 API에 의존한다. 업무가 이 연동 모듈에 다시 의존하면 검사가 실패한다.
+- **알림**은 JDK만 쓰는 `api`, 전달·수신·양식 정책을 담당하는 `application`, SQL과 잠금을 담당하는 `persistence-jdbc`, Spring Boot가 조립하는 `starter`로 구성한다. 다른 업무가 없어도 동작하며 플랫폼에서는 회사별 실행 문맥만 가져온다.
 - **솔루션**은 사용할 구현을 결정한다. 관리자 앱은 스타터를 런타임에만 추가한다. 자료실은 게시판과 파일 폴더 구현을 직접 선택한다. 운영 코드에서 다른 앱 또는 시험 전용 모듈을 가져오지 않는다.
 - **검증**은 `./gradlew checkArchitectureLayout`으로 실제 디렉터리와 등록 경로를 대조하고 `./gradlew checkComponents`로 의존 방향, 순환, 스타터 구성, 중복 엔티티와 BOM을 확인한다. 두 검사 모두 루트 `build`에 연결돼 있다. 패키지와 실제 클래스 참조는 `./gradlew :now-quality:qualityArchitecture -Pdomain=all`로 확인한다.
 
@@ -131,7 +133,7 @@ now-msa/
 |---|---|---|
 | 계정과 역할만 확인 | [now-minimal](../../solutions/minimal/build.gradle)에서 `GET /api/me` | 공통 접근 제어만 사용한다. DB와 업무 모듈이 없다. |
 | 단일 회사의 자료실 | [now-content](../../solutions/sample/build.gradle)에서 `POST /api/manage/spaces` 후 응답의 `Location` 조회 | 같은 인증 모듈에 CMS 게시판·파일 폴더 서비스와 JPA를 연결한다. 인사·관리자·GraphQL이 필요 없다. |
-| 조직과 파일을 관리 | [관리자 앱](../../solutions/admin/build.gradle)의 `minimalBootJar`에서 `/adm/hr-dept-user` | 공유·회사·클라이언트·인사·권한·로그인·파일 스타터 7개를 쓴다. |
+| 조직과 파일을 관리 | [관리자 앱](../../solutions/admin/build.gradle)의 `minimalBootJar`에서 `/adm/hr-dept-user` | 공유·회사·클라이언트·인사·권한·로그인·파일 기본 스타터 7개와 [선택형 알림 스타터](../requirements/product-04.md#알림만-설치하는-경우)를 포함한다. |
 | 콘텐츠까지 관리 | 같은 관리자 앱의 `bootJar`에서 `/adm/cms-content` | 위 구성에 CMS 스타터와 해당 화면·데이터가 추가된다. |
 
 `now-minimal`은 DB가 없는 독립 앱이고 `now-admin-mvc-server-minimal`은 인사가 포함된 관리자 배포판이다. 두 이름을 구분한다. [독립 앱 실행법과 요청 예제](../../solutions/README.md) · [관리자 실행법](../guide/run.md) · [전체 의존성 색인](../ref/index.md)
@@ -225,7 +227,7 @@ dependencies {
 
 ### 버전과 계약만 사용하기
 
-[now-platform](../../gradle/platform/build.gradle)은 플랫폼 31개, 업무 56개, 어댑터 11개, UI 2개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
+[now-platform](../../gradle/platform/build.gradle)은 플랫폼 31개, 업무 60개, 어댑터 11개, UI 2개 라이브러리의 버전과 Spring Boot BOM을 제공한다. 실행 앱, 테스트 보조 모듈, 생성기와 품질 도구는 따로 둔다. 예를 들어 JPA 저장소 계약만 쓰는 외부 Java 25 프로젝트는 다음 두 줄로 컴파일한다.
 
 ```groovy
 dependencies {

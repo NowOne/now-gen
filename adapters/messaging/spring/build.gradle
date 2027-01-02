@@ -1,13 +1,4 @@
 dependencies {
     implementation "org.springframework:spring-context:${springVersion}"
-
     api project(':now-cm-event')
-    api project(':now-cm-service')
-    implementation "org.springframework:spring-jdbc:${springVersion}"
-    testImplementation 'com.h2database:h2'
-}
-
-// 별도 JVM에서 업무 커밋 이후의 재기동을 검증한다.
-tasks.named('test') {
-    doFirst { systemProperty 'notice.classpath', classpath.asPath }
 }

@@ -14,12 +14,13 @@ import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.id.IdGenerator;
 import com.nowone.cm.dto.CmUserInfo;
-import com.nowone.cm.event.impl.JdbcNoticeCenter;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.tenant.SchemaCurrentTenantIdentifierResolver;
 import com.nowone.cm.tenant.SchemaMultiTenantConnectionProvider;
+import com.nowone.notice.jdbc.JdbcNoticeRepository;
+import com.nowone.notice.service.DefaultNoticeCenter;
 import jakarta.persistence.*;
 import java.time.*;
 import java.util.*;
@@ -212,7 +213,8 @@ class ApprovalIntegrationTest {
             manager.setJpaDialect(new HibernateJpaDialect());
             manager.setDataSource(ds);
             new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(ds);
-            center = new JdbcNoticeCenter(ds, manager, (company, recipient, event) -> true, context);
+            center = new DefaultNoticeCenter(
+                    new JdbcNoticeRepository(ds), manager, (company, recipient, event) -> true, context, List.of());
             context.registerBean(NoticeCenter.class, () -> center);
         }
         context.registerBean(JpaTransactionManager.class, () -> manager);

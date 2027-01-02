@@ -476,7 +476,8 @@
     "JdbcNoticeCenterTest"
   ],
   "REQ-069.2": [
-    "JdbcNoticeCenterTest"
+    "JdbcNoticeCenterTest",
+    "NoticeStandaloneTest"
   ],
   "REQ-079.1": [
     "DefaultHrUserServiceTest",

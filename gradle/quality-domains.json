@@ -48,6 +48,23 @@
       "target": "com.nowone.am.inter.impl.DefaultAmAccessChecker"
     }
   },
+  "now-notice": {
+    "roots": ["components/notice"],
+    "quick": {
+      ":now-notice-starter": ["com.nowone.notice.NoticeStandaloneTest"]
+    },
+    "gate": {
+      ":now-notice-starter": ["com.nowone.notice.JdbcNoticeCenterTest"]
+    },
+    "full": {
+      ":now-notice-starter": ["com.nowone.notice.JdbcNoticeProcessTest"]
+    },
+    "probe": {
+      "module": ":now-notice-starter",
+      "test": "com.nowone.notice.NoticeStandaloneTest",
+      "target": "com.nowone.notice.starter.NoticeAutoConfiguration"
+    }
+  },
   "now-chat": {
     "roots": ["components/chat"],
     "quick": {

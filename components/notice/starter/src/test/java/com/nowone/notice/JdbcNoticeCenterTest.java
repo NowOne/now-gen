@@ -1,4 +1,4 @@
-package com.nowone.cm.event.impl;
+package com.nowone.notice;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -9,11 +9,19 @@ import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.service.NoticeCenter.Level;
 import com.nowone.cm.service.NoticeCenter.Message;
 import com.nowone.cm.service.NoticeTemplates.*;
-import java.util.ArrayList;
+import com.nowone.notice.jdbc.JdbcNoticeRepository;
+import com.nowone.notice.jdbc.JdbcNoticeTemplateRepository;
+import com.nowone.notice.service.DefaultNoticeCenter;
+import com.nowone.notice.service.DefaultNoticeTemplates;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +34,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 class JdbcNoticeCenterTest {
     private final JdbcDataSource source = new JdbcDataSource();
-    private final List<Object> live = new ArrayList<>();
+    private final List<Object> live = new CopyOnWriteArrayList<>();
     private final DataSourceTransactionManager manager = new DataSourceTransactionManager(source);
     private final TransactionTemplate transaction = new TransactionTemplate(manager);
     private final JdbcTemplate db = new JdbcTemplate(source);
@@ -39,7 +47,7 @@ class JdbcNoticeCenterTest {
     }
 
     private NoticeCenter center(NoticeAudience audience) {
-        return new JdbcNoticeCenter(source, manager, audience, live::add);
+        return new DefaultNoticeCenter(new JdbcNoticeRepository(source), manager, audience, live::add, List.of());
     }
 
     private Message message(String id, Level level, long due) {
@@ -60,8 +68,12 @@ class JdbcNoticeCenterTest {
                 new Defaults(en, new Text("Order", "{name}"), false),
                 new Defaults(mobile, new Text("모바일", "{name}"), false));
         Map<String, String> values = Map.of("name", "$1");
-        JdbcNoticeTemplates templates =
-                new JdbcNoticeTemplates(source, center, audience, defaults, Optional.of((company, action) -> true));
+        DefaultNoticeTemplates templates = new DefaultNoticeTemplates(
+                new JdbcNoticeTemplateRepository(source),
+                center,
+                audience,
+                defaults,
+                Optional.of((company, action) -> true));
         ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "A", "A"))
                 .run(() -> {
                     assertEquals(1, templates.save("A", ko, new Text("첫째", "{name}")));
@@ -85,8 +97,8 @@ class JdbcNoticeCenterTest {
                             IllegalArgumentException.class,
                             () -> templates.save("A", ko, new Text("bad", "{unknown}")));
                     assertThrows(IllegalArgumentException.class, () -> templates.test("A", ko, Map.of(), "u2"));
-                    JdbcNoticeTemplates denied =
-                            new JdbcNoticeTemplates(source, center, audience, defaults, Optional.empty());
+                    DefaultNoticeTemplates denied = new DefaultNoticeTemplates(
+                            new JdbcNoticeTemplateRepository(source), center, audience, defaults, Optional.empty());
                     assertThrows(SecurityException.class, () -> denied.save("A", ko, new Text("금지", "{name}")));
                     assertThrows(SecurityException.class, () -> denied.test("A", ko, values, "u1"));
                     assertEquals(3, db.queryForObject("select count(*) from now_notice_template", Integer.class));
@@ -131,6 +143,86 @@ class JdbcNoticeCenterTest {
         assertEquals(1, restarted.inbox("company", "u2", 10).size());
         assertTrue(restarted.inbox("company", "lost", 10).isEmpty());
         assertTrue(restarted.inbox("other", "u1", 10).isEmpty());
+    }
+
+    /** 반대 순서의 수신자 목록을 동시에 등록해도 업무 두 건은 모두 커밋하고 알림은 수신자마다 한 번만 전달한다. */
+    @Test
+    void concurrentRegistrationPreservesBothTransactions() throws Exception {
+        db.execute("create table business_item(id integer primary key)");
+        NoticeCenter center = center((company, user, event) -> true);
+        Message shared = message("duplicate", Level.NORMAL, 0);
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (java.util.concurrent.ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            List<Future<?>> writes = new java.util.ArrayList<>();
+            for (int id : List.of(1, 2)) {
+                writes.add(pool.submit(() -> transaction.executeWithoutResult(tx -> {
+                    db.update("insert into business_item values (?)", id);
+                    try {
+                        gate.await(10, TimeUnit.SECONDS);
+                    } catch (Exception failure) {
+                        throw new AssertionError(failure);
+                    }
+                    center.enqueue(shared, id == 1 ? List.of("u1", "u2") : List.of("u2", "u1"));
+                })));
+            }
+            for (Future<?> write : writes) write.get(15, TimeUnit.SECONDS);
+        }
+        assertEquals(2, db.queryForObject("select count(*) from business_item", Integer.class));
+        assertEquals(2, db.queryForObject("select count(*) from now_notice_outbox", Integer.class));
+        assertEquals(2, db.queryForObject("select count(*) from now_notice_attempt", Integer.class));
+        assertEquals(2, live.size());
+        assertEquals(1, center.inbox("company", "u1", 10).size());
+        assertEquals(1, center.inbox("company", "u2", 10).size());
+    }
+
+    /** 반복 장애 시 매번 60초 경계를 지키고 다섯 번째 실패부터는 다시 실행하지 않는다. */
+    @Test
+    void retryLimitAndBoundary() {
+        NoticeCenter center = center((company, user, event) -> {
+            throw new IllegalStateException("장애");
+        });
+        long due = 4102444800000L;
+        center.enqueue(message("retry", Level.REQUIRED, due), List.of("u1"));
+        for (int i = 1; i <= 5; i++) {
+            center.deliverDue("company", due - 1, 10);
+            assertEquals(i - 1, db.queryForObject("select attempts from now_notice_outbox", Integer.class));
+            center.deliverDue("company", due, 10);
+            assertEquals(i, db.queryForObject("select attempts from now_notice_outbox", Integer.class));
+            due += 60000;
+        }
+        center.deliverDue("company", due, 10);
+        assertEquals("FAILED", db.queryForObject("select state from now_notice_outbox", String.class));
+        assertEquals(5, db.queryForObject("select count(*) from now_notice_attempt", Integer.class));
+        assertTrue(live.isEmpty());
+    }
+
+    /** 같은 예약 건을 두 서버가 동시에 처리해도 한 번만 전달하며 다른 회사의 같은 키는 남겨 둔다. */
+    @Test
+    void competingWorkersDeliverOnlyOnce() throws Exception {
+        long due = 4102444800000L;
+        NoticeCenter first = center((company, user, event) -> true);
+        NoticeCenter second = center((company, user, event) -> true);
+        first.enqueue(message("scheduled", Level.NORMAL, due), List.of("user"));
+        first.enqueue(new Message("other", "scheduled", Level.NORMAL, "별도", "본문", due), List.of("user"));
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (java.util.concurrent.ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            List<Future<Integer>> counts = new java.util.ArrayList<>();
+            for (NoticeCenter worker : List.of(first, second)) {
+                counts.add(pool.submit(() -> {
+                    gate.await(10, TimeUnit.SECONDS);
+                    return worker.deliverDue("company", due, 10);
+                }));
+            }
+            assertEquals(
+                    1,
+                    counts.getFirst().get(15, TimeUnit.SECONDS)
+                            + counts.getLast().get(15, TimeUnit.SECONDS));
+        }
+        assertEquals(List.of(new NoticeCenter.Delivered("company", "user", "scheduled")), live);
+        assertEquals(1, db.queryForObject("select count(*) from now_notice_attempt", Integer.class));
+        assertEquals(
+                "PENDING",
+                db.queryForObject("select state from now_notice_outbox where company_oid='other'", String.class));
     }
 
     /** 일반·선택 알림은 수신 거부를 적용하고 필수 알림은 사용자가 끌 수 없다. */
