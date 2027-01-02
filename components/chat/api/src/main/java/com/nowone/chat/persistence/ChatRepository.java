@@ -86,4 +86,9 @@ public interface ChatRepository {
     RetentionResult retention(Actor actor, Retention command);
     /** 본문 없이 성공한 작업의 범위와 건수를 기록한다. */
     void audit(Actor actor, String action, String scope, int count);
+
+    /** 독립형 일정과 업무의 원본을 저장한다. */
+    String createWork(Actor actor, Work command);
+    /** 원본 작성자와 참여자의 열람·완료 권한을 검사한다. */
+    WorkDetail work(Actor actor, String reference, boolean finish);
 }

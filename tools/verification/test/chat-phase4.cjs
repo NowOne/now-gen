@@ -203,4 +203,46 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
   assert.ok(!JSON.stringify(log).includes('만료원본'))
   console.log(url,'#116 보존 경계, 미리보기, 부분 실행 재개, 감사')
   if(stage===116)return
+  const workRoom = (await ok(a,'groups',{requestId:'workroom',members:['b','c']})).roomId
+  const task={roomId:workRoom,requestId:'work1',type:'TASK',title:'분기 실적 정리',people:['b'],due:Date.now()+86400000}
+  const [one,two]=await Promise.all([ok(a,'work',task),ok(a,'work',task)])
+  assert.equal(one.messageId,two.messageId)
+  await denied(a,'work',{...task,title:'다른 내용'})
+  await denied(a,'work',{...task,requestId:'not-member',people:['d']})
+  await denied(a,'send',send(workRoom,'forged',one.content.body,'TASK'))
+  const ref={roomId:workRoom,messageId:one.messageId}
+  const original='work?'+new URLSearchParams(ref)
+  await denied(c,original)
+  await denied(c,'work/finish',ref)
+  assert.equal((await ok(b,original)).original.title,task.title)
+  await denied(b,'forward',{...ref,target,requestId:'no-card'})
+  await enter(a,workRoom)
+  await a.waitForSelector('[data-work-state=OPEN]')
+  await Promise.all([ok(b,'work/finish',ref),ok(b,'work/finish',ref)])
+  await a.waitForSelector('[data-work-state=DONE]')
+  await enter(b,workRoom)
+  await b.waitForSelector('[data-work-state=DONE]')
+  await a.selectOption('#kind','MEETING')
+  await a.fill('#body','협의 일정')
+  await a.fill('#work-due','2031-01-03T09:00')
+  await a.check('[data-work-user=b]')
+  a.once('dialog',d=>d.dismiss())
+  await a.click('#send')
+  assert.equal((await history(a,workRoom)).entries.length,1)
+  a.once('dialog',d=>d.accept())
+  await a.click('#send')
+  await b.waitForSelector('[data-surface=MEETING-1]:has-text("협의 일정")')
+  await ok(b,'leave',{roomId:workRoom})
+  await denied(b,original)
+  if(probe){
+    const {roomId:id}=await ok(a,'groups',{requestId:'approval4',members:['b','c']})
+    const approval=await ok(a,'approval',send(id,'recall','회수 검증','APPROVAL'))
+    await enter(a,id)
+    await a.click('[data-withdraw]:visible')
+    await a.click('[data-confirm]:visible')
+    await a.waitForSelector('[data-status=WITHDRAWN]')
+    assert.equal((await ok(a,'approval?roomId='+id+'&messageId='+approval.messageId)).status,'WITHDRAWN')
+  }
+  console.log(url,'#117 일정, 업무, 권한, 중복과 상태 동기화')
+  if(stage===117)return
 }

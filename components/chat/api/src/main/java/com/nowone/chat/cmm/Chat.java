@@ -137,4 +137,8 @@ public final class Chat {
             long revisions,
             int processed,
             List<Audit> log) {}
+
+    public record Work(String roomId, String requestId, String type, String title, List<String> people, long due) {}
+
+    public record WorkDetail(Work original, boolean done, boolean canFinish) {}
 }

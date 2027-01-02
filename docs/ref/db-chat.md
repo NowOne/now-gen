@@ -81,6 +81,11 @@ tags: [code-index]
   - `Index columnList = "user_oid,room_oid"`
   - `JoinColumn name = "room_oid", nullable = false`
 
+## now_chat_work
+
+- [now-chat-persistence-jpa/ChatWorkEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatWorkEntity.java) · 스키마 미지정 · #—:String(50) room_oid!:String(50) —!:String(50) request_id!:String(128) —!:String(16) —!:String(500) —!:String(3000) due_at!:long —!:boolean
+  - `UniqueConstraint columnNames = {"room_oid", "creator", "request_id"}`
+
 ## now_desk_notice_draft
 
 - [now-chat-host/ChatNoticeDraftEntity](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/ChatNoticeDraftEntity.java) · 스키마 미지정 · #oid:String(50) room_oid!:String(50) body!:String(1000)

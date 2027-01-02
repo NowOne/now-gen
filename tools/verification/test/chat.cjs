@@ -20,7 +20,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
   if(!pg)fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
-    ['room','room_member','message','card_response','attachment','revision','mention','preference','audit','policy','reaction'].map(t=>
+    ['room','room_member','message','card_response','attachment','revision','mention','preference','audit','policy','work','reaction'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   if(['p109','p110'].includes(process.argv[2])) extra.push('--now.chat.brand='+(folder==='chat-host'?'teal':'invalid'))
   if(process.argv[2]==='p99' && folder==='chat-host' && !port)extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
@@ -34,6 +34,10 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
       create table ZETA.now_hr_group as select * from now_hr_group;
       create table ZETA.now_hr_user as select * from now_hr_user where oid='a';
       insert into ZETA.now_hr_user values('x','Z01','다른회사','g','ENABLED','ACTIVE');`)
+  }
+  if(/^p11[78]$/.test(process.argv[2])){
+    extra.push('--now.chat.tasks=true','--now.chat.meetings=true')
+    if(folder==='chat-host')extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
   }
   if(/^p11[6-8]$/.test(process.argv[2])){
     extra.push('--now.chat.retention-admin=PUBLIC/a')
@@ -1123,6 +1127,7 @@ async function p99(browser,server,dir){
   await Promise.all([visit(a),visit(b),visit(c)])
   await a.selectOption('#kind','APPROVAL')
   await a.fill('#body',cmd.content.body)
+  a.once('dialog',dialog=>dialog.accept())
   const submitted=a.waitForResponse('**/api/approval')
   await a.click('#send')
   const response=await submitted

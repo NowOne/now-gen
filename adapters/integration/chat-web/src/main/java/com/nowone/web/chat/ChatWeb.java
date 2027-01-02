@@ -37,4 +37,20 @@ public class ChatWeb {
                 .formLogin(Customizer.withDefaults())
                 .build();
     }
+
+    @Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+            name = "now.chat.tasks",
+            havingValue = "true")
+    LocalWorkProvider taskProvider(com.nowone.chat.persistence.ChatRepository chatRepository) {
+        return new LocalWorkProvider(chatRepository, "TASK", "업무");
+    }
+
+    @Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+            name = "now.chat.meetings",
+            havingValue = "true")
+    LocalWorkProvider meetingProvider(com.nowone.chat.persistence.ChatRepository chatRepository) {
+        return new LocalWorkProvider(chatRepository, "MEETING", "일정");
+    }
 }

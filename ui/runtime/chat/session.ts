@@ -1,7 +1,7 @@
 import { clearDrafts, writeDraft } from './drafts'
 import {
   HttpError, loadCatalog, request, restorePending, savePending, unauthorized,
-  type Message, type Answer, type Changes, type Command, type Content, type Entry, type History, type Home,
+  type WorkInput, type Message, type Answer, type Changes, type Command, type Content, type Entry, type History, type Home,
 } from './api'
 import { subscribe, syncInterval } from './stream'
 
@@ -413,11 +413,11 @@ export class ChatSession {
     if (this.state.roomId === roomId) this.update({notice:'메시지를 전달했습니다.'})
   }
 
-  async send(content: Content, mentions?:string[]) {
+  async send(content: Content, mentions?:string[], work?:WorkInput) {
     const { roomId, home, pending, sending } = this.state
     if (!roomId || !home || sending) return
     if (!content.body.trim()) return this.update({ notice: '내용을 입력하세요.' })
-    const cmd = pending ?? { roomId, joinedAt:home.receipts.find(r=>r.roomId===roomId)?.joinedAt, requestId: crypto.randomUUID(), content, mentions, replyTo:this.state.reply?.messageId }
+    const cmd = pending ?? { roomId, joinedAt:home.receipts.find(r=>r.roomId===roomId)?.joinedAt, requestId: crypto.randomUUID(), content, mentions, work, replyTo:this.state.reply?.messageId }
     const current = () => this.pending.get(roomId) === cmd
     this.pending.set(roomId, cmd)
     savePending(home.actor, this.pending)
@@ -425,7 +425,8 @@ export class ChatSession {
     try {
       if (pending && !await this.refresh(current)) return
       const { joinedAt, ...payload } = cmd
-      await request(this.state.home, cmd.content.type === 'APPROVAL' ? 'approval' : 'send', payload)
+      if(cmd.work) await request(this.state.home,'work',{...cmd.work,roomId,requestId:cmd.requestId,type:cmd.content.type,title:cmd.content.body})
+      else await request(this.state.home, cmd.content.type === 'APPROVAL' ? 'approval' : 'send', payload)
     } catch (error) {
       if (!current()) return
       const rejected = error instanceof HttpError && [400, 403, 409].includes(error.status)

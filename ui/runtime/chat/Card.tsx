@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WorkCard } from './WorkCard'
 import { Approval } from './Approval'
 import type { MessageProps as Props } from './MessageRow'
 
@@ -6,6 +7,7 @@ import type { MessageProps as Props } from './MessageRow'
 export function Card(props: Props) {
   const { entry: { message }, view, session } = props
   if (!view) return <div>지원하지 않는 카드입니다.</div>
+  if (view.type==='MEETING'||view.type==='TASK') return <WorkCard message={message} view={view} session={session} />
   if (view.type === 'APPROVAL') return <Approval message={message} view={view} session={session} />
   return <ResponseCard {...props} view={view} />
 }
