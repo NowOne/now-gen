@@ -21,6 +21,9 @@ tags:
 - `GetMapping "/employees"`
 - `PostMapping "/read"`
 - `PostMapping "/company"`
+- `PostMapping "/groups"`
+- `PostMapping "/invite"`
+- `PostMapping "/leave"`
 - `PostMapping "/open"`
 - `PostMapping "/send"`
 - `GetMapping "/history"`

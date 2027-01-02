@@ -779,7 +779,69 @@ async function p95(browser,{url}){
   assert.equal((await read(b)).readSeq,2)
   console.log('P95 OK',url)
 }
+async function p96(browser,{url}){
+  const [a,b,c,d]=await Promise.all(['a','b','c','d'].map(u=>login(browser,url,u)))
+  const direct=await ok(a,'open',{peer:'b'})
+  assert.equal((await api(a,'groups',{members:['b']}))[0],400)
+  await a.click('#new-group')
+  await a.check('[data-pick=b]');await a.check('[data-pick=c]')
+  const created=a.waitForResponse('**/api/groups')
+  await a.click('#confirm-group')
+  const response=await created
+  assert.equal(response.status(),200)
+  const {roomId}=await response.json()
+  assert.equal((await ok(a,'groups',response.request().postDataJSON())).roomId,roomId)
+  assert.notEqual(roomId,direct.roomId)
+  const members=async p=>(await ok(p,'home')).rooms.find(x=>x.roomId===roomId)?.members
+  const join={roomId,members:['d']}
+  assert.equal((await api(d,'invite',join))[0],403)
+  assert.equal((await api(b,'invite',{roomId,members:['d','x']}))[0],403)
+  assert.deepEqual(await members(c),['a','b','c'])
+  const open=async p=>{await p.reload();await p.click('[data-room="'+roomId+'"]');await connected(p)}
+  await Promise.all([open(b),open(c)])
+  await ok(a,'send',send(roomId,'n1','가입 전'))
+  for(const p of [a,b,c])await at(p,1)
+  await a.click('#invite');await a.check('[data-pick=d]')
+  await Promise.all([a.click('#confirm-group'),ok(b,'invite',join)])
+  assert.deepEqual(await members(d),['a','b','c','d'])
+  assert.equal((await ok(d,'history?roomId='+roomId)).entries.length,0)
+  const frames=watch(d)
+  await open(d)
+  await ok(c,'send',send(roomId,'n2','참여 중'))
+  for(const p of [a,b,c,d])await at(p,2)
+  await d.waitForFunction(()=>document.querySelectorAll('article').length===1)
+  await d.click('#leave-group')
+  await d.waitForFunction(()=>!document.querySelector('.active'))
+  const before=frames.slice()
+  await ok(c,'send',send(roomId,'n3','퇴장 후'))
+  await at(a,3)
+  assert.equal(await members(d),undefined)
+  assert.equal((await api(d,'history?roomId='+roomId))[0],403)
+  assert.deepEqual(frames,before)
+  await ok(a,'invite',join)
+  assert.equal((await ok(d,'history?roomId='+roomId)).entries.length,0)
+  await ok(a,'send',send(roomId,'n4','재가입'))
+  assert.equal((await ok(d,'home')).receipts.find(r=>r.roomId===roomId).unread,1)
+  await open(d)
+  await at(d,4)
+  assert.deepEqual(await d.locator('article p').allInnerTexts(),['재가입'])
+  await open(b); await at(b,4)
+  assert.deepEqual(await b.locator('article').evaluateAll(ns=>ns.map(n=>+n.dataset.seq)),[1,2,3,4])
+  const old=await ok(a,'send',send(roomId,'hidden','이전 질문','YES_NO'))
+  await ok(d,'leave',{roomId})
+  const cursor=await ok(a,'invite',join)
+  await ok(b,'respond',{roomId,messageId:old.messageId,value:'YES'})
+  const delta=await ok(d,'changes?roomId='+roomId+'&after='+cursor.changeSeq)
+  assert.equal(delta.items[0].skipped,true)
+  assert.ok(!JSON.stringify(delta).includes(old.messageId))
+  assert.equal((await api(d,'changes?roomId='+roomId+'&after=0'))[0],403)
+  console.log('P96 OK',url)
+}
 async function main(){
+  if(process.argv[2]==='p96'){
+    for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p96)
+    return
+  }
   if(process.argv[2]==='p95'){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p95)
     return

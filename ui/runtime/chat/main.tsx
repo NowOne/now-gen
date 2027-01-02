@@ -46,7 +46,7 @@ function Timeline({ state, home, session }: Props) {
     const list = timeline.current!
     follow.current = list.scrollHeight - list.scrollTop - list.clientHeight < 30
     const first = list.firstElementChild
-    if (list.scrollTop <= 10 && first && state.entries[0].message.messageSeq > 1) {
+    if (list.scrollTop <= 10 && first && state.entries[0].message.messageSeq > (receipt?.visibleAfter ?? 0) + 1) {
       anchor.current = { first, top: first.getBoundingClientRect().top }
       void session.older()
     }
@@ -105,16 +105,17 @@ function Chat() {
           const title = room.members.filter(user => user !== actor.user).join(', ')
           const unread = home.receipts.find(r => r.roomId === room.roomId)?.unread ?? 0
           return <button key={room.roomId} data-room={room.roomId} className={roomId === room.roomId ? 'active' : undefined}
-            onClick={() => session.enter(title, room.roomId)}>{title}
+            onClick={() => session.enter(title, room.roomId)}>{home.receipts.some(r => r.roomId === room.roomId && r.roomType === 'GROUP') && '그룹 · '}{title}
             {unread > 0 && <small data-unread={unread} aria-label={'미확인 ' + unread + '건'}>{unread}</small>}
           </button>
         })}
       </nav>
       <h2>직원</h2>
-      <Employees home={home} session={session} />
+      <Employees key={roomId} home={home} session={session} />
     </aside>
     <main>
-      <header><strong id="title">{state.title}</strong><small id="state" role="status">{state.status}</small></header>
+      <header><strong id="title">{home.receipts.some(r => r.roomId === roomId && r.roomType === 'GROUP')
+        ? '그룹 · ' + home.rooms.find(r => r.roomId === roomId)?.members.join(', ') : state.title}</strong><small id="state" role="status">{state.status}</small></header>
       <Timeline key={roomId} state={state} home={home} session={session} />
       <output id="notice" role="alert">{state.notice}</output>
       {roomId && <Composer key={state.revision} state={state} home={home} session={session} />}

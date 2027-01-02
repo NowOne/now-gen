@@ -80,6 +80,23 @@ public class ChatController {
         return chatSession.select(selection.company());
     }
 
+    record Group(String roomId, String requestId, List<String> members) {}
+
+    @PostMapping("/groups")
+    Room group(@RequestBody Group group) {
+        return chatSession.inCompany(() -> chatService.group(group.requestId(), group.members()));
+    }
+
+    @PostMapping("/invite")
+    Room invite(@RequestBody Group group) {
+        return chatSession.inCompany(() -> chatService.invite(group.roomId(), group.members()));
+    }
+
+    @PostMapping("/leave")
+    Room leave(@RequestBody Group group) {
+        return chatSession.inCompany(() -> chatService.leave(group.roomId()));
+    }
+
     @PostMapping("/open")
     Room open(@RequestBody Open open) {
         return chatSession.inCompany(() -> chatService.open(open.peer()));

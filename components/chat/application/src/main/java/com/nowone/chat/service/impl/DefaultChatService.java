@@ -29,6 +29,41 @@ public class DefaultChatService implements ChatService {
         this.chatCardHandlers = List.copyOf(chatCardHandlers);
     }
 
+    private List<String> eligible(Actor actor, List<String> members, int minimum) {
+        if (members == null) throw new ChatException(INVALID);
+        List<String> users = members.stream().distinct().toList();
+        if (users.size() < minimum) throw new ChatException(INVALID);
+        for (String user : users) {
+            requireText(user);
+            if (actor.user().equals(user) || !chatIdentity.canChatWith(actor, user)) throw new ChatException(DENIED);
+        }
+        return users;
+    }
+
+    @Override
+    @Transactional
+    public Room group(String requestId, List<String> members) {
+        Actor actor = current();
+        requireText(requestId);
+        return chatRepository.createGroup(actor, requestId, eligible(actor, members, 2));
+    }
+
+    @Override
+    @Transactional
+    public Room invite(String roomId, List<String> members) {
+        Actor actor = current();
+        memberRoom(actor, roomId, true);
+        return chatRepository.invite(actor, roomId, eligible(actor, members, 1));
+    }
+
+    @Override
+    @Transactional
+    public Room leave(String roomId) {
+        Actor actor = current();
+        memberRoom(actor, roomId, true);
+        return chatRepository.leave(actor, roomId);
+    }
+
     @Override
     @Transactional
     public Room open(String peer) {

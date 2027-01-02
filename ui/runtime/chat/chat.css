@@ -30,4 +30,6 @@ select { padding:10px 6px; font:inherit; border:1px solid #dee7ef; border-radius
 .filters { display:flex; gap:6px; padding:8px; flex-wrap:wrap }
 .filters input { min-width:60px }
 .filters select { width:100% }
+#peers label { display:block; padding:8px 16px }
+#title, #rooms button { overflow-wrap:anywhere }
 #peers small { overflow-wrap:anywhere }

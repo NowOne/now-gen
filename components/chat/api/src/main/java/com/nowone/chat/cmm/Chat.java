@@ -15,7 +15,14 @@ public final class Chat {
         }
     }
 
-    public record Receipt(String roomId, long readSeq, long unread, long peerReadSeq) {}
+    public record Receipt(
+            String roomId,
+            long readSeq,
+            long unread,
+            long peerReadSeq,
+            String roomType,
+            long visibleAfter,
+            long joinedAt) {}
 
     public record Conversation(String roomId, List<String> members) {}
 
@@ -33,7 +40,7 @@ public final class Chat {
 
     public record Respond(String roomId, String messageId, String value) {}
 
-    public sealed interface Change permits Message, Answer {
+    public sealed interface Change permits Message, Answer, Skipped {
         /** 변경을 적용할 방을 식별한다. */
         String roomId();
         /** 원문과 응답을 같은 타임라인 항목에 연결한다. */
@@ -41,6 +48,8 @@ public final class Chat {
         /** 방 안에서 메시지 생성과 응답에 공통으로 부여한 변경 순번이다. */
         long changeSeq();
     }
+
+    public record Skipped(String roomId, String messageId, long changeSeq, boolean skipped) implements Change {}
 
     public record Message(
             String messageId,
