@@ -45,6 +45,50 @@ class DefaultHrGroupMetaServiceTest {
     private CmValidator<ValidTarget<HrGroupMeta.DTO>> hrGroupMetaValidator =
             new HrGroupMetaValidator(hrGroupRepository);
 
+    /** 그룹은 사용자와 별도로 등록하며, 부분 수정에서도 원래 유형을 검증한다. */
+    @Test
+    void allowedFields() {
+        org.springframework.mock.env.MockEnvironment env = new org.springframework.mock.env.MockEnvironment()
+                .withProperty("ssx.fields.c.schema", "s")
+                .withProperty("ssx.fields.c.user.X_LIMIT.type", "INTEGER");
+        com.nowone.cm.service.LoggedInfoService login = org.mockito.Mockito.mock();
+        when(login.loginUser())
+                .thenReturn(com.nowone.cm.dto.CmUserInfo.builder()
+                        .oid("a")
+                        .compOid("c")
+                        .adminYn(true)
+                        .build());
+        service.fields(new HrFields(env, java.util.Optional.of(login)));
+        HrGroupMeta.DTO row = HrGroupMeta.DTO
+                .builder()
+                .oid("g1")
+                .groupOid("g")
+                .metaType("X_LIMIT")
+                .metaValue("8")
+                .build();
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "s", "c", "s"))
+                .run(() -> {
+                    assertThrows(com.nowone.cm.exception.CmException.class, () -> service.add(row));
+                    env.setProperty("ssx.fields.c.group.X_LIMIT.type", "INTEGER");
+                    when(repository.add(row)).thenReturn(row);
+                    assertSame(row, service.add(row));
+                    when(repository.get("g1")).thenReturn(row);
+                    assertThrows(
+                            com.nowone.cm.exception.CmException.class,
+                            () -> service.edit(row.toBuilder()
+                                    .metaType(null)
+                                    .metaValue("wrong")
+                                    .build()));
+                    assertThrows(
+                            com.nowone.cm.exception.CmException.class,
+                            () -> service.edit(
+                                    row.toBuilder().metaType("COMMON").build()));
+                    verify(repository, never()).edit(any());
+                });
+    }
+
     @BeforeEach
     void setUp() {
         service = new DefaultHrGroupMetaService(idGenerator, repository, eventPublisher, hrGroupMetaValidator);

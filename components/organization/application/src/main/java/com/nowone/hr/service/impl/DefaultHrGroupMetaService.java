@@ -29,6 +29,12 @@ public class DefaultHrGroupMetaService extends AbstractCmService<HrGroupMeta.DTO
         implements HrGroupMetaService {
 
     protected final EventPublisher eventPublisher;
+    private HrFields fieldPolicy = new HrFields(null, java.util.Optional.empty());
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void fields(HrFields policy) {
+        fieldPolicy = policy;
+    }
 
     private final CmValidator<ValidTarget<HrGroupMeta.DTO>> hrGroupMetaValidator;
 
@@ -47,6 +53,7 @@ public class DefaultHrGroupMetaService extends AbstractCmService<HrGroupMeta.DTO
     @Transactional
     public HrGroupMeta.DTO add(HrGroupMeta.DTO dto) {
         hrGroupMetaValidator.validate(new ValidTarget<>(dto), "add");
+        fieldPolicy.check("group", null, dto.getMetaType(), dto.getMetaValue());
 
         if (StringCheck.isEmpty(dto.getOid(), true)) {
             dto = dto.toBuilder().oid(newOid()).build();
@@ -68,6 +75,12 @@ public class DefaultHrGroupMetaService extends AbstractCmService<HrGroupMeta.DTO
         hrGroupMetaValidator.validate(new ValidTarget<>(dto), "edit");
 
         HrGroupMeta.DTO beforeDTO = get(dto.getOid());
+        if (beforeDTO != null)
+            fieldPolicy.check(
+                    "group",
+                    beforeDTO.getMetaType(),
+                    dto.getMetaType(),
+                    dto.getMetaValue() != null ? dto.getMetaValue() : beforeDTO.getMetaValue());
         HrGroupMeta.DTO savedDTO = super.edit(dto);
 
         if (eventPublisher != null) {
@@ -88,6 +101,7 @@ public class DefaultHrGroupMetaService extends AbstractCmService<HrGroupMeta.DTO
         }
 
         // 원본 값과 소유자를 보존하고, 일반 수정 이벤트를 거치지 않고 삭제 결과만 발행한다.
+        fieldPolicy.check("group", beforeDTO.getMetaType(), null, beforeDTO.getMetaValue());
         HrGroupMeta.DTO removedDTO = repository.edit(HrGroupMeta.DTO
                 .builder()
                 .oid(beforeDTO.getOid())
