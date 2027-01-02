@@ -1,3 +1,4 @@
+import { conditionalForm } from './conditionalForm.mjs'
 import { formatterDisplay } from './formatterDisplay.mjs'
 import { pickerSelection } from './pickerSelection.mjs'
 import { approval } from './approval.mjs'
@@ -566,6 +567,7 @@ try {
   if (web.status === 'rejected') throw web.reason
   if (chrome.status === 'rejected') throw chrome.reason
   if (mode === 'preview' && !process.env.AI_PROOF) {
+    await conditionalForm(web.value,chrome.value)
     await formatterDisplay(web.value,chrome.value)
     await pickerSelection(web.value,chrome.value)
     await approval(web.value,chrome.value)

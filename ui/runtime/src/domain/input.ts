@@ -1,3 +1,4 @@
+import { formRules } from './conditions'
 import { z } from 'zod'
 import type { Row, Field } from '../contracts'
 
@@ -35,6 +36,7 @@ export function fieldValue(entity:string, field:Field, row:Row, values:Row, chan
 }
 
 export const formLayout = z.strictObject({
+  rules:formRules.optional(),
   model:z.string(), mode:z.enum(['partial','dedicated']), order:z.array(z.string()).min(1),
 })
 export function formFields(route:string, entity:string, all:Field[], views?:string) {

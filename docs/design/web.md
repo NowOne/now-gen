@@ -87,6 +87,34 @@ ssx.web.grid.engines={"screens":{"share-code":"tabulator"},"solution":"datatable
 
 금액 필드는 `kind`를 `currency`, 일시 필드는 `date`로 지정한다. 환경설정의 표시 통화는 기호와 소수 표시를 바꾸며 환산하지 않는다. 정밀 소수는 문자열로 전달한다. 자릿수를 줄일 때는 짝수 반올림을 사용한다. 사용자 정의 패턴은 실행 코드 없이 값 한 곳만 치환한다. 조회 결과, 편집 원본과 저장 요청에는 표시 문구를 넣지 않는다.
 
+### 조건부 폼
+
+[필드 규칙](../../ui/runtime/src/domain/conditions.ts)은 솔루션 보기의 `form.rules`에서 지정한다. 다음은 공통 코드가 A일 때 설명을 필수로 하고, 코드 유형과 코드를 합쳐 이름을 계산하는 예다.
+
+```json
+{
+  "share-code": {
+    "form": {
+      "model": "ShareCode",
+      "mode": "partial",
+      "order": ["codeType", "code"],
+      "rules": {
+        "codeNote": {
+          "visible": {"field": "codeType", "equals": "JOB"},
+          "enabled": {"field": "code", "equals": "A"},
+          "required": {"field": "code", "equals": "A"}
+        },
+        "codeName": {"calculate": {"op": "concat", "from": ["codeType", "code"], "separator": "-"}}
+      }
+    }
+  }
+}
+```
+
+조건은 필드 값과 문자열의 일치 여부를 검사한다. `not`이 true이면 반대로 판정한다. 기본 필수 조건은 유지한다. 숨기거나 비활성화한 입력은 수정 전 값을 유지하며 삭제 명령을 적용하지 않는다. 권한 주체의 속성 전환에 필요한 ATTR 값과 참조 초기화는 해당 업무에만 선언했다.
+
+계산은 문자열 결합과 안전한 비음수 정수 합계(`sum`)를 지원한다. 입력 의존 순서로 계산하며 결과를 직접 편집할 수 없다. 순환, 미등록 필드, 숨김 식별자, 비밀 필드 참조는 폼을 열 때 거부한다. 화면 규칙은 서버의 권한과 입력 검증을 변경하지 않는다.
+
 ### 편집 보호와 환경설정
 
 관리자 메뉴는 `Ctrl+K`로 검색한다. [편집 창](../../ui/runtime/src/domain/Editor.tsx)에서 값을 바꾼 뒤 닫기, 취소, Esc 또는 다른 메뉴로 이동을 선택하면 변경을 버릴지 확인한다. 저장에 실패하면 입력한 값이 남고, 초기화하면 편집을 시작할 때 읽은 값으로 돌아간다. 새로고침과 탭 닫기에는 [브라우저 이탈 경고](../../ui/runtime/src/domain/lifecycle.ts)를 사용한다.
