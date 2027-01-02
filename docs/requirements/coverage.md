@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 165 · 부분 7 · 미구현 4 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 166 · 부분 6 · 미구현 4 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 46 | 6 | 4 | 0 | 0 |
+| 후속 | 56 | 47 | 5 | 4 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 165 | 7 | 4 | 0 | 5 |
+| 전체 | 181 | 166 | 6 | 4 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2501,10 +2501,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-170"></a>
-## REQ-170 · 명령 팔레트 · 후속 · 부분
+## REQ-170 · 명령 팔레트 · 후속 · 충족
 
-- **부분** · 단축키로 허가된 메뉴를 검색하고 이동한다. 현재 화면의 실행 가능 명령 검색과 승인 절차 연동이 없다.
-- 검토 근거 · [main.tsx](../../ui/runtime/src/main.tsx)
+- **충족** · Ctrl 또는 Cmd+K로 허용된 메뉴와 현재 화면에서 등록된 버튼을 검색한다. 검색과 실행 직전에 회사·메뉴·동작을 재검사하고 기존 버튼의 입력·확인·결재 절차를 호출한다.
+- 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server)
+- 구현 · [A2uiPageController](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiPageController.java) · [palette.ts](../../ui/runtime/src/domain/palette.ts) · [Panel.tsx](../../ui/runtime/src/Panel.tsx) · [ApprovalInbox.tsx](../../ui/runtime/src/domain/ApprovalInbox.tsx) · [main.tsx](../../ui/runtime/src/main.tsx)
+- 검사 · [A2uiPageControllerTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/a2ui/A2uiPageControllerTest.java) · [palette.mjs](../../ui/runtime/test/palette.mjs) · [approval.mjs](../../ui/runtime/test/approval.mjs)
 
 
 <a id="req-171"></a>

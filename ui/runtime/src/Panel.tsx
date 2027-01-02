@@ -2,6 +2,7 @@ import { isPublicBoard } from './domain/BoardAccess'
 import { Pagination } from './Pagination'
 import { batchValidation } from './domain/input'
 import { ValidationPreview } from './domain/ValidationPreview'
+import { registerCommand } from './domain/palette'
 import { runAction, NavigationCatalog } from './domain/catalog'
 import { reopenSearch, restoreSearch } from './network/searchState'
 import { message } from './network/messages'
@@ -401,7 +402,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
           <span className="count">{total.toLocaleString()}</span>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" aria-label={t('새로고침', 'Refresh')} onClick={refresh}>
+          <Button ref={registerCommand(name,t('새로고침','Refresh')+' · '+w.entity)} variant="ghost" aria-label={t('새로고침', 'Refresh')} onClick={refresh}>
             <RotateCw className={result.isFetching ? 'animate-spin' : ''} />
           </Button>
           {canWrite && w.entity==='CmsRoute' && w.id===s.primary && <SiteMenu/>}
@@ -424,7 +425,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
           )}
           {canCommand &&
             createCommands.map((cmd) => (
-              <Button key={cmd.name} onClick={() => setCommand({ ...cmd, row: commandRow({}) })}>
+              <Button ref={registerCommand(cmd.name,cmd.label+' · '+w.entity)} key={cmd.name} onClick={() => setCommand({ ...cmd, row: commandRow({}) })}>
                 {cmd.label}
               </Button>
             ))}
@@ -433,6 +434,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
           )}
           {canCreate && !detail && (
             <Button
+              ref={registerCommand(w.operations.create,(postList?createLabel:message('action.create'))+' · '+w.entity)}
               variant="default"
               onClick={postList ? newPost : () =>
                 setEdit({
@@ -612,7 +614,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
               }),
               <div className="flex items-center gap-1">
                 {canWrite && w.operations.update && (
-                  <Button variant="ghost" onClick={() => invoke('update',r.original)}>
+                  <Button ref={registerCommand(w.operations.update,message('action.update')+' · '+caption(w.entity,r.original))} variant="ghost" onClick={() => invoke('update',r.original)}>
                     <Pencil aria-hidden="true" />
                     {message('action.update')}
                   </Button>

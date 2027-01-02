@@ -1,3 +1,5 @@
+import { commandsFor,type Choice } from './domain/palette'
+import { currentScope } from './domain/recovery'
 import { Keyboard } from 'lucide-react'
 import { ShortcutHelp } from './domain/ShortcutHelp'
 import { combine, defaults, loadKeys, dispatchKey, displayKey } from './domain/shortcuts'
@@ -151,18 +153,41 @@ function Surface({ screen }: { screen: Screen }) {
   }, [screen])
   return <div data-surface={createSurface.surfaceId}>{draw('root')}</div>
 }
-function MenuSearch({ close }: { close: () => void }) {
+function MenuSearch({ close,route }: { close: () => void;route:string }) {
   const [query, setQuery] = useState(''),
     [pos, setPos] = useState(0)
-  const results = visible.filter((s) =>
-    (s.title + s.route).toLowerCase().replaceAll(' ', '').includes(query.toLowerCase().replaceAll(' ', '')),
-  )
+  const [actions,setActions]=useState<Choice[]>([])
+  const [owner]=useState(()=>JSON.stringify(currentScope(document)))
+  const [error,setError]=useState(false)
+  const running=useRef(false)
+  const [controller]=useState(()=>new AbortController())
+  useEffect(()=>{
+    const loading=new AbortController()
+    commandsFor(route,owner,loading.signal).then(setActions).catch(()=>{})
+    return ()=>{loading.abort();controller.abort()}
+  },[route,owner,controller])
+  async function run(choice:Choice){
+    if(running.current)return
+    running.current=true
+    try{
+      const available=await commandsFor(route,owner,controller.signal)
+      if(!available.some(item=>item.button===choice.button&&item.access===choice.access&&item.label===choice.label))throw Error()
+      close()
+      if(choice.button.isConnected&&!choice.button.disabled)choice.button.click()
+    }catch{
+      if(!controller.signal.aborted){setError(true);setActions([]);setPos(0)}
+    }finally{running.current=false}
+  }
+  const matches=(text:string)=>text.toLowerCase().replaceAll(' ','').includes(query.toLowerCase().replaceAll(' ',''))
+  const menus=visible.filter(s=>matches(s.title+s.route))
+  const commands=actions.filter(item=>matches(item.label))
+  const results=[...menus,...commands]
   return (
     <Modal title={t('메뉴 검색', 'Find a menu')} close={close}>
       <input
         autoFocus
         type="search"
-        placeholder={t('화면 이름을 입력하세요', 'Search pages')}
+        placeholder={t('메뉴 또는 명령 검색', 'Search menus or commands')}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value)
@@ -180,12 +205,17 @@ function MenuSearch({ close }: { close: () => void }) {
         }}
       />
       <div className="mt-3 overflow-auto max-h-96">
-        {results.map((s, i) => (
+        {menus.map((s, i) => (
           <a className="picker" data-nav="page" data-route={s.route} key={s.view} id={'result-' + i} data-selected={pos === i} href={href(s)}>
             {title(s)}
             <ChevronRight />
           </a>
         ))}
+        {commands.map((choice,index)=><button type="button" data-palette="" className="picker w-full" key={index}
+          id={'result-'+(index+menus.length)} data-selected={pos===index+menus.length} onClick={()=>void run(choice)}>
+          {choice.label}<small>{t('현재 화면','Current page')}</small>
+        </button>)}
+        {error&&<p role="alert">{t('권한 또는 대상이 변경되었습니다.','Access or selection changed.')}</p>}
         {!results.length && <p>{t('검색 결과가 없습니다.', 'No results')}</p>}
       </div>
     </Modal>
@@ -509,7 +539,7 @@ function App() {
         else sessionStorage.setItem(keyId,JSON.stringify(next))
         setHelp(false)
       }}/>}
-      {find && <MenuSearch close={() => setFind(false)} />}
+      {find && <MenuSearch route={current?.origin??current?.route??''} close={() => setFind(false)} />}
     </div>
   )
 }
