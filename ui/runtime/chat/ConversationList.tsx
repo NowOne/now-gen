@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { MessagesSquare, Users } from 'lucide-react'
+import { Retention } from './Retention'
 import { AlertsMenu } from './AlertsMenu'
 import { Push } from './Push'
 import { Search } from './Search'
@@ -106,6 +107,7 @@ export function ConversationList({ home, session, state }: Props) {
         <Theme key={key} storageKey={key} brand={home.brand} />
       </header>
       {!roomId && state.notice && <output className="mobile">{state.notice}</output>}
+      {home.retentionAdmin && <Retention home={home} />}
       <AlertsMenu home={home} session={session} state={state} />
       <Search key={'search-' + roomId} session={session} home={home} />
       <Rooms key={key} home={home} selected={selected} session={session} storageKey={'chat.rooms.'+key} />

@@ -37,6 +37,7 @@ tags:
 - `GetMapping "/revisions"`
 - `PostMapping "/alerts"`
 - `GetMapping "/mentions"`
+- `PostMapping "/retention"`
 
 ## ChatFiles
 

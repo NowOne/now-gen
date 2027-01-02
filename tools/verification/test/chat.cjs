@@ -13,14 +13,14 @@ let direct = false
 const config = ['a','b','c','d','x'].flatMap((user,i)=>[
   '--solution.access.accounts['+i+'].username='+user,
   '--solution.access.accounts['+i+'].password='+password,
-  '--solution.access.accounts['+i+'].role=READER'
+  '--solution.access.accounts['+i+'].role='+(user==='a' && /^p11[6-8]$/.test(process.argv[2])?'EDITOR':'READER')
 ])
 async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
   const jar = 'solutions/'+folder+'/build/libs/'+fs.readdirSync('solutions/'+folder+'/build/libs')
     .find(name=>name.endsWith('.jar')&&!name.endsWith('-plain.jar')&&name.endsWith('-probe.jar')===probe)
   const init=path.join(dir,'company.sql')
   if(!pg)fs.writeFileSync(init, 'create schema if not exists ZETA;\n' +
-    ['room','room_member','message','card_response','attachment','revision','mention','preference','reaction'].map(t=>
+    ['room','room_member','message','card_response','attachment','revision','mention','preference','audit','policy','reaction'].map(t=>
       'create table if not exists ZETA.now_chat_'+t+' as select * from PUBLIC.now_chat_'+t+' where 1=0;').join('\n'))
   if(['p109','p110'].includes(process.argv[2])) extra.push('--now.chat.brand='+(folder==='chat-host'?'teal':'invalid'))
   if(process.argv[2]==='p99' && folder==='chat-host' && !port)extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')
@@ -34,6 +34,20 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
       create table ZETA.now_hr_group as select * from now_hr_group;
       create table ZETA.now_hr_user as select * from now_hr_user where oid='a';
       insert into ZETA.now_hr_user values('x','Z01','다른회사','g','ENABLED','ACTIVE');`)
+  }
+  if(/^p11[6-8]$/.test(process.argv[2])){
+    extra.push('--now.chat.retention-admin=PUBLIC/a')
+    fs.appendFileSync(init,`
+      insert into now_chat_room(oid,room_type,direct_first,direct_second,message_seq,change_seq) values('policy','DIRECT','c','d',4,5);
+      insert into now_chat_room_member(oid,room_oid,user_oid,joined_at,visible_after,joined_change,read_seq) values('pm','policy','c',1,0,0,2),('pn','policy','d',1,0,0,0);
+      insert into now_chat_message(oid,room_oid,sender_oid,request_id,message_seq,change_seq,content_type,content_version,body,sent_at) values
+        ('txt1','policy','d','e1',1,5,'TEXT',2,'만료원본',100),
+        ('file1','policy','d','e2',2,2,'FILE',1,'첨부.txt',1999999),
+        ('txt2','policy','d','e3',3,3,'TEXT',1,'경계',2000000),
+        ('yes1','policy','d','e4',4,4,'YES_NO',1,'예외',100);
+      insert into now_chat_revision(oid,message_oid,room_oid,request_id,actor,changed_at,action,previous_seq,next_seq,body) values('old','txt1','policy','e5','d',150,'EDIT',1,5,'예전 원문');
+      insert into now_chat_attachment(message_oid,file_name,media_type,payload) values('file1','첨부.txt','text/plain',X'6162');
+    `)
   }
   if(/^p11[4-8]$/.test(process.argv[2]) && folder==='chat-host')extra.push('--probe.push=true')
   if(process.argv[2]==='p100' && folder==='chat-host')extra.push('--now.chat.cluster=true','--probe.push=true')

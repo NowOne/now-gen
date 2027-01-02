@@ -16,6 +16,10 @@ tags: [code-index]
 - [now-chat-persistence-jpa/ChatAttachmentEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatAttachmentEntity.java) · 스키마 미지정 · #message_oid:String(50) file_name!:String(200) media_type!:String(64) —!:byte[]
   - `JoinColumn name = "message_oid"`
 
+## now_chat_audit
+
+- [now-chat-persistence-jpa/ChatAuditEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatAuditEntity.java) · 스키마 미지정 · #—:String(50) —!:String(50) —!:String(50) acted_at!:long —!:String(16) target_scope!:String(200) —!:int
+
 ## now_chat_card_response
 
 - [now-chat-persistence-jpa/ChatResponseEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatResponseEntity.java) · 스키마 미지정 · #oid!:String(50) responder_oid!:String(50) response_value!:String(128) change_seq!:long
@@ -42,6 +46,10 @@ tags: [code-index]
   - `JoinColumn name = "room_oid", nullable = false`
   - `JoinColumn name = "room_oid", referencedColumnName = "room_oid", insertable = false, updatable = false`
   - `JoinColumn name = "sender_oid", referencedColumnName = "user_oid", insertable = false, updatable = false`
+
+## now_chat_policy
+
+- [now-chat-persistence-jpa/ChatPolicyEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatPolicyEntity.java) · 스키마 미지정 · #—:String(50) keep_days!:int include_files!:boolean —!:String(50)
 
 ## now_chat_preference
 

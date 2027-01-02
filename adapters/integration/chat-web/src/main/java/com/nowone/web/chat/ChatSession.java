@@ -16,12 +16,15 @@ public class ChatSession implements ChatIdentity {
     private final HttpServletRequest httpServletRequest;
     private final EmployeeDirectory employeeDirectory;
 
+    private final String retentionAdmin;
     private final EmployeeLookup lookup;
 
     ChatSession(
             HttpServletRequest httpServletRequest,
             EmployeeDirectory employeeDirectory,
-            org.springframework.beans.factory.ObjectProvider<EmployeeLookup> employeeLookup) {
+            org.springframework.beans.factory.ObjectProvider<EmployeeLookup> employeeLookup,
+            @org.springframework.beans.factory.annotation.Value("${now.chat.retention-admin:}") String retentionAdmin) {
+        this.retentionAdmin = retentionAdmin;
         this.lookup = employeeLookup.getIfAvailable();
         this.httpServletRequest = httpServletRequest;
         this.employeeDirectory = employeeDirectory;
@@ -125,5 +128,13 @@ public class ChatSession implements ChatIdentity {
                 actor.company(),
                 actor.company());
         return ScopedValue.where(CmScopedHelper.CTX, ctx).call(action::get);
+    }
+
+    @Override
+    public boolean retentionAdmin(Actor actor) {
+        return httpServletRequest.isUserInRole("EDITOR")
+                && java.util.Arrays.stream(retentionAdmin.split(","))
+                        .map(String::strip)
+                        .anyMatch(s -> s.equals(actor.company() + "/" + actor.user()));
     }
 }

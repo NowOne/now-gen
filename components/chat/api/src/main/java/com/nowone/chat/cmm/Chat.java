@@ -121,4 +121,20 @@ public final class Chat {
     public record Alerts(java.util.Map<String, String> modes, java.util.Map<String, Long> incoming) {}
 
     public record Mention(String roomId, String messageId, long messageSeq, String sender) {}
+
+    public record Retention(
+            String company, String action, int days, boolean files, String version, long cutoff, int limit) {}
+
+    public record Audit(String company, String actor, long at, String action, String scope, int total) {}
+
+    public record RetentionResult(
+            String version,
+            int days,
+            boolean files,
+            long cutoff,
+            long messages,
+            long filesDue,
+            long revisions,
+            int processed,
+            List<Audit> log) {}
 }
