@@ -152,6 +152,8 @@ body:has(> #root[data-chat]) { margin:0 }
   .quote, .replying { max-width:100%; display:block; overflow-wrap:anywhere; background:var(--muted, #f1f1f4); color:inherit; text-align:left; border-left:3px solid var(--accent, #4648bc) }
   .replying { display:flex; align-items:center; gap:8px; padding-left:8px; flex:1 0 100%; min-width:0 }
   .replying span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 }
+  #retention fieldset { min-width:0; overflow-wrap:anywhere; font-size:13px }
+  #retention input { width:fit-content; max-width:100% }
   #rooms .actions button { width:auto; white-space:nowrap }
   #rooms .actions { margin:0 0 6px; flex-wrap:wrap }
   .replying { flex-wrap:wrap }

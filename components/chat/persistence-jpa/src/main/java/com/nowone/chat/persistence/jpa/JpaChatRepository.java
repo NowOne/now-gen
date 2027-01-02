@@ -706,4 +706,133 @@ final class JpaChatRepository implements ChatRepository {
             entityManager.persist(p);
         }
     }
+
+    private static final String DUE = """
+        m.sentAt<:cutoff and (m.contentType='TEXT' or (:files=true and m.contentType='FILE')
+        or (m.contentType='DELETED' and exists (select 1 from ChatRevisionEntity v where v.message=m and v.body is not null)))
+        """;
+
+    private <T> TypedQuery<T> due(String select, String suffix, Class<T> type, long cutoff, boolean files) {
+        return entityManager
+                .createQuery(select + " from ChatMessageEntity m where " + DUE + suffix, type)
+                .setParameter("cutoff", cutoff)
+                .setParameter("files", files);
+    }
+
+    @Override
+    public void audit(Actor actor, String action, String scope, int count) {
+        checkCompany(actor);
+        ChatAuditEntity a = new ChatAuditEntity();
+        a.oid = id();
+        a.company = actor.company();
+        a.actor = actor.user();
+        a.at = System.currentTimeMillis();
+        a.action = action;
+        a.scope = scope;
+        a.total = count;
+        entityManager.persist(a);
+    }
+
+    @Override
+    public RetentionResult retention(Actor actor, Retention cmd) {
+        checkCompany(actor);
+        boolean view = "VIEW".equals(cmd.action()),
+                save = "SAVE".equals(cmd.action()),
+                apply = "APPLY".equals(cmd.action());
+        ChatPolicyEntity row = entityManager.find(
+                ChatPolicyEntity.class,
+                "retention",
+                save || apply ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE);
+        String version = row == null ? "none" : row.stamp;
+        if ((save || apply) && !version.equals(cmd.version()))
+            throw new ChatException(ChatException.Code.REQUEST_CONFLICT);
+        int days = view || apply ? (row == null ? 0 : row.days) : cmd.days();
+        boolean files = view || apply ? row != null && row.files : cmd.files();
+        if (apply && (days == 0 || cmd.days() != days || files != cmd.files()))
+            throw new ChatException(ChatException.Code.DENIED);
+        long boundary = Math.max(0, System.currentTimeMillis() - days * 86400000L);
+        long cutoff = days == 0 ? 0 : cmd.cutoff() == 0 || view ? boundary : cmd.cutoff();
+        if (cutoff < 0 || days > 0 && cutoff > boundary) throw new ChatException(ChatException.Code.INVALID);
+        String scope = days + "d / " + (files ? "text+file" : "text") + " / " + cutoff;
+        int processed = 0;
+        if (save) {
+            if (row == null) {
+                row = new ChatPolicyEntity();
+                row.oid = "retention";
+            }
+            row.days = days;
+            row.files = files;
+            row.stamp = id();
+            if (!entityManager.contains(row)) entityManager.persist(row);
+            version = row.stamp;
+            audit(actor, "SAVE", scope, 1);
+        }
+        if (apply) {
+            // 방 순서대로 잠근 뒤 현재 버전을 다시 읽는다. 중단 시 다음 호출은 아직 지우지 않은 원문부터 처리한다.
+            List<Object[]> candidates = due(
+                            "select m.room.oid,m.oid",
+                            " order by m.room.oid,m.messageSeq",
+                            Object[].class,
+                            cutoff,
+                            files)
+                    .setMaxResults(cmd.limit())
+                    .getResultList();
+            for (Object[] pair : candidates) {
+                ChatRoomEntity room = entityManager.find(ChatRoomEntity.class, pair[0], LockModeType.PESSIMISTIC_WRITE);
+                var current = due("select m", " and m.oid=:id", ChatMessageEntity.class, cutoff, files)
+                        .setParameter("id", pair[1])
+                        .getResultList();
+                if (current.isEmpty()) continue;
+                expire(actor, room, current.getFirst());
+                processed++;
+            }
+            audit(actor, "APPLY", scope, processed);
+        }
+        long messages = due("select count(m)", " and m.contentType<>'FILE'", Long.class, cutoff, files)
+                .getSingleResult();
+        long fileCount = due("select count(m)", " and m.contentType='FILE'", Long.class, cutoff, files)
+                .getSingleResult();
+        long history = entityManager
+                .createQuery(
+                        "select count(v) from ChatRevisionEntity v join v.message m where v.body is not null and m.sentAt<:cutoff",
+                        Long.class)
+                .setParameter("cutoff", cutoff)
+                .getSingleResult();
+        var log = entityManager
+                .createQuery("from ChatAuditEntity a order by a.at desc,a.oid desc", ChatAuditEntity.class)
+                .setMaxResults(50)
+                .getResultList()
+                .stream()
+                .map(a -> new Audit(a.company, a.actor, a.at, a.action, a.scope, a.total))
+                .toList();
+        return new RetentionResult(version, days, files, cutoff, messages, fileCount, history, processed, log);
+    }
+
+    private void expire(Actor actor, ChatRoomEntity room, ChatMessageEntity m) {
+        entityManager
+                .createQuery("update ChatRevisionEntity v set v.body=null where v.message=:m")
+                .setParameter("m", m)
+                .executeUpdate();
+        if ("DELETED".equals(m.contentType)) return;
+        // 첨부는 메시지별 독립 사본이다. 공유된 원본 업무 파일은 이 테이블에 속하지 않는다.
+        if ("FILE".equals(m.contentType)) {
+            ChatAttachmentEntity file = entityManager.find(ChatAttachmentEntity.class, m.oid);
+            if (file != null) entityManager.remove(file);
+        }
+        ChatRevisionEntity tombstone = new ChatRevisionEntity();
+        tombstone.oid = id();
+        tombstone.message = m;
+        tombstone.roomOid = room.oid;
+        tombstone.actor = actor.user();
+        tombstone.at = System.currentTimeMillis();
+        tombstone.previous = m.changeSeq;
+        tombstone.version = ++room.changeSeq;
+        tombstone.action = "EXPIRE";
+        tombstone.requestId = id();
+        entityManager.persist(tombstone);
+        m.body = "삭제된 메시지";
+        m.contentType = "DELETED";
+        m.contentVersion++;
+        m.changeSeq = tombstone.version;
+    }
 }

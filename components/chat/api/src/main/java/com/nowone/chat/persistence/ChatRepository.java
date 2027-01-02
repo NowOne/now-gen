@@ -81,4 +81,9 @@ public interface ChatRepository {
     Alerts alerts(Actor actor);
     /** 개인 또는 방 알림 방식을 변경한다. */
     void configure(Actor actor, AlertSetting setting);
+
+    /** 보존 정책 버전과 만료 기준을 잠금 안에서 확인한다. */
+    RetentionResult retention(Actor actor, Retention command);
+    /** 본문 없이 성공한 작업의 범위와 건수를 기록한다. */
+    void audit(Actor actor, String action, String scope, int count);
 }

@@ -7,4 +7,9 @@ public interface ChatIdentity {
     Actor current();
     /** 같은 회사에 속하고 대화가 허용된 상대인지 확인한다. */
     boolean canChatWith(Actor actor, String peer);
+
+    /** 현재 인증의 회사별 보존 관리 권한을 확인한다. */
+    default boolean retentionAdmin(Actor actor) {
+        return false;
+    }
 }

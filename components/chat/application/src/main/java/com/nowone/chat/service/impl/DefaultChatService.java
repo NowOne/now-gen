@@ -341,12 +341,15 @@ public class DefaultChatService implements ChatService {
     }
 
     @Override
+    @Transactional
     public List<Revision> revisions(String roomId, String messageId) {
         Actor actor = current();
         memberRoom(actor, roomId, false);
         Message m = source(actor, roomId, messageId);
         if (!actor.user().equals(m.sender()) || !"TEXT".equals(m.content().type())) throw new ChatException(DENIED);
-        return chatRepository.revisions(actor, messageId);
+        List<Revision> rows = chatRepository.revisions(actor, messageId);
+        chatRepository.audit(actor, "HISTORY", roomId + "/" + messageId, rows.size());
+        return rows;
     }
 
     @Override
@@ -368,5 +371,21 @@ public class DefaultChatService implements ChatService {
         if (!List.of("ALL", "OFF", "MENTIONS", "DEFAULT").contains(setting.mode())) throw new ChatException(INVALID);
         chatRepository.configure(actor, setting);
         return chatRepository.alerts(actor);
+    }
+
+    @Override
+    @Transactional
+    public RetentionResult retention(Retention command) {
+        Actor actor = current();
+        if (!actor.company().equals(command.company()) || !chatIdentity.retentionAdmin(actor))
+            throw new ChatException(DENIED);
+        requireText(command.action());
+        if (!List.of("VIEW", "PREVIEW", "SAVE", "APPLY").contains(command.action())
+                || command.days() < 0
+                || command.days() > 36500
+                || ("APPLY".equals(command.action())
+                        && (command.limit() < 1 || command.limit() > 100 || command.cutoff() <= 0)))
+            throw new ChatException(INVALID);
+        return chatRepository.retention(actor, command);
     }
 }

@@ -15,6 +15,10 @@ tags: [code-index]
 
 - 저장 [now_chat_attachment](db-chat.md#now_chat_attachment)
 
+## ChatAudit
+
+- 저장 [now_chat_audit](db-chat.md#now_chat_audit)
+
 ## ChatMember
 
 - 저장 [now_chat_room_member](db-chat.md#now_chat_room_member)
@@ -30,6 +34,10 @@ tags: [code-index]
 ## ChatNoticeDraft
 
 - 저장 [now_desk_notice_draft](db-chat.md#now_desk_notice_draft)
+
+## ChatPolicy
+
+- 저장 [now_chat_policy](db-chat.md#now_chat_policy)
 
 ## ChatPreference
 

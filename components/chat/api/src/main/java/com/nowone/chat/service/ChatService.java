@@ -59,4 +59,7 @@ public interface ChatService {
     Alerts alerts();
     /** 본인의 알림을 설정하거나 상속으로 되돌린다. */
     Alerts configure(AlertSetting setting);
+
+    /** 회사 관리자의 미리보기·저장·제한된 만료 실행을 처리한다. */
+    RetentionResult retention(Retention command);
 }

@@ -26,6 +26,7 @@ export type CardView = {
 }
 export type Alerts = { modes:Record<string,string>; incoming:Record<string,number> }
 export type Home = {
+  retentionAdmin?:boolean
   alerts: Alerts
   actor: Actor
   csrf: string

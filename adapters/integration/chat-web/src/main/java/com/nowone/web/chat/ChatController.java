@@ -45,7 +45,8 @@ public class ChatController {
             List<ChatCardView> cards,
             String brand,
             List<String> companies,
-            Alerts alerts) {}
+            Alerts alerts,
+            boolean retentionAdmin) {}
 
     record Open(String peer) {}
 
@@ -62,7 +63,8 @@ public class ChatController {
                     chatCardViews,
                     brand,
                     chatSession.companies(actor),
-                    chatService.alerts());
+                    chatService.alerts(),
+                    chatSession.retentionAdmin(actor));
         });
     }
 
@@ -198,5 +200,10 @@ public class ChatController {
     @GetMapping("/mentions")
     List<Mention> mentions() {
         return chatSession.inCompany(chatService::mentions);
+    }
+
+    @PostMapping("/retention")
+    RetentionResult retention(@RequestBody Retention command) {
+        return chatSession.inCompany(() -> chatService.retention(command));
     }
 }
