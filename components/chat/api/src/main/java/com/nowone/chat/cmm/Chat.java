@@ -15,6 +15,8 @@ public final class Chat {
         }
     }
 
+    public record Receipt(String roomId, long readSeq, long unread, long peerReadSeq) {}
+
     public record Conversation(String roomId, List<String> members) {}
 
     public record Room(String roomId, long messageSeq, long changeSeq) {}

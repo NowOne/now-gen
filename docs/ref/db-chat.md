@@ -39,7 +39,7 @@ tags: [code-index]
 
 ## now_chat_room_member
 
-- [now-chat-persistence-jpa/ChatMemberEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMemberEntity.java) · 스키마 미지정 · #oid!:String(50) user_oid!:String(50) joined_at!:long left_at:Long
+- [now-chat-persistence-jpa/ChatMemberEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMemberEntity.java) · 스키마 미지정 · #oid!:String(50) user_oid!:String(50) joined_at!:long left_at:Long read_seq!:long
   - `UniqueConstraint columnNames = {"room_oid", "user_oid"}`
   - `Index columnList = "user_oid,room_oid"`
   - `JoinColumn name = "room_oid", nullable = false`

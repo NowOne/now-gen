@@ -107,6 +107,20 @@ public class DefaultChatService implements ChatService {
         return chatRepository.rooms(current());
     }
 
+    @Override
+    public List<Receipt> receipts() {
+        return chatRepository.receipts(current());
+    }
+
+    @Override
+    @Transactional
+    public long read(String roomId, long seq) {
+        Actor actor = current();
+        Room room = memberRoom(actor, roomId, true);
+        if (seq < 1 || seq > room.messageSeq()) throw new ChatException(INVALID);
+        return chatRepository.read(actor, roomId, seq);
+    }
+
     private Actor current() {
         Actor actor = chatIdentity.current();
         if (actor == null) throw new ChatException(DENIED);

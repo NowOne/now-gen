@@ -19,6 +19,7 @@ tags:
 - `RequestMapping "/api"`
 - `GetMapping "/home"`
 - `GetMapping "/employees"`
+- `PostMapping "/read"`
 - `PostMapping "/company"`
 - `PostMapping "/open"`
 - `PostMapping "/send"`

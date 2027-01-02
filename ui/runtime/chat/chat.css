@@ -26,6 +26,7 @@ select { padding:10px 6px; font:inherit; border:1px solid #dee7ef; border-radius
 [data-surface] strong { color:#08685f }
 [data-surface] button { margin:6px 8px 0 0 }
 @media(max-width:640px){form{flex-wrap:wrap}select{width:100%}}
+[data-unread] { float:right; background:#08685f; color:white; border-radius:12px; padding:0 7px }
 .filters { display:flex; gap:6px; padding:8px; flex-wrap:wrap }
 .filters input { min-width:60px }
 .filters select { width:100% }

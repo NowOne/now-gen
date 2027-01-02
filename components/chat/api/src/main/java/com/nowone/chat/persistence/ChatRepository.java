@@ -6,6 +6,11 @@ import java.util.Optional;
 
 /** 모든 접근은 인증 회사 스키마와 지정한 방에 한정한다. 쓰기는 호출자 트랜잭션에 참여한다. */
 public interface ChatRepository {
+    /** 모든 활성 참여 방의 읽은 위치를 사용자별로 조회한다. */
+    List<Receipt> receipts(Actor actor);
+    /** 방 잠금 안에서 활성 참여자의 마지막 읽은 위치를 전진시킨다. */
+    long read(Actor actor, String roomId, long seq);
+
     /** 해당 직원이 참여 중인 방의 현재 참여자들을 묶어 반환한다. */
     List<Conversation> rooms(Actor actor);
     /** 정규화한 두 직원의 방과 참여자를 원자적으로 확보하고 동시 개설에도 같은 방을 반환한다. */

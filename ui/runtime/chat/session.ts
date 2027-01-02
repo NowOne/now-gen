@@ -131,7 +131,7 @@ export class ChatSession {
       this.deny()
       return false
     }
-    this.update({ home: { ...home, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms } })
+    this.update({ home: { ...home, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms, receipts: rooms ? fresh.receipts : home.receipts } })
     return true
   }
 
@@ -195,6 +195,25 @@ export class ChatSession {
       }
     }
     this.update({ entries })
+  }
+
+  private reading?: string
+
+  async markRead(seq: number) {
+    const { home, roomId } = this.state
+    if (!roomId || !home || document.hidden || this.reading === roomId) return
+    const receipt = home.receipts.find(r => r.roomId === roomId)
+    if (receipt && receipt.readSeq >= seq) return
+    this.reading = roomId
+    const stamp = this.view
+    try {
+      await request(home, 'read', { roomId, seq })
+      if (stamp === this.view) await this.refreshRooms()
+    } catch (error) {
+      if (stamp === this.view && unauthorized(error)) this.deny()
+    } finally {
+      if (this.reading === roomId) this.reading = undefined
+    }
   }
 
   async older() {

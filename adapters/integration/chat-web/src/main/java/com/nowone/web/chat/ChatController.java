@@ -36,6 +36,7 @@ public class ChatController {
             Actor actor,
             List<String> peers,
             List<Conversation> rooms,
+            List<Receipt> receipts,
             String csrf,
             List<ChatCardView> cards,
             List<String> companies) {}
@@ -50,6 +51,7 @@ public class ChatController {
                     actor,
                     chatSession.peers(actor),
                     chatService.rooms(),
+                    chatService.receipts(),
                     csrfToken.getToken(),
                     chatCardViews,
                     chatSession.companies(actor));
@@ -62,6 +64,13 @@ public class ChatController {
             @RequestParam(defaultValue = "") String department,
             @RequestParam(defaultValue = "0") int offset) {
         return chatSession.inCompany(() -> chatSession.employees(q, department, offset));
+    }
+
+    record Read(String roomId, long seq) {}
+
+    @PostMapping("/read")
+    long read(@RequestBody Read read) {
+        return chatSession.inCompany(() -> chatService.read(read.roomId(), read.seq()));
     }
 
     record Selection(String company) {}
