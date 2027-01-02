@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">87.3%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">87.8%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 158건</p>
+<p id="total">후속·제외 포함 181건 중 완료 159건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -162,7 +162,7 @@ details>*{display:block}
 <tr><td><a href="#flow-041">A2UI 화면 제작</a></td><td>입력 형식과 실행 동작을 어떻게 검증할까?</td><td>041–044 (042-1 포함)</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-045">개인화와 접근성</a></td><td>사용자별로 무엇을 바꿀 수 있을까?</td><td>045–050</td><td><span class="충족">충족 6</span></td></tr>
 <tr><td><a href="#flow-051">첨부와 파일 버전</a></td><td>업무 저장이 취소되면 첨부는 어떻게 될까?</td><td>051–055</td><td><span class="충족">충족 5</span></td></tr>
-<tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 3</span> <span class="부분">부분 1</span> <span class="미구현">미구현 1</span></td></tr>
+<tr><td><a href="#flow-056">파일 열람과 변환</a></td><td>미리보기도 원본 권한을 확인할까?</td><td>056–060</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
@@ -556,10 +556,9 @@ details>*{display:block}
 <p>업무 객체의 권한 상속과 파일 자체 정책을 조합한다. 목록, 다운로드, 미리보기, 공유 경로에서 권한을 확인한다.</p>
 <details><summary>수락 조건 2건</summary><ul><li id="REQ-057.1"><b>REQ-057.1</b> 업무 권한과 파일 정책을 조합해 목록·다운로드·미리보기·공유 각각의 허용 여부를 확인한다.</li><li id="REQ-057.2"><b>REQ-057.2</b> 권한 회수 후 원본과 파생본 직접 주소로도 접근할 수 없다.</li></ul></details>
 </article>
-<article id="REQ-058" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-058">REQ-058</a> 공유</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-058"><span class="미구현">미구현</span></a> 5 후속 · 하 </div>
+<article id="REQ-058" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-058">REQ-058</a> 공유</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-058"><span class="충족">충족</span></a> 5 후속 · 하 </div>
 <p>내부 공유를 기본으로 한다. 외부 공유는 허용한 환경에서만 동작한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>파일 접근 권한은 검사한다. 공유 대상 관리와 허용된 환경에서의 외부 공유 기능이 없다.</li></ul></div>
 </article>
 <article id="REQ-059" data-scope="출시" data-state="충족">
 <div class="bar"><h4><a href="#REQ-059">REQ-059</a> 파일 처리 한계</h4><span class="출시">출시</span> <a href="../requirements/coverage.md#req-059"><span class="충족">충족</span></a> 3 업무 · 상 <a href="#AC-09">AC-09</a></div>
@@ -1435,6 +1434,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="10e3a4feede6e02b6582db316c7ec70a029b8f83e26a661fe7a74f1b1f64fabd"></script>
+<script src="prd-live.js" data-version="8b7e2be4092999756ec474f76307f25ad60b103833600d70cca8d46d5c0038c8"></script>
 </body>
 </html>

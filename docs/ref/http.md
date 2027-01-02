@@ -96,6 +96,13 @@ tags:
 - `PutMapping "/preferences"`
 - `GetMapping value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE`
 
+## FileShares
+
+[FileShares.java](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/FileShares.java)
+- `PostMapping "/api/files/shares/{fileId}"`
+- `DeleteMapping "/api/files/shares/{token}"`
+- `GetMapping "/api/files/shares/{token}"`
+
 ## DefaultFileDownloadController
 
 [DefaultFileDownloadController.java](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/controller/DefaultFileDownloadController.java)

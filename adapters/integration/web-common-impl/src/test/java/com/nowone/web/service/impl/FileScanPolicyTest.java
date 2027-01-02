@@ -70,6 +70,70 @@ class FileScanPolicyTest {
         verify(files, times(6)).saveFile(anyString(), any(), anyBoolean());
     }
 
+    /** 내부 링크는 지정한 수신자만 읽고, 외부 링크는 운영 설정과 철회 여부를 매번 확인한다. */
+    @Test
+    void sharing() throws Exception {
+        DefaultFileUploadService source = service(null);
+        Files.writeString(root.resolve("origin"), "only this file");
+        when(files.getFile("file"))
+                .thenReturn(FlmFile.DTO
+                        .builder()
+                        .oid("file")
+                        .itemStatus("ENABLED")
+                        .fileName("name")
+                        .fileSize(14L)
+                        .currentItemOid("i")
+                        .item(FlmFileItem.DTO
+                                .builder()
+                                .oid("i")
+                                .storageKey("origin")
+                                .storageType("LOCAL")
+                                .fileSize(14L)
+                                .scanStatus("CLEAN")
+                                .build())
+                        .build());
+        java.util.concurrent.atomic.AtomicBoolean allowed = new java.util.concurrent.atomic.AtomicBoolean();
+        FileShares shares = new FileShares(
+                files,
+                source,
+                login,
+                (action, args) -> login.loginUser().getOid().equals("me"),
+                Optional.of(company -> allowed.get()),
+                root.toString());
+        com.nowone.cm.context.CmRequestContext request =
+                new com.nowone.cm.context.CmRequestContext("r", "s", "corp", "A");
+        ScopedValue.where(com.nowone.cm.context.CmScopedHelper.CTX, request).call(() -> {
+            assertThrows(
+                    org.springframework.web.server.ResponseStatusException.class, () -> shares.issue("file", "", true));
+            String personal = shares.issue("file", "reader", false).token();
+            allowed.set(true);
+            String external = shares.issue("file", "", true).token();
+            assertEquals(
+                    "only this file", new String(shares.open(external).getBody().getContentAsByteArray()));
+            allowed.set(false);
+            assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> shares.open(external));
+            allowed.set(true);
+            shares.revoke(external);
+            assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> shares.open(external));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> shares.open(personal));
+            when(login.loginUser())
+                    .thenReturn(
+                            CmUserInfo.builder().oid("reader").compOid("corp").build());
+            assertThrows(
+                    org.springframework.web.server.ResponseStatusException.class,
+                    () -> shares.issue("file", "reader", false));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> shares.revoke(personal));
+            assertEquals(
+                    "only this file", new String(shares.open(personal).getBody().getContentAsByteArray()));
+            ScopedValue.where(
+                            com.nowone.cm.context.CmScopedHelper.CTX,
+                            new com.nowone.cm.context.CmRequestContext("r", "s", "other", "B"))
+                    .run(() -> assertThrows(
+                            org.springframework.web.server.ResponseStatusException.class, () -> shares.open(personal)));
+            return null;
+        });
+    }
+
     private FileUploadInfo uploaded() throws IOException {
         return uploaded("item");
     }
