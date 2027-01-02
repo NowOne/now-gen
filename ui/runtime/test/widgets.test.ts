@@ -68,3 +68,25 @@ test('점진적 재시도 한도와 수동 복구는 개별 위젯에만 적용�
   expect(failed.paused).toBe(false)
   expect(failed.fail()).toBe(2000)
 })
+
+import {createWidgets} from '../src/domain/widgetCatalog'
+import {conditions,changeSelection,changeCommon} from '../src/domain/widgetFilters'
+test('공통 매핑과 연쇄 선택은 영향받은 하위 위젯만 초기화한다',()=>{
+  const items=createWidgets().available(new Set(['departments','members','codes','users']))
+  const state={common:{},selected:{codes:{oid:'x'},departments:{oid:'a'},members:{oid:'m'}}}
+  const next=changeSelection(items,state,'departments',{oid:'b'})
+  expect(next.selected).toEqual({codes:{oid:'x'},departments:{oid:'b'}})
+  expect(conditions(items.find(w=>w.id==='members')!,next)).toEqual({groupOid:'b'})
+  const filtered=changeCommon(items,state,{name:'Kim'})
+  expect(filtered.selected).toEqual({codes:{oid:'x'},departments:{oid:'a'}})
+  expect(conditions(items.find(w=>w.id==='members')!,filtered)).toEqual({groupOid:'a',userName:'Kim'})
+  expect(changeCommon(items,filtered,{name:'Kim'})).toBe(filtered)
+  expect(conditions(items.find(w=>w.id==='codes')!,filtered)).toEqual({})
+})
+test('순환과 중복 매핑, 고정 조건 우회와 미등록 필드를 막는다',()=>{
+  const linked={...counter,component:'A2GridUI',binding:{source:'second',filter:{oid:'oid'}}}
+  expect(()=>new WidgetCatalog([linked,{...linked,id:'second',binding:{source:'counter',filter:{oid:'oid'}}}])).toThrow()
+  expect(()=>new WidgetCatalog([{...counter,common:{name:'userName',title:'userName'}}])).toThrow()
+  expect(()=>new WidgetCatalog([{...counter,common:{name:'password'}}])).toThrow()
+  expect(()=>new WidgetCatalog([{...counter,dataSource:'departments',common:{name:'groupType'}}])).toThrow()
+})

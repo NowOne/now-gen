@@ -9,7 +9,7 @@ import type {WidgetTemplate} from './widgetCatalog'
 
 type Data=Awaited<ReturnType<typeof readWidget>>
 type State={data?:Data;last?:number;error?:boolean;paused?:boolean;loading?:boolean}
-export function useWidget(scope:RecoveryScope,item:WidgetTemplate){
+export function useWidget(scope:RecoveryScope,item:WidgetTemplate,query:string){
   const container=useRef<HTMLElement>(null)
   const [state,update]=useState<State>({})
   const manual=useRef(()=>{})
@@ -30,7 +30,7 @@ export function useWidget(scope:RecoveryScope,item:WidgetTemplate){
       clearTimeout(timer)
       update(previous=>({...previous,loading:true}))
       try{
-        const data=await readWidget(scope,item,signal)
+        const data=await readWidget(scope,item,signal,JSON.parse(query))
         if(signal.aborted)return
         clearTimeout(expiry)
         clock.finish(Date.now())
@@ -65,6 +65,6 @@ export function useWidget(scope:RecoveryScope,item:WidgetTemplate){
     },{signal})
     manual.current=()=>void run('manual')
     return ()=>{controller.abort();clearTimeout(expiry);observer.disconnect();clearTimeout(timer)}
-  },[scope,item])
+  },[scope,item,query])
   return {...state,container,refresh:()=>manual.current()}
 }
