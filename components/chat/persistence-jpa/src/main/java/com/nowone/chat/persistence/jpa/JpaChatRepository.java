@@ -242,6 +242,7 @@ final class JpaChatRepository implements ChatRepository {
         m.contentType = send.content().type();
         m.contentVersion = send.content().version();
         m.body = send.content().body();
+        m.sentAt = System.currentTimeMillis();
         entityManager.persist(m);
         return message(m);
     }
@@ -453,7 +454,8 @@ final class JpaChatRepository implements ChatRepository {
                 m.requestId,
                 m.messageSeq,
                 m.changeSeq,
-                new Content(m.contentType, m.contentVersion, m.body));
+                new Content(m.contentType, m.contentVersion, m.body),
+                m.sentAt);
     }
 
     private Answer answer(ChatResponseEntity a) {

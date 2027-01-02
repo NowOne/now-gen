@@ -80,7 +80,7 @@ export function Employees({ home, session }: { home: Home; session: ChatSession 
               key.current = crypto.randomUUID()
               setPicked(e.target.checked ? [...picked, p.id] : picked.filter(v => v !== p.id))
             }} /> {p.name} {p.department} {p.number}
-        </label> : <button key={p.id} data-peer={p.id} onClick={() => session.enter(p.id)}>
+        </label> : <button key={p.id} data-peer={p.id} data-avatar={Array.from(p.name)[0]} onClick={() => session.enter(p.id)}>
           {p.name}{p.department && <small> · {p.department} · {p.number}</small>}
         </button>)}
     </nav>

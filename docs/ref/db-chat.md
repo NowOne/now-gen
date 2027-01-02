@@ -28,7 +28,7 @@ tags: [code-index]
 
 ## now_chat_message
 
-- [now-chat-persistence-jpa/ChatMessageEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMessageEntity.java) · 스키마 미지정 · #oid!:String(50) sender_oid!:String(50) request_id!:String(128) message_seq!:long change_seq!:long content_type!:String(64) content_version!:int body!:String
+- [now-chat-persistence-jpa/ChatMessageEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMessageEntity.java) · 스키마 미지정 · #oid!:String(50) sender_oid!:String(50) request_id!:String(128) message_seq!:long change_seq!:long content_type!:String(64) content_version!:int sent_at:Long body!:String
   - `UniqueConstraint columnNames = {"room_oid", "message_seq"}`
   - `UniqueConstraint columnNames = {"room_oid", "change_seq"}`
   - `UniqueConstraint columnNames = {"room_oid", "sender_oid", "request_id"}`

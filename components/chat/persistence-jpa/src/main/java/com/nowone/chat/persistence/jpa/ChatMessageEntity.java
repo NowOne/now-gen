@@ -46,6 +46,9 @@ public class ChatMessageEntity {
     @Column(name = "content_version", nullable = false)
     protected int contentVersion;
 
+    @Column(name = "sent_at")
+    protected Long sentAt;
+
     @Lob
     @Column(name = "body", nullable = false)
     protected String body;

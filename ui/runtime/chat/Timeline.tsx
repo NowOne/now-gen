@@ -1,3 +1,4 @@
+import { MessagesSquare } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { MessageRow } from './MessageRow'
 import type { Props } from './props'
@@ -52,10 +53,19 @@ export function Timeline({ state, home, session }: Props) {
   }
 
   return <section id="timeline" aria-label="대화 기록" ref={timeline} onScroll={scroll}>
-    {state.entries.map(entry => {
+    {!state.entries.length && <div className="empty">
+      <MessagesSquare size={36} aria-hidden />
+      <strong>{state.roomId ? '첫 메시지를 보내세요' : state.status || '대화를 선택하세요'}</strong>
+      {!state.roomId && !state.status && <span>직원을 선택하면 새 대화를 시작합니다.</span>}
+    </div>}
+    {state.entries.map((entry, index) => {
       const { messageId, sender, content } = entry.message
       const view = home.cards.find(v => v.type === content.type && v.version === content.version)
-      return <MessageRow target={state.target === messageId} key={messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
+      const previous = state.entries[index - 1]?.message
+      const sent = entry.message.sentAt
+      const grouped = previous?.sender === sender && !!sent && !!previous.sentAt &&
+        Math.abs(sent - previous.sentAt) < 60000 && new Date(sent).toDateString() === new Date(previous.sentAt).toDateString()
+      return <MessageRow grouped={grouped} target={state.target === messageId} key={messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
     })}
   </section>
 }
