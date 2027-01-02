@@ -49,6 +49,8 @@ Buildship이 관리하는 `.settings`는 Git에 포함하지 않는다. 루트�
 
 기존 DB에서는 업그레이드 전에 각 회사 스키마의 `now_chat_message`에 NULL을 허용하는 `sent_at BIGINT` 열을 추가한다. 신규 메시지는 서버 시각을 Unix 밀리초로 기록한다. 이전 기록은 시각을 추정하지 않는다.
 
+채팅 호스트의 `now.chat.brand=teal`로 청록색을 지정할 수 있다. 생략하거나 잘못 지정하면 기본 보라색을 사용한다. 밝기 설정은 브라우저의 출처·앱 경로·회사·사용자별로 유지하며 기본은 시스템 설정이다.
+
 답장·전달·반응을 적용할 때는 각 회사 스키마에 [채팅 DBML](../../database/dbml/chat.dbml)의 `reply_to`, `forwarded_from` 열과 `now_chat_reaction` 테이블도 먼저 반영한다. 답장에는 원문 키만 저장하고 열람 범위 안에서 요약을 다시 조회한다. 전달은 일반 텍스트와 본인이 업로드한 파일만 허용한다. 카드는 원래 방에서만 처리한다.
 
 [독립 앱](../../solutions/chat/build.gradle)은 `/chat/`, [시험 호스트](../../solutions/chat-host/build.gradle)는 `/desk/`에서 같은 채팅 화면과 스타터를 사용한다. 각 앱에서 공통 계정 설정 `solution.access.accounts`에 username, BCrypt password와 role을 제공하고 `now.chat.companies[PUBLIC]=a,b`처럼 해당 회사의 직원 ID를 설정한다. 회사 키는 DB 스키마와 대소문자가 일치해야 한다. 기본 H2 파일의 PUBLIC 이외에는 [채팅 테이블](../../database/dbml/chat.dbml)과 제약을 해당 스키마에도 먼저 준비한다. 운영 계정과 암호를 소스에 넣지 않는다.

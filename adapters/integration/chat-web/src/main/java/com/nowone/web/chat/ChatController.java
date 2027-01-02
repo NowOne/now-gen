@@ -4,6 +4,7 @@ import com.nowone.chat.cmm.Chat.*;
 import com.nowone.chat.service.ChatException;
 import com.nowone.chat.service.ChatService;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class ChatController {
     private final ChatSession chatSession;
+    private final String brand;
     private final ChatService chatService;
 
     private final List<ChatCardView> chatCardViews;
@@ -19,6 +21,7 @@ public class ChatController {
     ChatController(
             ChatSession chatSession,
             ChatService chatService,
+            @Value("${now.chat.brand:default}") String brand,
             List<ChatCardProvider> chatCardProviders,
             List<com.nowone.chat.service.ChatCardHandler> chatCardHandlers) {
         this.chatCardViews = chatCardProviders.stream()
@@ -28,6 +31,7 @@ public class ChatController {
                                 .count()
                         == 1)
                 .toList();
+        this.brand = "teal".equals(brand) ? brand : "default";
         this.chatSession = chatSession;
         this.chatService = chatService;
     }
@@ -39,6 +43,7 @@ public class ChatController {
             List<Receipt> receipts,
             String csrf,
             List<ChatCardView> cards,
+            String brand,
             List<String> companies) {}
 
     record Open(String peer) {}
@@ -54,6 +59,7 @@ public class ChatController {
                     chatService.receipts(),
                     csrfToken.getToken(),
                     chatCardViews,
+                    brand,
                     chatSession.companies(actor));
         });
     }
