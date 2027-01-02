@@ -47,7 +47,7 @@ Buildship이 관리하는 `.settings`는 Git에 포함하지 않는다. 루트�
 
 ## 독립 채팅과 시험 호스트
 
-[독립 앱](../../solutions/chat/build.gradle)은 `/chat/`, [시험 호스트](../../solutions/chat-host/build.gradle)는 `/desk/`에서 같은 채팅 화면과 스타터를 사용한다. 각 앱에서 공통 계정 설정 `solution.access.accounts`에 username, BCrypt password와 role을 제공하고 `now.chat.companies[PUBLIC]=a,b`처럼 해당 회사의 직원 ID를 설정한다. 회사 키는 DB 스키마와 대소문자가 일치해야 한다. 기본 H2 파일의 PUBLIC 이외에는 [네 테이블](../../database/dbml/chat.dbml)과 제약을 해당 스키마에도 먼저 준비한다. 운영 계정과 암호를 소스에 넣지 않는다.
+[독립 앱](../../solutions/chat/build.gradle)은 `/chat/`, [시험 호스트](../../solutions/chat-host/build.gradle)는 `/desk/`에서 같은 채팅 화면과 스타터를 사용한다. 각 앱에서 공통 계정 설정 `solution.access.accounts`에 username, BCrypt password와 role을 제공하고 `now.chat.companies[PUBLIC]=a,b`처럼 해당 회사의 직원 ID를 설정한다. 회사 키는 DB 스키마와 대소문자가 일치해야 한다. 기본 H2 파일의 PUBLIC 이외에는 [채팅 테이블](../../database/dbml/chat.dbml)과 제약을 해당 스키마에도 먼저 준비한다. 운영 계정과 암호를 소스에 넣지 않는다.
 
 [채팅 React 진입점](../../ui/runtime/chat/main.tsx)은 관리자와 Node.js·pnpm 버전 및 잠금 파일을 공유한다. `./gradlew :now-chat-ui:jar`는 `buildNowJsChat`에서 채팅 전용 TypeScript 검사와 Vite 빌드를 실행하고 상대 경로의 HTML·JS·CSS를 `ui/chat/build/libs/now-chat-ui-*.jar`에 넣는다. 관리자 WebJar와 Node.js는 채팅 실행 시 필요하지 않다.
 
@@ -61,6 +61,16 @@ $env:NODE_PATH = (Resolve-Path ui/runtime/node_modules).Path
 node tools/verification/test/chat.cjs
 ```
 
+### 선택 연동
+
+기존 DB에는 회사별로 [참여자의 세 순번 컬럼과 첨부 테이블](../../database/dbml/chat.dbml)을 추가한다. 기존 참여자에 대해서는 read_seq, visible_after, joined_change의 초깃값이 모두 0이다. 업무 호스트는 `now.chat.hr=true`에서 조직을 조회한다. 공지 게시 결재에는 결재 테이블과 now_desk_notice_draft를 준비하고 `now.chat.approval.company`와 `now.chat.approval.reviewer`에 회사와 결재자 OID를 지정한다.
+
+두 서버는 회사별로 같은 DB를 보도록 구성하고 각 서버에 `now.chat.cluster=true`를 설정한다. 현재 연결은 2초 간격으로 저장소의 방 변경 순번을 확인한다. 기본 로그인 세션은 서버 로컬이므로 동일 세션의 HTTP·WebSocket 요청을 같은 인스턴스로 라우팅한다. 인스턴스 전환 시 다시 인증하고 푸시도 재등록한다.
+
+브라우저 푸시는 HTTPS에서만 운영한다. 서버 비밀 설정에 `now.chat.push.private-key`(P-256 PKCS#8 DER의 Base64), `now.chat.push.public-key`(비압축 공개 키의 패딩 없는 Base64url), `now.chat.push.contact`(mailto 주소)를 함께 지정한다. 키는 로그나 저장소에 남기지 않는다. [VAPID](https://www.rfc-editor.org/rfc/rfc8292.html)와 [Web Push](https://www.rfc-editor.org/rfc/rfc8030.html)를 사용한다. FCM, Mozilla, Apple의 지정된 HTTPS 호스트만 허용한다. 발신자와 본문 없이 전송하고 서비스 워커가 세션·참여 및 미확인 상태를 재검사한 후 일반 문구를 표시한다. 로그아웃과 만료로 해당 세션의 등록이 무효가 된다.
+
+실기기 시험은 별도 시험 계정 두 개와 모바일 브라우저로 수행한다. 알림 받기를 켜고 백그라운드에서 다른 계정으로 발송한다. 잠금 화면의 일반 문구와 클릭 후 해당 방 진입을 확인한다. 기기 구독 갱신, 알림 해제, 로그아웃, 퇴장 후 차단과 다른 회사에서의 차단을 대조한다. 기기·OS·브라우저·제공자별로 전송 응답과 실수신 시각을 분리해서 기록한다. `p100`은 두 JVM과 시험용 제공자를 사용하므로 실기기 전달 증거에 포함하지 않는다.
+
 ### 채팅 인수 시험
 
 기본 앱 두 개에는 시험용 클래스가 없다. 계측용 `probeJar`만 로컬 시험에서 별도 실행한다. `swap`은 이 시험 JVM을 커밋 직후 종료하고 같은 임시 DB로 재시작한다. 다른 브라우저나 서버를 종료하지 않는다. 저장 지연은 H2 WRITE_DELAY=0으로 설정한다.
@@ -69,7 +79,7 @@ node tools/verification/test/chat.cjs
 .\gradlew.bat :now-chat:bootJar :now-chat-host:bootJar :now-chat-host:probeJar
 python -B tools/verification/check-chat-artifacts.py
 $env:NODE_PATH = (Resolve-Path ui/runtime/node_modules).Path
-foreach ($mode in 'hosts','ui','swap','history','cards','security','extension','trio') {
+foreach ($mode in 'hosts','ui','swap','history','cards','security','extension','trio','p94','p95','p96','p97','p98','searchBench','p99','p100') {
     node tools/verification/test/chat.cjs $mode
     if ($LASTEXITCODE) { throw $mode }
 }

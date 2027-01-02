@@ -90,6 +90,14 @@ export class ChatSession {
       if (company && home.actor.company !== company) return this.deny()
       this.pending = restorePending(home.actor)
       this.update({ home })
+      const query = new URLSearchParams(location.search)
+      const room = query.get('chatRoom')
+      if (room) {
+        history.replaceState(null, '', location.pathname)
+        const target = home.rooms.find(r => r.roomId === room)
+        if (target && query.get('chatCompany') === home.actor.company) await this.enter(target.members.join(', '), room)
+        else this.update({ notice: '대화를 열 수 없습니다.' })
+      }
     } catch (error) {
       if (stamp !== this.view) return
       if (company || unauthorized(error)) return this.deny()

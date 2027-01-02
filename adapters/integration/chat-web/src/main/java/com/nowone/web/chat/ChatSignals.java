@@ -14,8 +14,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -24,6 +22,7 @@ public class ChatSignals {
     private final ChatRepository chatRepository;
     private final ChatSession chatSession;
     private final ServletContext servletContext;
+    private final boolean cluster;
     private final TransactionTemplate read;
     private final Set<Subscription> clients = ConcurrentHashMap.newKeySet();
     private final ScheduledExecutorService delivery = Executors.newSingleThreadScheduledExecutor();
@@ -32,7 +31,9 @@ public class ChatSignals {
             ChatRepository chatRepository,
             ChatSession chatSession,
             ServletContext servletContext,
-            PlatformTransactionManager platformTransactionManager) {
+            PlatformTransactionManager platformTransactionManager,
+            @org.springframework.beans.factory.annotation.Value("${now.chat.cluster:false}") boolean cluster) {
+        this.cluster = cluster;
         this.chatRepository = chatRepository;
         this.chatSession = chatSession;
         this.servletContext = servletContext;
@@ -73,7 +74,7 @@ public class ChatSignals {
         public void onOpen(Session session, EndpointConfig config) {
             HttpSession http = (HttpSession) config.getUserProperties().get("http");
             try {
-                Actor actor = identify(http);
+                Actor actor = chatSession.identify(http);
                 if (!actor.company().equals(session.getPathParameters().get("company"))) {
                     close(session);
                     return;
@@ -93,19 +94,13 @@ public class ChatSignals {
         }
     }
 
-    private Actor identify(HttpSession http) {
-        SecurityContext security =
-                (SecurityContext) http.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
-        if (!security.getAuthentication().isAuthenticated()) throw new IllegalStateException();
-        return chatSession.resolve(http, security.getAuthentication().getName());
-    }
-
     private class Subscription {
         final Session session;
         final HttpSession http;
         final Actor actor;
         final String room;
         Long joined;
+        long delivered;
 
         Subscription(Session session, HttpSession http, Actor actor, String room) {
             this.session = session;
@@ -116,15 +111,26 @@ public class ChatSignals {
 
         synchronized void check(String signal) {
             try {
-                if (session.isOpen() && actor.equals(identify(http))) {
+                if (session.isOpen() && actor.equals(chatSession.identify(http))) {
                     CmRequestContext ctx =
                             new CmRequestContext(session.getId(), http.getId(), actor.company(), actor.company());
                     Long stamp = ScopedValue.where(CmScopedHelper.CTX, ctx)
                             .call(() -> read.execute(status -> chatRepository.joinedAt(actor, room)));
                     if (joined == null) joined = stamp;
-                    if (stamp != null && stamp.equals(joined) && actor.equals(identify(http))) {
+                    if (stamp != null && stamp.equals(joined) && actor.equals(chatSession.identify(http))) {
                         // 이전 비동기 쓰기가 끝나기 전 다음 신호를 겹쳐 쓰지 않는다.
-                        if (signal != null) session.getBasicRemote().sendText(signal);
+                        if (signal == null && cluster) {
+                            long current = ScopedValue.where(CmScopedHelper.CTX, ctx)
+                                    .call(() -> read.execute(status -> chatRepository
+                                            .memberRoom(actor, room, false)
+                                            .orElseThrow()
+                                            .changeSeq()));
+                            if (current > delivered) signal = Long.toString(current);
+                        }
+                        if (signal != null) {
+                            session.getBasicRemote().sendText(signal);
+                            if (!signal.equals("ready")) delivered = Math.max(delivered, Long.parseLong(signal));
+                        }
                         return;
                     }
                 }

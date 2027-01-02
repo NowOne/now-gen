@@ -6,8 +6,11 @@ import com.nowone.chat.service.ChatIdentity;
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.function.Supplier;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 public class ChatSession implements ChatIdentity {
     private final HttpServletRequest httpServletRequest;
@@ -37,6 +40,13 @@ public class ChatSession implements ChatIdentity {
                 && !actor.company().equals(CmScopedHelper.ctx().getSchemaId()))
             throw new ChatException(ChatException.Code.DENIED);
         return actor;
+    }
+
+    Actor identify(HttpSession http) {
+        SecurityContext security =
+                (SecurityContext) http.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        if (!security.getAuthentication().isAuthenticated()) throw new IllegalStateException();
+        return resolve(http, security.getAuthentication().getName());
     }
 
     Actor resolve(jakarta.servlet.http.HttpSession session, String user) {

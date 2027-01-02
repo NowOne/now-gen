@@ -3,16 +3,22 @@ package com.nowone.chat.service;
 import com.nowone.chat.cmm.Chat.*;
 
 public interface ChatService {
+    /** 참여 방 원문에서 키워드를 찾는다. 다음 구간은 마지막 결과의 방과 순번으로 지정한다. */
     java.util.List<Message> search(String q, String roomId, String cursorRoom, Long before);
 
+    /** 검사를 거친 파일을 메시지와 함께 한 번만 저장한다. */
     Message attach(String roomId, String requestId, Attachment file);
 
+    /** 회사와 원문 열람 자격 확인 후 고정된 첨부를 반환한다. */
     Attachment download(String roomId, String messageId);
 
+    /** 동일 회사의 다른 직원 두 명 이상을 초대하여 그룹을 개설한다. */
     Room group(String requestId, java.util.List<String> members);
 
+    /** 참여 중인 그룹에 동료를 초대한다. 중복 초대는 기존 열람 범위를 유지한다. */
     Room invite(String roomId, java.util.List<String> members);
 
+    /** 본인만 그룹에서 퇴장하며 해당 방의 기록과 알림 권한을 잃는다. */
     Room leave(String roomId);
 
     /** 사용자별 읽은 위치와 상대가 보낸 미확인 원문 수를 반환한다. */

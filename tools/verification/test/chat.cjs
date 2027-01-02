@@ -34,9 +34,10 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
       create table ZETA.now_hr_user as select * from now_hr_user where oid='a';
       insert into ZETA.now_hr_user values('x','Z01','다른회사','g','ENABLED','ACTIVE');`)
   }
-  const child = spawn('java',['-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
+  if(process.argv[2]==='p100' && folder==='chat-host')extra.push('--now.chat.cluster=true','--probe.push=true')
+  const child = spawn('java',['-Dh2.bindAddress=127.0.0.1','-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
-    '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+';WRITE_DELAY=0',
+    '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+(process.argv[2]==='p100' && folder==='chat-host'?';AUTO_SERVER=TRUE':'')+';WRITE_DELAY=0',
     '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':['p94','p95'].includes(process.argv[2])?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
@@ -48,7 +49,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
       if(found) return {url:'http://127.0.0.1:'+found[1]+base+'/',port:+found[1],stop,child,log:()=>log}
       await delay(150)
     }
-    throw Error(log.split('\n').filter(l=>/Caused by|ERROR|failed|Exception/.test(l)).slice(-10).join('\n'))
+    throw Error(log.split('\n').filter(l=>/Caused by|ERROR|failed|Exception/.test(l)&&!l.includes('at org.')).slice(-14).join('\n'))
   }catch(e){await stop();throw e}
 }
 async function login(browser,url,user){
@@ -258,7 +259,7 @@ async function run(folder,base,scenario){
   const browser=await chromium.launch({channel:process.env.CHAT_BROWSER||'chrome',headless:true})
   let server
   try{
-    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],scenario!==first && scenario!==uiRecovery && !/^p\d+$/.test(process.argv[2]))
+    server=await launch(folder,base,dir,0,scenario===extension?['--probe.extension=true']:[],(scenario===p100 && folder==='chat-host') || scenario!==first && scenario!==uiRecovery && !/^p\d+$/.test(process.argv[2]))
     await scenario(browser,server,dir)
   }catch(e){
     for(const ctx of browser.contexts())for(const page of ctx.pages())console.error(page.url(),(await page.locator('body').innerText({timeout:1000}).catch(()=>'' )).slice(-65))
@@ -1044,7 +1045,133 @@ async function p99(browser,server,dir){
   await answer(legacy,question.messageSeq,'YES')
   console.log('P99 OK',url)
 }
+async function p100(browser,server,dir){
+  const {url}=server
+  const a=await login(browser,url,'a')
+  const settings=await ok(a,'push')
+  if(!url.includes('/desk/')){
+    assert.equal(settings.publicKey,'')
+    assert.equal(await a.locator('#push').count(),0)
+    await ok(a,'open',{peer:'b'})
+    console.log('P100 single OK',url)
+    return
+  }
+  assert.ok(settings.publicKey)
+  const {roomId}=await ok(a,'groups',{requestId:'cluster',members:['b','c']})
+  const d=await login(browser,url,'c')
+  const x=await login(browser,url,'x')
+  const token=(p,id,expires=Date.now()+90000)=>ok(p,'push',{endpoint:id?'https://fcm.googleapis.com/fcm/send/'+id:'',expires})
+  const reports=()=>ok(a,'deliveries')
+  const waitCount=async n=>{
+    for(let i=0;i<60;i++){if((await reports()).length>=n)return;await delay(200)}
+    assert.fail('push '+JSON.stringify(await reports()))
+  }
+  await token(x,'zeta')
+  await token(d,'old')
+  const endpoint='https://fcm.googleapis.com/fcm/send/'
+  assert.equal((await api(d,'push',{previous:endpoint+'wrong',endpoint:endpoint+'retry'}))[0],403)
+  await ok(d,'push',{previous:endpoint+'old',endpoint:endpoint+'retry'})
+  const one=await ok(a,'send',send(roomId,'1','잠금 화면 비공개'))
+  await waitCount(2)
+  let sent=await reports()
+  assert.deepEqual(sent.map(v=>v.name),['retry','retry'])
+  assert.equal(sent[0].topic,sent[1].topic)
+  const handlers={},notifications=[],opens=[]
+  const self={addEventListener:(name,handler)=>{handlers[name]=handler},
+    clients:{openWindow:target=>opens.push(target)},
+    registration:{scope:url,pushManager:{getSubscription:async()=>({endpoint:endpoint+'retry'})},
+      showNotification:(text,data)=>notifications.push({text,data})}}
+  const fetch=async(route,init)=>({ok:true,json:()=>ok(d,route.slice(4),init?.body && JSON.parse(init.body))})
+  const worker=await d.evaluate(async()=>(await window.fetch('chat-push.js')).text())
+  require('node:vm').runInNewContext(worker,{self,fetch,URL,URLSearchParams})
+  const fire=async(type,event={})=>{let done;handlers[type]({...event,waitUntil:p=>{done=p}});await done}
+  assert.equal((await api(d,'push/open',{endpoint:endpoint+'old'}))[0],403)
+  await fire('push')
+  await fire('push')
+  assert.equal(notifications.length,1)
+  assert.equal(notifications[0].text,'새 대화가 있습니다')
+  assert.ok(!JSON.stringify(notifications).includes('비공개'))
+  await fire('notificationclick',{notification:{...notifications[0].data,close(){}}})
+  assert.equal(new URL(opens[0]).searchParams.get('chatRoom'),roomId)
+  const next=await ok(d,'push/open',{endpoint:'https://fcm.googleapis.com/fcm/send/retry'})
+  assert.deepEqual(next,[])
+  await d.goto(opens[0])
+  await at(d,1)
+  await d.goto(url)
+  await d.waitForSelector('#me')
+  await token(d,'')
+  await ok(a,'send',send(roomId,'2','해제'))
+  await delay(2600)
+  assert.equal((await reports()).length,2)
+  await token(d,'expired',Date.now()+300)
+  await delay(650)
+  await ok(a,'send',send(roomId,'3','만료'))
+  await delay(2600)
+  assert.equal((await reports()).length,2)
+  await token(d,'gone')
+  await ok(a,'send',send(roomId,'4','제공자 만료'))
+  await waitCount(3)
+  await token(d,'fail')
+  await ok(a,'send',send(roomId,'5','장애'))
+  await waitCount(4)
+  await token(d,'leave')
+  await ok(d,'leave',{roomId})
+  await ok(a,'send',send(roomId,'6','퇴장 후'))
+  await delay(2600)
+  assert.ok(!(await reports()).some(r=>r.name==='leave'))
+  await d.goto(url+'?chatRoom='+roomId+'&chatCompany=PUBLIC')
+  await d.waitForFunction(()=>document.body.innerText.includes('열 수 없'))
+  assert.equal(await d.locator('article').count(),0)
+  const out=await login(browser,url,'b')
+  await token(out,'logout')
+  await out.click('#logout')
+  await out.waitForURL('**/login?logout')
+  const second=await launch('chat-host','/desk',dir,0,['--probe.drop=true'],true)
+  try{
+    const b=await login(browser,second.url,'b')
+    const frames=[]
+    await b.routeWebSocket('**/signal/**',ws=>{
+      const peer=ws.connectToServer()
+      peer.onMessage(data=>{
+        if(data==='ready')return ws.send(data)
+        frames.push(data)
+        if(frames.length===2)for(const f of [data,data,frames[0]])ws.send(f)
+      })
+    })
+    await Promise.all([visit(a),visit(b)])
+    for(const i of [7,8]){
+      await ok(a,'send',send(roomId,'multi'+i,'서버 간 '+i))
+      await at(b,i)
+      for(let n=0;n<35 && frames.length<i-6;n++)await delay(100)
+    }
+    assert.ok(frames.length>=2)
+    const card=await ok(b,'send',send(roomId,'card','결정','YES_NO'))
+    await at(a,9)
+    await ok(a,'respond',{roomId,messageId:card.messageId,value:'YES'})
+    await answer(b,9,'YES')
+    const started=performance.now()
+    await bulk(b,roomId,10,30)
+    await at(a,39)
+    const elapsed=performance.now()-started
+    assert.equal((await ok(b,'history?roomId='+roomId)).entries[0].message.messageId,one.messageId)
+    const start=performance.now()
+    await second.stop()
+    const recovered=await login(browser,url,'b')
+    await visit(recovered)
+    await at(recovered,39)
+    await answer(recovered,9,'YES')
+    const ids=(await ok(a,'history?roomId='+roomId)).entries.map(e=>e.message.messageId)
+    await same(recovered,ids)
+    await same(a,ids)
+    assert.ok((await reports()).every(r=>['retry','gone','fail'].includes(r.name)))
+    console.log('P100 OK two JVM H2 30 sends ms',Math.round(elapsed),'stop, login, recovery ms',Math.round(performance.now()-start))
+  }finally{await second.stop()}
+}
 async function main(){
+  if(process.argv[2]==='p100'){
+    for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p100)
+    return
+  }
   if(process.argv[2]==='p99'){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p99)
     return
