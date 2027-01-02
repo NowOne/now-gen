@@ -40,9 +40,42 @@ class DefaultAmResourceServiceTest {
 
     private DefaultAmResourceService service;
 
+    @Mock
+    private com.nowone.am.service.AmPermService amPermService;
+    /** 저장 직전 비활성·다른 클라이언트·누락 행은 묶음 전체를 거부하고 재확인한 대상만 연결한다. */
+    @Test
+    void grantOnlyEligible() {
+        AmResource.DTO resource = AmResource.DTO
+                .builder()
+                .oid("r")
+                .clientOid("A")
+                .itemStatus("ENABLED")
+                .build();
+        when(repository.get("r")).thenReturn(resource);
+        com.nowone.am.cmm.dto.AmPerm.DTO active = com.nowone.am.cmm.dto.AmPerm.DTO
+                .builder()
+                .oid("a")
+                .clientOid("A")
+                .itemStatus("ENABLED")
+                .build();
+        when(amPermService.get("a")).thenReturn(active);
+        when(amPermService.get("b"))
+                .thenReturn(active.toBuilder().oid("b").itemStatus("DISABLED").build());
+        when(amPermService.get("c"))
+                .thenReturn(active.toBuilder().oid("c").clientOid("B").build());
+        for (String id : java.util.List.of("b", "c", "missing", "a"))
+            org.junit.jupiter.api.Assertions.assertThrows(
+                    com.nowone.cm.exception.CmException.class,
+                    () -> service.addPermList("r", java.util.List.of("a", id)));
+        org.mockito.Mockito.verifyNoInteractions(amEntityHashService);
+        service.addPermList("r", java.util.List.of("a"));
+        verify(amEntityHashService).savePermList(any(), org.mockito.ArgumentMatchers.eq(java.util.List.of("a")));
+    }
+
     @BeforeEach
     void setUp() {
-        service = new DefaultAmResourceService(idGenerator, repository, amEntityHashService, eventPublisher);
+        service = new DefaultAmResourceService(
+                idGenerator, repository, amEntityHashService, amPermService, eventPublisher);
     }
 
     /** 루트 노드를 한 단계 아래로 옮기면 저장한 노드 기준으로 하위 경로를 갱신한 후 이벤트를 발행한다. */

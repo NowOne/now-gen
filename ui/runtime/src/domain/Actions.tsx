@@ -35,6 +35,21 @@ const verbs: Record<string, string> = {
   reviews: '검토 내역',
   revisions: '버전 내역',
 }
+// 일괄 명령은 기존 쓰기 경로를 사용하고 성공 응답만으로 완료를 추정하지 않는다.
+const batchActions = new Map([['addPermListAmResource','listPermsAmResource']])
+export async function executeAction(name:string, vars:Row) {
+  const list=batchActions.get(name)
+  if(!list) return execute(name,vars)
+  const ids=vars.permList
+  if(!Array.isArray(ids)||!ids.length||!vars.oid) throw Error(t('대상을 선택하세요.','Select records.'))
+  const result=await execute(name,vars)
+  const current=await execute(list,{oid:vars.oid})
+  const stored=new Set(Array.isArray(current.list)?current.list.map(item=>item.permOid):[])
+  if(ids.some(id=>!stored.has(id)))
+    throw Error(t('권한 반영 결과가 다릅니다. 목록을 다시 확인하세요.','Refresh and check the assigned permissions.'))
+  return result
+}
+
 export function commands(entity: string) {
   return Object.keys(verbs)
     .filter((v) => Object.hasOwn(operations, v + entity))

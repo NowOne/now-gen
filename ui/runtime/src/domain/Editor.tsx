@@ -17,7 +17,8 @@ import { useAttachment } from './Attachment'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { fields, type Widget, type Row, type Screen, type Field } from '../contracts'
-import { execute, load, t } from '../network/api'
+import { executeAction } from './Actions'
+import { load, t } from '../network/api'
 import { Button, ErrorText, Modal } from '../ui'
 import { Info, Pencil, Plus, Trash2 } from 'lucide-react'
 import {
@@ -203,7 +204,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
         }
       }
       if (attachment.selected && !committed) input.attachmentOid = await attachment.upload()
-      const result = await saveOperation(action,plan,execute,binding=>{
+      const result = await saveOperation(action,plan,executeAction,binding=>{
         attachment.confirm()
         markCommitted(binding)
       },committed)

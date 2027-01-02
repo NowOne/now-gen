@@ -65,9 +65,14 @@ public final class BatchTransactions<T> {
     public static <T> List<Outcome> validate(PlatformTransactionManager manager, List<T> rows, Predicate<T> valid) {
         TransactionTemplate read = transaction(manager);
         read.setReadOnly(true);
-        return read.execute(status -> List.copyOf(rows).stream()
+        return read.execute(status -> validateInTransaction(rows, valid));
+    }
+
+    /** 외부에서 열린 업무 트랜잭션 안에서 검증과 묶음 저장이 같은 경계를 사용하도록 한다. */
+    public static <T> List<Outcome> validateInTransaction(List<T> rows, Predicate<T> valid) {
+        return List.copyOf(rows).stream()
                 .map(value -> valid.test(value) ? Outcome.VALID : Outcome.INVALID)
-                .toList());
+                .toList();
     }
 
     static TransactionTemplate transaction(PlatformTransactionManager manager) {

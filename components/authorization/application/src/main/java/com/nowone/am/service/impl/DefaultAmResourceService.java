@@ -33,14 +33,17 @@ public class DefaultAmResourceService extends AbstractTreeService<AmResource.DTO
     protected final EventPublisher eventPublisher;
 
     protected final AmEntityHashService amEntityHashService;
+    private final com.nowone.am.service.AmPermService amPermService;
 
     public DefaultAmResourceService(
             IdGenerator idGenerator,
             AmResourceRepository amResourceRepository,
             AmEntityHashService amEntityHashService,
+            com.nowone.am.service.AmPermService amPermService,
             EventPublisher eventPublisher) {
         super(idGenerator, amResourceRepository);
 
+        this.amPermService = amPermService;
         this.eventPublisher = eventPublisher;
         this.amEntityHashService = amEntityHashService;
     }
@@ -189,6 +192,21 @@ public class DefaultAmResourceService extends AbstractTreeService<AmResource.DTO
         if (dto == null) {
             return dto;
         }
+
+        // 권한 해시는 한 번만 교체한다. 확인 이후 자격이 바뀌면 기존 연결을 유지한다.
+        if (permList == null
+                || permList.isEmpty()
+                || permList.stream().anyMatch(Objects::isNull)
+                || new java.util.HashSet<>(permList).size() != permList.size()
+                || dto.getClientOid() == null
+                || com.nowone.cm.service.BatchTransactions.validateInTransaction(permList, id -> {
+                            com.nowone.am.cmm.dto.AmPerm.DTO perm = amPermService.get(id);
+                            return perm != null
+                                    && perm.isUse()
+                                    && dto.getClientOid().equals(perm.getClientOid());
+                        })
+                        .contains(com.nowone.cm.service.BatchTransactions.Outcome.INVALID))
+            throw new com.nowone.cm.exception.CmException(com.nowone.cm.exception.CmErrorCode.ACCESS_DENIED);
 
         AmEntityHash.DTO entityHashDTO = AmEntityHash.DTO
                 .builder()

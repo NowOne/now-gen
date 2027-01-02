@@ -22,6 +22,7 @@ async function choose(server, chrome, revoke) {
     if (operationName === 'addPermListAmResource') saved = variables.permList
     const list = operationName === 'listWithPageAmResource' ? [{oid:'r1',resName:'자원'}]
       : operationName === 'listPermsAmResource' && saved ? saved.map(oid => ({oid,permOid:oid,permName:'저장한 '+oid})) : []
+    if(operationName==='listPermsAmResource' && saved) return route.fulfill({json:{data:{records:{list}}}})
     return route.fulfill({json:{data:{records:{result:{list,totalCount:list.length}}}}})
   })
   try {

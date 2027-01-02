@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">84.0%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">84.5%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 152건</p>
+<p id="total">후속·제외 포함 181건 중 완료 153건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -174,7 +174,7 @@ details>*{display:block}
 <tr><td><a href="#flow-098">운영 설정과 캐시</a></td><td>설정 변경은 언제 조회에 반영할까?</td><td>098–105</td><td><span class="충족">충족 7</span> <span class="부분">부분 1</span></td></tr>
 <tr><td><a href="#flow-106">코드와 그룹</a></td><td>비활성 코드가 기존 문서에 남아도 될까?</td><td>106–109</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-110">트리 이동과 복원</a></td><td>상위 조직을 이동할 때 무엇을 확인할까?</td><td>110–115</td><td><span class="충족">충족 5</span> <span class="미구현">미구현 1</span></td></tr>
-<tr><td><a href="#flow-116">그리드와 일괄 실행</a></td><td>전체 선택 후 대상이 달라지면 어떻게 할까?</td><td>116–122</td><td><span class="충족">충족 6</span> <span class="미구현">미구현 1</span></td></tr>
+<tr><td><a href="#flow-116">그리드와 일괄 실행</a></td><td>전체 선택 후 대상이 달라지면 어떻게 할까?</td><td>116–122</td><td><span class="충족">충족 7</span></td></tr>
 <tr><td><a href="#flow-123">폼 검증과 오류</a></td><td>잘못된 입력을 어떻게 돌려줄까?</td><td>123–126</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-127">언어와 표시 형식</a></td><td>계산값과 화면 표시값은 어떻게 다룰까?</td><td>127–131</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-132">조건부 입력과 복합 저장</a></td><td>필드가 숨겨지면 값을 지워야 할까?</td><td>132–136</td><td><span class="충족">충족 5</span></td></tr>
@@ -942,10 +942,9 @@ details>*{display:block}
 <div class="bar"><h4><a href="#REQ-120">REQ-120</a> 다중 선택</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-120"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>현재 페이지 선택과 검색 결과 전체 선택을 구분한다. 전체 선택은 명시적으로 요청하고 제외 OID와 페이지 간 선택 상태를 보존한다.</p>
 </article>
-<article id="REQ-121" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-121">REQ-121</a> 일괄 동작</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-121"><span class="미구현">미구현</span></a> 5 후속 · 상 </div>
+<article id="REQ-121" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-121">REQ-121</a> 일괄 동작</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-121"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>Action Catalog, 배치와 권한을 연결한다. 조회 시점과 실행 시점의 대상이 달라지면 일괄 실행 전에 해당 항목을 다시 판정한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>개별 명령만 지원한다. 공통 일괄 동작과 배치 연결, 실행 직전 대상별 자격 재판정이 없다.</li></ul></div>
 </article>
 <article id="REQ-122" data-scope="후속" data-state="충족">
 <div class="bar"><h4><a href="#REQ-122">REQ-122</a> 실행 자격</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-122"><span class="충족">충족</span></a> 5 후속 · 상 </div>
@@ -1441,6 +1440,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="5ca73d543a8659bab59c1465d1aa0e504539c5317a88cd2eadfb57729cdab410"></script>
+<script src="prd-live.js" data-version="dead82596b09bb7fad320d8c8d0b4c82f83b0037800090a40b3b0c2068de9763"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,505개 · 메서드와 생성자 9,589개 · 동일 본문 후보 68개
+운영 파일 1,505개 · 메서드와 생성자 9,590개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -110,7 +110,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-sns](../../platform/security/sns/build.gradle) | 19 | 172 | 0 | [MsOIDCSnsAuthService.init](../../platform/security/sns/src/main/java/com/nowone/cm/sns/service/impl/MsOIDCSnsAuthService.java#L152) · 13 |
 | [now-cm-token](../../platform/security/token/build.gradle) | 1 | 4 | 0 | — |
 | [now-cm-token-jwt](../../platform/security/token-jwt/build.gradle) | 10 | 74 | 2 | [JwtKey.parse](../../platform/security/token-jwt/src/main/java/com/nowone/cm/token/jwt/dto/JwtKey.java#L230) · 15 |
-| [now-cm-service](../../platform/transaction/build.gradle) | 26 | 134 | 0 | [BulkWrite.apply](../../platform/transaction/src/main/java/com/nowone/cm/service/BulkWrite.java#L43) · 19 |
+| [now-cm-service](../../platform/transaction/build.gradle) | 26 | 135 | 0 | [BulkWrite.apply](../../platform/transaction/src/main/java/com/nowone/cm/service/BulkWrite.java#L43) · 19 |
 | [now-cm-a2ui-service](../../platform/web/a2ui/build.gradle) | 12 | 97 | 0 | [A2uiIndependentPage.validate](../../platform/web/a2ui/src/main/java/com/nowone/cm/a2ui/impl/A2uiIndependentPage.java#L38) · 34 |
 | [now-cm-web](../../platform/web/base/build.gradle) | 7 | 44 | 0 | [AbstractWebScriptCrypto.getKeyBundle](../../platform/web/base/src/main/java/com/nowone/web/cm/service/abst/AbstractWebScriptCrypto.java#L240) · 13 |
 | [now-cm-webmvc-boot](../../platform/web/boot/build.gradle) | 9 | 43 | 0 | [AbstractGlobalExceptionHandler.applyErrorStatus](../../platform/web/boot/src/main/java/com/nowone/web/mvc/spring/exception/AbstractGlobalExceptionHandler.java#L116) · 6 |
