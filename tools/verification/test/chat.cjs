@@ -35,6 +35,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false, pg)  {
       create table ZETA.now_hr_user as select * from now_hr_user where oid='a';
       insert into ZETA.now_hr_user values('x','Z01','다른회사','g','ENABLED','ACTIVE');`)
   }
+  if(process.argv[2]==='p118')extra.push('--now.chat.assist-models=PUBLIC/local')
   if(/^p11[78]$/.test(process.argv[2])){
     extra.push('--now.chat.tasks=true','--now.chat.meetings=true')
     if(folder==='chat-host')extra.push('--now.chat.approval.reviewer=b','--now.chat.approval.company=PUBLIC')

@@ -413,18 +413,18 @@ export class ChatSession {
     if (this.state.roomId === roomId) this.update({notice:'메시지를 전달했습니다.'})
   }
 
-  async send(content: Content, mentions?:string[], work?:WorkInput) {
+  async send(content: Content, mentions?:string[], work?:WorkInput, keepDraft?:boolean) {
     const { roomId, home, pending, sending } = this.state
     if (!roomId || !home || sending) return
     if (!content.body.trim()) return this.update({ notice: '내용을 입력하세요.' })
-    const cmd = pending ?? { roomId, joinedAt:home.receipts.find(r=>r.roomId===roomId)?.joinedAt, requestId: crypto.randomUUID(), content, mentions, work, replyTo:this.state.reply?.messageId }
+    const cmd = pending ?? { roomId, joinedAt:home.receipts.find(r=>r.roomId===roomId)?.joinedAt, requestId: crypto.randomUUID(), content, mentions, work, keepDraft, replyTo:this.state.reply?.messageId }
     const current = () => this.pending.get(roomId) === cmd
     this.pending.set(roomId, cmd)
     savePending(home.actor, this.pending)
     this.update({ sending: true, notice: '' })
     try {
       if (pending && !await this.refresh(current)) return
-      const { joinedAt, ...payload } = cmd
+      const { joinedAt, keepDraft: preserved, ...payload } = cmd
       if(cmd.work) await request(this.state.home,'work',{...cmd.work,roomId,requestId:cmd.requestId,type:cmd.content.type,title:cmd.content.body})
       else await request(this.state.home, cmd.content.type === 'APPROVAL' ? 'approval' : 'send', payload)
     } catch (error) {
@@ -442,7 +442,7 @@ export class ChatSession {
       return
     }
     if (!current()) return
-    if (cmd.content.type==='TEXT') writeDraft(home,roomId,'')
+    if (cmd.content.type==='TEXT' && !cmd.keepDraft) writeDraft(home,roomId,'')
     this.pending.delete(roomId)
     savePending(home.actor, this.pending)
     if (roomId !== this.state.roomId) return

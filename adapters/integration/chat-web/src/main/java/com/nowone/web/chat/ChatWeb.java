@@ -12,6 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @ImportAutoConfiguration(SolutionAccounts.class)
 @Import({
+    ChatAssistant.class,
     ChatSession.class,
     ChatController.class,
     ChatSignals.class,
@@ -52,5 +53,10 @@ public class ChatWeb {
             havingValue = "true")
     LocalWorkProvider meetingProvider(com.nowone.chat.persistence.ChatRepository chatRepository) {
         return new LocalWorkProvider(chatRepository, "MEETING", "일정");
+    }
+
+    @Bean
+    ChatAssistantModel localAssistantModel() {
+        return new LocalAssistantModel();
     }
 }

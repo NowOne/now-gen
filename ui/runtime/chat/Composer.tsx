@@ -1,3 +1,4 @@
+import { Assistant,current,type Range } from './Assistant'
 import { readDraft, writeDraft } from './drafts'
 import { Send } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -7,10 +8,12 @@ import type { Props } from './props'
 export function Composer({ state, session, home }: Props) {
   const draft = state.pending?.content ?? state.rejected
   const [body, change] = useState(()=>draft?.body ?? readDraft(home,state.roomId!))
+  const [proposal,propose]=useState<{original:string;range:Range}>()
+  const stale=!!proposal&&!current(state.entries,proposal.range)
   const [volatile,warn]=useState(false)
   function setBody(text:string) {
     change(text)
-    if (type==='TEXT'||state.reply) warn(!writeDraft(home,state.roomId!,text))
+    if (!proposal && (type==='TEXT'||state.reply)) warn(!writeDraft(home,state.roomId!,text))
   }
   const [type, setType] = useState(draft?.type ?? 'TEXT')
   const [file, setFile] = useState<FileDraft>()
@@ -41,6 +44,8 @@ export function Composer({ state, session, home }: Props) {
   }} onSubmit={event => {
     event.preventDefault()
     if (composing.current || file) return
+    if(stale)return
+    if(proposal && type==='TEXT' && !confirm(state.title+' · 다음 메시지를 보낼까요?\n'+body))return
     const selected = cards.find(v => v.type === type)
     if (!state.reply && type !== 'TEXT' && !selected && !state.pending) return
     const version = selected?.version ?? 1
@@ -52,8 +57,17 @@ export function Composer({ state, session, home }: Props) {
       return
     }
     if (!state.pending && !state.reply && type==='APPROVAL' && !confirm(state.title+' · 공지 게시 결재를 요청할까요?\n'+body)) return
-    void session.send(state.reply ? {type:'TEXT',version:1,body} : { type, version, body }, (state.reply||type==='TEXT') && tags.length ? tags : undefined)
+    void session.send(state.reply ? {type:'TEXT',version:1,body} : { type, version, body }, (state.reply||type==='TEXT') && tags.length && !proposal ? tags : undefined,undefined,!!proposal)
   }}>
+    {home.assist && !locked && !state.reply && !file && type==='TEXT' && !proposal && !!state.entries.length &&
+      <Assistant entries={state.entries} home={home} roomId={state.roomId!} apply={(text,kind,range)=>{
+        propose({original:body,range}); change(text); setType(kind); choose([]); when('')
+      }} />}
+    {proposal && <div className="replying">{stale?'원문 변경 · 다시 확인하세요':'제안 검토 중'}
+      <button id="cancel-suggestion" type="button" disabled={locked} onClick={()=>{
+        change(proposal.original);propose(undefined);setType('TEXT')
+      }}>제안 취소</button>
+    </div>}
     {isWork && !state.pending && <div className="replying">
       <label>{type==='TASK'?'기한':'시작'}<input required id="work-due" type="datetime-local" value={due} onChange={e=>when(e.target.value)} /></label>
       {type==='TASK'?'담당자':'참여자'}
@@ -71,7 +85,7 @@ export function Composer({ state, session, home }: Props) {
       <button type="button" disabled={locked} onClick={()=>session.reply()}>답장 취소</button>
     </div>}
     {!state.reply && <Upload key={state.roomId} roomId={state.roomId!} home={home} disabled={locked} draft={file} setDraft={setFile} />}
-    <select id="kind" aria-label="메시지 유형" value={state.reply ? 'TEXT' : type} onChange={e => {choose([]);setType(e.target.value)}} disabled={locked || !!state.reply}>
+    <select id="kind" aria-label="메시지 유형" value={state.reply ? 'TEXT' : type} onChange={e => {choose([]);setType(e.target.value)}} disabled={locked || !!state.reply || !!proposal}>
       <option value="TEXT">메시지</option>
       {type !== 'TEXT' && !cards.some(v => v.type === type) && <option value={type} disabled>지원하지 않는 카드</option>}
       {cards.filter(v => v.type !== 'APPROVAL' ||
@@ -93,7 +107,7 @@ export function Composer({ state, session, home }: Props) {
       }}
       autoFocus required readOnly={locked} value={body} onChange={e => { setBody(e.target.value); point(0); dismiss(false) }} />
     {volatile && <small role="status">새로고침하면 초안을 잃을 수 있습니다.</small>}
-    {!!body && !locked && type==='TEXT' && <button id="discard" type="button" onClick={()=>{setBody('');setTags([])}}>폐기</button>}
-    <button id="send" type="submit" disabled={state.sending || !!file || (isWork && !people.length)}><Send size={16} aria-hidden />{state.pending ? '재시도' : '보내기'}</button>
+    {!!body && !locked && !proposal && type==='TEXT' && <button id="discard" type="button" onClick={()=>{setBody('');setTags([])}}>폐기</button>}
+    <button id="send" type="submit" disabled={stale || state.sending || !!file || (isWork && !people.length)}><Send size={16} aria-hidden />{state.pending ? '재시도' : '보내기'}</button>
   </form>
 }
