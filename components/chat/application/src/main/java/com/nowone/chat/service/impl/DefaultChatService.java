@@ -75,9 +75,46 @@ public class DefaultChatService implements ChatService {
 
     @Override
     @Transactional
+    public Message attach(String roomId, String requestId, Attachment file) {
+        Actor actor = current();
+        requireText(requestId);
+        Room room = memberRoom(actor, roomId, true);
+        Content content = new Content("FILE", 1, file.data().length + ":" + file.name());
+        Optional<Message> prior = chatRepository.findRequest(actor, roomId, requestId);
+        if (prior.isPresent()) {
+            Message original = prior.get();
+            if (!original.content().equals(content)
+                    || !java.util.Arrays.equals(
+                            file.data(),
+                            chatRepository
+                                    .attachment(actor, original.messageId())
+                                    .data())) throw new ChatException(REQUEST_CONFLICT);
+            return original;
+        }
+        Message saved = chatRepository.append(actor, room, new Send(roomId, requestId, content));
+        chatRepository.store(actor, saved.messageId(), file);
+        afterCommit(actor, saved);
+        return saved;
+    }
+
+    @Override
+    public Attachment download(String roomId, String messageId) {
+        Actor actor = current();
+        memberRoom(actor, roomId, false);
+        chatRepository
+                .entry(actor, roomId, messageId)
+                .filter(e -> "FILE".equals(e.message().content().type()))
+                .orElseThrow(() -> new ChatException(DENIED));
+        return chatRepository.attachment(actor, messageId);
+    }
+
+    @Override
+    @Transactional
     public Message send(Send send) {
         Actor actor = current();
-        if (send == null || send.content() == null) throw new ChatException(INVALID);
+        if (send == null
+                || send.content() == null
+                || "FILE".equals(send.content().type())) throw new ChatException(INVALID);
         requireText(send.requestId());
         Room room = memberRoom(actor, send.roomId(), true);
         Optional<Message> prior = chatRepository.findRequest(actor, room.roomId(), send.requestId());

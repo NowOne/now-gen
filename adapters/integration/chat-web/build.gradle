@@ -2,6 +2,7 @@ dependencies {
     implementation 'org.springframework:spring-tx'
     compileOnly('org.apache.tomcat.embed:tomcat-embed-websocket') { transitive = false }
     api project(':now-cm-access')
+    implementation project(':now-cm-webmvc-upload')
     implementation project(':now-chat-api')
     implementation project(':now-cm-multi-tenant')
 }

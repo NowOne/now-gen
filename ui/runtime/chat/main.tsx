@@ -1,3 +1,4 @@
+import { Upload } from './Attachment'
 import { Employees } from './Employees'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -71,6 +72,7 @@ function Composer({ state, session, home }: Props) {
     const version = home.cards.find(v => v.type === type)?.version ?? 1
     void session.send({ type, version, body })
   }}>
+    <Upload key={state.roomId} roomId={state.roomId!} home={home} disabled={locked} />
     <select id="kind" aria-label="메시지 유형" value={type} onChange={e => setType(e.target.value)} disabled={locked}>
       <option value="TEXT">메시지</option>
       {home.cards.map(v => <option key={v.type} value={v.type}>{v.label}</option>)}

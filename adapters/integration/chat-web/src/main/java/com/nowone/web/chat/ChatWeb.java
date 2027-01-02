@@ -11,7 +11,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
 @ImportAutoConfiguration(SolutionAccounts.class)
-@Import({ChatSession.class, ChatController.class, ChatSignals.class})
+@Import({ChatSession.class, ChatController.class, ChatSignals.class, ChatFiles.class})
 @EnableConfigurationProperties(EmployeeDirectory.class)
 public class ChatWeb {
     @Bean

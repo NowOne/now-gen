@@ -3,6 +3,10 @@ package com.nowone.chat.service;
 import com.nowone.chat.cmm.Chat.*;
 
 public interface ChatService {
+    Message attach(String roomId, String requestId, Attachment file);
+
+    Attachment download(String roomId, String messageId);
+
     Room group(String requestId, java.util.List<String> members);
 
     Room invite(String roomId, java.util.List<String> members);

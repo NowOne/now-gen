@@ -11,6 +11,10 @@ tags: [code-index]
 
 같은 이름의 원본을 연결했다. ★는 직접 선언된 서비스 메서드다. 상속·별칭·동적 호출은 본문 참조로 확인한다.
 
+## ChatAttachment
+
+- 저장 [now_chat_attachment](db-chat.md#now_chat_attachment)
+
 ## ChatMember
 
 - 저장 [now_chat_room_member](db-chat.md#now_chat_room_member)
