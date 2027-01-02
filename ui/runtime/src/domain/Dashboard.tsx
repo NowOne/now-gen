@@ -1,28 +1,31 @@
 import {useEffect,useState} from 'react'
 import {LayoutDashboard} from 'lucide-react'
-import {useQuery} from '@tanstack/react-query'
+import {useWidget} from './useWidget'
 import {Button,Modal} from '../ui'
 import {admin,formatters,readonly,t} from '../network/api'
 import sources from '../data/sources.json'
 import {currentScope,type RecoveryScope} from './recovery'
 import {createWidgets,saveWidgets,widgetKey,type WidgetCatalog,type WidgetTemplate} from './widgetCatalog'
-import {readWidget,widgetGrants} from './widgetData'
+import {widgetGrants} from './widgetData'
 
 function Card({item,scope}:{item:WidgetTemplate;scope:RecoveryScope}){
   const source=sources[item.dataSource]
-  const result=useQuery({queryKey:['widget',widgetKey(scope),item.id],queryFn:({signal})=>readWidget(scope,item,signal)})
+  const result=useWidget(scope,item)
   const data=result.data
   const display=(value:unknown,key:string)=>formatters.display(String(value??''),source.source,source.entity+'.'+key,item.formatter)
-  return <section className="rounded-lg border p-3 min-w-0" data-widget={item.id}>
+  return <section ref={result.container} className="rounded-lg border p-3 min-w-0" data-widget={item.id}>
     <h3 className="font-bold">{item.title}</h3>
-    {result.isError?<p role="alert">조회할 수 없습니다.</p>:!data?<p>불러오는 중…</p>:<>
+    {result.error?<p role="alert">조회할 수 없습니다.</p>:!data?<p>불러오는 중…</p>:<>
       {item.component==='A2ViewUI'?<strong className="text-2xl">{display(data.total,'totalCount')}</strong>:
         data.list.length?<ul>{data.list.map((row,i)=><li className="truncate" key={i}>
           {source.columns.map(k=>display(row[k],k)).join(' · ')}
         </li>)}</ul>:<p>결과 없음</p>}
       {item.action==='open'&&<a href={admin+'/'+source.source} className="text-link">{source.label} 열기</a>}
     </>}
-    {item.action==='refresh'&&<Button onClick={()=>void result.refetch()}>새로고침</Button>}
+    <footer className="flex items-center gap-2">
+      <Button disabled={result.loading} onClick={result.refresh}>새로고침</Button>
+      {result.last&&<time dateTime={new Date(result.last).toISOString()}>마지막 갱신 {new Date(result.last).toLocaleTimeString()}</time>}
+    </footer>
   </section>
 }
 
