@@ -308,6 +308,36 @@ async function exercise(server, page, routes) {
         assert.equal(await page.locator('h1').textContent(), '코드 검토')
       console.log('PASS', screen.route, count)
     }
+    if (screen.route === 'hr-user' && !process.env.AI_PROOF) {
+      await page.locator('tbody tr').first().getByRole('button', { name: '작업', exact: true }).click()
+      const dialog = page.getByRole('dialog')
+      const actions = dialog.getByRole('button', { name: /^(상세|수정|삭제|IP 접근 조건|사용자 속성)$/ })
+      await actions.first().waitFor()
+      assert.equal(await actions.count(), 5)
+      const dialogBackground = await dialog.evaluate(el => getComputedStyle(el).backgroundColor)
+      const backgrounds = await actions.evaluateAll(buttons => buttons.map(button => getComputedStyle(button).backgroundColor))
+      assert.ok(backgrounds.every(color => color !== dialogBackground), '행 작업 버튼에 배경색을 표시한다')
+      const deleteBackground = await dialog.getByRole('button', { name: '삭제', exact: true })
+        .evaluate(el => getComputedStyle(el).backgroundColor)
+      assert.notEqual(deleteBackground, backgrounds[0], '삭제 버튼 배경색을 구분한다')
+      const viewport = page.viewportSize()
+      for (const width of [viewport.width, 320]) {
+        await page.setViewportSize({ width, height: viewport.height })
+        const boxes = await actions.evaluateAll(buttons => buttons.map(button => {
+          const { x, top, bottom, width } = button.getBoundingClientRect()
+          return { x, top, bottom, width, icon: Boolean(button.querySelector('svg[aria-hidden="true"]')) }
+        }))
+        for (const [index, box] of boxes.entries()) {
+          assert.equal(box.x, boxes[0].x)
+          assert.equal(box.width, boxes[0].width)
+          assert.ok(index === 0 || box.top >= boxes[index - 1].bottom, '행 작업 버튼은 세로로 배치한다')
+          assert.ok(box.icon, '행 작업 버튼에 장식 아이콘을 표시한다')
+        }
+      }
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      await page.setViewportSize(viewport)
+    }
     if (process.env.AI_PROOF === 'complex' && ['dept-review', 'hr-user'].includes(screen.route)) {
       const created = screen.route === 'dept-review'
       if (created) {

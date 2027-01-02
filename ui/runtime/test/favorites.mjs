@@ -24,6 +24,16 @@ export async function favorites(server,chrome){
   })
   const button=name=>page.getByRole('button',{name,exact:true})
   try{
+    await page.goto(server.resolvedUrls.local[0]+'?screen=hr-user')
+    await button('대시보드').waitFor()
+    const sidebar=page.locator('aside nav')
+    for(const name of ['부서','사용자','부서']){
+      const link=sidebar.getByRole('link',{name,exact:true})
+      await link.click()
+      await link.and(sidebar.locator('[aria-current="page"]')).waitFor()
+      assert.equal(await sidebar.getByRole('button',{name:'대시보드',exact:true}).count(),1,`${name} 이동 후 대시보드 버튼`)
+      assert.equal(await sidebar.getByRole('button',{name:'즐겨찾기',exact:true}).count(),1)
+    }
     await page.goto(server.resolvedUrls.local[0]+'?screen=share-code')
     await button('즐겨찾기').click()
     await button('현재 화면 추가').click()

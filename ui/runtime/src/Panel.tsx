@@ -31,6 +31,15 @@ import {
   ListTree,
   MousePointerClick,
   Pencil,
+  Eye,
+  Trash2,
+  ShieldCheck,
+  ContactRound,
+  Copy,
+  ListPlus,
+  Zap,
+  Building2,
+  Download,
 } from 'lucide-react'
 import { fields, type Row, type Screen, type Widget } from './contracts'
 import { base, readonly, load, request, t } from './network/api'
@@ -45,6 +54,17 @@ import { Command, commands, Upload } from './domain/Actions'
 import { Button, ErrorText, Modal } from './ui'
 type Props = { screen: Screen; widget: Widget; parent?: Row; selected?: Row; select: (row?: Row) => void }
 type Edit = { mode: 'create' | 'get' | 'update' | 'delete'; row: Row; widget?: Widget }
+const rowOperations = [
+  ['get', '상세', Eye],
+  ['update', '수정', Pencil],
+  ['delete', '삭제', Trash2],
+] as const
+
+const relatedActionIcons = new Map([
+  ['ShareIpFilter', ShieldCheck],
+  ['HrUserMeta', ContactRound],
+])
+
 function Tree({
   rows,
   w,
@@ -655,39 +675,48 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
       )}
       {actions && (
         <Modal title={caption(w.entity, actions)} close={() => setActions(undefined)}>
-          <div className="flex flex-wrap gap-2">
-            {(['get', 'update', 'delete'] as const).map(
-              (m) =>
+          <div className="row-action-stack">
+            {rowOperations.map(
+              ([m, title, Icon]) =>
                 w.operations[m] &&
                 (!postList || (!trash && (m==='get' ? rights?.canGet : m==='update' && rights?.canEdit))) &&
                 (m === 'get' || canWrite) && (
                   <Button
                     key={m}
                     variant={m === 'delete' ? 'danger' : 'outline'}
+                    className={m === 'delete' ? 'row-action-delete' : undefined}
                     onClick={() => {
                       invoke(m,actions)
                       setActions(undefined)
                     }}
                   >
-                    {{ get: '상세', update: '수정', delete: '삭제' }[m]}
+                    <Icon aria-hidden="true" />
+                    {title}
                   </Button>
                 ),
             )}
             {postList && !trash && canCreate && rights?.canGet && <>
-              <Button disabled={copy.isPending} onClick={()=>copy.mutate(actions.oid)}>{t('글 복사','Copy as draft')}</Button>
+              <Button disabled={copy.isPending} onClick={()=>copy.mutate(actions.oid)}>
+                <Copy aria-hidden="true" />
+                {t('글 복사','Copy as draft')}
+              </Button>
               <ErrorText error={copy.error}/>
             </>}
-            {related.map((item) => (
-              <Button
-                key={item.widget.id}
-                onClick={() => {
-                  jump('panel-'+item.widget.id,actions)
-                  setActions(undefined)
-                }}
-              >
-                {item.title}
-              </Button>
-            ))}
+            {related.map((item) => {
+              const Icon = relatedActionIcons.get(item.widget.entity) ?? ListTree
+              return (
+                <Button
+                  key={item.widget.id}
+                  onClick={() => {
+                    jump('panel-'+item.widget.id,actions)
+                    setActions(undefined)
+                  }}
+                >
+                  <Icon aria-hidden="true" />
+                  {item.title}
+                </Button>
+              )
+            })}
             {canWrite && tree && (
               <Button
                 onClick={() => {
@@ -695,6 +724,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
                   setActions(undefined)
                 }}
               >
+                <ListPlus aria-hidden="true" />
                 하위 추가
               </Button>
             )}
@@ -707,11 +737,15 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
                     setActions(undefined)
                   }}
                 >
+                  <Zap aria-hidden="true" />
                   {cmd.label}
                 </Button>
               ))}
             {w.entity === 'CorpCompany' && (
-              <Button onClick={() => void companySelect(actions)}>회사 선택</Button>
+              <Button onClick={() => void companySelect(actions)}>
+                <Building2 aria-hidden="true" />
+                회사 선택
+              </Button>
             )}
             {w.entity === 'HrGroupUser' && (
               <Button
@@ -724,13 +758,15 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
                   setActions(undefined)
                 }}
               >
+                <ContactRound aria-hidden="true" />
                 사용자 상세
               </Button>
             )}
             {['FlmFile', 'FlmFileItem'].includes(w.entity) &&
-              ['view', 'download'].map((k) => (
+              ([['view', Eye], ['download', Download]] as const).map(([k, Icon]) => (
                 <a
                   key={k}
+                  className="inline-flex items-center gap-1.5 rounded-[var(--control-radius)] border border-line bg-card px-3 py-2 font-medium hover:bg-muted"
                   target="_blank"
                   rel="noopener noreferrer"
                   href={
@@ -743,6 +779,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
                     encodeURIComponent(value(actions.oid))
                   }
                 >
+                  <Icon aria-hidden="true" />
                   {k}
                 </a>
               ))}
