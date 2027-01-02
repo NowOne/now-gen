@@ -107,6 +107,15 @@ public class ChatController {
         return chatSession.inCompany(() -> chatService.send(send));
     }
 
+    @GetMapping("/search")
+    List<Message> search(
+            @RequestParam String q,
+            @RequestParam(required = false) String roomId,
+            @RequestParam(required = false) String cursorRoom,
+            @RequestParam(required = false) Long before) {
+        return chatSession.inCompany(() -> chatService.search(q, roomId, cursorRoom, before));
+    }
+
     @GetMapping("/history")
     History history(
             @RequestParam String roomId,

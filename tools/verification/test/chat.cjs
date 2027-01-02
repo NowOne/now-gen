@@ -908,7 +908,71 @@ async function p97(browser,{url}){
   assert.equal((await get(b,entries[0].message))[1],'처음')
   console.log('P97 OK',url)
 }
+async function p98(browser,{url}){
+  const [a,b,c,d,x]=await Promise.all(['a','b','c','d','x'].map(u=>login(browser,url,u)))
+  const {roomId}=await ok(a,'groups',{requestId:'search',members:['b','c']})
+  assert.equal((await api(a,'search?q='))[0],400)
+  await bulk(a,roomId,1,40)
+  await ok(b,'send',send(roomId,'needle','업무 100%_확정'))
+  await bulk(a,roomId,42,80)
+  await visit(b)
+  const route='search?q=메시지&roomId='+roomId
+  const results=await ok(b,route)
+  assert.equal(results[0].roomId,roomId)
+  assert.equal(results.length,20)
+  await ok(a,'send',send(roomId,'new','메시지 추가'))
+  for(let page=1;page<6;page++){
+    const {roomId:cursorRoom,messageSeq:before}=results.at(-1)
+    results.push(...await ok(b,route+'&'+new URLSearchParams({before,cursorRoom})))
+  }
+  assert.ok(results.every(m=>m.roomId===roomId))
+  assert.deepEqual(results.map(m=>m.messageSeq),seqs(1,121).filter(n=>n!==41).reverse())
+  for(const p of [d,x])assert.deepEqual(await ok(p,'search?q=업무'),[])
+  await ok(a,'invite',{roomId,members:['d']})
+  assert.deepEqual(await ok(d,'search?q=업무'),[])
+  const search=async p=>{await p.click('#message-search summary');await p.fill('#query','업무 100%_');await p.click('#find-message');await p.waitForSelector('[data-hit]')}
+  await search(b)
+  assert.match(await b.textContent('[data-hit]'),/확정/)
+  await b.click('[data-hit]')
+  await b.waitForSelector('[data-seq="41"][data-target]')
+  await b.click('#earlier')
+  await at(b,1)
+  await b.click('#later')
+  await at(b,100)
+  await b.click('#latest')
+  await at(b,122)
+  await search(c)
+  await ok(c,'leave',{roomId})
+  await c.click('[data-hit]')
+  await c.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('원문을 열 수 없습니다') && !document.querySelector('article') && !document.querySelector('[data-hit]'))
+  await d.click('#message-search summary')
+  await d.click('#find-message')
+  assert.match(await d.textContent('#message-search'),/검색어를 입력/)
+  await d.fill('#query','업무')
+  await d.click('#find-message')
+  await d.waitForFunction(()=>document.querySelector('#message-search').textContent.includes('일치하는 대화가 없습니다'))
+  await d.route('**/api/search?*',r=>r.abort(),{times:1})
+  await d.click('#find-message')
+  await d.waitForFunction(()=>document.querySelector('#message-search').textContent.includes('검색 실패'))
+  assert.deepEqual(await ok(c,'search?q=업무'),[])
+  console.log('P98 OK',url)
+}
+async function searchBenchmark(browser,{url}){
+  const a=await login(browser,url,'a')
+  const {roomId:room}=await ok(a,'open',{peer:'b'})
+  await ok(a,'seed',{room})
+  for(const q of ['기록','기록 50000']){
+    const t=performance.now()
+    const matches=await ok(a,'search?roomId='+room+'&q='+q)
+    assert.equal(matches[0].messageSeq,q==='기록'?100000:50000)
+    console.log('검색 100000',q,(performance.now()-t).toFixed(1),'ms')
+  }
+}
 async function main(){
+  if(process.argv[2]==='p98'){
+    for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p98)
+    return
+  }
   if(process.argv[2]==='p97'){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p97)
     return
@@ -925,6 +989,7 @@ async function main(){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p94)
     return
   }
+  if(process.argv[2]==='searchBench')return run('chat-host','/desk',searchBenchmark)
   if(process.argv[2]==='trio')return run('chat-host','/desk',trio)
   if(process.argv[2]==='extension')return run('chat-host','/desk',extension)
   if(process.argv[2]==='swap'){

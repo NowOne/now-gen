@@ -15,6 +15,9 @@ article { width:fit-content; max-width:76%; margin-bottom:14px }
 .attach { position:relative; color:#08685f; font-weight:600; padding:8px }
 .attach:focus-within { outline:2px solid #08685f }
 #attachment { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+#message-search summary { cursor:pointer; padding:12px 18px; color:#08685f; font-weight:600 }
+[data-hit] { overflow-wrap:anywhere; white-space:pre-wrap }
+[data-target] { outline:3px solid #e5ae32; outline-offset:4px; border-radius:10px }
 article.mine { margin-left:auto; text-align:right }
 article p { margin:3px 0; padding:10px 15px; background:white; border-radius:3px 16px 16px; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
 .mine p { background:#d0f4ec; border-radius:16px 3px 16px 16px }

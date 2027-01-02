@@ -26,6 +26,7 @@ tags:
 - `PostMapping "/leave"`
 - `PostMapping "/open"`
 - `PostMapping "/send"`
+- `GetMapping "/search"`
 - `GetMapping "/history"`
 - `PostMapping "/respond"`
 - `GetMapping "/changes"`
