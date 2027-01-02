@@ -23,6 +23,36 @@ function userPage({ columnList = [], size }) {
   return { list: matches.slice(0, size), totalCount: matches.length }
 }
 
+const contents = [1, 2, 3].map((n) => ({
+  oid: 'post' + n,
+  draftRevOid: 'rev' + n,
+  cntTitle: '시험 글 ' + n,
+  cntBody: '시험 본문 ' + n,
+  cntType: 'PAGE',
+  cntStatus: 'DRAFT',
+  bodyFormat: 'TEXT',
+  itemStatus: 'ENABLED',
+}))
+
+function contentPage({ title, size }) {
+  const matches = contents.filter((row) => row.cntTitle.includes(title))
+  return {
+    list: matches.slice(0, size).map(({ oid, draftRevOid, cntTitle, cntType }) => ({
+      oid, draftRevOid, cntTitle, cntType,
+    })),
+    totalCount: matches.length,
+    canGet: true,
+    canEdit: true,
+    canAdd: false,
+    canRemove: false,
+    canReadTrash: false,
+    canRecover: false,
+    canPublish: false,
+    canReadBoards: false,
+    histories: ['CmsContentRevision', 'CmsContentReview', 'CmsContentPubEvent'],
+  }
+}
+
 const relations = {
   InputGrid_HrUserMeta: ['사용자 속성', 'userOid'],
   InputGrid_HrGroupMeta: ['그룹 속성', 'groupOid'],
@@ -31,6 +61,7 @@ const relations = {
   GridModal_FlmFileItem: ['첨부 항목', 'fileOid'],
   GridModal_CmsContentRevision: ['버전 목록', 'cntOid'],
   GridModal_CmsContentReview: ['심사 목록', 'cntOid'],
+  GridModal_CmsContentPubEvent: ['발행 내역', 'cntOid'],
   GridModal_CmsContentTaxon: ['분류 목록', 'cntOid'],
 }
 
@@ -39,7 +70,7 @@ async function relatedDialogs(page, result) {
   for (const id of s.dialogs.filter((id) => /^(InputGrid|GridModal)_/.test(id))) {
     const [title, field] = relations[id]
     const trigger = page
-      .locator('tbody tr, .branch')
+      .locator(field === 'cntOid' ? '[data-widget="Grid_CmsContent"] tbody tr' : 'tbody tr, .branch')
       .getByRole('button', { name: '작업', exact: true })
       .first()
     const parentId = await trigger.evaluate((el) => {
@@ -90,6 +121,16 @@ try {
   }))
   await page.route('**/graphql', (route) => {
     const { operationName, variables } = route.request().postDataJSON()
+    const content = (cmsContent) => route.fulfill({ json: { data: { cmsContent } } })
+    if (operationName === 'listCmsPosts') return content({ result: contentPage(variables) })
+    if (operationName === 'listWithPageByTaxonCmsContent')
+      return content({
+        result: { list: contents.slice(0, variables.searchParam.size), totalCount: contents.length },
+      })
+    if (operationName === 'getCmsContent')
+      return content({ item: contents.find((row) => row.oid === variables.oid) })
+    if (operationName === 'editorCmsContent')
+      return content({ item: { canSave: true, boards: [], taxons: [], taxonOids: [] } })
     const size = Math.min(3, variables?.searchParam?.size || 1)
     const list = Array.from({ length: size }, (_, i) => ({
       oid: variables?.oid || 'deptoid000' + (i + 1),
@@ -138,6 +179,12 @@ try {
         .first()
         .waitFor()
       result.checks.push('open')
+      if (route === 'cms-content') {
+        const row = page.locator('.post-list tbody tr').first()
+        await row.getByRole('button', { name: '시험 글 1', exact: true }).waitFor()
+        await row.getByRole('button', { name: '수정', exact: true }).waitFor()
+        result.checks.push('Grid_CmsContent/editable-title')
+      }
       await workflows.exercise(page, result, operation)
       assert.deepEqual(result.empty, [])
       await relatedDialogs(page, result)

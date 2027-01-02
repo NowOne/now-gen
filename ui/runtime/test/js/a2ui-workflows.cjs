@@ -161,11 +161,20 @@ async function exercise(page, result, operation) {
       if (await panel.locator('dl.details').count()) test('detail')
       else empty.push(w.id)
     }
+    // 글 목록과 분류별 목록은 같은 그리드 ID를 쓰지만 요청 형식과 상세 화면이 다르다.
+    const post = w.operations.listWithPage === 'listCmsPosts'
     const pager = panel.locator('.pager select')
     if (await pager.count()) {
       const size = (await pager.inputValue()) === '20' ? '10' : '20'
       const params = await request(page, w, () => pager.selectOption(size))
-      if (params) assert.equal(w.id === 'Grid_CmsContent' ? params.size : params.searchParam.size, Number(size))
+      if (params) assert.equal(post ? params.size : params.searchParam.size, Number(size))
+      if (w.operations.listWithPage === 'listWithPageByTaxonCmsContent' && params) {
+        const oid = await page.locator('.branch[data-selected=true] .branch-title').getAttribute('data-oid')
+        assert.ok(oid && params.searchParam.columnList.some(
+          (c) => c.column === 'taxonOid' && c.keyword === oid && c.opType === 'EQUAL',
+        ))
+        test('resize-taxon-filter')
+      }
       assert.equal(await pager.inputValue(), size)
       assert.ok((await panel.locator('tbody tr').count()) <= Number(size))
       test('resize')
@@ -187,7 +196,7 @@ async function exercise(page, result, operation) {
       const key = await input.getAttribute('name')
       await input.fill('A2UITest')
       const params = await request(page, w, () => click(panel.locator('.filters [type=submit]')))
-      if (w.id === 'Grid_CmsContent' && params) assert.equal(params.title, 'A2UITest')
+      if (post && params) assert.equal(params.title, 'A2UITest')
       else if (key === 'cacheKey') {
         assert.ok(!params?.searchParam.columnList.some((c) => c.column === key))
         assert.equal(await panel.locator('tbody tr').count(), 0)
@@ -211,7 +220,6 @@ async function exercise(page, result, operation) {
       test('sort')
     }
     const link = row.locator('.text-link').first()
-    const post = w.id === 'Grid_CmsContent'
     if (post) await postEditor(page, link, link)
     else await modal(page, link, 'dl.details')
     test('detail')
