@@ -3,7 +3,7 @@ import {retention,type Expiration} from './widgetFailure'
 import {refreshPlan} from './widgetRefresh'
 import { z } from 'zod'
 import sources from '../data/sources.json'
-import { sameScope, type RecoveryScope } from './recovery'
+import { type RecoveryScope } from './recovery'
 
 export const widgetId=z.string().regex(/^[a-z][a-zA-Z0-9-]{0,47}$/)
 const template=z.strictObject({
@@ -48,7 +48,7 @@ export class WidgetCatalog {
   }
 }
 
-// 개발자 확장은 등록된 원본과 동작만 참조한다. 개인 설정에는 템플릿 키만 둔다.
+// 개발자 확장은 등록된 원본과 동작만 참조한다. 개인 배치는 키와 변경분만 둔다.
 export function createWidgets(extra:WidgetTemplate[]=[]){
   return new WidgetCatalog([
     {id:'people',common:{name:'userName'},retention:{mode:'KEEP_UNTIL_EXPIRED',ttl:60000},refresh:{interval:60000,minimum:2000,event:'people'},title:'사용자 수',component:'A2ViewUI',dataSource:'users',action:'open',formatter:'number'},
@@ -59,11 +59,4 @@ export function createWidgets(extra:WidgetTemplate[]=[]){
     ...extra,
   ])
 }
-export const widgetKey=({user,company,client}:RecoveryScope)=>'now.widgets.'+JSON.stringify([user,company,client])
-export function saveWidgets(catalog:WidgetCatalog,scope:RecoveryScope,current:RecoveryScope,input:unknown,
-  grants:ReadonlySet<string>,store:{set:(key:string,value:string)=>void}){
-  if(!sameScope(scope,current))throw Error('소유자 변경')
-  const result=catalog.resolve(input,grants)
-  store.set(widgetKey(scope),JSON.stringify(result.map(item=>item.id)))
-  return result
-}
+export const widgetKey=({user,company,client}:RecoveryScope,board='main')=>'now.widgets.'+JSON.stringify([user,company,client,board])

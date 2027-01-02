@@ -1,0 +1,35 @@
+.dialog-card:has([data-dashboard]) {
+  width: min(72rem, 96vw);
+  max-width: 96vw;
+}
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+}
+.widget-grid > div {
+  min-width: 0;
+  grid-column: var(--start) / span var(--width);
+  grid-row: var(--line);
+}
+.widget-grid section { height: 100%; }
+.widget-grid footer { margin-top: .7rem; flex-wrap: wrap; font-size: .8rem; }
+.widget-grid [aria-pressed=true] { text-decoration: underline; font-weight: bold; }
+.widget-config {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  padding: .5rem;
+  border-bottom: 1px solid #8993a633;
+}
+.widget-config label:first-child { flex: 1; min-width: 9rem; }
+.widget-config input[type=number] { width: 4rem; }
+@media (max-width: 800px) {
+  .widget-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .widget-grid > div { grid-column: span min(2,var(--width)); grid-row: auto; }
+}
+@media (max-width: 540px) {
+  .widget-grid { grid-template-columns: minmax(0,1fr); }
+  .widget-grid > div { grid-column: auto; }
+}

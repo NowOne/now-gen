@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { WidgetCatalog, widgetKey, saveWidgets, type WidgetTemplate } from '../src/domain/widgetCatalog'
+import { WidgetCatalog, widgetKey, type WidgetTemplate } from '../src/domain/widgetCatalog'
 
 const scope={user:'a',company:'one',client:'pc'}
 const counter:WidgetTemplate={id:'counter',title:'직원 수',component:'A2ViewUI',dataSource:'users',action:'open',formatter:'number'}
@@ -17,13 +17,16 @@ test('Studio는 네 참조가 등록된 템플릿만 조립하고 회사·사용
 test('권한 회수, 회사 변경, 위조한 참조와 중복은 기존 설정을 보존한다',()=>{
   const catalog=new WidgetCatalog([counter])
   const store=new Map<string,string>()
-  const save=(ids:unknown,allowed=grants,current=scope)=>saveWidgets(catalog,scope,current,ids,allowed,store)
+  const save=(ids:unknown,allowed=grants,current=scope)=>{
+    const rows=catalog.resolve(ids,allowed)
+    saveLayout(catalog,rows.map(({id})=>({id,mode:'DEFAULT',position:0,width:1})),scope,current,{},allowed,store)
+  }
   save(['counter'])
   expect(()=>save(['counter'],new Set())).toThrow()
   expect(()=>save([],grants,{...scope,company:'two'})).toThrow()
   expect(()=>save(['counter','counter'])).toThrow()
   expect(()=>save(['forged'])).toThrow()
-  expect(store.get(widgetKey(scope))).toBe('["counter"]')
+  expect(store.get(widgetKey(scope))).toBe('{}')
 })
 
 import {refreshPlan,RefreshClock} from '../src/domain/widgetRefresh'
@@ -89,4 +92,31 @@ test('순환과 중복 매핑, 고정 조건 우회와 미등록 필드를 막�
   expect(()=>new WidgetCatalog([{...counter,common:{name:'userName',title:'userName'}}])).toThrow()
   expect(()=>new WidgetCatalog([{...counter,common:{name:'password'}}])).toThrow()
   expect(()=>new WidgetCatalog([{...counter,dataSource:'departments',common:{name:'groupType'}}])).toThrow()
+})
+
+import {mergeLayout,restoreLayout,saveLayout,type DefaultSlot} from '../src/domain/widgetLayout'
+const base:DefaultSlot[]=[
+  {id:'head',mode:'FIXED',position:0,width:2},
+  {id:'people',mode:'REQUIRED',position:2,width:1},
+  {id:'codes',mode:'DEFAULT',position:3,width:1},
+  {id:'posts',mode:'OPTIONAL',position:4,width:1},
+]
+test('고정과 필수는 유지하고 겹친 위젯을 빈 칸으로 이동하며 삭제·회수된 위젯을 제거한다',()=>{
+  const delta={head:{position:3},people:{position:0,hidden:true},codes:{hidden:true},posts:{hidden:false,position:0},gone:{position:1}}
+  const slots=mergeLayout(base,delta)
+  expect(slots.map(x=>[x.id,x.position])).toEqual([['head',0],['people',2],['posts',3]])
+  expect(mergeLayout(base.slice(0,2),delta).map(x=>x.id)).toEqual(['head','people'])
+  expect(mergeLayout(base,restoreLayout(delta,'posts')).map(x=>x.id)).toEqual(['head','people'])
+  expect(mergeLayout(base,restoreLayout(delta)).map(x=>x.id)).toEqual(['head','people','codes'])
+})
+test('거절된 개인 배치는 앞서 저장한 설정을 덮어쓰지 않는다',()=>{
+  const catalog=createWidgets(),stored=new Map<string,string>()
+  const allowed=new Set(['users','codes'])
+  const save=(delta:unknown,permissions=allowed)=>saveLayout(catalog,base,scope,scope,delta,permissions,stored)
+  save({codes:{hidden:true}})
+  const snapshot=[...stored]
+  for(const delta of [{people:{hidden:true}},{head:{width:1}},{codes:{width:4}},{other:{hidden:true}}])
+    expect(()=>save(delta)).toThrow()
+  expect(()=>save({codes:{position:5}},grants)).toThrow()
+  expect([...stored]).toEqual(snapshot)
 })
