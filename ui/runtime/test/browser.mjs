@@ -1,3 +1,4 @@
+import { steps } from './steps.mjs'
 import { formEditing } from './formEditing.mjs'
 import { conditionalForm } from './conditionalForm.mjs'
 import { formatterDisplay } from './formatterDisplay.mjs'
@@ -568,6 +569,7 @@ try {
   if (web.status === 'rejected') throw web.reason
   if (chrome.status === 'rejected') throw chrome.reason
   if (mode === 'preview' && !process.env.AI_PROOF) {
+    await steps(web.value,chrome.value)
     await formEditing(web.value,chrome.value)
     await conditionalForm(web.value,chrome.value)
     await formatterDisplay(web.value,chrome.value)
