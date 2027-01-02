@@ -55,8 +55,8 @@ public class ChatMessageEntity {
     @Column(name = "forwarded_from", length = 50)
     protected String forwardedFrom;
 
-    @Lob
-    @Column(name = "body", nullable = false)
+    // PostgreSQL의 OID 대신 문자 열을 사용해 본문 검색과 구간 조회가 같은 값을 읽게 한다.
+    @Column(name = "body", nullable = false, length = org.hibernate.Length.LONG32)
     protected String body;
 
     protected ChatMessageEntity() {}
