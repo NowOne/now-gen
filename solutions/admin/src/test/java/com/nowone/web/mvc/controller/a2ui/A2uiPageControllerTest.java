@@ -32,6 +32,77 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 class A2uiPageControllerTest {
+    /** 명령을 찾은 뒤 메뉴 또는 작업 권한이 회수되면 다음 판정에 즉시 반영한다. */
+    @Test
+    void commands() throws Exception {
+        when(http.getLoginInfo(any()))
+                .thenReturn(CmUserInfo.builder().oid("reader").compOid("A").build());
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "sid", "A", "schema"))
+                .call(() -> {
+                    String path = "/adm/api/a2ui/commands";
+                    String permission = "GQL:ShareCodeMutation.add";
+                    assertEquals(
+                            "[\"GQL:ShareCodeMutation.add\"]",
+                            mvc.perform(post(path)
+                                            .with(request -> {
+                                                request.addUserRole("ADMIN");
+                                                return request;
+                                            })
+                                            .param("path", "/adm/share-code")
+                                            .param("access", permission))
+                                    .andReturn()
+                                    .getResponse()
+                                    .getContentAsString());
+                    when(access.check("reader", permission)).thenReturn(false);
+                    assertEquals(
+                            "[]",
+                            mvc.perform(post(path)
+                                            .with(request -> {
+                                                request.addUserRole("ADMIN");
+                                                return request;
+                                            })
+                                            .param("path", "/adm/share-code")
+                                            .param("access", permission))
+                                    .andReturn()
+                                    .getResponse()
+                                    .getContentAsString());
+                    when(access.check("reader", "/adm/share-code")).thenReturn(false);
+                    assertEquals(
+                            403,
+                            mvc.perform(post(path)
+                                            .with(request -> {
+                                                request.addUserRole("ADMIN");
+                                                return request;
+                                            })
+                                            .param("path", "/adm/share-code")
+                                            .param("access", permission))
+                                    .andReturn()
+                                    .getResponse()
+                                    .getStatus());
+                    when(http.getLoginInfo(any()))
+                            .thenReturn(CmUserInfo.builder()
+                                    .oid("reader")
+                                    .compOid("B")
+                                    .build());
+                    when(access.check("reader", "/adm/share-code")).thenReturn(true);
+                    assertEquals(
+                            403,
+                            mvc.perform(post(path)
+                                            .with(request -> {
+                                                request.addUserRole("ADMIN");
+                                                return request;
+                                            })
+                                            .param("path", "/adm/share-code")
+                                            .param("access", permission))
+                                    .andReturn()
+                                    .getResponse()
+                                    .getStatus());
+                    return null;
+                });
+    }
+
     private final JsonMapper mapper = new JsonMapper();
     private final HttpModelService http = mock(HttpModelService.class);
     private final CmAccessChecker access = mock(CmAccessChecker.class);

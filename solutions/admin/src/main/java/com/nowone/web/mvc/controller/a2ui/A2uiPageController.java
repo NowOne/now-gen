@@ -98,6 +98,30 @@ public class A2uiPageController {
         return page;
     }
 
+    /** 현재 회사에서 본인의 화면 및 동작 권한만 확인한다. 조회 자체로 작업을 실행하지 않는다. */
+    @PostMapping("/adm/api/a2ui/commands")
+    public ResponseEntity<List<String>> commands(
+            HttpServletRequest request, @RequestParam String path, @RequestParam List<String> access) {
+        CmUserInfo actor = admin(request);
+        com.nowone.cm.context.CmRequestContext scope = com.nowone.cm.context.CmScopedHelper.ctx();
+        if (scope == null
+                || !StringUtils.hasText(actor.getOid())
+                || !StringUtils.hasText(actor.getCompOid())
+                || !actor.getCompOid().equals(scope.getCompOid()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if (!ADMIN_MENU.matcher(path).matches() || access.size() > 100)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        requireAccess(actor, path);
+        List<String> allowed = access.stream()
+                .distinct()
+                .filter(key -> "INBOX".equals(key)
+                        ? "/adm/approval-inbox".equals(path)
+                        : key.matches("GQL:[A-Za-z_][A-Za-z0-9_]{0,99}[.][A-Za-z_][A-Za-z0-9_]{0,99}")
+                                && gqlAmAccessChecker.check(actor.getOid(), key))
+                .toList();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(allowed);
+    }
+
     @GetMapping("/adm/api/a2ui/catalog")
     public ResponseEntity<JsonNode> catalog(HttpServletRequest request) {
         CmUserInfo user = admin(request);

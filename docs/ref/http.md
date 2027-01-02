@@ -275,6 +275,7 @@ tags:
 ## A2uiPageController
 
 [A2uiPageController.java](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiPageController.java)
+- `PostMapping "/adm/api/a2ui/commands"`
 - `GetMapping "/adm/api/a2ui/catalog"`
 - `GetMapping "/adm/api/a2ui/manage"`
 - `GetMapping "/adm/api/a2ui/pages/{slug}/published"`

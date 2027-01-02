@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { admin, base, readonly, regionalLocale, request, t, timeZone } from '../network/api'
+import { registerCommand } from './palette'
 import { Button, Modal } from '../ui'
 import '../styles/approval.css'
 
@@ -228,6 +229,7 @@ export function ApprovalInbox({ size, widget }: { size: number; widget: string }
             <button
               type="button"
               key={row.receipt.oid}
+              ref={registerCommand('INBOX',t('결재 검토','Review request')+' · '+subject(row))}
               className="ap-row ap-item"
               onClick={() => setSelected(row)}
             >
