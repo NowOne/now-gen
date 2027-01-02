@@ -62,4 +62,9 @@ public interface ChatService {
 
     /** 회사 관리자의 미리보기·저장·제한된 만료 실행을 처리한다. */
     RetentionResult retention(Retention command);
+
+    /** 참여 자격과 대상자를 검증한 뒤 원본 생성과 카드를 함께 확정한다. */
+    Message createWork(Work command);
+    /** 방과 원본의 권한을 다시 검사한 뒤 현재 상태를 조회하거나 완료한다. */
+    WorkDetail work(String roomId, String messageId, boolean finish);
 }

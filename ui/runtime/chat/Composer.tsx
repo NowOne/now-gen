@@ -26,6 +26,10 @@ export function Composer({ state, session, home }: Props) {
     dismiss(true)
     document.getElementById('body')?.focus()
   }
+  const [people,choose]=useState<string[]>(state.pending?.work?.people??[])
+  const [due,when]=useState('')
+  const isWork = !state.reply && (type==='TASK'||type==='MEETING')
+  const members = home.rooms.find(r=>r.roomId===state.roomId)?.members??[]
   const composing = useRef(false)
   const locked = state.sending || !!state.pending
   const cards = home.cards.filter((view, index, all) => all.findIndex(v => v.type === view.type) === index)
@@ -40,8 +44,22 @@ export function Composer({ state, session, home }: Props) {
     const selected = cards.find(v => v.type === type)
     if (!state.reply && type !== 'TEXT' && !selected && !state.pending) return
     const version = selected?.version ?? 1
+    if (!state.pending && isWork) {
+      const time=new Date(due)
+      if (!people.length || !Number.isFinite(time.getTime())) return
+      if(window.confirm([state.title,selected?.label,body,people.join(', '),time.toLocaleString()].join('\n')))
+        void session.send({type,version,body},undefined,{people,due:time.getTime()})
+      return
+    }
+    if (!state.pending && !state.reply && type==='APPROVAL' && !confirm(state.title+' · 공지 게시 결재를 요청할까요?\n'+body)) return
     void session.send(state.reply ? {type:'TEXT',version:1,body} : { type, version, body }, (state.reply||type==='TEXT') && tags.length ? tags : undefined)
   }}>
+    {isWork && !state.pending && <div className="replying">
+      <label>{type==='TASK'?'기한':'시작'}<input required id="work-due" type="datetime-local" value={due} onChange={e=>when(e.target.value)} /></label>
+      {type==='TASK'?'담당자':'참여자'}
+      {members.map(id=><label key={id}><input type={type==='TASK'?'radio':'checkbox'} data-work-user={id} name="people"
+        checked={people.includes(id)} onChange={e=>choose(type==='TASK'?[id]:e.target.checked?[...people,id]:people.filter(p=>p!==id))} />{id}</label>)}
+    </div>}
     {type==='TEXT' && !!(choices.length||tags.length) && <div className="replying">
       {tags.map(id=><button key={id} data-tag={id} type="button" disabled={locked}
         onClick={()=>setTags(tags.filter(t=>t!==id))}>@{id} ×</button>)}
@@ -53,7 +71,7 @@ export function Composer({ state, session, home }: Props) {
       <button type="button" disabled={locked} onClick={()=>session.reply()}>답장 취소</button>
     </div>}
     {!state.reply && <Upload key={state.roomId} roomId={state.roomId!} home={home} disabled={locked} draft={file} setDraft={setFile} />}
-    <select id="kind" aria-label="메시지 유형" value={state.reply ? 'TEXT' : type} onChange={e => setType(e.target.value)} disabled={locked || !!state.reply}>
+    <select id="kind" aria-label="메시지 유형" value={state.reply ? 'TEXT' : type} onChange={e => {choose([]);setType(e.target.value)}} disabled={locked || !!state.reply}>
       <option value="TEXT">메시지</option>
       {type !== 'TEXT' && !cards.some(v => v.type === type) && <option value={type} disabled>지원하지 않는 카드</option>}
       {cards.filter(v => v.type !== 'APPROVAL' ||
@@ -76,6 +94,6 @@ export function Composer({ state, session, home }: Props) {
       autoFocus required readOnly={locked} value={body} onChange={e => { setBody(e.target.value); point(0); dismiss(false) }} />
     {volatile && <small role="status">새로고침하면 초안을 잃을 수 있습니다.</small>}
     {!!body && !locked && type==='TEXT' && <button id="discard" type="button" onClick={()=>{setBody('');setTags([])}}>폐기</button>}
-    <button id="send" type="submit" disabled={state.sending || !!file}><Send size={16} aria-hidden />{state.pending ? '재시도' : '보내기'}</button>
+    <button id="send" type="submit" disabled={state.sending || !!file || (isWork && !people.length)}><Send size={16} aria-hidden />{state.pending ? '재시도' : '보내기'}</button>
   </form>
 }

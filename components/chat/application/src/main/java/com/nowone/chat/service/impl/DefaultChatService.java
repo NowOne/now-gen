@@ -388,4 +388,57 @@ public class DefaultChatService implements ChatService {
             throw new ChatException(INVALID);
         return chatRepository.retention(actor, command);
     }
+
+    private ChatWorkProvider provider(Content content) {
+        if (handler(content) instanceof ChatWorkProvider work) return work;
+        throw new ChatException(DENIED);
+    }
+
+    @Override
+    @Transactional
+    public Message createWork(Work cmd) {
+        Actor actor = current();
+        requireText(cmd.title());
+        requireText(cmd.requestId());
+        if (!("TASK".equals(cmd.type()) || "MEETING".equals(cmd.type()))
+                || cmd.title().length() > 500
+                || cmd.requestId().length() > 128
+                || cmd.due() <= 0
+                || cmd.due() > 253402300799999L
+                || cmd.people() == null
+                || cmd.people().isEmpty()
+                || cmd.people().size() > 50
+                || ("TASK".equals(cmd.type()) && cmd.people().size() != 1)) throw new ChatException(INVALID);
+        Room room = memberRoom(actor, cmd.roomId(), true);
+        ChatWorkProvider work = provider(new Content(cmd.type(), 1, "create"));
+        for (String person : cmd.people()) {
+            requireText(person);
+            if (person.contains("\n") || (!actor.user().equals(person) && !chatIdentity.canChatWith(actor, person)))
+                throw new ChatException(DENIED);
+            memberRoom(new Actor(actor.company(), person), room.roomId(), false);
+        }
+        Optional<Message> prior = chatRepository.findRequest(actor, room.roomId(), cmd.requestId());
+        if (prior.isPresent()) {
+            Message saved = prior.get();
+            if (!saved.content().type().equals(cmd.type())
+                    || !work.detail(actor, saved.content().body(), false)
+                            .original()
+                            .equals(cmd)) throw new ChatException(REQUEST_CONFLICT);
+            return saved;
+        }
+        String reference = work.create(actor, cmd);
+        Message saved = chatRepository.append(
+                actor, room, new Send(room.roomId(), cmd.requestId(), new Content(cmd.type(), 1, reference)));
+        afterCommit(actor, saved);
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public WorkDetail work(String roomId, String messageId, boolean finish) {
+        Actor actor = current();
+        memberRoom(actor, roomId, finish);
+        Content content = source(actor, roomId, messageId).content();
+        return provider(content).detail(actor, content.body(), finish);
+    }
 }

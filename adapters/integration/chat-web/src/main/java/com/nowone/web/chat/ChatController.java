@@ -206,4 +206,21 @@ public class ChatController {
     RetentionResult retention(@RequestBody Retention command) {
         return chatSession.inCompany(() -> chatService.retention(command));
     }
+
+    @PostMapping("/work")
+    Message createWork(@RequestBody Work cmd) {
+        return chatSession.inCompany(() -> chatService.createWork(cmd));
+    }
+
+    record WorkRef(String roomId, String messageId) {}
+
+    @GetMapping("/work")
+    WorkDetail detail(@RequestParam String roomId, @RequestParam String messageId) {
+        return chatSession.inCompany(() -> chatService.work(roomId, messageId, false));
+    }
+
+    @PostMapping("/work/finish")
+    WorkDetail finish(@RequestBody WorkRef ref) {
+        return chatSession.inCompany(() -> chatService.work(ref.roomId(), ref.messageId(), true));
+    }
 }

@@ -58,6 +58,8 @@ export function Approval({ message, view, session }: { message: Message; view: C
       return detail.commands.includes(command) && <button key={node.id} disabled={busy} data-decision={status}
         onClick={() => setChoice({ status, label: node.label, version: detail.version, key: crypto.randomUUID() })}>{node.label}</button>
     })}
+    {!choice && !session.snapshot().target && detail.commands.includes('WITHDRAW') &&
+      <button data-withdraw disabled={busy} onClick={()=>setChoice({status:'WITHDRAWN',label:'회수',version:detail.version,key:crypto.randomUUID()})}>신청 회수</button>}
     {choice && <div>{choice.label}하시겠습니까?
       <button data-confirm disabled={busy} onClick={decide}>확인</button>
       <button disabled={busy} onClick={() => setChoice(undefined)}>취소</button>

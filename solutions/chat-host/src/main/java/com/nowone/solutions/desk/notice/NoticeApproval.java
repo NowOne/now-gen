@@ -139,6 +139,9 @@ public class NoticeApproval {
     ApprovalService.Receipt decide(@RequestBody Vote vote) {
         return session.inCompany(() -> tx.execute(s -> {
             String oid = reference(vote.roomId(), vote.messageId(), true);
+            if (vote.status() == Status.WITHDRAWN) {
+                return approvals.withdraw(action, oid, vote.version(), "채팅에서 신청 회수");
+            }
             return approvals.decide(action, oid, new Decision(vote.version(), vote.status(), "공지 게시 결재", vote.key()));
         }));
     }

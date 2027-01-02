@@ -835,4 +835,38 @@ final class JpaChatRepository implements ChatRepository {
         m.contentVersion++;
         m.changeSeq = tombstone.version;
     }
+
+    @Override
+    public String createWork(Actor actor, Work cmd) {
+        checkCompany(actor);
+        ChatWorkEntity w = new ChatWorkEntity();
+        w.oid = id();
+        w.roomOid = cmd.roomId();
+        w.creator = actor.user();
+        w.requestId = cmd.requestId();
+        w.kind = cmd.type();
+        w.title = cmd.title();
+        w.people = String.join("\n", cmd.people());
+        w.due = cmd.due();
+        entityManager.persist(w);
+        return w.oid;
+    }
+
+    @Override
+    public WorkDetail work(Actor actor, String reference, boolean finish) {
+        checkCompany(actor);
+        ChatWorkEntity w = entityManager.find(
+                ChatWorkEntity.class, reference, finish ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE);
+        if (w == null) throw new ChatException(ChatException.Code.DENIED);
+        List<String> people = List.of(w.people.split("\n"));
+        boolean owner = actor.user().equals(w.creator);
+        if (!owner && !people.contains(actor.user())) throw new ChatException(ChatException.Code.DENIED);
+        boolean allowed = owner || "TASK".equals(w.kind);
+        if (finish) {
+            if (!allowed) throw new ChatException(ChatException.Code.DENIED);
+            w.done = true;
+        }
+        return new WorkDetail(
+                new Work(w.roomOid, w.requestId, w.kind, w.title, people, w.due), w.done, allowed && !w.done);
+    }
 }
