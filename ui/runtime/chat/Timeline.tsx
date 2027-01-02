@@ -1,6 +1,6 @@
 import { MessagesSquare } from 'lucide-react'
 import { useVirtualizer, defaultRangeExtractor } from '@tanstack/react-virtual'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { MessageRow } from './MessageRow'
 import type { Props } from './props'
 
@@ -41,6 +41,17 @@ export function Timeline({ state, home, session }: Props) {
   }, [virtual, state.target, state.roomId])
 
   const receipt = home.receipts.find(r => r.roomId === state.roomId)
+  // 미확인 건수에는 내 메시지가 없다. 첫 항목을 아직 불러오지 않았다면 경계를 추측하지 않는다.
+  const unread = useMemo(() => {
+    if (!receipt?.unread || state.target) return
+    let remaining = receipt.unread
+    const floor = Math.max(receipt.readSeq, receipt.visibleAfter)
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const { messageSeq, sender } = entries[i].message
+      if (messageSeq <= floor) break
+      if (sender !== home.actor.user && --remaining === 0) return messageSeq
+    }
+  }, [entries, home.actor.user, receipt, state.target])
   const last = state.entries.at(-1)?.message.messageSeq
   useEffect(() => {
     const list = timeline.current!
@@ -96,11 +107,18 @@ export function Timeline({ state, home, session }: Props) {
       const view = home.cards.find(v => v.type === content.type && v.version === content.version)
       const previous = state.entries[index - 1]?.message
       const sent = entry.message.sentAt
-      const grouped = previous?.sender === sender && !!sent && !!previous.sentAt &&
-        Math.abs(sent - previous.sentAt) < 60000 && new Date(sent).toDateString() === new Date(previous.sentAt).toDateString()
+      const day = sent == null ? null : new Date(sent)
+      const newDay = day && (previous?.sentAt == null || new Date(previous.sentAt).toDateString() !== day.toDateString())
+      const boundary = unread === entry.message.messageSeq
+      const grouped = !newDay && !boundary && previous?.sender === sender && !!sent && !!previous.sentAt &&
+        Math.abs(sent - previous.sentAt) < 60000
       return <div key={messageId} data-index={index} ref={virtual.measureElement}
         onFocus={() => setFocus(messageId)} onBlur={() => setFocus(undefined)}
         style={{position:'absolute', top:0, width:'100%', display:'flow-root', transform:'translateY(' + item.start + 'px)'}}>
+        {newDay && <div className="separator" data-day={day.toDateString()}>
+          {day.toLocaleDateString('ko-KR', { dateStyle:'full' })}
+        </div>}
+        {boundary && <div className="separator" data-unread-start={unread}>여기부터 읽지 않은 메시지</div>}
         <MessageRow grouped={grouped} target={state.target === messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
       </div>
     })}

@@ -116,4 +116,8 @@ body:has(> #root[data-chat]) { margin:0 }
   #timeline:focus-visible { outline:2px solid var(--accent, #4648bc); outline-offset:-2px }
   article, article[data-grouped] { margin-block:0; padding:8px 0 }
   article[data-grouped] { padding-top:0 }
+  .separator { display:flex; align-items:center; gap:12px; padding:14px 0; font-size:12px; color:var(--soft, #60616c) }
+  .separator::before, .separator::after { content:''; flex:1; height:1px; background:var(--line, #e2e2e6) }
+  [data-unread-start] { font-weight:700; color:var(--accent, #4648bc) }
+  [data-unread-start]::before, [data-unread-start]::after { background:currentColor }
 }

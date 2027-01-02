@@ -89,8 +89,23 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
     assert.equal(await p.inputValue('#body'),'')
     await p.goBack()
     await p.locator('aside').waitFor()
+    if (stage >= 106) {
+      await p.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}))
+      await p.route('**/api/history?*',async r=>{
+        const response=await r.fetch()
+        const json=await response.json()
+        const midnight=await p.evaluate(()=>new Date(2026,11,24).getTime())
+        json.entries.forEach(({message},i)=>{message.sentAt=midnight+i-2})
+        await r.fulfill({response,json})
+      },{times:1})
+    }
     await p.click('[data-room="'+room+'"]')
     await p.locator('#body').waitFor()
+    if (stage >= 106) {
+      assert.equal(await p.locator('[data-unread-start]').count(),1)
+      assert.equal(await p.locator('[data-unread-start]').getAttribute('data-unread-start'),'4')
+      await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))})
+    }
     await p.screenshot({path:'build/mobile-'+new URL(url).pathname.split('/')[1]+'.png'})
     await p.setViewportSize({width:1280,height:720})
   }
@@ -104,6 +119,12 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
     await p.locator('article[data-seq="1"]').waitFor()
     await p.keyboard.press('End')
     await p.locator('article[data-seq="4"]').waitFor()
+  }
+  if (stage >= 106) {
+    await p.waitForFunction(()=>!document.querySelector('[data-unread-start]'))
+    assert.equal(await p.locator('[data-day]').count(), 2)
+    assert.equal(await p.locator('#timeline').getAttribute('data-count'),'4')
+    assert.equal((await ok(p,'home')).receipts.find(r=>r.roomId===room).readSeq,4)
   }
   await p.fill('#body', '전환 전 입력')
   await selectCompany(p,'ZETA')

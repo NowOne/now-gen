@@ -858,6 +858,8 @@ async function p95(browser,{url}){
   await b.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}))
   await b.click('[data-room]'); await at(b,2)
   assert.equal((await read(b)).readSeq,0)
+  assert.equal(await b.locator('[data-unread-start]').count(),1)
+  assert.equal(await b.getAttribute('[data-unread-start]', 'data-unread-start'),'1')
   // 재인증 직후 첫 자동 읽음이 이전 세션의 CSRF 토큰으로 거부되는 순서를 고정한다.
   let rejected=0
   await b.route('**/api/read',route=>{rejected++;return route.fulfill({status:403})},{times:1})
@@ -868,6 +870,7 @@ async function p95(browser,{url}){
   assert.equal((await mark(second,1))[1],2)
   await visit(second); await at(second,2)
   assert.equal((await read(second)).unread,0)
+  assert.equal(await second.locator('[data-unread-start]').count(),0)
   assert.equal((await read(second)).readSeq,2)
   await selectCompany(a,'ZETA')
   assert.equal((await mark(a,1))[0],403)
@@ -1030,8 +1033,10 @@ async function p98(browser,{url}){
   assert.match(await b.textContent('[data-hit]'),/확정/)
   await b.click('[data-hit]')
   await b.waitForSelector('[data-seq="41"][data-target]')
+  assert.equal(await b.locator('[data-unread-start]').count(),0)
   await b.click('#earlier')
   await at(b,1)
+  assert.equal(await b.locator('[data-day]').count(),1)
   await b.click('#later')
   await at(b,100)
   await b.click('#latest')
