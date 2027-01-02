@@ -15,7 +15,6 @@ import com.nowone.cm.service.CmAccessChecker;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.share.cmm.dto.ShareCode;
 import com.nowone.share.cmm.util.ShareCodeRules;
-import com.nowone.share.service.ShareCodeBatch;
 import com.nowone.share.service.ShareCodeService;
 import java.util.HashSet;
 import java.util.List;
@@ -27,7 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Service
-public class DefaultShareCodeBatch implements ShareCodeBatch {
+public class DefaultShareCodeBatch implements AuthorizedCodeBatch {
     private final PlatformTransactionManager platformTransactionManager;
     private final ShareCodeService shareCodeService;
     private final Optional<LoggedInfoService> loggedInfoService;
@@ -141,7 +140,8 @@ public class DefaultShareCodeBatch implements ShareCodeBatch {
         return authorize("GQL:ShareCodeMutation.add");
     }
 
-    CmUserInfo authorize(String permission) {
+    @Override
+    public CmUserInfo authorize(String permission) {
         CmRequestContext context = CmScopedHelper.ctx();
         CmUserInfo actor = loggedInfoService
                 .filter(LoggedInfoService::isLogin)

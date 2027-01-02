@@ -47,11 +47,11 @@ public class CodeSheet {
             .stream()
             .filter(c -> !FieldGrade.of(c.name()).protectedStorage())
             .toList();
-    private final DefaultShareCodeBatch defaultShareCodeBatch;
+    private final AuthorizedCodeBatch batch;
     private final ShareCodeService shareCodeService;
 
-    public CodeSheet(DefaultShareCodeBatch defaultShareCodeBatch, ShareCodeService shareCodeService) {
-        this.defaultShareCodeBatch = defaultShareCodeBatch;
+    public CodeSheet(AuthorizedCodeBatch batch, ShareCodeService shareCodeService) {
+        this.batch = batch;
         this.shareCodeService = shareCodeService;
     }
 
@@ -72,8 +72,7 @@ public class CodeSheet {
     }
 
     private List<String> identity() {
-        String actor =
-                defaultShareCodeBatch.authorize("GQL:ShareCodeQuery.list").getOid();
+        String actor = batch.authorize("GQL:ShareCodeQuery.list").getOid();
         return List.of(
                 actor, CmScopedHelper.ctx().getCompOid(), CmScopedHelper.ctx().getSchemaId());
     }
@@ -130,7 +129,7 @@ public class CodeSheet {
         }
         if (locations.isEmpty() || locations.size() > 100) throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR);
         if (!errors.isEmpty()) return new Report(List.of(), List.copyOf(errors));
-        List<Result> results = defaultShareCodeBatch.write(rows, mode);
+        List<Result> results = batch.write(rows, mode);
         for (int i = 0; i < results.size(); i++)
             if (results.get(i) == Result.INVALID) {
                 Line line = locations.get(i);

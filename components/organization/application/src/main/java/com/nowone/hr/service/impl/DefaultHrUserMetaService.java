@@ -35,10 +35,10 @@ public class DefaultHrUserMetaService extends AbstractCmService<HrUserMeta.DTO, 
         implements HrUserMetaService {
 
     protected final EventPublisher eventPublisher;
-    private HrFields fieldPolicy = new HrFields(null, java.util.Optional.empty());
+    private HrFieldPolicy fieldPolicy = new HrFields(null, java.util.Optional.empty());
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void fields(HrFields policy) {
+    void fields(HrFieldPolicy policy) {
         fieldPolicy = policy;
     }
 

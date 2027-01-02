@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public class HrFieldController {
     private final ApprovalService approvals;
-    private final HrFieldAction action;
+    private final ApprovalService.Action<HrFieldAction.Change> action;
 
-    public HrFieldController(ApprovalService approvals, HrFieldAction action) {
+    public HrFieldController(ApprovalService approvals, ApprovalService.Action<HrFieldAction.Change> action) {
         this.approvals = approvals;
         this.action = action;
     }
