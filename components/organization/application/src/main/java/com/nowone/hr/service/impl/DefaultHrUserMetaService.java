@@ -35,6 +35,12 @@ public class DefaultHrUserMetaService extends AbstractCmService<HrUserMeta.DTO, 
         implements HrUserMetaService {
 
     protected final EventPublisher eventPublisher;
+    private HrFields fieldPolicy = new HrFields(null, java.util.Optional.empty());
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void fields(HrFields policy) {
+        fieldPolicy = policy;
+    }
 
     private final CmValidator<ValidTarget<HrUserMeta.DTO>> hrUserMetaValidator;
 
@@ -52,6 +58,7 @@ public class DefaultHrUserMetaService extends AbstractCmService<HrUserMeta.DTO, 
     @Transactional
     public HrUserMeta.DTO add(HrUserMeta.DTO dto) {
         hrUserMetaValidator.validate(new ValidTarget<>(dto), "add");
+        fieldPolicy.check("user", null, dto.getMetaType(), dto.getMetaValue());
 
         if (StringCheck.isEmpty(dto.getOid(), true)) {
             dto = dto.toBuilder().oid(newOid()).build();
@@ -89,6 +96,12 @@ public class DefaultHrUserMetaService extends AbstractCmService<HrUserMeta.DTO, 
                     .build();
             hrUserMetaValidator.validate(new ValidTarget<>(target), "edit");
         }
+        if (beforeDTO != null)
+            fieldPolicy.check(
+                    "user",
+                    beforeDTO.getMetaType(),
+                    dto.getMetaType(),
+                    dto.getMetaValue() != null ? dto.getMetaValue() : beforeDTO.getMetaValue());
         HrUserMeta.DTO savedDTO = super.edit(dto);
 
         if (eventPublisher != null) {
@@ -108,6 +121,7 @@ public class DefaultHrUserMetaService extends AbstractCmService<HrUserMeta.DTO, 
         }
 
         // 부서 참조 등은 그대로 보존한다. 사람 연결 해제 시 연결 값·표시명만 파기하며 계정 FK는 유지한다.
+        fieldPolicy.check("user", beforeDTO.getMetaType(), null, beforeDTO.getMetaValue());
         boolean unlink = HrConst.UserMeta.PERSON_OID.equals(beforeDTO.getMetaType());
         HrUserMeta.DTO removedDTO = repository.edit(HrUserMeta.DTO
                 .builder()

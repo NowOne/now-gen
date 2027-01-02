@@ -46,6 +46,58 @@ class DefaultHrUserMetaServiceTest {
 
     private DefaultHrUserMetaService service;
 
+    /** 허용 목록·로그인·회사와 스키마를 대조하고 검토한 근무지만 정적 속성으로 읽는다. */
+    @Test
+    void allowedFields() {
+        org.springframework.mock.env.MockEnvironment env = new org.springframework.mock.env.MockEnvironment()
+                .withProperty("ssx.fields.c.schema", "s")
+                .withProperty("ssx.fields.c.user.X_OFFICE.type", "TEXT");
+        com.nowone.cm.service.LoggedInfoService login = org.mockito.Mockito.mock();
+        com.nowone.cm.dto.CmUserInfo admin = com.nowone.cm.dto.CmUserInfo.builder()
+                .oid("a")
+                .compOid("c")
+                .adminYn(true)
+                .build();
+        HrFields fields = new HrFields(env, java.util.Optional.of(login));
+        service.fields(fields);
+        HrUserMeta.DTO row = HrUserMeta.DTO
+                .builder()
+                .oid("u1")
+                .userOid("u")
+                .metaType("X_OFFICE")
+                .metaValue("서울")
+                .build();
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "s", "c", "s"))
+                .run(() -> {
+                    when(login.loginUser())
+                            .thenReturn(
+                                    admin.toBuilder().adminYn(false).build(),
+                                    admin.toBuilder().compOid("other").build(),
+                                    admin);
+                    assertThrows(CmException.class, () -> service.add(row));
+                    assertThrows(CmException.class, () -> service.add(row));
+                    assertThrows(
+                            CmException.class,
+                            () -> service.add(
+                                    row.toBuilder().metaType("X_MISSING").build()));
+                    assertThrows(
+                            CmException.class,
+                            () -> service.add(
+                                    row.toBuilder().metaType("unknown").build()));
+                    verify(repository, never()).add(any());
+                    when(repository.add(row)).thenReturn(row);
+                    assertSame(row, service.add(row));
+                    assertThrows(CmException.class, () -> fields.workplace(row));
+                    env.setProperty("ssx.fields.c.user.X_OFFICE.reviewed", "true");
+                    assertEquals("서울", fields.workplace(row).office());
+                    assertEquals("서울", row.getMetaValue());
+                    env.setProperty("ssx.fields.c.schema", "other");
+                    assertThrows(CmException.class, () -> fields.workplace(row));
+                });
+    }
+
     @BeforeEach
     void setUp() {
         // Mockito가 부서 저장소를 준비한 뒤 실제 검증기에 연결한다.
@@ -364,7 +416,7 @@ class DefaultHrUserMetaServiceTest {
         HrUserMeta.DTO input = HrUserMeta.DTO
                 .builder()
                 .userOid("user-1")
-                .metaType("customMeta")
+                .metaType("COMMON")
                 .metaValue("free-value")
                 .build();
         ArgumentCaptor<HrUserMeta.DTO> addCaptor = ArgumentCaptor.forClass(HrUserMeta.DTO.class);

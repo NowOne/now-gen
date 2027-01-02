@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 160 · 부분 10 · 미구현 6 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 161 · 부분 9 · 미구현 6 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 41 | 9 | 6 | 0 | 0 |
+| 후속 | 56 | 42 | 8 | 6 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 160 | 10 | 6 | 0 | 5 |
+| 전체 | 181 | 161 | 9 | 6 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -555,12 +555,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-034"></a>
-## REQ-034 · 사용자 필드 · 후속 · 부분
+## REQ-034 · 사용자 필드 · 후속 · 충족
 
-- **부분** · HR 사용자와 그룹에 속성을 추가할 수 있다. 범용 필드 정의와 검토 후 정적 모델로 전환하는 절차가 없다.
+- **충족** · 사용자·그룹 메타에 회사와 스키마별 허용 목록을 적용했다. 검토된 X_OFFICE는 기존 값을 그대로 읽는 정적 Workplace 모델로 전환할 수 있다.
 - 모듈과 직접·간접 소비자 · [now-hr-application](../ref/now-hr.md#now-hr-application)
-- 검토 근거 · [DefaultHrUserMetaService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrUserMetaService.java) · [relations.ts](../../ui/runtime/src/domain/relations.ts)
-- 검사 · [DefaultHrUserMetaServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrUserMetaServiceTest.java)
+- 구현 · [HrFields](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/HrFields.java) · [DefaultHrGroupMetaService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrGroupMetaService.java) · [DefaultHrUserMetaService](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrUserMetaService.java) · [relations.ts](../../ui/runtime/src/domain/relations.ts)
+- 검사 · [DefaultHrUserMetaServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrUserMetaServiceTest.java) · [DefaultHrGroupMetaServiceTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/DefaultHrGroupMetaServiceTest.java) · [HrMetaRemovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrMetaRemovalIntegrationTest.java)
 
 
 <a id="req-035"></a>

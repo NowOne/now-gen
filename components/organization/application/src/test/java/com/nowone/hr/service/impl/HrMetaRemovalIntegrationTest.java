@@ -20,6 +20,50 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
 
 class HrMetaRemovalIntegrationTest extends HrGroupUserIntegrationSupport {
+    /** 실제 메타 저장소에서 권한을 철회한 뒤 기존 필드와 소유자가 유지되는지 확인한다. */
+    @Test
+    void fieldPolicy() {
+        IdGenerator ids = () -> "custom";
+        HrUserMetaJPAdapterRepository rows = new HrUserMetaJPAdapterRepository(
+                new JpaRepositoryFactory(em).getRepository(HrUserMetaJPARepository.class), em, new ModelMapper(), ids);
+        DefaultHrUserMetaService metas =
+                new DefaultHrUserMetaService(ids, rows, publisher, new HrUserMetaValidator(groups));
+        org.springframework.mock.env.MockEnvironment env = new org.springframework.mock.env.MockEnvironment()
+                .withProperty("ssx.fields.c.schema", "s")
+                .withProperty("ssx.fields.c.administrator", "a")
+                .withProperty("ssx.fields.c.user.X_OFFICE.type", "TEXT");
+        metas.fields(new HrFields(
+                env,
+                java.util.Optional.of(() -> com.nowone.cm.dto.CmUserInfo.builder()
+                        .oid("a")
+                        .compOid("c")
+                        .build())));
+        ScopedValue.where(
+                        com.nowone.cm.context.CmScopedHelper.CTX,
+                        new com.nowone.cm.context.CmRequestContext("r", "sid", "c", "s"))
+                .run(() -> {
+                    HrUserMeta.DTO row = HrUserMeta.DTO
+                            .builder()
+                            .userOid("u1")
+                            .metaName("근무지")
+                            .metaType("X_OFFICE")
+                            .metaValue("서울")
+                            .itemStatus("ENABLED")
+                            .insertUser("a")
+                            .build();
+                    tx(() -> metas.add(row));
+                    env.setProperty("ssx.fields.c.administrator", "b");
+                    assertThrows(
+                            CmException.class,
+                            () -> tx(() -> metas.edit(row.toBuilder()
+                                    .oid("custom")
+                                    .metaValue("부산")
+                                    .build())));
+                    assertEquals("서울", tx(() -> rows.get("custom")).getMetaValue());
+                    assertEquals("u1", tx(() -> rows.get("custom")).getUserOid());
+                });
+    }
+
     /** 사용자 메타의 두 직접 삭제 요청을 거부하고 서비스로 삭제할 때만 값과 소유자를 보존하며 비활성화한다. */
     @Test
     void preservesUserMetadata() {
