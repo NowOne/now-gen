@@ -25,5 +25,9 @@ public class ChatMemberEntity {
     @Column(name = "left_at")
     protected Long leftAt;
 
+    @Column(name = "read_seq", nullable = false)
+    @org.hibernate.annotations.ColumnDefault("0")
+    protected long readSeq;
+
     protected ChatMemberEntity() {}
 }

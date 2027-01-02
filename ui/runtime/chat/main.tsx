@@ -24,6 +24,24 @@ function Timeline({ state, home, session }: Props) {
     }
   }, [state.entries])
 
+  const receipt = home.receipts.find(r => r.roomId === state.roomId)
+  const last = state.entries.at(-1)?.message.messageSeq
+  useEffect(() => {
+    const list = timeline.current!
+    const check = () => {
+      if (last && list.clientHeight && list.scrollHeight - list.scrollTop - list.clientHeight < 2) {
+        void session.markRead(last)
+      }
+    }
+    check()
+    list.addEventListener('scroll', check)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      list.removeEventListener('scroll', check)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [last, receipt, session])
+
   function scroll() {
     const list = timeline.current!
     follow.current = list.scrollHeight - list.scrollTop - list.clientHeight < 30
@@ -38,7 +56,7 @@ function Timeline({ state, home, session }: Props) {
     {state.entries.map(entry => {
       const { messageId, sender, content } = entry.message
       const view = home.cards.find(v => v.type === content.type && v.version === content.version)
-      return <MessageRow key={messageId} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
+      return <MessageRow key={messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
     })}
   </section>
 }
@@ -85,8 +103,11 @@ function Chat() {
       <nav id="rooms" aria-label="대화">
         {home.rooms.map(room => {
           const title = room.members.filter(user => user !== actor.user).join(', ')
+          const unread = home.receipts.find(r => r.roomId === room.roomId)?.unread ?? 0
           return <button key={room.roomId} data-room={room.roomId} className={roomId === room.roomId ? 'active' : undefined}
-            onClick={() => session.enter(title, room.roomId)}>{title}</button>
+            onClick={() => session.enter(title, room.roomId)}>{title}
+            {unread > 0 && <small data-unread={unread} aria-label={'미확인 ' + unread + '건'}>{unread}</small>}
+          </button>
         })}
       </nav>
       <h2>직원</h2>

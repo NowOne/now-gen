@@ -29,6 +29,7 @@ export type Home = {
   peers: string[]
   companies: string[]
   rooms: Conversation[]
+  receipts: { roomId: string; readSeq: number; unread: number; peerReadSeq: number }[]
   cards: CardView[]
 }
 

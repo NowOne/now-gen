@@ -36,7 +36,7 @@ async function launch(folder, base, dir, port=0, extra=[], probe=false) {
   const child = spawn('java',['-XX:TieredStopAtLevel=1','-jar',jar,'--spring.jpa.defer-datasource-initialization=true','--spring.sql.init.mode=always',
     '--spring.sql.init.data-locations='+require('node:url').pathToFileURL(init), '--server.address=127.0.0.1','--server.port='+port,
     '--spring.datasource.url=jdbc:h2:file:'+path.join(dir,'chat')+';WRITE_DELAY=0',
-    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':process.argv[2]==='p94'?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
+    '--now.chat.companies[PUBLIC]=a,b,c,d','--now.chat.companies[ZETA]='+(process.argv[2]==='security'?'a,b,x':['p94','p95'].includes(process.argv[2])?'a,x':'x'), ...config, ...(process.argv[2]==='security'?['--spring.datasource.hikari.maximum-pool-size=1']:[]), ...(direct?['--probe.direct=true']:[]), ...(['recovery','swap'].includes(process.argv[2])?['--probe.resume='+path.basename(dir)]:[]), ...extra],
     {windowsHide:true})
   let log=''
   for (const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk})
@@ -747,7 +747,43 @@ async function p94(browser,{url}){
   assert.equal((await ok(a,'home')).rooms.length,0)
   console.log('P94 OK',url)
 }
+async function p95(browser,{url}){
+  const [a,b,second,c]=await Promise.all(['a','b','b','c'].map(u=>login(browser,url,u)))
+  const {roomId}=await ok(a,'open',{peer:'b'})
+  const read=async p=>(await ok(p,'home')).receipts.find(r=>r.roomId===roomId)
+  const mark=(p,seq)=>api(p,'read',{roomId,seq})
+  const msg=send(roomId,'one','첫째')
+  await ok(a,'send',msg)
+  await ok(a,'send',msg)
+  const card=await ok(a,'send',send(roomId,'two','둘째','YES_NO'))
+  assert.equal((await read(b)).unread,2)
+  assert.equal((await read(a)).unread,0)
+  await ok(b,'respond',{roomId,messageId:card.messageId,value:'YES'})
+  assert.equal((await read(a)).unread,0)
+  assert.equal((await mark(c,2))[0],403)
+  assert.equal((await mark(b,3))[0],400)
+  assert.equal((await read(b)).unread,2)
+  await b.waitForSelector('[data-unread="2"]')
+  await a.reload(); await a.click('[data-room]'); await at(a,2)
+  await b.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}))
+  await b.click('[data-room]'); await at(b,2)
+  assert.equal((await read(b)).readSeq,0)
+  await b.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))})
+  await a.waitForSelector('[data-seq="2"] [data-read]')
+  assert.equal((await mark(second,1))[1],2)
+  await visit(second); await at(second,2)
+  assert.equal((await read(second)).unread,0)
+  assert.equal((await read(second)).readSeq,2)
+  await selectCompany(a,'ZETA')
+  assert.equal((await mark(a,1))[0],403)
+  assert.equal((await read(b)).readSeq,2)
+  console.log('P95 OK',url)
+}
 async function main(){
+  if(process.argv[2]==='p95'){
+    for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p95)
+    return
+  }
   if(process.argv[2]==='p94'){
     for(const [folder,base] of [['chat','/chat'],['chat-host','/desk']]) await run(folder,base,p94)
     return

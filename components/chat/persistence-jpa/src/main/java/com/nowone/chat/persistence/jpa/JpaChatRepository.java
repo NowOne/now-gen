@@ -238,6 +238,42 @@ final class JpaChatRepository implements ChatRepository {
                 .toList();
     }
 
+    @Override
+    public List<Receipt> receipts(Actor actor) {
+        checkCompany(actor);
+        return entityManager
+                .createQuery("""
+                select m.room.oid, m.readSeq,
+                  (select count(x) from ChatMessageEntity x where x.room=m.room
+                   and x.messageSeq>m.readSeq and x.senderOid<>m.userOid),
+                  (select coalesce(max(p.readSeq),0L) from ChatMemberEntity p where p.room=m.room
+                   and p.userOid<>m.userOid and p.room.roomType='DIRECT' and p.joinedAt<=:now
+                   and (p.leftAt is null or p.leftAt>:now))
+                from ChatMemberEntity m where m.userOid=:user and
+                """ + ACTIVE + " order by m.room.oid", Object[].class)
+                .setParameter("user", actor.user())
+                .setParameter("now", System.currentTimeMillis())
+                .getResultList()
+                .stream()
+                .map(row -> new Receipt((String) row[0], (Long) row[1], (Long) row[2], (Long) row[3]))
+                .toList();
+    }
+
+    @Override
+    public long read(Actor actor, String roomId, long seq) {
+        checkCompany(actor);
+        ChatMemberEntity member = entityManager
+                .createQuery(
+                        "from ChatMemberEntity m where m.room.oid=:room and m.userOid=:user and " + ACTIVE,
+                        ChatMemberEntity.class)
+                .setParameter("room", roomId)
+                .setParameter("user", actor.user())
+                .setParameter("now", System.currentTimeMillis())
+                .getSingleResult();
+        member.readSeq = Math.max(seq, member.readSeq);
+        return member.readSeq;
+    }
+
     private String id() {
         return UUID.randomUUID().toString();
     }
