@@ -456,7 +456,7 @@
     "roots": [
       "solutions/minimal",
       "solutions/chat-host",
-      "adapters/integration/chat-web",
+      "ui/chat",
       "solutions/chat",
       "solutions/sample",
       "tools/verification/http"

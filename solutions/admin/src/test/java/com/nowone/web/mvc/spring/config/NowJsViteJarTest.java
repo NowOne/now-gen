@@ -42,7 +42,9 @@ class NowJsViteJarTest {
         Path jar = Path.of(System.getenv("NOWJS_TEST_JAR")).toAbsolutePath();
         assertTrue(Files.isRegularFile(jar), "실행 JAR 경로 확인");
         assertNoPackagedUi25d(jar);
-        String url = "jdbc:h2:file:" + directory.resolve("fixture") + ";NON_KEYWORDS=VALUE;DB_CLOSE_ON_EXIT=FALSE";
+        // Windows에서 자식 JVM을 종료하기 전에 취소 직후의 커밋까지 파일에 반영한다.
+        String url = "jdbc:h2:file:" + directory.resolve("fixture")
+                + ";NON_KEYWORDS=VALUE;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0";
         String login;
         String password;
         String variant = System.getenv().getOrDefault("NOWJS_TEST_VARIANT", "admin");
@@ -117,7 +119,7 @@ class NowJsViteJarTest {
                 browser.destroyForcibly();
             }
         } finally {
-            // H2가 취소 직후의 변경까지 디스크에 반영한 뒤 다시 연다.
+            // 프로세스가 종료된 뒤에만 같은 파일 DB를 다시 연다.
             server.destroy();
             if (!server.waitFor(10, TimeUnit.SECONDS)) {
                 server.destroyForcibly().waitFor();
