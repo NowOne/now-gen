@@ -81,6 +81,7 @@ class HrAliasApprovalIntegrationTest extends HrGroupUserIntegrationSupport {
                 .addAnnotatedClass(ApprovalHistoryEntity.class)
                 .addAnnotatedClass(ApprovalExecutionEntity.class)
                 .addAnnotatedClass(ApprovalRuleEntity.class)
+                .addAnnotatedClass(com.nowone.hr.approval.HrFieldChangeEntity.class)
                 .addAnnotatedClass(HrProfileChangeEntity.class);
     }
 
@@ -160,6 +161,99 @@ class HrAliasApprovalIntegrationTest extends HrGroupUserIntegrationSupport {
 
     private ScopedValue.Carrier company(String name) {
         return ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("test", null, name, name));
+    }
+
+    /** 실제 결재와 HR 메타 저장소에서 신청, 반려, 승인, 오래된 버전과 논리 폐기를 대조한다. */
+    @Test
+    void fieldChange() throws Exception {
+        context.getEnvironment()
+                .getPropertySources()
+                .addFirst(new MapPropertySource(
+                        "fields",
+                        Map.of(
+                                "ssx.fields.A.schema",
+                                "A",
+                                "ssx.fields.A.administrator",
+                                "u1",
+                                "ssx.fields.A.reviewer",
+                                "u2",
+                                "ssx.fields.A.user.X_LIMIT.managed",
+                                "true",
+                                "ssx.fields.A.user.X_LIMIT.type",
+                                "TEXT")));
+        when(access.check("u1", "/adm/hr-dept-user")).thenReturn(true);
+        company("A").call(() -> {
+            tx(() -> {
+                com.nowone.hr.persistence.jpa.entity.HrUserMetaEntity row =
+                        new com.nowone.hr.persistence.jpa.entity.HrUserMetaEntity();
+                row.setOid("field");
+                row.setUserOid("u1");
+                row.setMetaType("X_LIMIT");
+                row.setMetaName("한도");
+                row.setMetaValue("12");
+                row.setItemStatus("ENABLED");
+                em.persist(row);
+                return null;
+            });
+            ApprovalService service = context.getBean(ApprovalService.class);
+            com.nowone.hr.approval.HrFieldAction action = context.getBean(com.nowone.hr.approval.HrFieldAction.class);
+            HrFields fields = new HrFields(context.getEnvironment(), java.util.Optional.of(login));
+            fields.definitions(action);
+            com.nowone.hr.approval.HrFieldAction.Change input =
+                    new com.nowone.hr.approval.HrFieldAction.Change("user", "X_LIMIT", 0, "INTEGER");
+            assertThrows(
+                    CmException.class,
+                    () -> service.request(
+                            action,
+                            "deny",
+                            new com.nowone.hr.approval.HrFieldAction.Change("user", "X_OTHER", 0, "TEXT")));
+            assertThrows(
+                    CmException.class,
+                    () -> service.request(
+                            action,
+                            "bad",
+                            new com.nowone.hr.approval.HrFieldAction.Change("user", "X_LIMIT", 0, "BOOLEAN")));
+            context.getEnvironment()
+                    .getPropertySources()
+                    .addFirst(new MapPropertySource("addition", Map.of("ssx.fields.A.group.X_FLOOR.managed", "true")));
+            Receipt addition = service.request(
+                    action, "add", new com.nowone.hr.approval.HrFieldAction.Change("group", "X_FLOOR", 0, "INTEGER"));
+            assertThrows(CmException.class, () -> fields.check("group", null, "X_FLOOR", "1"));
+            actor("u2");
+            service.decide(action, addition.oid(), new Decision(0, Status.APPROVED, null, "addYes"));
+            actor("u1");
+            fields.check("group", null, "X_FLOOR", "1");
+            Receipt first = service.request(action, "first", input);
+            fields.check("user", null, "X_LIMIT", "old");
+            actor("u2");
+            org.junit.jupiter.api.Assertions.assertTrue(service.detail(action, first.oid())
+                    .item()
+                    .preview()
+                    .preview()
+                    .contains("저장값 1건"));
+            service.decide(action, first.oid(), new Decision(0, Status.REJECTED, "보류", "no"));
+            actor("u1");
+            fields.check("user", null, "X_LIMIT", "old");
+            Receipt next = service.request(action, "second", input);
+            actor("u2");
+            service.decide(action, next.oid(), new Decision(0, Status.APPROVED, null, "yes"));
+            actor("u1");
+            fields.check("user", null, "X_LIMIT", "12");
+            assertThrows(CmException.class, () -> fields.check("user", null, "X_LIMIT", "old"));
+            assertThrows(CmException.class, () -> service.request(action, "stale", input));
+            Receipt remove = service.request(
+                    action, "remove", new com.nowone.hr.approval.HrFieldAction.Change("user", "X_LIMIT", 1, "DELETED"));
+            fields.check("user", null, "X_LIMIT", "12");
+            actor("u2");
+            service.decide(action, remove.oid(), new Decision(0, Status.APPROVED, null, "done"));
+            actor("u1");
+            assertThrows(CmException.class, () -> fields.check("user", null, "X_LIMIT", "12"));
+            assertEquals(
+                    "12",
+                    tx(() -> em.find(com.nowone.hr.persistence.jpa.entity.HrUserMetaEntity.class, "field")
+                            .getMetaValue()));
+            return null;
+        });
     }
 
     private String request() throws Exception {

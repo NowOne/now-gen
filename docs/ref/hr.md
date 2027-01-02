@@ -13,6 +13,10 @@ tags:
 
 같은 이름의 원본을 연결했다. ★는 직접 선언된 서비스 메서드다. 상속·별칭·동적 호출은 본문 참조로 확인한다.
 
+## HrFieldChange
+
+- 저장 [now_hr_field_change](db-hr.md#now_hr_field_change)
+
 ## HrGroup
 
 - 저장 [now_hr_group](db-hr.md#now_hr_group)

@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">89.0%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">89.5%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 161건</p>
+<p id="total">후속·제외 포함 181건 중 완료 162건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -156,7 +156,7 @@ details>*{display:block}
 <tr><td><a href="#flow-018">사용자 상태와 세션</a></td><td>퇴직 처리 후 기존 접속은 어떻게 될까?</td><td>018–024</td><td><span class="충족">충족 7</span></td></tr>
 <tr><td><a href="#flow-025">감사와 보존</a></td><td>감사 기록을 저장하지 못하면 어떻게 할까?</td><td>025–027</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-028">삭제와 이력 복원</a></td><td>과거 버전을 복원하면 이력은 어떻게 될까?</td><td>028–032</td><td><span class="충족">충족 5</span></td></tr>
-<tr><td><a href="#flow-033">모델과 필드 정의</a></td><td>규칙이 바뀌면 무엇을 수정할까?</td><td>033–036</td><td><span class="충족">충족 2</span> <span class="미구현">미구현 2</span></td></tr>
+<tr><td><a href="#flow-033">모델과 필드 정의</a></td><td>규칙이 바뀌면 무엇을 수정할까?</td><td>033–036</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
 <tr><td><a href="#flow-037">신규 업무 생성</a></td><td>직접 수정한 파일을 어떻게 보호할까?</td><td>037–039</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-040">CMS 콘텐츠 발행</a></td><td>어느 시점에 방문자에게 새 글이 보일까?</td><td>040</td><td><span class="충족">충족 1</span></td></tr>
 <tr><td><a href="#flow-041">A2UI 화면 제작</a></td><td>입력 형식과 실행 동작을 어떻게 검증할까?</td><td>041–044 (042-1 포함)</td><td><span class="충족">충족 5</span></td></tr>
@@ -401,10 +401,9 @@ details>*{display:block}
 <div class="bar"><h4><a href="#REQ-034">REQ-034</a> 사용자 필드</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-034"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>정적 모델에 관리자가 허용된 범위에서 추가 필드를 붙일 수 있다. 공통화된 필드는 검토 후 정적 모델로 전환한다.</p>
 </article>
-<article id="REQ-035" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-035">REQ-035</a> 필드 변경</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-035"><span class="미구현">미구현</span></a> 5 후속 · 상 </div>
+<article id="REQ-035" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-035">REQ-035</a> 필드 변경</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-035"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>필드 추가·유형 변경·삭제의 영향을 분류한다. 저장된 값, 폼, 검색, 이력에 영향을 주는 변경은 버전과 승인 정책을 적용한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>필드 변경이 기존 값·폼·검색·이력에 미치는 영향을 분류하고 버전과 승인을 적용하는 절차가 없다.</li></ul></div>
 </article>
 <article id="REQ-036" data-scope="후속" data-state="미구현">
 <div class="bar"><h4><a href="#REQ-036">REQ-036</a> 동적 모델</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-036"><span class="미구현">미구현</span></a> 6 장기 · 중 </div>
@@ -1432,6 +1431,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="922b8f3a090219d2764d68e0bcc68dbc564971c6626c01401087ede918012d24"></script>
+<script src="prd-live.js" data-version="0d29d2fe14d2ecdbd222f3df09cff95b89806eefe684086663bfb00b0999bfdb"></script>
 </body>
 </html>

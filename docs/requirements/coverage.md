@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 161 · 부분 9 · 미구현 6 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 162 · 부분 9 · 미구현 5 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 42 | 8 | 6 | 0 | 0 |
+| 후속 | 56 | 43 | 8 | 5 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 161 | 9 | 6 | 0 | 5 |
+| 전체 | 181 | 162 | 9 | 5 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -564,10 +564,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-035"></a>
-## REQ-035 · 필드 변경 · 후속 · 미구현
+## REQ-035 · 필드 변경 · 후속 · 충족
 
-- **미구현** · 필드 변경이 기존 값·폼·검색·이력에 미치는 영향을 분류하고 버전과 승인을 적용하는 절차가 없다.
-- 검토 근거 · [product-02.md](product-02.md)
+- **충족** · HR 확장 필드의 추가·유형 변경·논리 삭제를 공통 결재함에 연결했다. 기준 버전과 저장 건수를 고정하고 폼·검색·이력 영향을 표시한다. 반영 전에 권한과 값 호환성을 다시 확인한다.
+- 모듈과 직접·간접 소비자 · [now-hr-application](../ref/now-hr.md#now-hr-application) · [now-hr-approval](../ref/now-hr.md#now-hr-approval)
+- 구현 · [HrFieldAction](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrFieldAction.java) · [HrFieldChangeEntity](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrFieldChangeEntity.java) · [HrFields](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/HrFields.java) · [HrFieldController](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrFieldController.java)
+- 검사 · [HrAliasApprovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrAliasApprovalIntegrationTest.java) · [HrMetaRemovalIntegrationTest](../../components/organization/application/src/test/java/com/nowone/hr/service/impl/HrMetaRemovalIntegrationTest.java)
 
 
 <a id="req-036"></a>

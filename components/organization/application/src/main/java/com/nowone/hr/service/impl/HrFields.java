@@ -27,6 +27,21 @@ public class HrFields {
         this.login = login;
     }
 
+    private com.nowone.hr.service.HrFieldDefinitions definitions;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void definitions(com.nowone.hr.service.HrFieldDefinitions definitions) {
+        this.definitions = definitions;
+    }
+
+    private String type(String model, String key) {
+        String property = prefix(model, key);
+        if (!environment.getProperty(property + "managed", Boolean.class, false))
+            return environment.getProperty(property + "type");
+        if (definitions == null) throw denied();
+        return definitions.type(model, key);
+    }
+
     public record Workplace(String office) {}
 
     private static CmException denied() {
@@ -56,21 +71,15 @@ public class HrFields {
         if (oldKey != null && !oldKey.equals(key) && (oldKey.startsWith("X_") || key.startsWith("X_"))) throw denied();
         if (oldKey != null && oldKey.equals(key) && !key.startsWith("X_")) return;
         if (key == null || "COMMON".equals(key) || ("user".equals(model) && STANDARD.contains(key))) return;
-        String type = environment.getProperty(prefix(model, key) + "type");
-        if (value == null
-                || value.isBlank()
-                || value.length() > 4000
-                || !("TEXT".equals(type)
-                        || "INTEGER".equals(type) && value.matches("-?[0-9]{1,18}")
-                        || "BOOLEAN".equals(type) && ("true".equals(value) || "false".equals(value)))) throw denied();
+        if (!com.nowone.hr.service.HrFieldDefinitions.accepts(type(model, key), value)) throw denied();
     }
 
     private Workplace workplace(String model, String key, String value) {
         if (!"X_OFFICE".equals(key)) throw denied();
         check(model, null, key, value);
         String property = prefix(model, key);
-        if (!"TEXT".equals(environment.getProperty(property + "type"))
-                || !environment.getProperty(property + "reviewed", Boolean.class, false)) throw denied();
+        if (!"TEXT".equals(type(model, key)) || !environment.getProperty(property + "reviewed", Boolean.class, false))
+            throw denied();
         return new Workplace(value);
     }
 

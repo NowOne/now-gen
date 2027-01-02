@@ -279,6 +279,20 @@ Ref: now_hr_user_meta.user_oid > now_hr_user.oid [update: no action, delete: no 
 // =============================================================================
 
 // 선택 설치한 HR 프로필 결재. 승인 원문은 HR에서 보관하고 공통 원장과 물리 FK를 맺지 않는다.
+// 회사 스키마별 필드 변경 원문. 승인 후 반영된 버전만 쓰기에 사용한다.
+Table now_hr_field_change {
+    oid VARCHAR(50) [pk, not null]
+    field_key VARCHAR(30) [not null]
+    base_version BIGINT [not null]
+    base_type VARCHAR(12) [not null]
+    next_type VARCHAR(12) [not null]
+    row_count BIGINT [not null]
+    applied_version BIGINT
+    indexes {
+        (field_key, applied_version) [unique]
+    }
+}
+
 Table now_hr_profile_change {
     oid VARCHAR(50) [pk, not null, note: '공통 요청 OID']
     user_oid VARCHAR(50) [not null]

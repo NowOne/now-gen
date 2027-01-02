@@ -13,6 +13,11 @@ tags:
 
 `!`는 nullable=false, `#`는 @Id, 괄호는 명시한 길이다. 상속 필드는 직접 선언 뒤에 표시한다. 실제 제약과 정밀도는 원본과 DB에서 대조한다.
 
+## now_hr_field_change
+
+- [now-hr-approval/HrFieldChangeEntity](../../components/organization/approval/src/main/java/com/nowone/hr/approval/HrFieldChangeEntity.java) · 스키마 미지정 · #—:—(50) field_key!:—(30) base_version!:— base_type!:—(12) next_type!:—(12) row_count!:— applied_version:—
+  - `UniqueConstraint columnNames = {"field_key", "applied_version"}`
+
 ## now_hr_group
 
 - [now-hr-persistence-jpa/HrGroupEntity](../../components/organization/persistence-jpa/src/main/java/com/nowone/hr/persistence/jpa/entity/HrGroupEntity.java) · 스키마 미지정 · group_type!:String(20) group_id!:String(50) group_name!:String(100) owner_oid:String(50) group_note:String(250) sync_yn:String(1) sync_source:String(20) first_str:String(250) second_str:String(250) third_str:String(250) #oid!:String(50) parent_oid:String(50) full_path:String(500) sort_order:Long node_depth:Integer item_status:String(20) delete_user:String(50) delete_time:Long insert_user:String(50) insert_time:Long update_user:String(50) update_time:Long

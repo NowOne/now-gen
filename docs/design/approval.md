@@ -247,3 +247,9 @@ ssx.profile.A.userAlias.reviewers=u3,u4
 - CMS에서 기존 제출·승인·반려, 자기 심사 차단, 즉시 발행과 예약 발행을 회귀 시험한다. 공통 모듈을 추가해도 기존 심사 이력과 발행 이벤트가 두 번 생기지 않는다.
 
 CMS 연동은 #32 범위 이후에 추가했다. [CMS 통합 시험](../../components/content/application/src/test/java/com/nowone/cms/service/impl/CmsApprovalIntegrationTest.java)에서 기존 API 우회 차단, 예약 변경 충돌, 발행 실패 후 재시도를 검증한다.
+
+## HR 확장 필드 변경
+
+HR 결재 모듈을 사용하는 회사 스키마에 `now_hr_field_change`를 준비한다. `ssx.fields.A.schema`에는 실제 회사 A의 스키마를 지정한다. `administrator`와 `reviewer`는 서로 다른 사용자이며 두 사용자 모두 HR 화면 권한이 필요하다. `ssx.fields.A.user.X_LIMIT.managed=true`로 관리할 키를 지정한다. 그룹은 `group`을 사용한다. 기존 필드의 `type`은 최초 기준으로 고정하고 신규는 생략한다. 이후에는 설정을 덮어쓰지 않고 결재를 거친다.
+
+`POST /adm/api/hr/field-approvals`에 `Idempotency-Key`와 `{"model":"user","key":"X_LIMIT","version":0,"type":"INTEGER"}`를 보낸다. 공통 결재함에서 적용 버전과 저장 건수, 폼·검색·이력 영향을 확인한다. TEXT, INTEGER, BOOLEAN으로 해석할 수 없는 값이 있으면 이전 작업을 먼저 마친다. DELETED는 이전 행을 보존하고 새 입력을 막는다. 반영된 정의만 버전이 증가한다. 신청 시점과 반영 시점에 권한과 기준 버전, 저장 건수, 호환성을 검사한다.
