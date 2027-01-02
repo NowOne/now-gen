@@ -141,7 +141,7 @@ public class DefaultShareCodeBatch implements ShareCodeBatch {
         return authorize("GQL:ShareCodeMutation.add");
     }
 
-    private CmUserInfo authorize(String permission) {
+    CmUserInfo authorize(String permission) {
         CmRequestContext context = CmScopedHelper.ctx();
         CmUserInfo actor = loggedInfoService
                 .filter(LoggedInfoService::isLogin)

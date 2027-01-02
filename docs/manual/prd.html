@@ -127,9 +127,9 @@ details>*{display:block}
 <p id="scope">출시 대상 120건 · 완료 119건 · 부분 구현 1건</p>
 </div>
 <div class="meter">
-<div><b>전체 요구 대비 완료율</b><strong id="overall">82.9%</strong></div>
+<div><b>전체 요구 대비 완료율</b><strong id="overall">83.4%</strong></div>
 <div class="stack" aria-hidden="true"></div>
-<p id="total">후속·제외 포함 181건 중 완료 150건</p>
+<p id="total">후속·제외 포함 181건 중 완료 151건</p>
 </div>
 </div>
 <p><b>출시 범위</b>　출시 120건 · 후속 56건 · 제외 5건</p>
@@ -166,7 +166,7 @@ details>*{display:block}
 <tr><td><a href="#flow-061">이벤트와 알림</a></td><td>재시도 때 중복 발송을 어떻게 막을까?</td><td>061–065</td><td><span class="충족">충족 5</span></td></tr>
 <tr><td><a href="#flow-066">알림 수신과 확인</a></td><td>누가 언제 알림을 받아야 할까?</td><td>066–069</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-070">예약 작업</a></td><td>중단 중 놓친 일정을 어떻게 처리할까?</td><td>070–074</td><td><span class="충족">충족 4</span> <span class="부분">부분 1</span></td></tr>
-<tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="충족">충족 3</span> <span class="미구현">미구현 1</span></td></tr>
+<tr><td><a href="#flow-075">배치와 파일 입력</a></td><td>대량 입력 전에 어떤 값을 검사할까?</td><td>075–078</td><td><span class="충족">충족 4</span></td></tr>
 <tr><td><a href="#flow-079">부분 수정과 충돌</a></td><td>빈 값과 삭제 요청은 어떻게 구별할까?</td><td>079–081</td><td><span class="충족">충족 3</span></td></tr>
 <tr><td><a href="#flow-082">외부 연계 보류</a></td><td>파일 입력과 외부 동기화의 경계는 어디일까?</td><td>082–085</td><td><span class="해당 없음">해당 없음 4</span></td></tr>
 <tr><td><a href="#flow-086">검색과 메뉴</a></td><td>검색 결과에서 실행까지 어떤 권한을 볼까?</td><td>086–089</td><td><span class="충족">충족 4</span></td></tr>
@@ -677,10 +677,9 @@ details>*{display:block}
 <div class="bar"><h4><a href="#REQ-076">REQ-076</a> 처리 단위</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-076"><span class="충족">충족</span></a> 5 후속 · 상 </div>
 <p>전체, 묶음, 개별 항목, 업무 그룹, 임시 적재, 사용자 정의 트랜잭션을 선택한다. 사전 검증 모드에서는 업무 데이터를 변경하지 않는다.</p>
 </article>
-<article id="REQ-077" data-scope="후속" data-state="미구현">
-<div class="bar"><h4><a href="#REQ-077">REQ-077</a> 입출력</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-077"><span class="미구현">미구현</span></a> 5 후속 · 중 </div>
+<article id="REQ-077" data-scope="후속" data-state="충족">
+<div class="bar"><h4><a href="#REQ-077">REQ-077</a> 입출력</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-077"><span class="충족">충족</span></a> 5 후속 · 중 </div>
 <p>메타데이터 기반 XLSX·CSV 양식, 가져오기·내보내기, 검증과 권한을 제공한다. P1 매핑·오류 보고서·비동기, P2 복합 시트와 추가 형식을 지원한다.</p>
-<div class="gap"><b>남은 검증과 근거</b><ul><li>메타데이터 기반 XLSX·CSV 양식과 가져오기·내보내기, 매핑·검증·오류 보고가 없다.</li></ul></div>
 </article>
 <article id="REQ-078" data-scope="후속" data-state="충족">
 <div class="bar"><h4><a href="#REQ-078">REQ-078</a> 대상 식별</h4><span class="후속">후속</span> <a href="../requirements/coverage.md#req-078"><span class="충족">충족</span></a> 5 후속 · 중 </div>
@@ -1443,6 +1442,6 @@ function updateDashboard(html) {
   currentReveal = mountDashboard(previous);
 }
 </script>
-<script src="prd-live.js" data-version="ade7e4eed488f32de81936f1da7c012caaa85dd3ea9ea3d61903faa32bd8002d"></script>
+<script src="prd-live.js" data-version="dcd2544eff34ab447eaf7d791dcdaab4c8597ba51f4b60e28ed7ee23bfa1613f"></script>
 </body>
 </html>

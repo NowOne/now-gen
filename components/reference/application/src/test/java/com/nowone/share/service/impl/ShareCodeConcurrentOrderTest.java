@@ -108,6 +108,85 @@ class ShareCodeConcurrentOrderTest {
                 .build();
     }
 
+    /** 긴 숫자와 쉼표, 줄바꿈을 원문으로 유지하고 사전 검사와 잘못된 행은 실제 테이블을 바꾸지 않는다. */
+    @ParameterizedTest
+    @ValueSource(strings = {"CSV", "TSV", "XLSX"})
+    void fileRoundTrip(String format) {
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            DefaultShareCodeBatch codes = batch(
+                    true,
+                    List.of("GQL:ShareCodeMutation.add", "GQL:ShareCodeMutation.edit", "GQL:ShareCodeQuery.list"));
+            CodeSheet sheet = new CodeSheet(codes, service);
+            CodeSheet.Format type = CodeSheet.Format.valueOf(format);
+            String key = "000123456789123456789";
+            List<String> fields = List.of("codeType", "code", "codeName", "sortOrder");
+            List<String> row = List.of("A", key, "=text,\n\"이름\"", "9007199254740993");
+            byte[] data = TabularFile.write(type, List.of(List.of(fields, row)));
+            assertEquals(
+                    List.of(Result.VALID),
+                    sheet.read(type, data, Map.of(), Mode.VALIDATE_ONLY).results());
+            assertTrue(stored().isEmpty());
+            byte[] bad = TabularFile.write(type, List.of(List.of(fields, row, List.of("A", "b", "B", "1.2"))));
+            assertEquals(
+                    3,
+                    sheet.read(type, bad, Map.of(), Mode.INSERT)
+                            .errors()
+                            .getFirst()
+                            .row());
+            assertTrue(stored().isEmpty());
+            assertEquals(
+                    List.of(Result.INSERTED),
+                    sheet.read(type, data, Map.of(), Mode.INSERT).results());
+            ShareCode.DTO item = service.list(com.nowone.cm.data.search.SearchParam.builder()
+                            .addColumn("code", key)
+                            .build())
+                    .getFirst();
+            assertEquals(9007199254740993L, item.getSortOrder());
+            assertEquals(row.get(2), item.getCodeName());
+            byte[] exported = sheet.export(type, List.of(item.getOid()));
+            assertEquals(
+                    List.of(Result.VALID),
+                    sheet.read(type, exported, Map.of(), Mode.VALIDATE_ONLY).results());
+            byte[] forbidden = TabularFile.write(type, List.of(List.of(List.of("compOid"), List.of("B"))));
+            assertThrows(CmException.class, () -> sheet.read(type, forbidden, Map.of(), Mode.UPSERT));
+            assertThrows(
+                    CmException.class, () -> new CodeSheet(batch(false), service).export(type, List.of(item.getOid())));
+            assertEquals(List.of(key), stored());
+        });
+    }
+
+    /** 두 번째 시트에서 실패하면 첫 시트도 보존하고 작업 대기 중 철회된 권한으로는 등록하지 않는다. */
+    @Test
+    void mappedSheets() {
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            List<String> paths = new ArrayList<>(List.of("GQL:ShareCodeMutation.add", "GQL:ShareCodeQuery.list"));
+            CodeSheet sheet = new CodeSheet(batch(true, paths), service);
+            CodeSheet.Format type = CodeSheet.Format.XLSX;
+            List<String> header = List.of("유형", "code", "codeName");
+            List<List<String>> first = List.of(header, List.of("A", "1", "가"));
+            byte[] invalid = TabularFile.write(type, List.of(first, List.of(header, List.of("B", "2", ""))));
+            Map<String, String> mapping = Map.of("유형", "codeType");
+            CodeSheet.Report report = sheet.read(type, invalid, mapping, Mode.INSERT);
+            assertEquals(List.of(Result.NOT_APPLIED, Result.INVALID), report.results());
+            assertTrue(new String(report.csv(), java.nio.charset.StandardCharsets.UTF_8).contains("2,2,,invalid"));
+            byte[] valid = TabularFile.write(type, List.of(first, List.of(header, List.of("B", "2", "나"))));
+            List<Runnable> queue = new ArrayList<>();
+            java.util.concurrent.CompletableFuture<CodeSheet.Report> pending =
+                    sheet.submit(queue::add, type, valid, mapping, Mode.INSERT);
+            paths.remove("GQL:ShareCodeMutation.add");
+            queue.getFirst().run();
+            assertThrows(java.util.concurrent.CompletionException.class, pending::join);
+            assertTrue(stored().isEmpty());
+            paths.add("GQL:ShareCodeMutation.add");
+            assertEquals(
+                    List.of(Result.INSERTED, Result.INSERTED),
+                    sheet.submit(Runnable::run, type, valid, mapping, Mode.INSERT)
+                            .join()
+                            .results());
+            assertEquals(List.of("1", "2"), stored());
+        });
+    }
+
     private List<String> stored() {
         return jdbc.queryForList("SELECT code FROM now_share_code ORDER BY code", String.class);
     }
