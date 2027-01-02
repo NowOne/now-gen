@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 167 · 부분 6 · 미구현 3 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 168 · 부분 5 · 미구현 3 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 48 | 5 | 3 | 0 | 0 |
+| 후속 | 56 | 49 | 4 | 3 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 167 | 6 | 3 | 0 | 5 |
+| 전체 | 181 | 168 | 5 | 3 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2329,10 +2329,11 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-156"></a>
-## REQ-156 · 위젯 정의 · 후속 · 부분
+## REQ-156 · 위젯 정의 · 후속 · 충족
 
-- **부분** · A2UI 위젯에 컴포넌트·작업·데이터 연결을 정의한다. 대시보드용 템플릿과 포매터를 조합하는 위젯 카탈로그가 없다.
-- 검토 근거 · [schema.ts](../../ui/runtime/src/schema.ts) · [studioCompiler.ts](../../ui/runtime/src/domain/studioCompiler.ts)
+- **충족** · 관리자 메뉴의 대시보드에서 A2UI Studio로 등록된 지표·목록 위젯을 선택하고 재사용할 수 있다. 개발자는 컴포넌트·데이터 원본·동작·포매터를 지정한다. 기존 카탈로그와 회사·계정·Client를 확인하고 등록되지 않은 참조와 중복을 거절한다.
+- 구현 · [widgetCatalog.ts](../../ui/runtime/src/domain/widgetCatalog.ts) · [widgetData.ts](../../ui/runtime/src/domain/widgetData.ts) · [Dashboard.tsx](../../ui/runtime/src/domain/Dashboard.tsx) · [main.tsx](../../ui/runtime/src/main.tsx)
+- 검사 · [widgets.test.ts](../../ui/runtime/test/widgets.test.ts) · [dashboard.mjs](../../ui/runtime/test/dashboard.mjs)
 
 
 <a id="req-157"></a>

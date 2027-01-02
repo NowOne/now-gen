@@ -1,5 +1,6 @@
 import { commandsFor,type Choice } from './domain/palette'
 import { currentScope } from './domain/recovery'
+import { Dashboard } from './domain/Dashboard'
 import { Favorites } from './domain/Favorites'
 import { Keyboard } from 'lucide-react'
 import { ShortcutHelp } from './domain/ShortcutHelp'
@@ -434,6 +435,7 @@ function App() {
           NowOne
         </a>
         <nav>
+          {current&&!saved&&<Dashboard key={current.route}/>}
           {current&&!saved&&(!local||document.documentElement.dataset.favorites==='true')&&
             <Favorites key={current.route} route={current.route} pages={visible} href={href} title={title}/>}
           {Object.entries(domains).map(([key, [name, Icon]]) => {

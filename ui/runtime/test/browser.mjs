@@ -1,3 +1,4 @@
+import {dashboard} from './dashboard.mjs'
 import { favorites } from './favorites.mjs'
 import { palette } from './palette.mjs'
 import { shortcuts } from './shortcuts.mjs'
@@ -572,6 +573,7 @@ try {
   if (web.status === 'rejected') throw web.reason
   if (chrome.status === 'rejected') throw chrome.reason
   if (mode === 'preview' && !process.env.AI_PROOF) {
+    await dashboard(web.value,chrome.value)
     await favorites(web.value,chrome.value)
     await palette(web.value,chrome.value)
     await shortcuts(web.value,chrome.value)
