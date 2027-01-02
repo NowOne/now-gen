@@ -1,3 +1,4 @@
+import { readDraft, writeDraft } from './drafts'
 import { Send } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Upload, type FileDraft } from './Attachment'
@@ -5,7 +6,12 @@ import type { Props } from './props'
 
 export function Composer({ state, session, home }: Props) {
   const draft = state.pending?.content ?? state.rejected
-  const [body, setBody] = useState(draft?.body ?? '')
+  const [body, change] = useState(()=>draft?.body ?? readDraft(home,state.roomId!))
+  const [volatile,warn]=useState(false)
+  function setBody(text:string) {
+    change(text)
+    if (type==='TEXT'||state.reply) warn(!writeDraft(home,state.roomId!,text))
+  }
   const [type, setType] = useState(draft?.type ?? 'TEXT')
   const [file, setFile] = useState<FileDraft>()
   const [tags,setTags] = useState<string[]>(state.pending?.mentions??[])
@@ -68,6 +74,8 @@ export function Composer({ state, session, home }: Props) {
         if (e.key === 'Enter' && (composing.current || e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault()
       }}
       autoFocus required readOnly={locked} value={body} onChange={e => { setBody(e.target.value); point(0); dismiss(false) }} />
+    {volatile && <small role="status">새로고침하면 초안을 잃을 수 있습니다.</small>}
+    {!!body && !locked && type==='TEXT' && <button id="discard" type="button" onClick={()=>{setBody('');setTags([])}}>폐기</button>}
     <button id="send" type="submit" disabled={state.sending || !!file}><Send size={16} aria-hidden />{state.pending ? '재시도' : '보내기'}</button>
   </form>
 }
