@@ -379,6 +379,24 @@ final class JpaChatRepository implements ChatRepository {
     }
 
     @Override
+    public Map<String, Long> incoming(Actor actor) {
+        checkCompany(actor);
+        var rows = entityManager
+                .createQuery("""
+        select m.room.oid,max(x.messageSeq) from ChatMemberEntity m
+        join ChatMessageEntity x on x.room=m.room
+        where m.userOid=:user and x.senderOid<>m.userOid and x.messageSeq>m.readSeq
+        and x.messageSeq>m.visibleAfter and
+        """ + ACTIVE + " group by m.room.oid", Object[].class)
+                .setParameter("user", actor.user())
+                .setParameter("now", System.currentTimeMillis())
+                .getResultList();
+        Map<String, Long> result = new HashMap<>();
+        for (Object[] row : rows) result.put((String) row[0], (Long) row[1]);
+        return result;
+    }
+
+    @Override
     public List<Message> search(Actor actor, String term, String roomId, String cursorRoom, Long before) {
         checkCompany(actor);
         String query = """

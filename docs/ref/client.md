@@ -23,7 +23,11 @@ ui/runtime과 ui/catalog 아래 경로로 찾는다. 등록 화면과 실제 URL
 
 ## ui/runtime/chat
 
-[Approval.tsx](../../ui/runtime/chat/Approval.tsx) · [Attachment.tsx](../../ui/runtime/chat/Attachment.tsx) · [Employees.tsx](../../ui/runtime/chat/Employees.tsx) · [MessageRow.tsx](../../ui/runtime/chat/MessageRow.tsx) · [Search.tsx](../../ui/runtime/chat/Search.tsx) · [api.ts](../../ui/runtime/chat/api.ts) · [chat.css](../../ui/runtime/chat/chat.css) · [main.tsx](../../ui/runtime/chat/main.tsx) · [session.ts](../../ui/runtime/chat/session.ts) · [stream.ts](../../ui/runtime/chat/stream.ts) · [tsconfig.json](../../ui/runtime/chat/tsconfig.json) · [vite.config.ts](../../ui/runtime/chat/vite.config.ts)
+[Approval.tsx](../../ui/runtime/chat/Approval.tsx) · [Attachment.tsx](../../ui/runtime/chat/Attachment.tsx) · [Employees.tsx](../../ui/runtime/chat/Employees.tsx) · [MessageRow.tsx](../../ui/runtime/chat/MessageRow.tsx) · [Push.tsx](../../ui/runtime/chat/Push.tsx) · [Search.tsx](../../ui/runtime/chat/Search.tsx) · [api.ts](../../ui/runtime/chat/api.ts) · [chat.css](../../ui/runtime/chat/chat.css) · [main.tsx](../../ui/runtime/chat/main.tsx) · [session.ts](../../ui/runtime/chat/session.ts) · [stream.ts](../../ui/runtime/chat/stream.ts) · [tsconfig.json](../../ui/runtime/chat/tsconfig.json) · [vite.config.ts](../../ui/runtime/chat/vite.config.ts)
+
+## ui/runtime/chat/public
+
+[chat-push.js](../../ui/runtime/chat/public/chat-push.js)
 
 ## ui/runtime/src
 

@@ -38,6 +38,14 @@ tags:
 - `PostMapping consumes = "application/octet-stream"`
 - `GetMapping `
 
+## ChatPush
+
+[ChatPush.java](../../adapters/integration/chat-web/src/main/java/com/nowone/web/chat/ChatPush.java)
+- `RequestMapping "/api/push"`
+- `GetMapping `
+- `PostMapping `
+- `PostMapping "/open"`
+
 ## AbstractAdminHttpActionController
 
 [AbstractAdminHttpActionController.java](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/controller/abst/AbstractAdminHttpActionController.java)

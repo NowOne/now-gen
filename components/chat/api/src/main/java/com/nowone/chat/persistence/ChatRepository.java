@@ -6,18 +6,28 @@ import java.util.Optional;
 
 /** 모든 접근은 인증 회사 스키마와 지정한 방에 한정한다. 쓰기는 호출자 트랜잭션에 참여한다. */
 public interface ChatRepository {
+    /** 마지막 가입·읽음 이후 수신한 원문의 방별 최대 순번이다. */
+    java.util.Map<String, Long> incoming(Actor actor);
+
+    /** 가입 후 원문에서 방과 순번의 복합 커서를 제외하고 다음 20건을 반환한다. */
     List<Message> search(Actor actor, String term, String roomId, String cursorRoom, Long before);
 
+    /** 새 메시지와 같은 트랜잭션에서 원본 한 개를 고정한다. */
     void store(Actor actor, String messageId, Attachment file);
 
+    /** 호출자가 원문 접근을 허가한 메시지의 첨부만 읽는다. */
     Attachment attachment(Actor actor, String messageId);
 
+    /** 개설 요청을 재시도하면 같은 그룹을 반환한다. */
     Room createGroup(Actor actor, String requestId, List<String> users);
 
+    /** 잠근 그룹에 비활성 참여자를 추가하고 새 열람 시작점을 정한다. */
     Room invite(Actor actor, String roomId, List<String> users);
 
+    /** 잠근 그룹에서 본인의 참여를 종료한다. */
     Room leave(Actor actor, String roomId);
 
+    /** 유효한 마지막 가입 시점을 반환하며 구독 취소 여부 확인에 사용한다. */
     long joinedAt(Actor actor, String roomId);
 
     /** 모든 활성 참여 방의 읽은 위치를 사용자별로 조회한다. */

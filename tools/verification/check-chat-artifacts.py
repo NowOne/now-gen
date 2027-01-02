@@ -8,7 +8,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[2]
 HOSTS = {"chat": "chat/ChatApplication", "chat-host": "desk/DeskApplication"}
 PARTS = {"ui", "starter", "application", "api", "persistence-jpa", "web"}
-TEST_ONLY = {"ChatProbe", "ResumeLogin", "DirectDelivery", "ExtraCard"}
+TEST_ONLY = {"ChatProbe", "ResumeLogin", "DirectDelivery", "ExtraCard", "PushProbe"}
 
 
 def verify(ok, message):
@@ -24,7 +24,7 @@ def check_ui(component):
            "채팅 진입점에 JS와 CSS가 필요합니다.")
     verify(all(re.fullmatch(r"\./assets/[\w-]+-[\w-]{8,}\.(?:js|css)", asset) for asset in assets),
            "채팅 번들은 호스트 경로에 상대적인 Vite 해시 자산이어야 합니다.")
-    verify(files == {"static/index.html", *("static/" + asset[2:] for asset in assets)},
+    verify(files == {"static/index.html", "static/chat-push.js", *("static/" + asset[2:] for asset in assets)},
            "채팅 자산 누락 또는 이전 정적 파일 혼입")
     verify('type="module"' in html and 'id="root"' in html, "채팅 모듈 진입점 누락")
 

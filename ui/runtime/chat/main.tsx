@@ -1,3 +1,4 @@
+import { Push } from './Push'
 import { Search } from './Search'
 import { Upload } from './Attachment'
 import { Employees } from './Employees'
@@ -103,6 +104,7 @@ function Chat() {
       <header>
         <strong>사내 대화</strong>
         <small id="me" data-company={actor.company} data-csrf={home.csrf}>{actor.company} · {actor.user}</small>
+        <Push home={home} />
         <select id="company" aria-label="회사" hidden={home.companies.length < 2} value={actor.company}
           onChange={event => session.changeCompany(event.target.value)}>
           {home.companies.map(name => <option key={name}>{name}</option>)}
