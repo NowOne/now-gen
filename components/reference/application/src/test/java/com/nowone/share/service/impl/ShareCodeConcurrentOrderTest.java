@@ -58,6 +58,7 @@ class ShareCodeConcurrentOrderTest {
     private final LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
     private JdbcTemplate jdbc;
     private TransactionTemplate tx;
+    private ShareCodeJPAdapterRepository repository;
     private DefaultShareCodeService service;
     private final EventPublisher publisher = mock(EventPublisher.class);
     private final CmRequestContext company = new CmRequestContext("request", "session", "A", "A");
@@ -93,7 +94,7 @@ class ShareCodeConcurrentOrderTest {
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         EntityManager em = SharedEntityManagerCreator.createSharedEntityManager(factory.getObject());
         ShareCodeJPARepository jpa = new JpaRepositoryFactory(em).getRepository(ShareCodeJPARepository.class);
-        ShareCodeJPAdapterRepository repository = new ShareCodeJPAdapterRepository(
+        repository = new ShareCodeJPAdapterRepository(
                 jpa, em, new ModelMapper(), () -> UUID.randomUUID().toString());
         service = new DefaultShareCodeService(() -> UUID.randomUUID().toString(), repository, publisher);
     }
@@ -184,6 +185,57 @@ class ShareCodeConcurrentOrderTest {
                             .join()
                             .results());
             assertEquals(List.of("1", "2"), stored());
+        });
+    }
+
+    /** 배포 원본의 이름을 변경해도 운영 이름·확장 코드를 보존하고 시스템 코드만 갱신한다. */
+    @Test
+    void codeDeployment() {
+        ScopedValue.where(CmScopedHelper.CTX, company).run(() -> {
+            String json = """
+            [{"type":"SYS","policy":"SYSTEM","code":"s","name":"first"},
+            {"type":"FIX","policy":"STANDARD","code":"f","name":"first"},
+            {"type":"EXT","policy":"EXTENDABLE","code":"e","name":"first"},
+            {"type":"OWN","policy":"USER","code":"u","name":"first"}]
+            """;
+            service = new DefaultShareCodeService(
+                    () -> UUID.randomUUID().toString(), repository, publisher, new CodeCatalog(List.of(json)));
+            assertThrows(CmException.class, () -> new CodeDeployment(batch(false), service).deploy("A"));
+            List<String> paths =
+                    List.of("GQL:ShareCodeMutation.add", "GQL:ShareCodeMutation.edit", "GQL:ShareCodeQuery.list");
+            assertThrows(CmException.class, () -> new CodeDeployment(batch(true, paths), service).deploy("B"));
+            assertTrue(stored().isEmpty());
+            assertEquals(
+                    4,
+                    tx.execute(s -> new CodeDeployment(batch(true, paths), service).deploy("A"))
+                            .intValue());
+            assertEquals(
+                    0,
+                    tx.execute(s -> new CodeDeployment(batch(true, paths), service).deploy("A"))
+                            .intValue());
+            for (String type : List.of("SYS", "FIX"))
+                assertThrows(CmException.class, () -> tx.execute(s -> service.add(row(type, "x"))));
+            tx.execute(s -> service.add(row("EXT", "x")));
+            for (ShareCode.DTO item : service.list(
+                    com.nowone.cm.data.search.SearchParam.builder().isAll(true).build())) {
+                ShareCode.DTO edit = item.toBuilder().codeName("local").build();
+                if ("SYS".equals(item.getCodeType()))
+                    assertThrows(CmException.class, () -> tx.execute(s -> service.edit(edit)));
+                else tx.execute(s -> service.edit(edit));
+            }
+            service = new DefaultShareCodeService(
+                    () -> UUID.randomUUID().toString(),
+                    repository,
+                    publisher,
+                    new CodeCatalog(List.of(json.replace("first", "second"))));
+            assertEquals(
+                    1,
+                    tx.execute(s -> new CodeDeployment(batch(true, paths), service).deploy("A"))
+                            .intValue());
+            assertEquals(List.of("e", "f", "s", "u", "x"), stored());
+            assertEquals(
+                    List.of("local", "local", "second", "local", "local"),
+                    jdbc.queryForList("SELECT code_name FROM now_share_code ORDER BY code", String.class));
         });
     }
 

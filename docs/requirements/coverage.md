@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 154 · 부분 12 · 미구현 10 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 155 · 부분 12 · 미구현 9 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 35 | 11 | 10 | 0 | 0 |
+| 후속 | 56 | 36 | 11 | 9 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 154 | 12 | 10 | 0 | 5 |
+| 전체 | 181 | 155 | 12 | 9 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -1691,11 +1691,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-108"></a>
-## REQ-108 · 코드 배포 · 후속 · 미구현
+## REQ-108 · 코드 배포 · 후속 · 충족
 
-- **미구현** · 공통 코드 등록·수정은 있다. 유형별 변경 권한과 운영 변경을 보존하는 codes.json 배포가 없다.
+- **충족** · 모듈의 META-INF/nowone/codes.json에서 type, policy, code, name 배열을 읽는다. SYSTEM은 배포만, STANDARD는 운영 표시값 편집, EXTENDABLE은 추가와 추가분 삭제, USER는 일반 편집을 허용한다.
 - 모듈과 직접·간접 소비자 · [now-share-application](../ref/now-share.md#now-share-application)
-- 검토 근거 · [DefaultShareCodeService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeService.java)
+- 구현 · [CodeCatalog](../../components/reference/application/src/main/java/com/nowone/share/service/impl/CodeCatalog.java) · [CodeDeployment](../../components/reference/application/src/main/java/com/nowone/share/service/impl/CodeDeployment.java) · [DefaultShareCodeService](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeService.java)
+- 검사 · [ShareCodeConcurrentOrderTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java)
 
 
 <a id="req-109"></a>

@@ -31,9 +31,60 @@ public class DefaultShareCodeService extends AbstractCmService<ShareCode.DTO, St
 
     private final EventPublisher eventPublisher;
 
+    int applyCatalog(String actor) {
+        int count = 0;
+        for (CodeCatalog.Entry entry : codeCatalog.entries) {
+            java.util.List<ShareCode.DTO> matches = list(com.nowone.cm.data.search.SearchParam.builder()
+                    .isOr(false)
+                    .addColumn("codeType", entry.type())
+                    .addColumn("code", entry.code())
+                    .build());
+            if (matches.isEmpty()) {
+                insertCode(ShareCode.DTO
+                        .builder()
+                        .codeType(entry.type())
+                        .code(entry.code())
+                        .codeName(entry.name())
+                        .itemStatus(com.nowone.cm.constant.CmConst.ItemStatus.ENABLED)
+                        .insertUser(actor)
+                        .build());
+                count++;
+            } else {
+                ShareCode.DTO before =
+                        repository.getForUpdate(matches.getFirst().getOid());
+                if (matches.size() != 1
+                        || !entry.type().equals(before.getCodeType())
+                        || !entry.code().equals(before.getCode()))
+                    throw new CmException(CmErrorCode.DATA_VALIDATE_ERROR);
+                if (entry.policy() == CodeCatalog.Policy.SYSTEM && !entry.name().equals(before.getCodeName())) {
+                    updateCode(
+                            before.toBuilder()
+                                    .codeName(entry.name())
+                                    .updateUser(actor)
+                                    .build(),
+                            before);
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private final CodeCatalog codeCatalog;
+
+    @org.springframework.beans.factory.annotation.Autowired
     public DefaultShareCodeService(
             IdGenerator idGenerator, ShareCodeRepository shareCodeRepository, EventPublisher eventPublisher) {
+        this(idGenerator, shareCodeRepository, eventPublisher, CodeCatalog.load());
+    }
+
+    DefaultShareCodeService(
+            IdGenerator idGenerator,
+            ShareCodeRepository shareCodeRepository,
+            EventPublisher eventPublisher,
+            CodeCatalog codeCatalog) {
         super(idGenerator, shareCodeRepository);
+        this.codeCatalog = codeCatalog;
         this.eventPublisher = eventPublisher;
     }
 
@@ -53,6 +104,12 @@ public class DefaultShareCodeService extends AbstractCmService<ShareCode.DTO, St
     @Override
     @Transactional
     public ShareCode.DTO add(ShareCode.DTO dto) {
+        dto = ShareCodeRules.validate(dto, true);
+        codeCatalog.requireWrite(null, dto);
+        return insertCode(dto);
+    }
+
+    private ShareCode.DTO insertCode(ShareCode.DTO dto) {
         if (StringCheck.isEmpty(dto.getOid(), true)) {
             dto = dto.toBuilder().oid(newOid()).build();
         }
@@ -94,6 +151,11 @@ public class DefaultShareCodeService extends AbstractCmService<ShareCode.DTO, St
                     .data("expectedUpdateTime", dto.getUpdateTime().toString())
                     .build();
         }
+        codeCatalog.requireWrite(before, ShareCodeRules.validate(dto, false));
+        return updateCode(dto, before);
+    }
+
+    private ShareCode.DTO updateCode(ShareCode.DTO dto, ShareCode.DTO before) {
         ShareCode.DTO saved = super.edit(ShareCodeRules.validate(dto, false));
         eventPublisher.publish(ShareModelEvents.code(ShareCode.Event.EDIT, saved, before));
         return saved;
@@ -102,6 +164,7 @@ public class DefaultShareCodeService extends AbstractCmService<ShareCode.DTO, St
     @Override
     @Transactional
     public ShareCode.DTO remove(ShareCode.DTO dto) {
+        if (!codeCatalog.entries.isEmpty()) codeCatalog.requireWrite(repository.getForUpdate(dto.getOid()), null);
         ShareCode.DTO removed = super.remove(dto);
         if (removed != null) {
             eventPublisher.publish(ShareModelEvents.code(ShareCode.Event.REMOVE, removed, null));
