@@ -7,6 +7,7 @@ import { subscribe, syncInterval } from './stream'
 type State = {
   home?: Home
   denied: boolean
+  selected?: string
   roomId?: string
   title: string
   status: string
@@ -20,7 +21,7 @@ type State = {
 }
 
 const idle = {
-  title: '대화를 선택하세요', status: '', notice: '', entries: [], roomId: undefined,
+  selected: undefined, title: '대화를 선택하세요', status: '', notice: '', entries: [], roomId: undefined,
   target: undefined, pending: undefined, sending: false, revision: 0, rejected: undefined,
 }
 const loadError = '대화를 불러오지 못했습니다. 다시 시도하세요.'
@@ -181,6 +182,12 @@ export class ChatSession {
       if (stamp === this.view) this.update({ notice: '그룹 변경 실패 · 참여 자격과 직원 목록을 확인하세요.' })
       return false
     }
+  }
+
+  showList() {
+    this.leave()
+    this.update({ ...idle, selected: this.state.roomId })
+    void this.refreshRooms()
   }
 
   async enter(title: string, id?: string) {
