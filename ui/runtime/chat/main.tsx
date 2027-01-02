@@ -38,7 +38,10 @@ function Chat() {
     }
   }, [roomId, session])
   if (state.denied) return <div><p>접근 권한이 없습니다. 다시 로그인하세요.</p><a href="login">로그인</a></div>
-  if (!home) return <p role="status">{state.notice || '대화 목록을 불러오는 중'}</p>
+  if (!home) return <p role="status">
+    {state.notice || '대화 목록을 불러오는 중'}
+    {state.notice && <button type="button" onClick={session.retryHome}>다시 시도</button>}
+  </p>
   const props = { home, session, state }
   return <>
     <ConversationList {...props} />

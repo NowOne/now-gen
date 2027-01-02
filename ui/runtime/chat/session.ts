@@ -37,8 +37,8 @@ export class ChatSession {
   private pending = new Map<string, Command>()
   private stream?: ReturnType<typeof subscribe>
   private liveFrom = 0
-  private pageEdits?: Map<string, Message>
-  private pageAnswers?: Map<string, Answer>
+  private readonly pages = new Map<'before' | 'after', { edits: Map<string, Message>; answers: Map<string, Answer> }>()
+  private homeRetry?: number
   private freshHome?: Promise<Home>
   private roomRequest?: object
   private historyRetry?: number
@@ -68,8 +68,8 @@ export class ChatSession {
     clearTimeout(this.historyRetry)
     this.stream?.close()
     this.stream = undefined
-    this.pageAnswers = undefined
-    this.pageEdits = undefined
+    this.pages.clear()
+    clearTimeout(this.homeRetry)
     this.freshHome = undefined
     this.roomRequest = undefined
   }
@@ -89,6 +89,13 @@ export class ChatSession {
     if (this.state.home) clearDrafts(this.state.home)
     this.clearPending()
     this.update({ ...idle, denied: true, home: undefined })
+  }
+
+  retryHome = () => {
+    if (this.state.home || this.state.denied || !this.state.notice) return
+    clearTimeout(this.homeRetry)
+    this.update({ notice: '' })
+    void this.loadHome()
   }
 
   private async loadHome(company?: string) {
@@ -116,6 +123,9 @@ export class ChatSession {
       if (stamp !== this.view) return
       if (company || unauthorized(error)) return this.deny()
       this.update({ notice: loadError })
+      if (!(error instanceof HttpError) || error.status >= 500) {
+        this.homeRetry = window.setTimeout(this.retryHome, syncInterval)
+      }
     }
   }
 
@@ -275,11 +285,14 @@ export class ChatSession {
         if (index >= 0) entries[index] = { message: item }
         else if (!this.state.target && item.messageSeq >= this.liveFrom) {
           entries.push({ message: item })
-        } else this.pageEdits?.set(item.messageId, item)
+        } else {
+          for (const page of this.pages.values()) page.edits.set(item.messageId, item)
+        }
       } else {
         const index = entries.findIndex(entry => entry.message.messageId === item.messageId)
-        if (index < 0) this.pageAnswers?.set(item.messageId, item)
-        else if (!entries[index].answer) entries[index] = { ...entries[index], answer: item }
+        if (index < 0) {
+          for (const page of this.pages.values()) page.answers.set(item.messageId, item)
+        } else if (!entries[index].answer) entries[index] = { ...entries[index], answer: item }
       }
     }
     entries.sort((a,b)=>a.message.messageSeq-b.message.messageSeq)
@@ -335,42 +348,42 @@ export class ChatSession {
     }
   }
 
-  async later() {
-    const { roomId, entries, target, home } = this.state
-    const last = entries.at(-1)
-    if (!roomId || !target || !last) return
-    const stamp = this.view
-    try {
-      const params = new URLSearchParams({ roomId, after: String(last.message.messageSeq) })
-      const page = await request<History>(home, 'history?' + params)
-      if (stamp !== this.view || this.state.entries.at(-1) !== last) return
-      this.update({ entries: [...this.state.entries, ...page.entries], notice: page.entries.length ? '' : '마지막 기록입니다.' })
-    } catch (error) {
-      if (stamp !== this.view) return
-      if (unauthorized(error)) return this.deny()
-      this.update({ notice: loadError })
-    }
+  later() {
+    return this.loadPage('after')
   }
 
-  async older() {
-    const { roomId, home, entries } = this.state
-    const before = entries[0]?.message.messageSeq
-    if (!roomId || !before || before <= 1 || this.pageAnswers) return
-    // 조회가 진행되는 동안 복구 순번이 앞서가도 늦게 도착한 카드에 확정 답을 합친다.
-    const answers = new Map<string, Answer>()
-    const edits = this.pageEdits = new Map<string, Message>()
-    this.pageAnswers = answers
+  older() {
+    return this.loadPage('before')
+  }
+
+  private async loadPage(direction: 'before' | 'after') {
+    const { roomId, entries, target, home } = this.state
+    const earlier = direction === 'before'
+    const edge = entries.at(earlier ? 0 : -1)?.message.messageSeq
+    if (!roomId || !edge || (earlier ? edge <= 1 : !target) || this.pages.has(direction)) return
+    // 양방향 조회가 겹쳐도 각 요청의 스냅샷 이후 도착한 변경을 따로 보존한다.
+    const pending = { edits: new Map<string, Message>(), answers: new Map<string, Answer>() }
+    this.pages.set(direction, pending)
     try {
-      const page = await request<History>(home, 'history?roomId=' + encodeURIComponent(roomId) + '&before=' + before)
-      if (this.pageAnswers !== answers) return
-      const older = page.entries.map(({ message, answer }) => ({ message: edits.get(message.messageId) ?? message, answer: answer ?? answers.get(message.messageId) }))
-      this.update({ entries: [...older, ...this.state.entries] })
+      const params = new URLSearchParams({ roomId, [direction]: String(edge) })
+      const page = await request<History>(home, 'history?' + params)
+      if (this.pages.get(direction) !== pending) return
+      const rows = page.entries.map(({ message, answer }) => {
+        const edit = pending.edits.get(message.messageId)
+        return {
+          message: edit && edit.changeSeq > message.changeSeq ? edit : message,
+          answer: answer ?? pending.answers.get(message.messageId),
+        }
+      })
+      const current = this.state.entries
+      if (earlier) this.update({ entries: [...rows, ...current] })
+      else this.update({ entries: [...current, ...rows], notice: rows.length ? '' : '마지막 기록입니다.' })
     } catch (error) {
-      if (this.pageAnswers !== answers) return
+      if (this.pages.get(direction) !== pending) return
       if (unauthorized(error)) return this.deny()
       this.update({ notice: loadError })
     } finally {
-      if (this.pageAnswers === answers) { this.pageAnswers = undefined; this.pageEdits = undefined }
+      if (this.pages.get(direction) === pending) this.pages.delete(direction)
     }
   }
 

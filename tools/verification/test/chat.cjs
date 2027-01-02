@@ -273,7 +273,55 @@ async function uiRecovery(browser,{url}){
   assert.equal((await api(other,'respond',{...command,value:'NO'}))[0],409)
   assert.equal((await ok(b,'history?roomId='+ab+'&before=2')).entries[0].answer.value,'YES')
   check('늦은 과거 기록과 응답',[1,0],[await a.locator('[data-answer=YES]').count(),await a.locator('article [data-surface] button:enabled').count()])
+  // 다음 기록의 스냅샷보다 삭제·수정·답변 알림이 먼저 도착한다.
+  const removed=await ok(b,'send',send(ab,'removed','삭제 전'))
+  const edited=await ok(b,'send',send(ab,'edited','수정 전'))
+  const question=await ok(b,'send',send(ab,'question','확정 질문','YES_NO'))
+  // 병렬로 저장한 본문의 숫자와 실제 메시지 순번은 다를 수 있다.
+  const anchor=(await ok(a,'history?roomId='+ab+'&before=28')).entries.at(-1).message
+  assert.equal(anchor.messageSeq,27)
+  await a.click('#message-search summary')
+  await a.fill('#query',anchor.content.body)
+  await a.click('#find-message')
+  await a.click('[data-hit="'+anchor.messageId+'"]')
+  await a.waitForSelector('[data-seq="27"][data-target]')
+  await connected(a)
+  const next=await holdResponse(a,'**/api/history?*after=*')
+  await a.click('#later')
+  try {
+    const page=await next.captured
+    assert.deepEqual(page.entries.map(e=>e.message.messageId),[removed,edited,question].map(m=>m.messageId))
+    for(const [m,action,body] of [[removed,'DELETE'],[edited,'EDIT','수정 후']]){
+      await ok(b,'revise',{roomId:ab,messageId:m.messageId,expected:m.changeSeq,requestId:action,action,body})
+    }
+    const saved=await ok(other,'respond',{roomId:ab,messageId:question.messageId,value:'YES'})
+    await a.waitForResponse(r=>r.url().includes('/api/changes?')&&r.url().endsWith('after='+saved.changeSeq)&&r.ok())
+  } finally {next.release()}
+  await at(a,question.messageSeq)
+  const row=m=>a.locator('article[data-id="'+m.messageId+'"]')
+  check('늦은 다음 기록과 변경',['삭제된 메시지','수정 후',1],[
+    await row(removed).locator('p').innerText(),await row(edited).locator('p').innerText(),
+    await row(question).locator('[data-answer=YES]').count()])
+
+  // 방 목록을 아직 받은 적이 없어도 첫 일시 오류 뒤에는 자동 복구한다.
+  const unavailable=route=>route.fulfill({status:503,body:'Unavailable'})
+  const firstHome=async handler=>{
+    // 기존 화면의 주기 조회가 첫 요청용 응답을 가져가지 않도록 한다.
+    await b.goto('about:blank')
+    await b.route('**/api/home',handler,{times:1})
+    await b.goto(url)
+  }
+  await firstHome(unavailable)
+  await b.locator('#root > [role=status]').filter({hasText:'대화를 불러오지 못했습니다'}).waitFor()
+  await b.waitForSelector('[data-room="'+ab+'"]',{timeout:7500}).catch(e=>{if(e.name!=='TimeoutError')throw e})
+  check('첫 목록 자동 복구',true,await b.isVisible('[data-room="'+ab+'"]'))
   assert.deepEqual(failures,[])
+  await firstHome(unavailable)
+  await b.getByRole('button',{name:'다시 시도',exact:true}).click()
+  await b.waitForSelector('[data-room="'+ab+'"]')
+  await firstHome(route=>route.fulfill({status:403}))
+  await b.getByText('접근 권한이 없습니다.',{exact:false}).waitFor()
+  assert.equal(await b.getByRole('button',{name:'다시 시도'}).count(),0)
 }
 async function run(folder,base,scenario){
   const dir=mkdtempSync(path.join(tmpdir(),'now-chat-'))

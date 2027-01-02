@@ -149,13 +149,22 @@ module.exports=async ({launch,login,api,ok,send,selectCompany,at,renderedRange})
     await a.waitForSelector('[data-answer=YES]')
     // 이번 시험에서 생성한 컨테이너만 일시 정지한다. 중단 중 응답을 확인하지 못한 요청은 같은 ID로 복구한다.
     const pending=send(roomId,'pending','단절 중')
+    for(const p of [a,peer])await p.fill('#body','중단 전 초안')
     const failedAt=performance.now()
     docker('pause',container)
     let status
     try {
-      ;[status]=await api(a,'send',pending)
+      // 구독의 참여 자격 조회도 DB 소켓 제한 시간(5초)을 넘도록 중단한다.
+      const sending=api(a,'send',pending)
+      await delay(9000)
+      ;[status]=await sending
     } finally {docker('unpause',container)}
     assert.ok(status>=400,'DB interrupt '+status)
+    for(const p of [a,peer]){
+      assert.equal(await p.isVisible('#me'),true,'DB 장애로 권한 만료 처리')
+      await p.waitForSelector('#state[data-connected=true]')
+      assert.equal(await p.inputValue('#body'),'중단 전 초안')
+    }
     let confirmed
     for(let n=0;n<10&&!confirmed;n++){
       const [code,body]=await api(a,'send',pending)

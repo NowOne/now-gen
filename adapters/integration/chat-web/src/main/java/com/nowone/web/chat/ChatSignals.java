@@ -10,11 +10,14 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.websocket.*;
 import jakarta.websocket.server.*;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.*;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** 각 연결은 최초 세션의 회사와 방에 고정한다. 알림에는 순번만 싣는다. */
@@ -142,17 +145,35 @@ public class ChatSignals {
                     /* 소켓 단절 */
                 }
                 return;
-            } catch (RuntimeException expired) {
-                // 세션이 사라지거나 자격을 확인할 수 없으면 연결을 폐기한다.
+            } catch (RuntimeException failure) {
+                // DB 장애 중에는 전송을 중단하되, 권한 만료로 초안을 지우지 않고 재접속 시 자격을 다시 검사한다.
+                if (storageFailure(failure)) {
+                    clients.remove(this);
+                    close(session, new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, "unavailable"));
+                    return;
+                }
             }
             clients.remove(this);
             close(session);
         }
     }
 
+    private static boolean storageFailure(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof DataAccessException
+                    || cause instanceof TransactionException
+                    || cause instanceof SQLException) return true;
+        }
+        return false;
+    }
+
     private void close(Session session) {
+        close(session, new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "denied"));
+    }
+
+    private void close(Session session, CloseReason reason) {
         try {
-            session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "denied"));
+            session.close(reason);
         } catch (IOException | IllegalStateException closed) {
             /* 이미 닫힌 연결 */
         }
