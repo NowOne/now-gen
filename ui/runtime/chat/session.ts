@@ -34,6 +34,7 @@ export class ChatSession {
   private pending = new Map<string, Command>()
   private stream?: ReturnType<typeof subscribe>
   private pageAnswers?: Map<string, Answer>
+  private freshHome?: Promise<Home>
   private roomRequest?: object
   private historyRetry?: number
   private poll?: number
@@ -63,6 +64,7 @@ export class ChatSession {
     this.stream?.close()
     this.stream = undefined
     this.pageAnswers = undefined
+    this.freshHome = undefined
     this.roomRequest = undefined
   }
 
@@ -133,7 +135,14 @@ export class ChatSession {
   }
 
   private async refresh(current: () => boolean, rooms = false) {
-    const fresh = await request<Home>(this.state.home, 'home')
+    // 목록 갱신과 복구가 동시에 시작돼도 로그인 세션은 한 번만 복원한다.
+    const flight = this.freshHome ??= request<Home>(this.state.home, 'home')
+    let fresh: Home
+    try {
+      fresh = await flight
+    } finally {
+      if (flight === this.freshHome) this.freshHome = undefined
+    }
     const home = this.state.home
     if (!current() || !home) return false
     if (fresh.actor.company !== home.actor.company || fresh.actor.user !== home.actor.user) {
@@ -247,7 +256,20 @@ export class ChatSession {
     this.reading = roomId
     const stamp = this.view
     try {
-      await request(home, 'read', { roomId, seq })
+      try {
+        await request(home, 'read', { roomId, seq })
+      } catch (error) {
+        if (stamp !== this.view || !(error instanceof HttpError) || error.status !== 403) throw error
+        // 서버 재기동 뒤 복구한 원문이 새 CSRF 토큰보다 먼저 도착할 수 있다.
+        // 같은 사용자와 회사, 현재 참여 기간을 확인한 경우에 한 번만 재시도한다.
+        if (!await this.refresh(() => stamp === this.view, true)) return
+        const current = this.state.home
+        const member = current?.receipts.find(r => r.roomId === roomId)
+        if (!member || member.joinedAt !== receipt?.joinedAt || seq <= member.visibleAfter) return
+        if (seq > member.readSeq && !document.hidden && stamp === this.view) {
+          await request(current, 'read', { roomId, seq })
+        }
+      }
       if (stamp === this.view) await this.refreshRooms()
     } catch (error) {
       if (stamp === this.view && unauthorized(error)) this.deny()

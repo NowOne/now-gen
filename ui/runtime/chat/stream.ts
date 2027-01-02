@@ -27,6 +27,7 @@ export function subscribe(roomId: string, cursor: number, events: Events) {
     }
     busy = true
     try {
+      if (!ready && (!await events.refresh() || closed)) return
       let through: number | undefined
       do {
         const route = 'changes?roomId=' + encodeURIComponent(roomId) + '&after=' + cursor +
@@ -50,6 +51,17 @@ export function subscribe(roomId: string, cursor: number, events: Events) {
         repeat = false
         void reconcile()
       }
+    }
+  }
+
+  async function resume() {
+    if (closed) return
+    try {
+      if (await events.refresh() && !closed) connect()
+    } catch (error) {
+      if (closed) return
+      if (unauthorized(error)) return events.denied()
+      retry = window.setTimeout(resume, 1200)
     }
   }
 
@@ -78,14 +90,7 @@ export function subscribe(roomId: string, cursor: number, events: Events) {
       if (event.code === 1008) return events.denied()
       ready = false
       events.status('연결 재시도 중')
-      retry = window.setTimeout(async () => {
-        try {
-          if (!await events.refresh()) return
-        } catch (error) {
-          if (!closed && unauthorized(error)) return events.denied()
-        }
-        connect()
-      }, 1200)
+      retry = window.setTimeout(resume, 1200)
     }
   }
 
