@@ -81,7 +81,7 @@ public class DefaultAdminHttpModelService extends AbstractHttpModelService {
         values.putAll(formats(env, user, clientOid));
         values.put("clientZone", clientOid == null ? "" : getProperty("ssx.client.zone." + clientOid, ""));
         values.put("attachmentEnabled", user != null && attachmentEnabled);
-        values.put("noticeEnabled", user != null && env.matchesProfiles("notice-jdbc"));
+        values.put("noticeEnabled", user != null && env.matchesProfiles("notice-jpa"));
         values.put("gridEngines", getProperty("ssx.web.grid.engines", ""));
         values.put("solutionViews", getProperty("ssx.web.views.solution", ""));
         values.put("draftPolicy", getProperty("ssx.web.drafts", ""));

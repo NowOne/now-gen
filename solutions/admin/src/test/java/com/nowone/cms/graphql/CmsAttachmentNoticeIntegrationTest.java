@@ -50,7 +50,7 @@ import com.nowone.flm.service.FlmTemporaryCleanup;
 import com.nowone.flm.service.impl.DefaultFlmAttachService;
 import com.nowone.flm.service.impl.DefaultFlmFileInterService;
 import com.nowone.flm.service.impl.DefaultFlmTemporaryCleanup;
-import com.nowone.notice.jdbc.JdbcNoticeRepository;
+import com.nowone.notice.persistence.jpa.*;
 import com.nowone.notice.service.DefaultNoticeCenter;
 import com.nowone.web.mvc.controller.AdminFileAccessChecker;
 import com.nowone.web.mvc.upload.FileAccessChecker;
@@ -114,7 +114,7 @@ class CmsAttachmentNoticeIntegrationTest {
     private boolean storageDown;
     private boolean directoryDown;
 
-    /** 업무별 JPA와 JDBC가 같은 트랜잭션을 사용한다. */
+    /** 업무와 알림의 JPA 저장소가 같은 트랜잭션을 사용한다. */
     @BeforeEach
     void setup() {
         DriverManagerDataSource source =
@@ -122,13 +122,18 @@ class CmsAttachmentNoticeIntegrationTest {
         factory.setDataSource(source);
         factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factory.setManagedTypes(PersistenceManagedTypes.of(
+                NoticeOutboxEntity.class.getName(),
+                NoticeAttemptEntity.class.getName(),
+                NoticeMutedEntity.class.getName(),
+                NoticeTemplateEntity.class.getName(),
+                NoticeLockEntity.class.getName(),
                 CmsContentEntity.class.getName(),
                 CmsContentRevisionEntity.class.getName(),
                 FlmAttachEntity.class.getName(),
                 FlmFileItemEntity.class.getName()));
         factory.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", "create-drop"));
         factory.afterPropertiesSet();
-        new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(source);
+        new ResourceDatabasePopulator(new ClassPathResource("db/notice/lock-rows.sql")).execute(source);
         db = new JdbcTemplate(source);
         JpaTransactionManager manager = new JpaTransactionManager(factory.getObject());
         tx = new TransactionTemplate(manager);
@@ -181,7 +186,7 @@ class CmsAttachmentNoticeIntegrationTest {
         var revisions = new CmsContentRevisionJPAdapterRepository(
                 repositories.getRepository(CmsContentRevisionJPARepository.class), em, mapper, ids);
         notices = new DefaultNoticeCenter(
-                new JdbcNoticeRepository(source),
+                new JpaNoticeRepository(em, ids),
                 manager,
                 (company, user, event) -> {
                     if (directoryDown) throw new IllegalStateException("인사 일시 장애");
@@ -289,6 +294,7 @@ class CmsAttachmentNoticeIntegrationTest {
         assertUncommitted();
         tx.executeWithoutResult(status -> {
             content.add(post("actor"));
+            status.flush();
             assertEquals(1, db.queryForObject("select count(*) from now_notice_outbox", Integer.class));
             assertTrue(signals.isEmpty());
             assertTrue(afterCommit.isEmpty());

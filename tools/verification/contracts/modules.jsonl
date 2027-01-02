@@ -56,7 +56,7 @@
 ["components/identity/starter/build.gradle", "직접"]
 ["components/notice/api/build.gradle", "직접"]
 ["components/notice/application/build.gradle", "간접"]
-["components/notice/persistence-jdbc/build.gradle", "간접"]
+["components/notice/persistence-jpa/build.gradle", "간접"]
 ["components/notice/starter/build.gradle", "직접"]
 ["components/organization/api/build.gradle", "간접"]
 ["components/organization/application/build.gradle", "간접"]

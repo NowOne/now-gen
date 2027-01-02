@@ -1,15 +1,23 @@
 {
   "domain": "notice",
-  "modules": ["now-notice-api", "now-notice-application", "now-notice-persistence-jdbc", "now-notice-starter"],
-  "groups": {"알림": {"tests": ["JdbcNoticeCenterTest", "JdbcNoticeProcessTest", "NoticeStandaloneTest"]}},
+  "modules": ["now-notice-api", "now-notice-application", "now-notice-persistence-jpa", "now-notice-starter"],
+  "groups": {"알림": {"tests": ["JpaNoticeCenterTest", "JpaNoticeProcessTest", "NoticeMigrationTest", "NoticeStandaloneTest"]}},
   "tasks": [
     {
       "name": "사용자 알림",
       "aliases": ["알림함", "알림 발송", "알림 양식", "알림 재시도"],
       "req": "REQ-061",
       "group": "알림",
-      "locations": ["DefaultNoticeCenter.enqueue", "DefaultNoticeCenter.deliverDue", "DefaultNoticeCenter.inbox", "DefaultNoticeTemplates.send", "NoticeWorker.run", "JdbcNoticeRepository.lockDue"],
+      "locations": ["DefaultNoticeCenter.enqueue", "DefaultNoticeCenter.deliverDue", "DefaultNoticeCenter.inbox", "DefaultNoticeTemplates.send", "NoticeWorker.run", "JpaNoticeRepository.lockDue"],
       "quick": ["NoticeStandaloneTest"]
+    },
+    {
+      "name": "알림 확인",
+      "aliases": ["읽음", "확인 기한", "상위 보고"],
+      "req": "REQ-068",
+      "group": "알림",
+      "locations": ["DefaultNoticeCenter.pending", "DefaultNoticeCenter.markRead", "DefaultNoticeCenter.confirm", "DefaultNoticeCenter.reportOverdue", "JpaNoticeRepository.overdue"],
+      "quick": ["JpaNoticeCenterTest"]
     }
   ]
 }

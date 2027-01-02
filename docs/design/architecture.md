@@ -120,7 +120,7 @@ now-msa/
 
 - **플랫폼**은 플랫폼 안의 계약과 구현만 참조한다. 예를 들어 [이벤트 계약](../../platform/event/build.gradle)과 [Spring 발행 구현](../../adapters/messaging/spring/build.gradle)은 분리돼 있다. 앱이 후자를 선택한다.
 - **업무**는 다른 업무의 `api`만 참조한다. 공용 검색 모델과 저장소 계약은 플랫폼에서 가져오고 각 업무의 JPA 구현만 [공통 JPA](../../adapters/persistence/jpa/build.gradle)를 사용한다. 여러 업무를 함께 호출하는 [연동 모듈](../../adapters/integration/common/build.gradle)은 해당 업무들의 API에 의존한다. 업무가 이 연동 모듈에 다시 의존하면 검사가 실패한다.
-- **알림**은 JDK만 쓰는 `api`, 전달·수신·양식 정책을 담당하는 `application`, SQL과 잠금을 담당하는 `persistence-jdbc`, Spring Boot가 조립하는 `starter`로 구성한다. 다른 업무가 없어도 동작하며 플랫폼에서는 회사별 실행 문맥만 가져온다.
+- **알림**은 JDK만 쓰는 `api`, 전달·수신·확인·보고·양식 정책을 담당하는 `application`, [OID 기반 모델](../../database/dbml/notice.dbml)과 잠금을 담당하는 `persistence-jpa`, Spring Boot가 조립하는 `starter`로 구성한다. 다른 업무가 없어도 동작하며 플랫폼의 회사별 실행 문맥과 OID 생성기를 사용한다.
 - **솔루션**은 사용할 구현을 결정한다. 관리자 앱은 스타터를 런타임에만 추가한다. 자료실은 게시판과 파일 폴더 구현을 직접 선택한다. 운영 코드에서 다른 앱 또는 시험 전용 모듈을 가져오지 않는다.
 - **검증**은 `./gradlew checkArchitectureLayout`으로 실제 디렉터리와 등록 경로를 대조하고 `./gradlew checkComponents`로 의존 방향, 순환, 스타터 구성, 중복 엔티티와 BOM을 확인한다. 두 검사 모두 루트 `build`에 연결돼 있다. 패키지와 실제 클래스 참조는 `./gradlew :now-quality:qualityArchitecture -Pdomain=all`로 확인한다.
 

@@ -125,6 +125,10 @@ public interface ApprovalService {
         default boolean required(String company, Reference request, Requirement requirement) {
             return true;
         }
+        /** 배정 알림의 확인 기한을 UTC 밀리초로 정한다. null이면 확인만 받고 보고하지 않는다. 결재 기한과 독립적이다. */
+        default Long noticeAckDueAt(String company, Reference request, int step) {
+            return null;
+        }
         /** 역할·그룹·관리자는 업무의 현재 소속 정보로 해석한다. */
         default Set<String> resolve(String company, Reference request, Candidate candidate) {
             return candidate.kind() == Kind.USER ? Set.of(candidate.key()) : Set.of();

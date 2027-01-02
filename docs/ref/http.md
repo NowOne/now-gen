@@ -86,6 +86,9 @@ tags:
 [NoticeInboxController.java](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java)
 - `RequestMapping "/adm/api/notices"`
 - `GetMapping `
+- `GetMapping "/pending"`
+- `PutMapping "/read"`
+- `PutMapping "/confirm"`
 - `GetMapping "/preferences"`
 - `PutMapping "/preferences"`
 - `GetMapping value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE`

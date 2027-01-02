@@ -25,7 +25,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** 식별자를 요청에서 받지 않는다. 재연결 시 본문·권한은 매번 인박스 조회에서 확인한다. */
 @RestController
-@Profile("notice-jdbc")
+@Profile("notice-jpa")
 @RequestMapping("/adm/api/notices")
 public class NoticeInboxController {
     private record Owner(String company, String recipient) {}
@@ -56,6 +56,35 @@ public class NoticeInboxController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(noticeCenter.inbox(owner.company(), owner.recipient(), 50));
+    }
+
+    @GetMapping("/pending")
+    public ResponseEntity<List<NoticeCenter.Message>> pending(@RequestParam(defaultValue = "") String after) {
+        Owner owner = owner();
+        if (after.length() > 128) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(noticeCenter.pending(owner.company(), owner.recipient(), after, 51));
+    }
+
+    @PutMapping("/read")
+    public NoticeCenter.Receipt read(@RequestParam String eventId) {
+        Owner owner = owner();
+        try {
+            return noticeCenter.markRead(owner.company(), owner.recipient(), eventId);
+        } catch (SecurityException denied) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PutMapping("/confirm")
+    public NoticeCenter.Receipt confirm(@RequestParam String eventId) {
+        Owner owner = owner();
+        try {
+            return noticeCenter.confirm(owner.company(), owner.recipient(), eventId);
+        } catch (SecurityException denied) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     @GetMapping("/preferences")
@@ -112,7 +141,15 @@ public class NoticeInboxController {
 
     @EventListener
     public void onDelivered(NoticeCenter.Delivered event) {
-        Owner owner = new Owner(event.company(), event.recipient());
+        refresh(new Owner(event.company(), event.recipient()));
+    }
+
+    @EventListener
+    public void onReceiptChanged(NoticeCenter.ReceiptChanged event) {
+        refresh(new Owner(event.company(), event.recipient()));
+    }
+
+    private void refresh(Owner owner) {
         for (SseEmitter stream : streams.getOrDefault(owner, Set.of())) {
             try {
                 stream.send(SseEmitter.event().name("refresh").data("inbox"));

@@ -89,6 +89,53 @@ class NoticeIntegrationTest {
                 });
     }
 
+    /** 본인의 활성 대표 부서 책임자만 선택하며 타사·본인·퇴직자는 보고 대상으로 쓰지 않는다. */
+    @Test
+    void supervisorMustBeAnActiveCompanyMember() {
+        when(users.get("staff"))
+                .thenReturn(user("A", "staff").toBuilder().deptOid("dept").build());
+        HrGroup.DTO dept = HrGroup.DTO
+                .builder()
+                .oid("dept")
+                .groupType("DEPT")
+                .itemStatus("ENABLED")
+                .compOid("A")
+                .ownerOid("boss")
+                .build();
+        when(groups.get("dept")).thenReturn(dept);
+        when(users.get("boss"))
+                .thenReturn(
+                        user("A", "boss"),
+                        user("B", "boss"),
+                        user("A", "boss").toBuilder().userStatus("OUT").build());
+        HrNoticeAudience directory = new HrNoticeAudience(users, groups, relations);
+        assertEquals("boss", directory.supervisor("A", "staff", "event").orElseThrow());
+        assertTrue(directory.supervisor("A", "staff", "event").isEmpty());
+        assertTrue(directory.supervisor("A", "staff", "event").isEmpty());
+        when(groups.get("dept")).thenReturn(dept.toBuilder().ownerOid("staff").build());
+        assertTrue(directory.supervisor("A", "staff", "event").isEmpty());
+    }
+
+    /** 로그인 전 상태 변경을 거절하고 로그인 후에는 서버의 회사·수신자만 사용한다. */
+    @Test
+    void scopedReceiptCommands() {
+        NoticeInboxController http = new NoticeInboxController(login, center);
+        assertThrows(ResponseStatusException.class, () -> http.read("event"));
+        assertThrows(ResponseStatusException.class, () -> http.confirm("event"));
+        assertThrows(ResponseStatusException.class, () -> http.pending(""));
+        verifyNoInteractions(center);
+        when(login.loginUser())
+                .thenReturn(CmUserInfo.builder().oid("me").compOid("A").build());
+        when(center.confirm("A", "me", "event")).thenThrow(new SecurityException());
+        assertEquals(
+                404,
+                assertThrows(ResponseStatusException.class, () -> http.confirm("event"))
+                        .getStatusCode()
+                        .value());
+        http.read("event");
+        verify(center).markRead("A", "me", "event");
+    }
+
     /** 비로그인 호출은 조회할 수 없고 로그인 후에도 자신의 회사·사용자만으로 조회한다. */
     @Test
     void onlyAuthenticatedRecipientCanRead() {

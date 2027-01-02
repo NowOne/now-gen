@@ -423,60 +423,60 @@
     "FlmUploadPolicyTest"
   ],
   "REQ-061.1": [
-    "JdbcNoticeCenterTest",
+    "JpaNoticeCenterTest",
     "NoticeDeliveryIntegrationTest",
     "NoticeIntegrationTest"
   ],
   "REQ-061.2": [
-    "JdbcNoticeCenterTest",
+    "JpaNoticeCenterTest",
     "NoticeIntegrationTest"
   ],
   "REQ-062.1": [
-    "JdbcNoticeCenterTest",
+    "JpaNoticeCenterTest",
     "NoticeDeliveryIntegrationTest"
   ],
   "REQ-062.2": [
-    "JdbcNoticeCenterTest"
+    "JpaNoticeCenterTest"
   ],
   "REQ-063.1": [
-    "JdbcNoticeCenterTest",
-    "JdbcNoticeProcessTest"
+    "JpaNoticeCenterTest",
+    "JpaNoticeProcessTest"
   ],
   "REQ-063.2": [
-    "JdbcNoticeCenterTest"
+    "JpaNoticeCenterTest"
   ],
   "REQ-064.1": [
     "AbstractEventListenerRoutingTest",
     "CmsAttachmentNoticeIntegrationTest",
-    "JdbcNoticeCenterTest",
-    "JdbcNoticeProcessTest"
+    "JpaNoticeCenterTest",
+    "JpaNoticeProcessTest"
   ],
   "REQ-064.2": [
     "CmsAttachmentNoticeIntegrationTest",
     "CmsWebhookWorkerIntegrationTest",
-    "JdbcNoticeCenterTest"
+    "JpaNoticeCenterTest"
   ],
   "REQ-065.1": [
     "CmsAttachmentNoticeIntegrationTest",
-    "JdbcNoticeCenterTest"
+    "JpaNoticeCenterTest"
   ],
   "REQ-065.2": [
-    "JdbcNoticeCenterTest"
+    "JpaNoticeCenterTest"
   ],
   "REQ-067.1": [
-    "JdbcNoticeCenterTest",
+    "JpaNoticeCenterTest",
     "NoticeIntegrationTest"
   ],
   "REQ-067.2": [
-    "JdbcNoticeCenterTest",
+    "JpaNoticeCenterTest",
     "NoticeDeliveryIntegrationTest",
     "NoticeIntegrationTest"
   ],
   "REQ-069.1": [
-    "JdbcNoticeCenterTest"
+    "JpaNoticeCenterTest"
   ],
   "REQ-069.2": [
-    "JdbcNoticeCenterTest",
+    "JpaNoticeCenterTest",
     "NoticeStandaloneTest"
   ],
   "REQ-079.1": [

@@ -1,0 +1,70 @@
+// 사용자 알림. 시각은 UTC 밀리초다. 업무 키는 OID와 독립적으로 유지한다.
+// 아직 알림이 없는 업무 키도 여러 인스턴스에서 같은 순서로 등록하기 위한 고정 잠금 행이다.
+Table now_notice_lock {
+    oid varchar(50) [pk, not null, note: '0~63 고정값, 업무 데이터 없음']
+}
+
+Table now_notice_outbox {
+    oid varchar(50) [pk, not null]
+    company_oid varchar(50) [not null]
+    event_id varchar(128) [not null]
+    recipient_oid varchar(50) [not null]
+    importance varchar(12) [not null]
+    title varchar(250) [not null]
+    body varchar(2000) [not null]
+    due_at bigint [not null, note: '발송 예정. 0은 즉시']
+    next_at bigint [not null]
+    attempts int [not null]
+    state varchar(16) [not null]
+    delivered_at bigint
+    ack_required boolean [not null, default: false]
+    read_at bigint [note: '개별 열람 최초 시각']
+    ack_due_at bigint [note: '확인 기한. 없으면 보고하지 않음']
+    ack_at bigint [note: '사용자 명시적 확인 최초 시각']
+    escalated_at bigint [note: '상위 보고 알림 등록 시각']
+    indexes {
+        (company_oid,event_id,recipient_oid) [unique]
+        (company_oid,state,next_at)
+        (company_oid,recipient_oid,state,delivered_at)
+        (company_oid,state,ack_required,ack_at,escalated_at,ack_due_at)
+    }
+}
+
+Table now_notice_muted {
+    oid varchar(50) [pk, not null]
+    company_oid varchar(50) [not null]
+    recipient_oid varchar(50) [not null]
+    importance varchar(12) [not null]
+    indexes {
+        (company_oid,recipient_oid,importance) [unique]
+    }
+}
+
+Table now_notice_attempt {
+    oid varchar(50) [pk, not null]
+    company_oid varchar(50) [not null]
+    event_id varchar(128) [not null]
+    recipient_oid varchar(50) [not null]
+    attempt_no int [not null]
+    attempted_at bigint [not null]
+    state varchar(16) [not null]
+    indexes {
+        (company_oid,event_id,recipient_oid,attempt_no) [unique]
+    }
+}
+
+Ref: now_notice_attempt.(company_oid,event_id,recipient_oid) > now_notice_outbox.(company_oid,event_id,recipient_oid)
+
+Table now_notice_template {
+    oid varchar(50) [pk, not null]
+    company_oid varchar(50) [not null]
+    event_type varchar(40) [not null]
+    language_tag varchar(16) [not null]
+    channel_name varchar(16) [not null]
+    revision int [not null]
+    title varchar(250) [not null]
+    body varchar(2000) [not null]
+    indexes {
+        (company_oid,event_type,language_tag,channel_name,revision) [unique]
+    }
+}

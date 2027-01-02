@@ -14,13 +14,22 @@ import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCusto
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.orm.jpa.persistenceunit.ManagedClassNameFilter;
 
 @Configuration
 @EntityScan(basePackages = {"com.nowone"})
 @EnableJpaRepositories(basePackages = {"com.nowone"})
 // @EnableTransactionManagement
 public class JpaConfig {
+
+    /** 관리자 전체 패키지를 스캔해도 선택하지 않은 알림 테이블은 생성하거나 검증하지 않는다. */
+    @Bean
+    @Profile("!notice-jpa")
+    ManagedClassNameFilter excludeDisabledNotice() {
+        return name -> !name.startsWith("com.nowone.notice.persistence.jpa.");
+    }
 
     @Bean
     protected CurrentTenantIdentifierResolver<String> tenantIdentifierResolver(DataSource ds) {

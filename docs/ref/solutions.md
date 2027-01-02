@@ -30,7 +30,7 @@ tags:
 - 참조 없음
 - 간접 소비자 없음
 - 구현 4개 [DeskApplication](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/DeskApplication.java) · [ChatNoticeDraftEntity](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/ChatNoticeDraftEntity.java) · [NoticeAction](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/NoticeAction.java) · [NoticeApproval](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/NoticeApproval.java)
-- 검사 5개 [ChatProbe](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ChatProbe.java) · [DirectDelivery](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/DirectDelivery.java) · [ExtraCard](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ExtraCard.java) · [PushProbe](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/PushProbe.java) · [ResumeLogin](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ResumeLogin.java)
+- 검사 6개 [ChatProbe](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ChatProbe.java) · [DirectDelivery](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/DirectDelivery.java) · [ExtraCard](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ExtraCard.java) · [OptionalNoticeIntegrationTest](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/OptionalNoticeIntegrationTest.java) · [PushProbe](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/PushProbe.java) · [ResumeLogin](../../solutions/chat-host/src/test/java/com/nowone/solutions/desk/ResumeLogin.java)
 
 ## now-minimal
 
