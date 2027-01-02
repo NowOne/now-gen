@@ -1,3 +1,5 @@
+import { clearDrafts } from './drafts'
+import { savePending } from './api'
 import { useEffect, useState } from 'react'
 import { request, type Home } from './api'
 
@@ -35,6 +37,8 @@ export function Push({ home }: { home: Home }) {
   }
 
   function logout() {
+    clearDrafts(home)
+    savePending(home.actor,new Map())
     const form = document.createElement('form')
     form.method = 'post'
     form.action = 'logout'

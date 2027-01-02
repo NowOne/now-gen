@@ -1,3 +1,4 @@
+import { clearDrafts, writeDraft } from './drafts'
 import {
   HttpError, loadCatalog, request, restorePending, savePending, unauthorized,
   type Message, type Answer, type Changes, type Command, type Content, type Entry, type History, type Home,
@@ -85,6 +86,7 @@ export class ChatSession {
 
   private deny = () => {
     this.stop()
+    if (this.state.home) clearDrafts(this.state.home)
     this.clearPending()
     this.update({ ...idle, denied: true, home: undefined })
   }
@@ -95,7 +97,12 @@ export class ChatSession {
       const home = await loadCatalog()
       if (stamp !== this.view) return
       if (company && home.actor.company !== company) return this.deny()
+      clearDrafts(home,true)
       this.pending = restorePending(home.actor)
+      for (const [room,cmd] of this.pending) {
+        if (!cmd.joinedAt || cmd.joinedAt!==home.receipts.find(r=>r.roomId===room)?.joinedAt) this.pending.delete(room)
+      }
+      savePending(home.actor,this.pending)
       this.update({ home })
       const query = new URLSearchParams(location.search)
       const room = query.get('chatRoom')
@@ -154,6 +161,11 @@ export class ChatSession {
       this.deny()
       return false
     }
+    if (rooms) {
+      clearDrafts(fresh,true)
+      for (const [room,cmd] of this.pending) if (cmd.joinedAt!==fresh.receipts.find(r=>r.roomId===room)?.joinedAt) this.pending.delete(room)
+      savePending(home.actor,this.pending)
+    }
     const id = this.state.roomId
     if (rooms && id && home.receipts.find(r => r.roomId === id)?.joinedAt !== fresh.receipts.find(r => r.roomId === id)?.joinedAt) {
       this.leave()
@@ -181,6 +193,7 @@ export class ChatSession {
       if (stamp !== this.view) return false
       if (action === 'leave') {
         this.leave()
+        writeDraft(home,result.roomId,'')
         this.pending.delete(result.roomId)
         savePending(home.actor, this.pending)
         this.update(idle)
@@ -404,14 +417,15 @@ export class ChatSession {
     const { roomId, home, pending, sending } = this.state
     if (!roomId || !home || sending) return
     if (!content.body.trim()) return this.update({ notice: '내용을 입력하세요.' })
-    const cmd = pending ?? { roomId, requestId: crypto.randomUUID(), content, mentions, replyTo:this.state.reply?.messageId }
+    const cmd = pending ?? { roomId, joinedAt:home.receipts.find(r=>r.roomId===roomId)?.joinedAt, requestId: crypto.randomUUID(), content, mentions, replyTo:this.state.reply?.messageId }
     const current = () => this.pending.get(roomId) === cmd
     this.pending.set(roomId, cmd)
     savePending(home.actor, this.pending)
     this.update({ sending: true, notice: '' })
     try {
       if (pending && !await this.refresh(current)) return
-      await request(this.state.home, cmd.content.type === 'APPROVAL' ? 'approval' : 'send', cmd)
+      const { joinedAt, ...payload } = cmd
+      await request(this.state.home, cmd.content.type === 'APPROVAL' ? 'approval' : 'send', payload)
     } catch (error) {
       if (!current()) return
       const rejected = error instanceof HttpError && [400, 403, 409].includes(error.status)
@@ -427,6 +441,7 @@ export class ChatSession {
       return
     }
     if (!current()) return
+    if (cmd.content.type==='TEXT') writeDraft(home,roomId,'')
     this.pending.delete(roomId)
     savePending(home.actor, this.pending)
     if (roomId !== this.state.roomId) return

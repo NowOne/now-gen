@@ -1,7 +1,7 @@
 export type Actor = { company: string; user: string }
 export type Conversation = { roomId: string; members: string[] }
 export type Content = { type: string; version: number; body: string }
-export type Command = { mentions?: string[]; replyTo?: string; roomId: string; requestId: string; content: Content }
+export type Command = { joinedAt?:number; mentions?: string[]; replyTo?: string; roomId: string; requestId: string; content: Content }
 type Change = { roomId: string; messageId: string; changeSeq: number }
 export type Message = Change & { sender: string; sentAt?: number | null; messageSeq: number; content: Content }
 export type Answer = Change & { value: string }
