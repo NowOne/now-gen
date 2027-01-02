@@ -78,6 +78,7 @@ public class DefaultAdminHttpModelService extends AbstractHttpModelService {
         CmUserInfo user = getLoginInfo(request);
         String clientOid = user == null ? null : cmClientResolver.resolve(user.getOid(), null);
         values.put("clientOid", clientOid);
+        values.putAll(formats(env, user, clientOid));
         values.put("clientZone", clientOid == null ? "" : getProperty("ssx.client.zone." + clientOid, ""));
         values.put("attachmentEnabled", user != null && attachmentEnabled);
         values.put("noticeEnabled", user != null && env.matchesProfiles("notice-jdbc"));
@@ -106,6 +107,23 @@ public class DefaultAdminHttpModelService extends AbstractHttpModelService {
             values.put("companyLocale", getProperty("ssx.company.locale." + user.getCompOid(), ""));
         }
         return values;
+    }
+
+    // 요청 매개변수로 회사나 Client를 선택할 수 없다.
+    static Map<String, String> formats(Environment env, CmUserInfo user, String clientOid) {
+        if (user == null
+                || user.getOid() == null
+                || user.getOid().isBlank()
+                || user.getCompOid() == null
+                || user.getCompOid().isBlank()) return Map.of();
+        String company = user.getCompOid();
+        return Map.of(
+                "companyFormats",
+                env.getProperty("ssx.web.formats.company." + company, ""),
+                "clientFormats",
+                clientOid == null || clientOid.isBlank()
+                        ? ""
+                        : env.getProperty("ssx.web.formats.client." + company + "." + clientOid, ""));
     }
 
     @Override

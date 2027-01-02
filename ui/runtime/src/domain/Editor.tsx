@@ -214,7 +214,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
           .map((f) => (
             <div key={f.name}>
               <dt>{label(f)}</dt>
-              <dd>{format(row, f) || '—'}</dd>
+              <dd>{format(row, f, w.entity, s.origin ?? s.route) || '—'}</dd>
             </div>
           ))}
       </dl></div>
@@ -394,9 +394,9 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                     <small role="status">{t('정보의 JSON 형식을 확인하세요. 설정값은 기본 입력란에 표시합니다.',
                       'Check the JSON format. The value is shown in the default text area.')}</small>
                   )}
-                  {f.numeric && <output htmlFor={'edit-'+name}>{format({[name]:watch(name)},f)}</output>}
+                  {f.numeric && <output htmlFor={'edit-'+name}>{format({[name]:watch(name)},f, w.entity, s.origin ?? s.route)}</output>}
                   {f.type==='DataPicker' && row[name]!=null && watch(name)===dateInput(row[name]) &&
-                    <output htmlFor={'edit-'+name}>{format(row,f)}</output>}
+                    <output htmlFor={'edit-'+name}>{format(row,f, w.entity, s.origin ?? s.route)}</output>}
                   {mode === 'update' && w.entity==='ShareCode' && (name==='codeNote'||name==='sortOrder') && (
                     <Button onClick={()=>{
                       const clear=name==='codeNote'

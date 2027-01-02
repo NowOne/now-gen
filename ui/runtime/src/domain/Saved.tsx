@@ -112,7 +112,7 @@ function ReadWidget({
       {cols.map((f) => (
         <div key={f.name}>
           <dt>{label(f)}</dt>
-          <dd>{format(rows[0] ?? {}, f)}</dd>
+          <dd>{format(rows[0] ?? {}, f, source.entity)}</dd>
         </div>
       ))}
     </dl>
@@ -181,7 +181,7 @@ function ReadWidget({
                   {rows.map((r, i) => (
                     <tr key={i} onClick={() => select(r)}>
                       {cols.map((f, j) => {
-                        const text = format(r, f),
+                        const text = format(r, f, source.entity),
                           h = item.highlight,
                           highlight =
                             h?.field === f.name &&

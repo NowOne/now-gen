@@ -178,7 +178,7 @@ export function Picker({
                       oid: value(row.oid),
                       open: () => pick(row),
                       cells: [
-                        ...columns.map(field => format(row, field) || '—'),
+                        ...columns.map(field => format(row, field, entity) || '—'),
                         multiple ? (
                           <input
                             type="checkbox"

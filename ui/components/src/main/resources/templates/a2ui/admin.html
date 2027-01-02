@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" th:data-user-locale="${userInfo?.userLocale}" th:data-client-locale="${clientLocale}"
       th:data-attachments="${attachmentEnabled == true}" th:data-notices="${noticeEnabled == true}" th:data-solution-views="${solutionViews}" th:data-company-views="${companyViews}" th:data-role-views="${roleViews}"
+      th:data-company-formats="${companyFormats}" th:data-client-formats="${clientFormats}"
       th:data-draft-policy="${draftPolicy}" th:data-studio-ai="${studioAi}" th:data-grid-engines="${gridEngines}" th:data-page-policies="${pagePolicies}"
       th:data-language-owner="${userInfo?.oid}" th:data-client-oid="${clientOid}"
       th:data-company-locale="${companyLocale}" th:data-system-locale="${systemLocale}"

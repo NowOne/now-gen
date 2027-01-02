@@ -1,19 +1,18 @@
 import { fieldValue, type Changes } from './input'
 import { fieldMessage } from '../network/messages'
 import { fields, operations, type Screen, type Row, type Widget, type Field } from '../contracts'
-import { t, regionalLocale, timeZone } from '../network/api'
-import { formatCount, formatInstant } from './preferences'
+import { t, formatters } from '../network/api'
 export function label(f: Field) {
   return fieldMessage(f.name, t(f.label, f.en))
 }
 export const value = (x: unknown) => (x == null ? '' : typeof x === 'object' ? JSON.stringify(x) : String(x))
-export function format(row: Row, f: Field) {
+export function format(row: Row, f: Field, entity = '', route = '') {
   const raw = value(row[f.name])
   const choice = f.choices?.find((c) => c.value === raw)
   if (choice) return t(choice.label, choice.en)
-  if (/Time$/.test(f.name) && /^\d{13}$/.test(raw)) return formatInstant(Number(raw), regionalLocale, timeZone)
-  if (f.numeric) return formatCount(raw, regionalLocale)
-  return raw
+  const kind = /Time$/.test(f.name) && /^\d{13}$/.test(raw) ? 'date' : f.numeric ? 'number' : 'text'
+  return formatters.display(raw, route, entity + '.' + f.name, kind)
+
 }
 export function caption(entity: string, row: Row) {
   const main = fields[entity]?.find((x) => x.header && row[x.name])

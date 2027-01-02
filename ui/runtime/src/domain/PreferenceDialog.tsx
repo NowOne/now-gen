@@ -50,6 +50,12 @@ export function PreferenceDialog({ close, password }: { close: () => void; passw
             {regions.map(region => <option key={region}>{region}</option>)}
           </select>
         </label>
+        <label>{t('표시 통화', 'Display currency')}
+          <select name="currency" defaultValue={preferences.currency}>
+            <option value="">{t('기본 설정', 'Default')}</option>
+            {Intl.supportedValuesOf('currency').map(code => <option key={code}>{code}</option>)}
+          </select>
+        </label>
         <label>{t('시간대', 'Time zone')}
           <select name="userZone" defaultValue={preferences.userZone}>
             <option value="">{t('기본 설정', 'Default')}</option>

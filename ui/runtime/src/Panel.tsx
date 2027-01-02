@@ -268,7 +268,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
       header: label(f),
       enableSorting: f.sort !== false,
       cell: (c) => {
-        const text = format(c.row.original, f)
+        const text = format(c.row.original, f, w.entity, s.origin ?? s.route)
         if (!text) return '—'
         if (f.name === 'itemStatus') return <span data-status={value(c.getValue())}>{text}</span>
         if (f.name === 'userName')
@@ -560,7 +560,7 @@ export function Panel({ screen: s, widget: w, parent, selected, select }: Props)
               .map((f) => (
                 <div key={f.name}>
                   <dt>{label(f)}</dt>
-                  <dd>{format(rows[0], f)}</dd>
+                  <dd>{format(rows[0], f, w.entity, s.origin ?? s.route)}</dd>
                 </div>
               ))}
           </dl>
