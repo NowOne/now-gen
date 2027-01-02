@@ -9,21 +9,20 @@ import org.springframework.transaction.annotation.Transactional;
 /** 서버에 설치된 모듈 정의만 현재 회사에 적용한다. */
 @Service
 public class CodeDeployment {
-    private final DefaultShareCodeBatch defaultShareCodeBatch;
-    private final DefaultShareCodeService defaultShareCodeService;
+    private final AuthorizedCodeBatch batch;
+    private final CodeCatalogWriter writer;
 
-    public CodeDeployment(
-            DefaultShareCodeBatch defaultShareCodeBatch, DefaultShareCodeService defaultShareCodeService) {
-        this.defaultShareCodeBatch = defaultShareCodeBatch;
-        this.defaultShareCodeService = defaultShareCodeService;
+    public CodeDeployment(AuthorizedCodeBatch batch, CodeCatalogWriter writer) {
+        this.batch = batch;
+        this.writer = writer;
     }
 
     @Transactional
     public int deploy(String company) {
-        CmUserInfo actor = defaultShareCodeBatch.authorize("GQL:ShareCodeQuery.list");
+        CmUserInfo actor = batch.authorize("GQL:ShareCodeQuery.list");
         if (!actor.getCompOid().equals(company)) throw new CmException(CmErrorCode.ACCESS_DENIED);
-        defaultShareCodeBatch.authorize("GQL:ShareCodeMutation.add");
-        defaultShareCodeBatch.authorize("GQL:ShareCodeMutation.edit");
-        return defaultShareCodeService.applyCatalog(actor.getOid());
+        batch.authorize("GQL:ShareCodeMutation.add");
+        batch.authorize("GQL:ShareCodeMutation.edit");
+        return writer.applyCatalog(actor.getOid());
     }
 }

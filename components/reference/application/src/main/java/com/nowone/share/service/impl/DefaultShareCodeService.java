@@ -27,11 +27,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service("defaultShareCodeService")
 public class DefaultShareCodeService extends AbstractCmService<ShareCode.DTO, String, ShareCodeRepository>
-        implements ShareCodeService {
+        implements ShareCodeService, CodeCatalogWriter {
 
     private final EventPublisher eventPublisher;
 
-    int applyCatalog(String actor) {
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int applyCatalog(String actor) {
         int count = 0;
         for (CodeCatalog.Entry entry : codeCatalog.entries) {
             java.util.List<ShareCode.DTO> matches = list(com.nowone.cm.data.search.SearchParam.builder()
