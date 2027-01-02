@@ -406,6 +406,12 @@ class CmsAttachmentNoticeIntegrationTest {
                     assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
                     assertTrue(Files.exists(file));
                     assertEquals(before, db.queryForList("select * from now_flm_file_item"));
+                    List<Map<String, Object>> parents = db.queryForList("select * from now_flm_attach");
+                    revokeAt = checks + 3;
+                    assertEquals(0, cleanup.expireBefore(System.currentTimeMillis(), 10));
+                    assertTrue(Files.exists(file));
+                    assertEquals(before, db.queryForList("select * from now_flm_file_item"));
+                    assertEquals(parents, db.queryForList("select * from now_flm_attach"));
                     assertTrue(audit.contains("BLOCKED"));
                     assertEquals(1, cleanup.expireBefore(System.currentTimeMillis(), 10));
                     assertFalse(Files.exists(file));

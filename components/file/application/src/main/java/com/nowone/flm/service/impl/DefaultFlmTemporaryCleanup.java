@@ -107,12 +107,25 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
         for (FlmFileItem.DTO candidate : items.expiredTemporary(cutoff, limit)) {
             Decision preview = decision(candidate);
             if (!eligible(preview, candidate)) continue;
-            FlmFileItem.DTO item = tx.execute(status -> claim(candidate, cutoff));
+            Claim result = tx.execute(status -> {
+                FlmFileItem.DTO claimed = claim(candidate, cutoff);
+                if (claimed == null) return null;
+                Decision execution = decision(claimed);
+                // 승인 철회 시 선점으로 변경한 파일 행과 상위 첨부의 집계를 함께 복원한다.
+                if (execution != null
+                        && !execution.permits(claimed.getOid(), claimed.getInsertTime(), DateUtil.currentTime())) {
+                    status.setRollbackOnly();
+                    return new Claim(null, execution);
+                }
+                return new Claim(claimed, execution);
+            });
+            if (result == null) continue;
+            FlmFileItem.DTO item = result.item();
+            Decision execution = result.decision();
             if (item == null) {
+                audit(execution, "BLOCKED");
                 continue;
             }
-            Decision execution = decision(item);
-            if (!eligible(execution, item)) continue;
             try {
                 removal.deleteExpired(item);
                 tx.executeWithoutResult(status -> items.edit(FlmFileItem.DTO
@@ -129,6 +142,8 @@ public class DefaultFlmTemporaryCleanup implements FlmTemporaryCleanup {
         }
         return completed;
     }
+
+    private record Claim(FlmFileItem.DTO item, Decision decision) {}
 
     private Decision decision(FlmFileItem.DTO item) {
         if (policy == null) return null;

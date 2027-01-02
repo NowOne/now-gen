@@ -196,7 +196,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
             needPage:true,page:0,size:50,isOr:true,columnList:part.map(keyword=>({column:'oid',keyword,opType:'EQUAL'})),
           }})
           for(const item of list) if((!item.compOid||item.compOid===owner.company) &&
-              (!item.clientOid||!owner.client||item.clientOid===owner.client) &&
+              (!parent?.clientOid||item.clientOid===parent.clientOid) &&
               (!item.itemStatus||item.itemStatus==='ENABLED')) visible.add(value(item.oid))
         }
         if(JSON.stringify(currentScope(document))!==JSON.stringify(owner)) throw Error(t('접속 정보가 변경되었습니다.','Session changed.'))
@@ -378,6 +378,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                 'aria-required': !!f.required,
                 'aria-describedby': errors[name] ? 'edit-error-' + name : undefined,
                 ...register(name, {
+                disabled:!!disabled,
                 required: !disabled && f.required,
                 setValueAs: raw => normalized(w.entity, name, raw),
                 validate: (v, values) => {

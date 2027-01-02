@@ -30,11 +30,12 @@ export function record(stack:Stack,frame:string,limit:number):Stack {
 /** 한 번 렌더링된 변경 묶음만 보관한다. 원래대로와 저장은 별도의 경계다. */
 export function useEditHistory(policy:HistoryPolicy|undefined,owner:RecoveryScope,fields:Field[],values:Row,
     changes:Changes,setValue:UseFormSetValue<Row>,change:(next:Changes)=>void) {
+  const [generation,reset]=useState(0)
   const [stack,set]=useState(empty)
   const enabled=policy && sameScope(owner,currentScope(document))
   const frame=enabled?capture(fields.filter(f=>policy.fields.includes(f.name)),values,changes):''
   const limit=policy?.limit??0
-  useEffect(()=>{set(previous=>record(previous,frame,limit))},[frame,limit])
+  useEffect(()=>{set(previous=>record(previous,frame,limit))},[frame,limit,generation])
   function move(delta:number) {
     if(!sameScope(owner,currentScope(document))) {set(empty);return}
     const index=stack.index+delta
@@ -49,5 +50,5 @@ export function useEditHistory(policy:HistoryPolicy|undefined,owner:RecoveryScop
     change(next)
     set({...stack,index})
   }
-  return {enabled,back:stack.index>0,forward:stack.index+1<stack.items.length,move,clear:()=>set(empty)}
+  return {enabled,back:stack.index>0,forward:stack.index+1<stack.items.length,move,clear:()=>{set(empty);reset(value=>value+1)}}
 }
