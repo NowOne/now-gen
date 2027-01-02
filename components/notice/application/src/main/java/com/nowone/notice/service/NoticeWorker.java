@@ -29,8 +29,11 @@ public final class NoticeWorker implements Runnable {
         tenants.forEach((company, schema) -> {
             CmRequestContext context = new CmRequestContext("notice-" + UUID.randomUUID(), null, company, schema);
             try {
-                ScopedValue.where(CmScopedHelper.CTX, context)
-                        .run(() -> noticeCenter.deliverDue(company, System.currentTimeMillis(), limit));
+                ScopedValue.where(CmScopedHelper.CTX, context).run(() -> {
+                    long now = System.currentTimeMillis();
+                    noticeCenter.deliverDue(company, now, limit);
+                    noticeCenter.reportOverdue(company, now, limit);
+                });
             } catch (RuntimeException failure) {
                 System.getLogger(NoticeWorker.class.getName())
                         .log(

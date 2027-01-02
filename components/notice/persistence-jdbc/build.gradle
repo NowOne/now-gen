@@ -1,4 +1,0 @@
-dependencies {
-    api project(':now-notice-api')
-    implementation 'org.springframework:spring-jdbc'
-}

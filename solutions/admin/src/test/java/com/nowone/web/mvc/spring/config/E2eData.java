@@ -216,9 +216,8 @@ final class E2eData implements AutoCloseable {
         return open(
                 directory,
                 List.of(
-                        "--spring.profiles.include=notice-jdbc",
-                        "--spring.sql.init.data-locations=" + locations(Scenario.HR, Scenario.SHARE, Scenario.CMS)
-                                + ",classpath:/db/notice/notice.sql"));
+                        "--spring.profiles.include=notice-jpa",
+                        "--spring.sql.init.data-locations=" + locations(Scenario.HR, Scenario.SHARE, Scenario.CMS)));
     }
 
     /** 로컬 데모 구성을 검사할 때도 기존 DB에 연결하지 않는다. */

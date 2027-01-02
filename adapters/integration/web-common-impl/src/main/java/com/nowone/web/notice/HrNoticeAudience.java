@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 
 /** 인사 기준 수신 대상. 업무 객체 권한이 필요한 솔루션은 NoticeAudience를 추가로 제한한다. */
 @Service
-@Profile("notice-jdbc")
+@Profile("notice-jpa")
 public class HrNoticeAudience implements NoticeAudience {
     private final HrUserService hrUserService;
     private final HrGroupService hrGroupService;
@@ -36,6 +36,26 @@ public class HrNoticeAudience implements NoticeAudience {
         if (!matchesContext(company)) return false;
         HrUser.DTO user = hrUserService.get(recipient);
         return active(company, user) && recipient.equals(user.getOid());
+    }
+
+    /** 현재 대표 부서의 활성 책임자만 보고 대상으로 삼는다. 임의의 관리자로 대체하지 않는다. */
+    @Override
+    public java.util.Optional<String> supervisor(String company, String recipient, String eventId) {
+        if (!matchesContext(company)) return java.util.Optional.empty();
+        HrUser.DTO user = hrUserService.get(recipient);
+        if (!active(company, user)
+                || !recipient.equals(user.getOid())
+                || user.getDeptOid() == null
+                || user.getDeptOid().isBlank()) return java.util.Optional.empty();
+        HrGroup.DTO group = hrGroupService.get(user.getDeptOid());
+        if (group == null
+                || !user.getDeptOid().equals(group.getOid())
+                || !group.isUse()
+                || !"DEPT".equals(group.getGroupType())
+                || !sameCompany(company, group.getCompOid())) return java.util.Optional.empty();
+        return java.util.Optional.ofNullable(group.getOwnerOid())
+                .filter(owner -> !owner.isBlank() && !owner.equals(recipient))
+                .filter(owner -> eligible(company, owner, eventId));
     }
 
     private static boolean matchesContext(String company) {

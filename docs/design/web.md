@@ -216,7 +216,7 @@ ssx.web.drafts={"cms-content":{"model":"CmsContent","schema":"1","fields":["cntT
 
 [관리자 통합 시험](../../solutions/admin/src/test/java/com/nowone/web/mvc/spring/config/CmsEditorialIntegrationTest.java)은 일회용 H2에서 분류·게시판 연결만 실패시켜 원자적 저장과 단계별 저장의 확정 범위를 비교한다. 프로젝트 루트에서 `./gradlew --offline :now-admin-mvc-server:test --rerun --tests '*CmsEditorialIntegrationTest'`를 실행한다. 로그인한 편집자의 수동 저장과 2초 자동 저장도 확인하려면 실행 전에 환경 변수 `NOW_DRAFT_BROWSER=true`, `NODE_PATH`에 `ui/runtime/node_modules`의 절대 경로, `CHROME_PATH`에 Chromium 실행 파일 경로를 지정한다.
 
-알림 모듈을 설치해 `notice-jdbc`를 사용하면 [환경설정의 알림](../../ui/runtime/src/domain/NoticePreferences.tsx)에서 일반·선택 알림을 끌 수 있다. 필수·긴급 알림은 해제할 수 없다. 모듈이 없으면 알림 항목은 표시되지 않는다.
+알림 모듈을 설치해 `notice-jpa`를 사용하면 [환경설정의 알림](../../ui/runtime/src/domain/NoticePreferences.tsx)에서 일반·선택 알림을 끌 수 있다. 필수·긴급 알림은 해제할 수 없다. 모듈이 없으면 알림 항목은 표시되지 않는다. [알림함](../../ui/runtime/src/domain/NoticeInbox.tsx)은 최근 알림과 확인 대기를 구분한다. [열람·확인과 상위 보고](../requirements/product-04.md#req-068--확인)는 수신자별로 기록한다.
 
 ### 로그인 만료 뒤 편집 복원
 

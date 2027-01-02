@@ -25,29 +25,35 @@ tags: [요구사항, 이벤트, 자동화]
 
 ### 선택한 솔루션에 알림함을 연결하는 방법
 
-1. 업무 DB에 [알림 테이블](../../components/notice/persistence-jdbc/src/main/resources/db/notice/notice.sql)을 설치한다. 파일은 자동 실행하지 않는다. H2로 검사했으며 다른 DB는 해당 제품의 마이그레이션 절차로 타입과 인덱스를 검증한다. 회사별 업무 트랜잭션과 같은 데이터 소스와 트랜잭션 관리자를 사용한다.
-2. 앱에 `implementation project(":now-notice-api")`와 `runtimeOnly project(":now-notice-starter")`를 추가하고 `notice-jdbc` 프로필을 활성화한다. 기존 앱도 이벤트 어댑터와 별도로 이 두 모듈을 선택한다. Java 패키지와 SQL 리소스 이름은 그대로다. 기존 프로필도 유지한다. 인사 관리자에서는 `web-common-impl`의 [수신자 판정](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)을 사용한다. 독립 앱은 `NoticeAudience`를 구현한다. 회사별 HR 행의 회사 값이 비어 있으면 현재 회사가 바인딩된 경우만 허용한다. 비공개 업무의 권한과 필요성은 `NoticeRule` 구현을 빈으로 추가해 발송·재시도·조회 시 검사한다. CMS 첨부는 원문과 리비전이 활성이고 작성자와 초안 또는 공개본 포인터가 일치해야 한다. 수신 자격이 사라지면 `INELIGIBLE`, 업무가 만료되면 `OBSOLETE`로 남긴다.
+1. [Notice DBML](../../database/dbml/notice.dbml)에 따라 회사별 업무와 같은 데이터 소스와 JPA 트랜잭션 관리자를 쓴다. 새 DB에는 [테이블과 인덱스](../../components/notice/persistence-jpa/src/main/resources/db/notice/notice.sql), [잠금 초기 행](../../components/notice/persistence-jpa/src/main/resources/db/notice/lock-rows.sql)을 이 순서로 스키마마다 한 번 설치한다. 기존 DB는 아래 이관 순서를 따른다. 운영 앱은 설치 SQL을 자동으로 실행하지 않는다. 관리자 H2 데모에서 `test-db`와 `notice-jpa`를 함께 켜면 새 스키마를 만들 때 잠금 행도 초기화한다.
+2. 앱에 `implementation project(":now-notice-api")`와 `runtimeOnly project(":now-notice-starter")`를 추가하고 `notice-jpa` 프로필을 활성화한다. 기존 앱도 이벤트 어댑터와 별도로 이 두 모듈을 선택한다. 기존 JDBC 프로필과 저장소는 제거했다. 스키마 이관과 프로필 변경을 함께 적용한다. 인사 관리자에서는 `web-common-impl`의 [수신자 판정](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)을 사용한다. 독립 앱은 `NoticeAudience`를 구현한다. 자체 엔티티가 있는 호스트는 `@EntityScan`에 해당 패키지를 명시해 함께 스캔한다. 회사별 HR 행의 회사 값이 비어 있으면 현재 회사가 바인딩된 경우만 허용한다. 비공개 업무의 권한과 필요성은 `NoticeRule` 구현을 빈으로 추가해 발송·재시도·조회 시 검사한다. CMS 첨부는 원문과 리비전이 활성이고 작성자와 초안 또는 공개본 포인터가 일치해야 한다. 수신 자격이 사라지면 `INELIGIBLE`, 업무가 만료되면 `OBSOLETE`로 남긴다.
 3. 업무 저장 트랜잭션 안에서 [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java)의 `enqueue`에 메시지와 사용자 OID 목록을 전달한다. `NoticeAudience.resolve`로 사용자·그룹·회사 범위를 합칠 수 있다. 재시도할 때 같은 이벤트 ID를 사용한다. `dueAt`은 UTC 기준 밀리초이며 0은 즉시 발송이다. 제목·본문에는 외부 비밀, 연락처, 권한이 필요한 업무 원문을 넣지 않는다.
-4. 관리자 상단의 알림함은 `notice-jdbc`에서만 표시된다. `GET /adm/api/notices`는 로그인한 사용자의 알림을 최대 50개 조회한다. `GET /adm/api/notices/events`의 SSE `refresh` 신호를 받으면 다시 조회한다. 본문은 실시간 신호에 포함하지 않는다. 탭마다 연결을 분리하고 재접속 때 다시 읽는다. `GET /adm/api/notices/preferences`로 수신 상태를 읽고 `PUT /adm/api/notices/preferences?level=NORMAL&enabled=false`로 수신을 해제한다. CRITICAL·REQUIRED 해제는 허용하지 않는다.
-5. 즉시 발송은 업무 커밋 직후 처리한다. 예약·실패 건은 아래의 독립 작업자 또는 호스트가 회사별로 `deliverDue(company, now, limit)`를 호출할 때 처리한다. 기존 관리자 조회와 결재 작업자의 호출도 호환된다. 일시 장애는 60초 후 재시도하며 총 5회 실패하면 FAILED로 남는다. 회사·이벤트·수신자 키로 `now_notice_attempt`를 조회하면 시도 번호별 시각과 처리 결과를 확인할 수 있다. 업무 롤백과 재시도는 [트랜잭션 시험](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java)에서 확인한다.
+4. 관리자 상단의 알림함은 `notice-jpa`에서만 표시된다. `GET /adm/api/notices`는 로그인한 사용자의 알림을 최대 50개 조회한다. `GET /adm/api/notices/events`의 SSE `refresh` 신호를 받으면 다시 조회한다. 본문은 실시간 신호에 포함하지 않는다. 탭마다 연결을 분리하고 재접속 때 다시 읽는다. `GET /adm/api/notices/preferences`로 수신 상태를 읽고 `PUT /adm/api/notices/preferences?level=NORMAL&enabled=false`로 수신을 해제한다. CRITICAL·REQUIRED 해제는 허용하지 않는다.
+5. 즉시 발송은 업무 커밋 직후 처리한다. 예약·실패 건은 아래의 독립 작업자 또는 호스트가 회사별로 `deliverDue(company, now, limit)`를 호출할 때 처리한다. 기존 관리자 조회와 결재 작업자의 호출도 호환된다. 일시 장애는 60초 후 재시도하며 총 5회 실패하면 FAILED로 남는다. 회사·이벤트·수신자 키로 `now_notice_attempt`를 조회하면 시도 번호별 시각과 처리 결과를 확인할 수 있다. 업무 롤백과 재시도는 [트랜잭션 시험](../../components/notice/starter/src/test/java/com/nowone/notice/JpaNoticeCenterTest.java)에서 확인한다.
 
 #### 알림만 설치하는 경우
 
 Spring Boot 앱에 업무 DB의 DataSource·트랜잭션 관리자와 회사·수신자·이벤트를 판정하는 `NoticeAudience` 빈을 제공한다. 수신자 판정이 없으면 기동을 거부한다. 결재·CMS·인사·웹·메시징 어댑터는 필요 없다. [독립 기동 시험](../../components/notice/starter/src/test/java/com/nowone/notice/NoticeStandaloneTest.java)에서 최소 호스트와 예약 전달을 확인할 수 있다. 양식 사용 시 [양식 권한과 기본값](../design/business.md#회사별-알림-양식)도 설정한다.
 
 ```properties
-spring.profiles.include=notice-jdbc
+spring.profiles.include=notice-jpa
 now.notice.worker.enabled=true
 now.notice.worker.tenants.corp=tenant_a
 now.notice.worker.delay=60s
 now.notice.worker.limit=100
 ```
 
-작업자는 기본적으로 꺼져 있다. 서버 설정의 회사 OID `corp`와 스키마 `tenant_a`를 실제 값으로 바꾼다. 회사별로 항목을 추가하고 스키마를 선택하는 데이터 소스는 호스트에서 구성한다. 공용 테이블도 회사 키로 구분한다. 작업자는 설정 주기마다 회사별 문맥에서 최대 지정 건수를 실행한다. 주기는 1초~1일, 처리량은 1~500건이다. 외부 스케줄러에서 직접 호출하면 내장 작업자는 꺼 둔다. 기존 테이블은 재설치하지 않는다. 동시 등록은 업무 DB의 기본키와 JDBC 저장점을 사용한다.
+작업자는 기본적으로 꺼져 있다. 서버 설정의 회사 OID `corp`와 스키마 `tenant_a`를 실제 값으로 바꾼다. 회사별로 항목을 추가하고 스키마를 선택하는 데이터 소스는 호스트에서 구성한다. 공용 테이블도 회사 키로 구분한다. 작업자는 설정 주기마다 회사별 문맥에서 최대 지정 건수를 실행한다. 주기는 1초~1일, 처리량은 1~500건이다. 외부 스케줄러에서 직접 호출하면 내장 작업자는 꺼 둔다. 외부 스케줄러는 발송과 [미확인 보고](#req-068--확인)를 위해 `deliverDue`와 `reportOverdue`를 각각 호출한다.
+
+#### 기존 알림 이관
+
+발송 대기열 겸 수신함, 시도 이력, 수신 거부, 양식 버전 네 테이블은 각각 `oid` 하나를 기본키로 사용한다. 회사·이벤트·수신자 등의 기존 업무 키는 유일 제약으로 유지한다. 시도 이력은 이 키로 원본을 참조한다. `now_notice_lock`은 업무 데이터 없이 0~63의 고정 OID만 가진다. 같은 회사와 이벤트에 대한 최초 등록을 JPA 쓰기 잠금으로 직렬화한다. 잠금 행이 없으면 등록에 실패한다.
+
+기존 네 테이블이 있는 H2에서는 업무 쓰기와 작업자를 멈추고 백업한 뒤 복제본에서 먼저 검증한다. [기존 테이블 이름 변경](../../components/notice/persistence-jpa/src/main/resources/db/notice/h2-prepare-068.sql) → `notice.sql` → `lock-rows.sql` → [기존 행 복사](../../components/notice/persistence-jpa/src/main/resources/db/notice/h2-copy-068.sql) 순서다. 기존 행에는 새 OID를 부여하고 확인 요청은 끈다. 원본 `old_notice_*`와 건수·업무 키·상태·수신 설정·양식 버전을 대조하고 JPA 스키마 검증을 거친다. 실패 시 작업을 재개하기 전에 백업과 이전 앱을 함께 복원한다. 다른 DB는 해당 제품의 DDL과 UUID 생성 방식, 잠금 동작을 별도로 검증해야 한다.
 
 ### 알림과 업무 이벤트를 연결해 확인하기
 
-CMS 첨부 확정의 추적 키는 `cms-attachment-{리비전 OID}`다. 같은 키가 콘텐츠·리비전 이벤트의 `getTraceId()`, 알림 요청·시도의 `event_id`, 커밋 후 전달 신호에 남는다. 업무 중에는 동기 이벤트만 관찰된다. 롤백하면 커밋 후 리스너와 전달이 실행되지 않는다. 복구 작업은 DB에서 기한이 지난 요청을 다시 읽는다. [재시작 시험](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeProcessTest.java)은 브로커 없이 같은 임시 H2를 세 JVM에서 차례로 연다.
+CMS 첨부 확정의 추적 키는 `cms-attachment-{리비전 OID}`다. 같은 키가 콘텐츠·리비전 이벤트의 `getTraceId()`, 알림 요청·시도의 `event_id`, 커밋 후 전달 신호에 남는다. 업무 중에는 동기 이벤트만 관찰된다. 롤백하면 커밋 후 리스너와 전달이 실행되지 않는다. 복구 작업은 DB에서 기한이 지난 요청을 다시 읽는다. [재시작 시험](../../components/notice/starter/src/test/java/com/nowone/notice/JpaNoticeProcessTest.java)은 브로커 없이 같은 임시 H2를 세 JVM에서 차례로 연다.
 
 실제 알림함 시험은 `ui/runtime`에 설치한 모듈을 `NODE_PATH`로 지정하고 `CHROME_PATH`를 로컬 Chromium 실행 파일로 설정한다. `NOW_NOTICE_BROWSER=true`로 `./gradlew --offline :now-admin-mvc-server:test --rerun --tests '*NoticeDeliveryIntegrationTest'`를 실행한다. 루프백 관리자에 로그인한 뒤 실시간 수신과 새로고침 후 중복 여부를 확인한다.
 
@@ -130,7 +136,16 @@ P0 사용자·그룹·회사, P1 역할·권한·소유자·담당자·관리자
 
 확인 없음, 읽음, 명시적 확인, 기한 내 확인, 상위 보고를 구분한다. 알림 확인이 업무를 완료시키지 않는다.
 
-이관 당시 · 미확인 · 읽음과 기한 내 확인을 업무 처리 상태와 구분할 모델이 필요하다. (범위 조사)
+기본 메시지에는 확인 버튼이 없다. 업무가 `Message.requiringConfirmation(ackDueAt)`으로 명시적 확인을 요청한다. 기한은 UTC 밀리초이며 `null`이면 확인만 받고 보고하지 않는다. 발송 예정 시각 `due_at`과 확인 기한은 독립적이다. 아래 동작은 모두 전달 상태 `DELIVERED`를 유지한다.
+
+| 사용자 동작과 조건 | 기록과 효과 |
+|---|---|
+| 목록 조회·SSE 재접속 | 읽음과 확인을 기록하지 않는다. 확인 대기는 `GET /adm/api/notices/pending?after=`에서 이벤트 ID 순으로 조회하며 51번째 항목으로 다음 쪽 유무를 판단한다. |
+| 개별 알림 열기 | `PUT /adm/api/notices/read?eventId=…`가 최초 `read_at`을 기록한다. |
+| 확인 버튼 누르기 | `PUT /adm/api/notices/confirm?eventId=…`가 확인 요청의 최초 `ack_at`을 기록한다. 기한이 있으면 `ack_at <= ack_due_at`까지 기한 내 확인이다. 승인·반영은 별도 업무에서 처리한다. |
+| 기한을 지난 미확인 건 | 회사별 작업자가 수신함 접속과 무관하게 검사한다. 원본을 잠그고 확인·보고 여부와 현재 자격을 다시 확인한 뒤 보고 알림 등록과 `escalated_at` 기록을 한 트랜잭션에 담는다. 이후 확인해도 보고 이력은 유지한다. |
+
+웹은 인증된 회사와 사용자만 사용한다. 다른 사람의 알림이나 자격을 잃은 건은 열람·확인을 거절한다. 변경이 커밋된 뒤 해당 수신자의 탭에 재조회 신호를 보낸다. 상급자는 호스트의 `NoticeAudience.supervisor`가 결정한다. 관리자는 같은 회사의 활성 대표 부서 책임자를 사용한다. 본인, 권한이 없는 사용자, 미지정 대상은 건너뛰고 다음 주기에 재검사한다. 보고 알림에는 원문을 복제하지 않으며 추가 확인을 요구하지 않는다.
 
 ## REQ-069 · 발송 시점
 

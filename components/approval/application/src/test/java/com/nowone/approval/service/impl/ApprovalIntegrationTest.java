@@ -13,13 +13,14 @@ import com.nowone.approval.persistence.jpa.*;
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
 import com.nowone.cm.data.id.IdGenerator;
+import com.nowone.cm.data.id.impl.DefaultIdGenerator;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.LoggedInfoService;
 import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.tenant.SchemaCurrentTenantIdentifierResolver;
 import com.nowone.cm.tenant.SchemaMultiTenantConnectionProvider;
-import com.nowone.notice.jdbc.JdbcNoticeRepository;
+import com.nowone.notice.persistence.jpa.*;
 import com.nowone.notice.service.DefaultNoticeCenter;
 import jakarta.persistence.*;
 import java.time.*;
@@ -96,6 +97,12 @@ class ApprovalIntegrationTest {
         final AtomicInteger reversals = new AtomicInteger();
         final Map<String, String> proposals = new ConcurrentHashMap<>();
         boolean fail, callback, stale, restricted, conditional = true, requestAllowed = true, noticeFailure;
+        Long ackDueAt;
+
+        @Override
+        public Long noticeAckDueAt(String company, Reference request, int step) {
+            return ackDueAt;
+        }
 
         public ApprovalPlan plan(String company, Reference r) {
             return plan;
@@ -195,6 +202,12 @@ class ApprovalIntegrationTest {
                 .put(
                         AvailableSettings.MULTI_TENANT_IDENTIFIER_RESOLVER,
                         new SchemaCurrentTenantIdentifierResolver("PUBLIC", Map.of()));
+        if (info.getTags().contains("notice"))
+            cfg.addAnnotatedClass(NoticeOutboxEntity.class)
+                    .addAnnotatedClass(NoticeAttemptEntity.class)
+                    .addAnnotatedClass(NoticeMutedEntity.class)
+                    .addAnnotatedClass(NoticeTemplateEntity.class)
+                    .addAnnotatedClass(NoticeLockEntity.class);
         factory = cfg.setProperty("hibernate.generate_statistics", "true")
                 .setProperty("hibernate.hbm2ddl.auto", "create-drop")
                 .addAnnotatedClass(ApprovalRuleEntity.class)
@@ -212,9 +225,14 @@ class ApprovalIntegrationTest {
         if (info.getTags().contains("notice")) {
             manager.setJpaDialect(new HibernateJpaDialect());
             manager.setDataSource(ds);
-            new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(ds);
+            new ResourceDatabasePopulator(new ClassPathResource("db/notice/lock-rows.sql")).execute(ds);
             center = new DefaultNoticeCenter(
-                    new JdbcNoticeRepository(ds), manager, (company, recipient, event) -> true, context, List.of());
+                    new JpaNoticeRepository(
+                            SharedEntityManagerCreator.createSharedEntityManager(factory), new DefaultIdGenerator()),
+                    manager,
+                    (company, recipient, event) -> true,
+                    context,
+                    List.of());
             context.registerBean(NoticeCenter.class, () -> center);
         }
         context.registerBean(JpaTransactionManager.class, () -> manager);
@@ -1205,7 +1223,32 @@ class ApprovalIntegrationTest {
         }
     }
 
-    /** JDBC 알림함에서 배정·기한·결과가 한 번씩 전달되고 자유 입력과 타사 정보가 노출되지 않는다. */
+    /** 배정 알림을 다른 사용자와 다른 회사에서 확인하면 기존 상태가 유지되고 담당자가 확인해도 결재는 대기한다. */
+    @Test
+    @Tag("notice")
+    void acknowledgementDoesNotApprove() throws Exception {
+        doc.ackDueAt = System.currentTimeMillis() + 60_000;
+        Receipt request = submit("ack");
+        NoticeCenter.Message item =
+                as("bob").call(() -> center.pending("A", "bob", "", 10).getFirst());
+        assertEquals(doc.ackDueAt, item.receipt().ackDueAt());
+        assertNull(item.receipt().readAt());
+        assertThrows(
+                SecurityException.class, () -> as("carol").run(() -> center.confirm("A", "carol", item.eventId())));
+        assertThrows(SecurityException.class, () -> as("bob").run(() -> center.markRead("B", "bob", item.eventId())));
+        assertEquals(item, as("bob").call(() -> center.inbox("A", "bob", 10).getFirst()));
+        as("bob").run(() -> {
+            assertNull(center.markRead("A", "bob", item.eventId()).ackAt());
+            assertNotNull(center.confirm("A", "bob", item.eventId()).ackAt());
+            assertTrue(center.pending("A", "bob", "", 10).isEmpty());
+        });
+        assertEquals(request, detail(request).item().receipt());
+        assertEquals(0, doc.applied.get());
+        assertEquals(Status.APPROVED, vote("bob", request, true).status());
+        assertEquals(1, doc.applied.get());
+    }
+
+    /** JPA 알림함에서 배정·기한·결과가 한 번씩 전달되고 자유 입력과 타사 정보가 노출되지 않는다. */
     @Test
     @Tag("notice")
     void commonNotifications() throws Exception {

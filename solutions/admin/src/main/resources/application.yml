@@ -186,6 +186,16 @@ spring:
       path: /h2
 
 ---
+# H2 데모에서 스키마를 새로 생성할 때만 Notice 등록 잠금을 준비한다.
+spring:
+  config:
+    activate:
+      on-profile: "test-db & notice-jpa & !local-db"
+  jpa:
+    properties:
+      hibernate.hbm2ddl.import_files: db/notice/lock-rows.sql
+
+---
 # local-db Profile
 # 보존할 PostgreSQL DB의 접속 정보는 이 프로필에만 지정한다.
 custapp:

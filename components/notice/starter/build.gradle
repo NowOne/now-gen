@@ -1,10 +1,10 @@
 dependencies {
     implementation project(':now-notice-api')
     implementation project(':now-notice-application')
-    implementation project(':now-notice-persistence-jdbc')
+    implementation project(':now-notice-persistence-jpa')
     implementation project(':now-cm-cmm')
     implementation 'org.springframework.boot:spring-boot-autoconfigure'
-    implementation 'org.springframework:spring-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.h2database:h2'
 }

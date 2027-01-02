@@ -20,9 +20,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
-import org.springframework.transaction.PlatformTransactionManager;
 
 class NoticeStandaloneTest {
     @Configuration(proxyBeanMethods = false)
@@ -36,11 +34,14 @@ class NoticeStandaloneTest {
             .withBean(DataSource.class, () -> {
                 source.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
                 if (installSchema)
-                    new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(source);
+                    new ResourceDatabasePopulator(
+                                    new ClassPathResource("db/notice/notice.sql"),
+                                    new ClassPathResource("db/notice/lock-rows.sql"))
+                            .execute(source);
 
                 return source;
             })
-            .withBean(PlatformTransactionManager.class, () -> new DataSourceTransactionManager(source));
+            .withPropertyValues("spring.jpa.hibernate.ddl-auto=none");
 
     /** 프로필을 켜지 않은 앱에서는 수신자 빈과 알림 테이블이 없어도 기동한다. */
     @Test
@@ -51,7 +52,7 @@ class NoticeStandaloneTest {
     /** 회사 매핑이 비어 있으면 다른 회사의 기본 스키마를 추정하는 대신 기동을 거절한다. */
     @Test
     void rejectsUnscopedWorker() {
-        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jdbc"))
+        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jpa"))
                 .withPropertyValues("now.notice.worker.enabled=true")
                 .withBean(NoticeAudience.class, () -> (company, user, event) -> true)
                 .run(context ->
@@ -61,15 +62,15 @@ class NoticeStandaloneTest {
     /** 수신 자격을 판정할 호스트 빈이 빠지면 전체 사용자에게 허용하지 않고 구성을 거부한다. */
     @Test
     void requiresAudience() {
-        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jdbc"))
+        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jpa"))
                 .run(context -> assertThat(context).getFailure().hasMessageContaining("NoticeAudience"));
     }
 
-    /** 호스트가 저장소를 지정하면 기본 JDBC 빈이 중복되지 않고 주입한 구현을 통해 조회한다. */
+    /** 호스트가 저장소를 지정하면 기본 JPA 빈이 중복되지 않고 주입한 구현을 통해 조회한다. */
     @Test
     void hostCanReplaceStorage() {
         NoticeRepository repository = Mockito.mock(NoticeRepository.class);
-        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jdbc"))
+        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jpa"))
                 .withBean(NoticeRepository.class, () -> repository)
                 .withBean(NoticeAudience.class, () -> (company, user, event) -> true)
                 .run(context -> {
@@ -84,7 +85,7 @@ class NoticeStandaloneTest {
     void deliversWithoutHostActivity() {
         installSchema = true;
         CountDownLatch checked = new CountDownLatch(1);
-        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jdbc"))
+        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jpa"))
                 .withPropertyValues(
                         "now.notice.worker.enabled=true",
                         "now.notice.worker.tenants.corp=tenant_a",
@@ -113,6 +114,48 @@ class NoticeStandaloneTest {
                     assertThat(center.inbox("corp", "person", 1)).hasSize(1);
                     assertThat(center.inbox("other", "person", 1)).isEmpty();
                     assertThat(CmScopedHelper.ctx()).isNull();
+                });
+    }
+
+    /** 수신함에 접속하지 않아도 회사 작업자가 상급자 알림을 등록하고 발송한다. */
+    @Test
+    void reportsWithoutInbox() {
+        installSchema = true;
+        CountDownLatch delivered = new CountDownLatch(1);
+        host.withInitializer(ctx -> ctx.getEnvironment().setActiveProfiles("notice-jpa"))
+                .withPropertyValues(
+                        "now.notice.worker.enabled=true",
+                        "now.notice.worker.tenants.corp=tenant_a",
+                        "now.notice.worker.delay=1s")
+                .withBean(NoticeAudience.class, () -> new NoticeAudience() {
+                    @Override
+                    public boolean eligible(String company, String user, String event) {
+                        return true;
+                    }
+
+                    @Override
+                    public java.util.Optional<String> supervisor(String company, String user, String event) {
+                        return java.util.Optional.of("boss");
+                    }
+                })
+                .withInitializer(ctx -> ctx.addApplicationListener(event -> {
+                    if (event instanceof org.springframework.context.PayloadApplicationEvent<?> payload
+                            && payload.getPayload() instanceof NoticeCenter.Delivered notice
+                            && "boss".equals(notice.recipient())) delivered.countDown();
+                }))
+                .run(context -> {
+                    NoticeCenter center = context.getBean(NoticeCenter.class);
+                    center.enqueue(
+                            new NoticeCenter.Message("corp", "evt", NoticeCenter.Level.NORMAL, "제목", "본문", 0)
+                                    .requiringConfirmation(1L),
+                            List.of("user"));
+                    assertThat(delivered.await(8, TimeUnit.SECONDS)).isTrue();
+                    assertThat(center.inbox("corp", "boss", 10)).hasSize(1);
+                    assertThat(center.inbox("corp", "user", 1)
+                                    .getFirst()
+                                    .receipt()
+                                    .escalatedAt())
+                            .isNotNull();
                 });
     }
 }

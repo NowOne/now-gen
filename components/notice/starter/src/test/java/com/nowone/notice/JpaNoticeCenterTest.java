@@ -9,8 +9,6 @@ import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.service.NoticeCenter.Level;
 import com.nowone.cm.service.NoticeCenter.Message;
 import com.nowone.cm.service.NoticeTemplates.*;
-import com.nowone.notice.jdbc.JdbcNoticeRepository;
-import com.nowone.notice.jdbc.JdbcNoticeTemplateRepository;
 import com.nowone.notice.service.DefaultNoticeCenter;
 import com.nowone.notice.service.DefaultNoticeTemplates;
 import java.util.List;
@@ -28,26 +26,35 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.transaction.support.TransactionTemplate;
 
-class JdbcNoticeCenterTest {
+class JpaNoticeCenterTest {
     private final JdbcDataSource source = new JdbcDataSource();
     private final List<Object> live = new CopyOnWriteArrayList<>();
-    private final DataSourceTransactionManager manager = new DataSourceTransactionManager(source);
-    private final TransactionTemplate transaction = new TransactionTemplate(manager);
+    private NoticeJpaFixture fixture;
+    private TransactionTemplate transaction;
     private final JdbcTemplate db = new JdbcTemplate(source);
 
     /** 테스트마다 별도의 스키마에 배포용 테이블을 생성한다. */
     @BeforeEach
     void setup() {
         source.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
-        new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(source);
+        new ResourceDatabasePopulator(
+                        new ClassPathResource("db/notice/notice.sql"), new ClassPathResource("db/notice/lock-rows.sql"))
+                .execute(source);
+        fixture = new NoticeJpaFixture(source);
+        transaction = new TransactionTemplate(fixture.manager);
+    }
+
+    /** 시험별 영속성 컨텍스트를 종료해 다른 회사 시험에 객체가 재사용되지 않도록 한다. */
+    @org.junit.jupiter.api.AfterEach
+    void close() {
+        if (fixture != null) fixture.close();
     }
 
     private NoticeCenter center(NoticeAudience audience) {
-        return new DefaultNoticeCenter(new JdbcNoticeRepository(source), manager, audience, live::add, List.of());
+        return new DefaultNoticeCenter(fixture.repository, fixture.manager, audience, live::add, List.of());
     }
 
     private Message message(String id, Level level, long due) {
@@ -69,20 +76,20 @@ class JdbcNoticeCenterTest {
                 new Defaults(mobile, new Text("모바일", "{name}"), false));
         Map<String, String> values = Map.of("name", "$1");
         DefaultNoticeTemplates templates = new DefaultNoticeTemplates(
-                new JdbcNoticeTemplateRepository(source),
-                center,
-                audience,
-                defaults,
-                Optional.of((company, action) -> true));
+                fixture.templates, center, audience, defaults, Optional.of((company, action) -> true));
         ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "A", "A"))
                 .run(() -> {
-                    assertEquals(1, templates.save("A", ko, new Text("첫째", "{name}")));
+                    assertEquals(
+                            Integer.valueOf(1),
+                            transaction.execute(tx -> templates.save("A", ko, new Text("첫째", "{name}"))));
                     templates.test("A", ko, values, "u1");
                     assertEquals("첫째", center.inbox("A", "u1", 10).getFirst().title());
                     assertTrue(center.inbox("A", "u2", 10).isEmpty());
-                    assertEquals(2, templates.save("A", ko, new Text("둘째", "{name}")));
+                    assertEquals(
+                            Integer.valueOf(2),
+                            transaction.execute(tx -> templates.save("A", ko, new Text("둘째", "{name}"))));
                     templates.send("A", ko, values, "event", Level.NORMAL, List.of("u2"));
-                    assertEquals(3, templates.restore("A", ko, 1));
+                    assertEquals(Integer.valueOf(3), transaction.execute(tx -> templates.restore("A", ko, 1)));
                     templates.send("A", ko, values, "next", Level.NORMAL, List.of("u2"));
                     templates.send("A", en, values, "event", Level.NORMAL, List.of("u2"));
                     templates.send("A", mobile, values, "event", Level.NORMAL, List.of("u2"));
@@ -97,8 +104,8 @@ class JdbcNoticeCenterTest {
                             IllegalArgumentException.class,
                             () -> templates.save("A", ko, new Text("bad", "{unknown}")));
                     assertThrows(IllegalArgumentException.class, () -> templates.test("A", ko, Map.of(), "u2"));
-                    DefaultNoticeTemplates denied = new DefaultNoticeTemplates(
-                            new JdbcNoticeTemplateRepository(source), center, audience, defaults, Optional.empty());
+                    DefaultNoticeTemplates denied =
+                            new DefaultNoticeTemplates(fixture.templates, center, audience, defaults, Optional.empty());
                     assertThrows(SecurityException.class, () -> denied.save("A", ko, new Text("금지", "{name}")));
                     assertThrows(SecurityException.class, () -> denied.test("A", ko, values, "u1"));
                     assertEquals(3, db.queryForObject("select count(*) from now_notice_template", Integer.class));
@@ -118,6 +125,7 @@ class JdbcNoticeCenterTest {
         NoticeCenter center = center((company, user, event) -> true);
         transaction.executeWithoutResult(tx -> {
             center.enqueue(message("event", Level.NORMAL, 0), List.of("u1"));
+            tx.flush(); // JPA 쓰기를 실제 DB에서 확인한 뒤 같은 업무 트랜잭션을 롤백한다.
             assertEquals(1, db.queryForObject("select count(*) from now_notice_outbox", Integer.class));
             assertTrue(live.isEmpty());
             tx.setRollbackOnly();
@@ -266,5 +274,158 @@ class JdbcNoticeCenterTest {
                         "select state from now_notice_attempt where company_oid='company' and event_id='evt' and recipient_oid='u1' order by attempt_no",
                         String.class));
         assertTrue(live.isEmpty());
+    }
+
+    private NoticeCenter at(long time) {
+        NoticeAudience audience = new NoticeAudience() {
+            @Override
+            public boolean eligible(String company, String user, String event) {
+                return true;
+            }
+
+            @Override
+            public Optional<String> supervisor(String company, String user, String event) {
+                return Optional.of("boss");
+            }
+        };
+        return new DefaultNoticeCenter(
+                fixture.repository,
+                fixture.manager,
+                audience,
+                live::add,
+                List.of(),
+                java.time.Clock.fixed(java.time.Instant.ofEpochMilli(time), java.time.ZoneOffset.UTC));
+    }
+
+    /** 읽음과 확인은 독립적이고 기한과 같은 시각까지 기한 내 확인이다. 중복 요청은 최초 시각과 신호를 보존한다. */
+    @Test
+    void receiptBoundary() {
+        NoticeCenter center = at(10);
+        center.enqueue(message("evt", Level.NORMAL, 0).requiringConfirmation(20L), List.of("u"));
+        assertEquals(
+                new NoticeCenter.Receipt(true, 20L, null, null, null),
+                center.inbox("company", "u", 1).getFirst().receipt());
+        NoticeCenter.Receipt opened = center.markRead("company", "u", "evt");
+        assertEquals(new NoticeCenter.Receipt(true, 20L, 10L, null, null), opened);
+        assertEquals(opened, at(11).markRead("company", "u", "evt"));
+        assertEquals(0, center.reportOverdue("company", 20, 1));
+        NoticeCenter.Receipt ack = at(20).confirm("company", "u", "evt");
+        assertEquals(Boolean.TRUE, ack.onTime());
+        assertEquals(ack, at(21).confirm("company", "u", "evt"));
+        assertEquals(3, live.size());
+        assertEquals(0, center.reportOverdue("company", 21, 1));
+        assertEquals("DELIVERED", db.queryForObject("select state from now_notice_outbox", String.class));
+        assertTrue(center.pending("company", "u", "", 1).isEmpty());
+        center.enqueue(message("late", Level.NORMAL, 0).requiringConfirmation(20L), List.of("u"));
+        assertEquals(Boolean.FALSE, at(21).confirm("company", "u", "late").onTime());
+        assertEquals(0, center.reportOverdue("company", 22, 1));
+    }
+
+    /** 기한이 없는 알림, 미전달 건, 권한을 잃은 사용자와 타 회사는 보고·확인 대상에서 제외한다. */
+    @Test
+    void protectsReceipts() {
+        NoticeCenter center = at(10);
+        center.enqueue(message("plain", Level.NORMAL, 0), List.of("u"));
+        center.enqueue(message("later", Level.NORMAL, 100).requiringConfirmation(20L), List.of("u"));
+        center.enqueue(message("open", Level.NORMAL, 0).requiringConfirmation(null), List.of("u"));
+        assertThrows(SecurityException.class, () -> center.confirm("company", "u", "plain"));
+        assertThrows(SecurityException.class, () -> center.markRead("company", "u", "later"));
+        assertThrows(SecurityException.class, () -> center.confirm("company", "u", "later"));
+        assertEquals(0, center.reportOverdue("company", 30, 10));
+        center.enqueue(message("private", Level.NORMAL, 0).requiringConfirmation(20L), List.of("u"));
+        NoticeCenter revoked = center((company, user, event) -> false);
+        assertTrue(revoked.pending("company", "u", "", 1).isEmpty());
+        assertThrows(SecurityException.class, () -> revoked.confirm("company", "u", "private"));
+        assertThrows(SecurityException.class, () -> revoked.markRead("company", "u", "private"));
+        assertThrows(SecurityException.class, () -> center.confirm("company", "other", "private"));
+        assertThrows(SecurityException.class, () -> center.markRead("other", "u", "private"));
+        assertEquals(0, center((company, user, event) -> true).reportOverdue("company", 30, 1));
+        ScopedValue.where(CmScopedHelper.CTX, new CmRequestContext("r", "s", "other", "other"))
+                .run(() -> {
+                    assertThrows(SecurityException.class, () -> center.pending("company", "u", "", 1));
+                    assertThrows(SecurityException.class, () -> center.confirm("company", "u", "private"));
+                    assertThrows(SecurityException.class, () -> center.preference("company", "u", Level.NORMAL, false));
+                });
+        transaction.executeWithoutResult(tx -> {
+            center.confirm("company", "u", "private");
+            tx.setRollbackOnly();
+        });
+        assertEquals(3, live.size());
+        assertTrue(center.preferences("company", "u").get(Level.NORMAL));
+        assertEquals(
+                0,
+                db.queryForObject(
+                        "select count(*) from now_notice_outbox where read_at is not null or ack_at is not null or escalated_at is not null",
+                        Integer.class));
+    }
+
+    /** 최근 목록에서 밀려난 요청도 확인 대기 목록에서 누락 없이 이어 볼 수 있다. */
+    @Test
+    void pagesPending() {
+        for (int i = 0; i < 52; i++)
+            at(10 + i).enqueue(message("item" + (100 + i), Level.NORMAL, 0).requiringConfirmation(null), List.of("u"));
+        NoticeCenter center = at(100);
+        assertFalse(center.inbox("company", "u", 50).stream()
+                .anyMatch(m -> m.eventId().equals("item100")));
+        List<Message> first = center.pending("company", "u", "", 50);
+        assertEquals(50, first.size());
+        assertEquals("item100", first.getFirst().eventId());
+        String after = first.getLast().eventId();
+        assertNull(center.confirm("company", "u", after).onTime());
+        assertEquals(
+                List.of("item150", "item151"),
+                center.pending("company", "u", after, 50).stream()
+                        .map(Message::eventId)
+                        .toList());
+    }
+
+    /** 읽기만 한 건을 두 작업자가 동시에 보고해도 한 건만 등록하며 이후의 확인도 보고 이력을 지우지 않는다. */
+    @Test
+    void competingReports() throws Exception {
+        NoticeCenter center = at(10);
+        center.enqueue(message("evt", Level.NORMAL, 0).requiringConfirmation(20L), List.of("u"));
+        center.markRead("company", "u", "evt");
+        assertEquals(0, center.reportOverdue("company", 20, 1));
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (java.util.concurrent.ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Integer> run = () -> {
+                gate.await(10, TimeUnit.SECONDS);
+                return at(21).reportOverdue("company", 21, 1);
+            };
+            Future<Integer> first = pool.submit(run);
+            Future<Integer> second = pool.submit(run);
+            assertEquals(1, first.get(15, TimeUnit.SECONDS) + second.get(15, TimeUnit.SECONDS));
+        }
+        assertEquals(0, center.reportOverdue("company", 22, 1));
+        assertEquals(new NoticeCenter.Receipt(true, 20L, 10L, 23L, 21L), at(23).confirm("company", "u", "evt"));
+        List<Message> reports = center.inbox("company", "boss", 10);
+        assertEquals(1, reports.size());
+        assertFalse(reports.getFirst().receipt().ackRequired());
+        assertFalse(reports.getFirst().body().contains("본문"));
+    }
+
+    /** 확인과 보고가 경합하면 먼저 잠근 쪽을 따르며 보고 시각과 실제 등록 건수는 항상 일치한다. */
+    @Test
+    void confirmDuringReport() throws Exception {
+        NoticeCenter center = at(21);
+        center.enqueue(message("evt", Level.NORMAL, 0).requiringConfirmation(20L), List.of("u"));
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (java.util.concurrent.ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            Future<Integer> report = pool.submit(() -> {
+                gate.await(10, TimeUnit.SECONDS);
+                return center.reportOverdue("company", 21, 1);
+            });
+            Future<NoticeCenter.Receipt> ack = pool.submit(() -> {
+                gate.await(10, TimeUnit.SECONDS);
+                return center.confirm("company", "u", "evt");
+            });
+            NoticeCenter.Receipt saved = ack.get(15, TimeUnit.SECONDS);
+            int count = report.get(15, TimeUnit.SECONDS);
+            assertEquals(saved, center.inbox("company", "u", 1).getFirst().receipt());
+            assertEquals(21L, saved.ackAt());
+            assertEquals(count == 0 ? null : Long.valueOf(21), saved.escalatedAt());
+            assertEquals(count, center.inbox("company", "boss", 10).size());
+            assertEquals(0, center.reportOverdue("company", 22, 1));
+        }
     }
 }

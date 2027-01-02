@@ -8,7 +8,7 @@ tags: [Java, 모듈, 탐색]
 
 [시작](../guide/README.md) · [작업별 구현 위치](../ref/index.md) · [분석 방법](../tools/java.py)
 
-운영 파일 1,498개 · 메서드와 생성자 9,527개 · 동일 본문 후보 68개
+운영 파일 1,503개 · 메서드와 생성자 9,575개 · 동일 본문 후보 68개
 
 JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포함하고 Lombok이 생성하는 멤버는 제외한다. 분기는 조건문, 반복, case, catch, 삼항식과 단락 평가 연산자 수다. 동일 본문은 최상위 문장 2개 이상이며 JDK가 출력한 본문 100자 이상이 같은 선언 수다. 같은 본문이라도 트랜잭션과 정책이 다를 수 있다. 수치만으로 통합하지 않는다.
 
@@ -22,12 +22,12 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [security-impl](../../adapters/integration/security-impl/build.gradle) | 20 | 172 | 1 | [SecurityAuthenticationProvider.authenticate](../../adapters/integration/security-impl/src/main/java/com/nowone/web/mvc/spring/security/SecurityAuthenticationProvider.java#L251) · 25 |
 | [web-admin-impl](../../adapters/integration/web-admin-impl/build.gradle) | 7 | 28 | 7 | [DefaultAdminHttpModelService.getRequestInfo](../../adapters/integration/web-admin-impl/src/main/java/com/nowone/web/admin/http/service/impl/DefaultAdminHttpModelService.java#L75) · 8 |
 | [web-common](../../adapters/integration/web-common/build.gradle) | 1 | 3 | 0 | [PasswordChange.decrypt](../../adapters/integration/web-common/src/main/java/com/nowone/web/http/action/PasswordChange.java#L21) · 1 |
-| [web-common-impl](../../adapters/integration/web-common-impl/build.gradle) | 18 | 121 | 10 | [DefaultSnsResultHttpAction.handleCallback](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultSnsResultHttpAction.java#L211) · 22 |
+| [web-common-impl](../../adapters/integration/web-common-impl/build.gradle) | 18 | 127 | 10 | [DefaultSnsResultHttpAction.handleCallback](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultSnsResultHttpAction.java#L211) · 22 |
 | [now-cm-event-spring](../../adapters/messaging/spring/build.gradle) | 1 | 2 | 0 | — |
 | [now-cm-data-jpa](../../adapters/persistence/jpa/build.gradle) | 15 | 170 | 0 | [JpaCriteriaSupport.buildPredicate](../../adapters/persistence/jpa/src/main/java/com/nowone/cm/data/jpa/support/JpaCriteriaSupport.java#L608) · 19 |
 | [now-cm-multi-tenant](../../adapters/persistence/tenancy/build.gradle) | 2 | 14 | 0 | [SchemaMultiTenantConnectionProvider.releaseConnection](../../adapters/persistence/tenancy/src/main/java/com/nowone/cm/tenant/SchemaMultiTenantConnectionProvider.java#L65) · 7 |
 | [now-cm-webmvc-upload](../../adapters/storage/build.gradle) | 19 | 109 | 0 | [FileUploadInfo.createThumbnail](../../adapters/storage/src/main/java/com/nowone/web/mvc/upload/FileUploadInfo.java#L415) · 12 |
-| [now-approval-api](../../components/approval/api/build.gradle) | 4 | 50 | 0 | [ApprovalPlan.생성자](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java#L93) · 15 |
+| [now-approval-api](../../components/approval/api/build.gradle) | 4 | 51 | 0 | [ApprovalPlan.생성자](../../components/approval/api/src/main/java/com/nowone/approval/inter/ApprovalPlan.java#L93) · 15 |
 | [now-approval-application](../../components/approval/application/build.gradle) | 5 | 69 | 0 | [DefaultApprovalService.decide](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java#L285) · 25 |
 | [now-approval-persistence](../../components/approval/persistence/build.gradle) | 2 | 20 | 0 | [Ledger.open](../../components/approval/persistence/src/main/java/com/nowone/approval/persistence/Ledger.java#L98) · 4 |
 | [now-approval-persistence-jpa](../../components/approval/persistence-jpa/build.gradle) | 8 | 20 | 0 | [JpaApprovalRepository.save](../../components/approval/persistence-jpa/src/main/java/com/nowone/approval/persistence/jpa/JpaApprovalRepository.java#L256) · 13 |
@@ -72,9 +72,9 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-login-persistence-jpa-entity](../../components/identity/persistence-jpa/entity/build.gradle) | 5 | 0 | 0 | — |
 | [now-login-persistence-jpa-entity-schema](../../components/identity/persistence-jpa/entity-schema/build.gradle) | 5 | 0 | 0 | — |
 | [now-login-starter](../../components/identity/starter/build.gradle) | 0 | 0 | 0 | — |
-| [now-notice-api](../../components/notice/api/build.gradle) | 6 | 30 | 0 | [NoticeCenter.생성자](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java#L18) · 12 |
-| [now-notice-application](../../components/notice/application/build.gradle) | 3 | 24 | 0 | [DefaultNoticeTemplates.require](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeTemplates.java#L54) · 9 |
-| [now-notice-persistence-jdbc](../../components/notice/persistence-jdbc/build.gradle) | 2 | 13 | 0 | [JdbcNoticeRepository.record](../../components/notice/persistence-jdbc/src/main/java/com/nowone/notice/jdbc/JdbcNoticeRepository.java#L85) · 2 |
+| [now-notice-api](../../components/notice/api/build.gradle) | 6 | 43 | 0 | [NoticeCenter.생성자](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java#L40) · 12 |
+| [now-notice-application](../../components/notice/application/build.gradle) | 3 | 35 | 0 | [DefaultNoticeCenter.report](../../components/notice/application/src/main/java/com/nowone/notice/service/DefaultNoticeCenter.java#L265) · 11 |
+| [now-notice-persistence-jpa](../../components/notice/persistence-jpa/build.gradle) | 7 | 29 | 0 | [JpaNoticeRepository.setMuted](../../components/notice/persistence-jpa/src/main/java/com/nowone/notice/persistence/jpa/JpaNoticeRepository.java#L184) · 2 |
 | [now-notice-starter](../../components/notice/starter/build.gradle) | 2 | 6 | 0 | [NoticeWorkerProperties.생성자](../../components/notice/starter/src/main/java/com/nowone/notice/starter/NoticeWorkerProperties.java#L13) · 2 |
 | [now-hr-api](../../components/organization/api/build.gradle) | 24 | 142 | 0 | [HrConst.groupList](../../components/organization/api/src/main/java/com/nowone/hr/cmm/constant/HrConst.java#L51) · 4 |
 | [now-hr-application](../../components/organization/application/build.gradle) | 26 | 212 | 6 | [DefaultHrProfileService.save](../../components/organization/application/src/main/java/com/nowone/hr/service/impl/DefaultHrProfileService.java#L137) · 22 |
@@ -118,7 +118,7 @@ JDK 25로 파싱한 선언 기준이다. 중첩 타입과 인터페이스를 포
 | [now-cm-http-service](../../platform/web/http-service/build.gradle) | 10 | 49 | 0 | [AbstractHttpParam.bindAllowed](../../platform/web/http-service/src/main/java/com/nowone/web/cm/http/action/abst/AbstractHttpParam.java#L171) · 8 |
 | [now-cm-webmvc](../../platform/web/mvc/build.gradle) | 46 | 378 | 7 | [HttpUtil.isValidIp](../../platform/web/mvc/src/main/java/com/nowone/web/mvc/cm/util/HttpUtil.java#L291) · 25 |
 | [now-cm-restclient-service](../../platform/web/rest-client/build.gradle) | 10 | 96 | 0 | [AbstractRepositoryRestController.callByType](../../platform/web/rest-client/src/main/java/com/nowone/cm/restclient/controller/AbstractRepositoryRestController.java#L129) · 2 |
-| [now-admin-mvc-server](../../solutions/admin/build.gradle) | 59 | 305 | 0 | [A2uiDraftController.apply](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiDraftController.java#L98) · 26 |
+| [now-admin-mvc-server](../../solutions/admin/build.gradle) | 59 | 306 | 0 | [A2uiDraftController.apply](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/A2uiDraftController.java#L98) · 26 |
 | [now-chat](../../solutions/chat/build.gradle) | 1 | 1 | 0 | — |
 | [now-chat-host](../../solutions/chat-host/build.gradle) | 4 | 29 | 0 | [NoticeAction.prepare](../../solutions/chat-host/src/main/java/com/nowone/solutions/desk/notice/NoticeAction.java#L64) · 4 |
 | [now-minimal](../../solutions/minimal/build.gradle) | 1 | 1 | 0 | — |

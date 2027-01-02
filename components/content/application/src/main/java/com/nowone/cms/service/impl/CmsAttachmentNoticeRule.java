@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** 해당 초안이나 공개본이 아직 유효하고 동일한 작성자가 소유하는 경우에만 전달한다. */
 @Service
-@Profile("notice-jdbc")
+@Profile("notice-jpa")
 public class CmsAttachmentNoticeRule implements NoticeRule {
     private final CmsContentRepository content;
     private final CmsContentRevisionRepository revisions;

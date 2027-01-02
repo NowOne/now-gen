@@ -16,7 +16,18 @@ final class ApprovalNotices {
         Set<String> reviewers = new LinkedHashSet<>();
         for (String user : stage.members.keySet())
             if (ApprovalLine.eligible(action, company, ledger, stage, user)) reviewers.add(user);
-        if (!reviewers.isEmpty()) send(center, company, stage.oid, reviewers, "새 결재 요청", "결재함의 결재 대기에서 확인하세요.", false);
+        if (!reviewers.isEmpty()) {
+            center.enqueue(
+                    new NoticeCenter.Message(
+                                    company,
+                                    "approval." + stage.oid,
+                                    NoticeCenter.Level.NORMAL,
+                                    "새 결재 요청",
+                                    "결재함의 결재 대기에서 확인하세요.",
+                                    0)
+                            .requiringConfirmation(action.noticeAckDueAt(company, ledger.reference(), stage.number)),
+                    reviewers);
+        }
     }
 
     static void deadline(NoticeCenter center, String company, Signal signal) {

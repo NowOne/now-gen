@@ -54,10 +54,10 @@
       ":now-notice-starter": ["com.nowone.notice.NoticeStandaloneTest"]
     },
     "gate": {
-      ":now-notice-starter": ["com.nowone.notice.JdbcNoticeCenterTest"]
+      ":now-notice-starter": ["com.nowone.notice.JpaNoticeCenterTest"]
     },
     "full": {
-      ":now-notice-starter": ["com.nowone.notice.JdbcNoticeProcessTest"]
+      ":now-notice-starter": ["com.nowone.notice.JpaNoticeProcessTest", "com.nowone.notice.NoticeMigrationTest"]
     },
     "probe": {
       "module": ":now-notice-starter",

@@ -2,7 +2,7 @@ dependencies {
     testImplementation project(":now-cm-multi-tenant")
     implementation project(":now-notice-api")
     testImplementation project(":now-notice-application")
-    testImplementation project(":now-notice-persistence-jdbc")
+    testImplementation project(":now-notice-persistence-jpa")
     testImplementation project(":now-approval-persistence-jpa")
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     testRuntimeOnly 'com.h2database:h2'

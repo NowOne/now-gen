@@ -76,13 +76,27 @@ class NoticeDeliveryIntegrationTest {
                 inCompany(() -> data.bean(NoticeCenter.class)
                         .enqueue(
                                 new NoticeCenter.Message(
-                                        COMPANY, "live", NoticeCenter.Level.NORMAL, "실시간 알림 시험", "본문", 0),
+                                                COMPANY, "live", NoticeCenter.Level.NORMAL, "실시간 알림 시험", "본문", 0)
+                                        .requiringConfirmation(System.currentTimeMillis() + 120000),
                                 List.of("sysuseroid")));
                 assertTrue(browser.waitFor(60, TimeUnit.SECONDS));
                 assertEquals(0, browser.exitValue());
             } finally {
                 if (browser.isAlive()) browser.destroyForcibly();
             }
+        }
+    }
+
+    /** 관리자 앱의 넓은 엔티티 스캔에도 알림을 선택하지 않은 설치는 알림 테이블을 요구하지 않는다. */
+    @Test
+    void disabledProfileDoesNotMapNoticeTables(@TempDir Path directory) throws Exception {
+        try (E2eData data = E2eData.start(directory)) {
+            assertEquals(
+                    0,
+                    data.jdbc()
+                            .queryForObject(
+                                    "select count(*) from information_schema.tables where table_name like 'NOW_NOTICE_%'",
+                                    Integer.class));
         }
     }
 }
