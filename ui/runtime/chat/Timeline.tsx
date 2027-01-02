@@ -1,3 +1,4 @@
+import { useInteractions } from './Interactions'
 import { MessagesSquare } from 'lucide-react'
 import { useVirtualizer, defaultRangeExtractor } from '@tanstack/react-virtual'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -40,6 +41,8 @@ export function Timeline({ state, home, session }: Props) {
     else virtual.scrollToEnd()
   }, [virtual, state.target, state.roomId])
 
+  const rows = virtual.getVirtualItems()
+  const {items,react} = useInteractions(home,state.roomId,rows.map(row=>entries[row.index].message.messageId))
   const receipt = home.receipts.find(r => r.roomId === state.roomId)
   // 미확인 건수에는 내 메시지가 없다. 첫 항목을 아직 불러오지 않았다면 경계를 추측하지 않는다.
   const unread = useMemo(() => {
@@ -100,7 +103,7 @@ export function Timeline({ state, home, session }: Props) {
       {!state.roomId && !state.status && <span>직원을 선택하면 새 대화를 시작합니다.</span>}
     </div>}
     <div style={{height:virtual.getTotalSize(), position:'relative'}}>
-    {virtual.getVirtualItems().map(item => {
+    {rows.map(item => {
       const index = item.index
       const entry = entries[index]
       const { messageId, sender, content } = entry.message
@@ -119,7 +122,7 @@ export function Timeline({ state, home, session }: Props) {
           {day.toLocaleDateString('ko-KR', { dateStyle:'full' })}
         </div>}
         {boundary && <div className="separator" data-unread-start={unread}>여기부터 읽지 않은 메시지</div>}
-        <MessageRow grouped={grouped} target={state.target === messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
+        <MessageRow info={items.get(messageId)} react={react} grouped={grouped} target={state.target === messageId} read={entry.message.messageSeq <= (receipt?.peerReadSeq ?? 0)} entry={entry} mine={sender === home.actor.user} view={view} session={session} />
       </div>
     })}
     </div>

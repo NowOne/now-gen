@@ -92,6 +92,7 @@ public class DefaultChatService implements ChatService {
         if (prior.isPresent()) {
             Message original = prior.get();
             if (!original.content().equals(content)
+                    || !chatRepository.sameReference(actor, original.messageId(), null, null)
                     || !java.util.Arrays.equals(
                             file.data(),
                             chatRepository
@@ -117,6 +118,72 @@ public class DefaultChatService implements ChatService {
     }
 
     @Override
+    public List<Interaction> interactions(String roomId, List<String> messageIds) {
+        if (messageIds == null || messageIds.isEmpty() || messageIds.size() > 100) throw new ChatException(INVALID);
+        Actor actor = current();
+        memberRoom(actor, roomId, false);
+        return chatRepository.interactions(actor, roomId, messageIds);
+    }
+
+    private Message source(Actor actor, String roomId, String id) {
+        requireText(id);
+        return chatRepository
+                .entry(actor, roomId, id)
+                .orElseThrow(() -> new ChatException(DENIED))
+                .message();
+    }
+
+    @Override
+    @Transactional
+    public Interaction react(Reaction command) {
+        if (command.active() == null) throw new ChatException(INVALID);
+        Actor actor = current();
+        memberRoom(actor, command.roomId(), true);
+        source(actor, command.roomId(), command.messageId());
+        chatRepository.react(actor, command);
+        return chatRepository
+                .interactions(actor, command.roomId(), List.of(command.messageId()))
+                .getFirst();
+    }
+
+    @Override
+    @Transactional
+    public Message forward(Forward command) {
+        Actor actor = current();
+        requireText(command.roomId());
+        requireText(command.target());
+        requireText(command.requestId());
+        if (command.roomId().equals(command.target()) || command.requestId().length() > 128)
+            throw new ChatException(INVALID);
+        // 반대 방향 전달도 동일한 순서로 잠가 두 방의 참여 상태를 커밋까지 유지한다.
+        boolean first = command.roomId().compareTo(command.target()) < 0;
+        Room left = memberRoom(actor, first ? command.roomId() : command.target(), true);
+        Room right = memberRoom(actor, first ? command.target() : command.roomId(), true);
+        Room destination = first ? right : left;
+        Message origin = source(actor, command.roomId(), command.messageId());
+        boolean file = "FILE".equals(origin.content().type());
+        if (file
+                ? !actor.user().equals(origin.sender())
+                : !"TEXT".equals(origin.content().type())) {
+            throw new ChatException(DENIED);
+        }
+        Optional<Message> previous = chatRepository.findRequest(actor, command.target(), command.requestId());
+        if (previous.isPresent()) {
+            Message saved = previous.get();
+            if (!chatRepository.sameReference(actor, saved.messageId(), null, origin.messageId())) {
+                throw new ChatException(REQUEST_CONFLICT);
+            }
+            return saved;
+        }
+        Message saved = chatRepository.append(
+                actor, destination, new Send(command.target(), command.requestId(), origin.content()));
+        chatRepository.linkForward(actor, saved.messageId(), origin.messageId());
+        if (file) chatRepository.store(actor, saved.messageId(), chatRepository.attachment(actor, origin.messageId()));
+        afterCommit(actor, saved);
+        return saved;
+    }
+
+    @Override
     @Transactional
     public Message send(Send send) {
         Actor actor = current();
@@ -125,10 +192,16 @@ public class DefaultChatService implements ChatService {
                 || "FILE".equals(send.content().type())) throw new ChatException(INVALID);
         requireText(send.requestId());
         Room room = memberRoom(actor, send.roomId(), true);
+        if (send.replyTo() != null) {
+            if (!"TEXT".equals(send.content().type())) throw new ChatException(INVALID);
+            source(actor, send.roomId(), send.replyTo());
+        }
         Optional<Message> prior = chatRepository.findRequest(actor, room.roomId(), send.requestId());
         if (prior.isPresent()) {
             Message original = prior.get();
-            if (!original.content().equals(send.content())) throw new ChatException(REQUEST_CONFLICT);
+            if (!original.content().equals(send.content())
+                    || !chatRepository.sameReference(actor, original.messageId(), send.replyTo(), null))
+                throw new ChatException(REQUEST_CONFLICT);
             return original;
         }
         Content content = send.content();

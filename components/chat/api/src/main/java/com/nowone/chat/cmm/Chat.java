@@ -38,7 +38,19 @@ public final class Chat {
         }
     }
 
-    public record Send(String roomId, String requestId, Content content) {}
+    public record Send(String roomId, String requestId, Content content, String replyTo) {
+        public Send(String roomId, String requestId, Content content) {
+            this(roomId, requestId, content, null);
+        }
+    }
+
+    public record Forward(String roomId, String messageId, String target, String requestId) {}
+
+    public record Reaction(String roomId, String messageId, Boolean active) {}
+
+    public record Quote(String messageId, long messageSeq, String sender, String summary) {}
+
+    public record Interaction(String messageId, long count, boolean mine, boolean forwarded, Quote quote) {}
 
     public record Respond(String roomId, String messageId, String value) {}
 

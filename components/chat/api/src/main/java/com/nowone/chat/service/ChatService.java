@@ -3,6 +3,15 @@ package com.nowone.chat.service;
 import com.nowone.chat.cmm.Chat.*;
 
 public interface ChatService {
+    /** 현재 참여 기간에 보이는 메시지의 반응과 열람 가능한 인용만 반환한다. */
+    java.util.List<Interaction> interactions(String roomId, java.util.List<String> messageIds);
+
+    /** 해당 메시지에 본인 반응을 지정한 상태로 맞춘다. */
+    Interaction react(Reaction command);
+
+    /** 두 방의 접근 자격을 검사하고 텍스트나 본인이 올린 고정 파일을 새 메시지로 복사한다. */
+    Message forward(Forward command);
+
     /** 참여 방 원문에서 키워드를 찾는다. 다음 구간은 마지막 결과의 방과 순번으로 지정한다. */
     java.util.List<Message> search(String q, String roomId, String cursorRoom, Long before);
 

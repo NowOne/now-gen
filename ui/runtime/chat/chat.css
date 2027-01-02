@@ -129,4 +129,20 @@ body:has(> #root[data-chat]) { margin:0 }
   .viewer output { color:inherit; min-width:46px }
   .viewer section { max-height:calc(86dvh - 76px); overflow:auto; padding:0; overscroll-behavior:contain }
   .viewer section img { display:block; margin:auto; max-height:none; max-width:none }
+  .actions { display:flex; align-items:center; gap:3px; margin-top:4px }
+  .mine .actions { justify-content:flex-end }
+  .actions > button { display:flex; align-items:center; gap:4px; padding:5px 8px; font-size:12px; color:var(--soft, #60616c); background:transparent }
+  .actions > button:is(:hover,[aria-pressed=true]) { color:var(--accent, #4648bc); background:var(--active, #ebecff) }
+  .forward { width:min(90vw,400px); padding:22px; border:0; border-radius:16px; background:var(--card, #fff); color:var(--ink, #202126); text-align:left }
+  .forward::backdrop { background:#0c0e1866 }
+  .forward > div { max-height:30vh; overflow:auto; margin-top:10px }
+  .forward select { width:100%; margin:14px 0 }
+  .forward button { margin-right:8px }
+  #cancel-forward { color:inherit; background:var(--muted, #f1f1f4) }
+  .actions [role=alert] { display:block; color:var(--negative, #ae3347) }
+  .quote, .replying { max-width:100%; display:block; overflow-wrap:anywhere; background:var(--muted, #f1f1f4); color:inherit; text-align:left; border-left:3px solid var(--accent, #4648bc) }
+  .replying { display:flex; align-items:center; gap:8px; padding-left:8px; flex:1 0 100%; min-width:0 }
+  .replying span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 }
+  form:has(.replying) { flex-wrap:wrap }
+  @media (pointer:coarse) { .actions > button { min-width:40px; min-height:40px; justify-content:center } }
 }

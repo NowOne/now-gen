@@ -27,6 +27,10 @@ tags: [code-index]
 
 - 저장 [now_desk_notice_draft](db-chat.md#now_desk_notice_draft)
 
+## ChatReaction
+
+- 저장 [now_chat_reaction](db-chat.md#now_chat_reaction)
+
 ## ChatResponse
 
 - 저장 [now_chat_card_response](db-chat.md#now_chat_card_response)

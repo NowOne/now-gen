@@ -102,6 +102,23 @@ public class ChatController {
         return chatSession.inCompany(() -> chatService.open(open.peer()));
     }
 
+    record Visible(String roomId, List<String> messageIds) {}
+
+    @PostMapping("/interactions")
+    List<Interaction> interactions(@RequestBody Visible visible) {
+        return chatSession.inCompany(() -> chatService.interactions(visible.roomId(), visible.messageIds()));
+    }
+
+    @PostMapping("/reaction")
+    Interaction react(@RequestBody Reaction reaction) {
+        return chatSession.inCompany(() -> chatService.react(reaction));
+    }
+
+    @PostMapping("/forward")
+    Message forward(@RequestBody Forward forward) {
+        return chatSession.inCompany(() -> chatService.forward(forward));
+    }
+
     @PostMapping("/send")
     Message send(@RequestBody Send send) {
         return chatSession.inCompany(() -> chatService.send(send));

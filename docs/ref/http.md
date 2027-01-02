@@ -25,6 +25,9 @@ tags:
 - `PostMapping "/invite"`
 - `PostMapping "/leave"`
 - `PostMapping "/open"`
+- `PostMapping "/interactions"`
+- `PostMapping "/reaction"`
+- `PostMapping "/forward"`
 - `PostMapping "/send"`
 - `GetMapping "/search"`
 - `GetMapping "/history"`

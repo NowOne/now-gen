@@ -14,15 +14,19 @@ export function Composer({ state, session, home }: Props) {
     const files = event.clipboardData.files
     if (!files?.length) return
     event.preventDefault()
-    if (!locked && !file) setFile({ file: files[0], requestId: crypto.randomUUID() })
+    if (!locked && !file && !state.reply) setFile({ file: files[0], requestId: crypto.randomUUID() })
   }} onSubmit={event => {
     event.preventDefault()
     if (composing.current || file) return
     const version = home.cards.find(v => v.type === type)?.version ?? 1
-    void session.send({ type, version, body })
+    void session.send(state.reply ? {type:'TEXT',version:1,body} : { type, version, body })
   }}>
-    <Upload key={state.roomId} roomId={state.roomId!} home={home} disabled={locked} draft={file} setDraft={setFile} />
-    <select id="kind" aria-label="메시지 유형" value={type} onChange={e => setType(e.target.value)} disabled={locked}>
+    {state.reply && <div className="replying">
+      <span>{state.reply.sender}에게 답장 · {state.reply.content.type === 'TEXT' ? state.reply.content.body.slice(0,80) : '메시지'}</span>
+      <button type="button" disabled={locked} onClick={()=>session.reply()}>답장 취소</button>
+    </div>}
+    {!state.reply && <Upload key={state.roomId} roomId={state.roomId!} home={home} disabled={locked} draft={file} setDraft={setFile} />}
+    <select id="kind" aria-label="메시지 유형" value={state.reply ? 'TEXT' : type} onChange={e => setType(e.target.value)} disabled={locked || !!state.reply}>
       <option value="TEXT">메시지</option>
       {home.cards.filter(v => v.type !== 'APPROVAL' ||
         home.receipts.some(r => r.roomId === state.roomId && r.roomType === 'GROUP')).map(v => <option key={v.type} value={v.type}>{v.label}</option>)}

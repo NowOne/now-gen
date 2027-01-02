@@ -28,7 +28,7 @@ tags: [code-index]
 
 ## now_chat_message
 
-- [now-chat-persistence-jpa/ChatMessageEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMessageEntity.java) · 스키마 미지정 · #oid!:String(50) sender_oid!:String(50) request_id!:String(128) message_seq!:long change_seq!:long content_type!:String(64) content_version!:int sent_at:Long body!:String
+- [now-chat-persistence-jpa/ChatMessageEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMessageEntity.java) · 스키마 미지정 · #oid!:String(50) sender_oid!:String(50) request_id!:String(128) message_seq!:long change_seq!:long content_type!:String(64) content_version!:int sent_at:Long reply_to:String(50) forwarded_from:String(50) body!:String
   - `UniqueConstraint columnNames = {"room_oid", "message_seq"}`
   - `UniqueConstraint columnNames = {"room_oid", "change_seq"}`
   - `UniqueConstraint columnNames = {"room_oid", "sender_oid", "request_id"}`
@@ -36,6 +36,12 @@ tags: [code-index]
   - `JoinColumn name = "room_oid", nullable = false`
   - `JoinColumn name = "room_oid", referencedColumnName = "room_oid", insertable = false, updatable = false`
   - `JoinColumn name = "sender_oid", referencedColumnName = "user_oid", insertable = false, updatable = false`
+
+## now_chat_reaction
+
+- [now-chat-persistence-jpa/ChatReactionEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatReactionEntity.java) · 스키마 미지정 · #oid!:String(50) user_oid!:String(50)
+  - `UniqueConstraint columnNames = {"message_oid", "user_oid"}`
+  - `JoinColumn name = "message_oid", nullable = false`
 
 ## now_chat_room
 
