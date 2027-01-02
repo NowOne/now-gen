@@ -8,6 +8,18 @@ export function Composer({ state, session, home }: Props) {
   const [body, setBody] = useState(draft?.body ?? '')
   const [type, setType] = useState(draft?.type ?? 'TEXT')
   const [file, setFile] = useState<FileDraft>()
+  const [tags,setTags] = useState<string[]>(state.pending?.mentions??[])
+  const [index,point] = useState(0)
+  const [dismissed,dismiss] = useState(false)
+  const query = !dismissed && type==='TEXT' ? body.match(/(?:^|\s)@([^\s@]*)$/)?.[1] : undefined
+  const choices = query===undefined ? [] : home.rooms.find(r=>r.roomId===state.roomId)?.members
+    .filter(id=>id!==home.actor.user && !tags.includes(id) && id.toLowerCase().includes(query.toLowerCase())).slice(0,10)??[]
+  function pick(id:string) {
+    setTags([...tags,id])
+    setBody(body.slice(0,body.lastIndexOf('@'))+'@'+id+' ')
+    dismiss(true)
+    document.getElementById('body')?.focus()
+  }
   const composing = useRef(false)
   const locked = state.sending || !!state.pending
   const cards = home.cards.filter((view, index, all) => all.findIndex(v => v.type === view.type) === index)
@@ -22,8 +34,14 @@ export function Composer({ state, session, home }: Props) {
     const selected = cards.find(v => v.type === type)
     if (!state.reply && type !== 'TEXT' && !selected && !state.pending) return
     const version = selected?.version ?? 1
-    void session.send(state.reply ? {type:'TEXT',version:1,body} : { type, version, body })
+    void session.send(state.reply ? {type:'TEXT',version:1,body} : { type, version, body }, (state.reply||type==='TEXT') && tags.length ? tags : undefined)
   }}>
+    {type==='TEXT' && !!(choices.length||tags.length) && <div className="replying">
+      {tags.map(id=><button key={id} data-tag={id} type="button" disabled={locked}
+        onClick={()=>setTags(tags.filter(t=>t!==id))}>@{id} ×</button>)}
+      {!locked && choices.map((id,i)=><button type="button" key={id} data-pick-tag={id}
+        aria-pressed={i===index} onClick={()=>pick(id)}>@{id}</button>)}
+    </div>}
     {state.reply && <div className="replying">
       <span>{state.reply.sender}에게 답장 · {state.reply.content.type === 'TEXT' ? state.reply.content.body.slice(0,80) : '메시지'}</span>
       <button type="button" disabled={locked} onClick={()=>session.reply()}>답장 취소</button>
@@ -39,9 +57,17 @@ export function Composer({ state, session, home }: Props) {
       onCompositionStart={() => { composing.current = true }}
       onCompositionEnd={() => { composing.current = false }}
       onKeyDown={e => {
+        if (choices.length && !locked && !composing.current && !e.nativeEvent.isComposing && e.keyCode!==229) {
+          if (e.key==='Escape') dismiss(true)
+          if (e.key==='ArrowDown'||e.key==='ArrowUp') {
+            e.preventDefault()
+            point((index+choices.length+(e.key==='ArrowDown'?1:-1))%choices.length)
+          }
+          if (e.key==='Enter') { e.preventDefault(); pick(choices[index]??choices[0]); return }
+        }
         if (e.key === 'Enter' && (composing.current || e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault()
       }}
-      autoFocus required readOnly={locked} value={body} onChange={e => setBody(e.target.value)} />
+      autoFocus required readOnly={locked} value={body} onChange={e => { setBody(e.target.value); point(0); dismiss(false) }} />
     <button id="send" type="submit" disabled={state.sending || !!file}><Send size={16} aria-hidden />{state.pending ? '재시도' : '보내기'}</button>
   </form>
 }

@@ -19,6 +19,10 @@ tags: [code-index]
 
 - 저장 [now_chat_room_member](db-chat.md#now_chat_room_member)
 
+## ChatMention
+
+- 저장 [now_chat_mention](db-chat.md#now_chat_mention)
+
 ## ChatMessage
 
 - 저장 [now_chat_message](db-chat.md#now_chat_message)
@@ -26,6 +30,10 @@ tags: [code-index]
 ## ChatNoticeDraft
 
 - 저장 [now_desk_notice_draft](db-chat.md#now_desk_notice_draft)
+
+## ChatPreference
+
+- 저장 [now_chat_preference](db-chat.md#now_chat_preference)
 
 ## ChatReaction
 

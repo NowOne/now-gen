@@ -162,8 +162,14 @@ export class ChatSession {
       this.update({ ...idle, home: fresh })
       return false
     }
-    this.update({ home: { ...home, cards: fresh.cards, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms, receipts: rooms ? fresh.receipts : home.receipts } })
+    this.update({ home: { ...home, alerts:fresh.alerts, cards: fresh.cards, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms, receipts: rooms ? fresh.receipts : home.receipts } })
     return true
+  }
+
+  async configure(mode:string, roomId?:string) {
+    const {home}=this.state
+    await request(home,'alerts',{mode,roomId})
+    await this.refreshRooms()
   }
 
   async group(action: 'groups' | 'invite' | 'leave', members: string[], requestId: string) {
@@ -394,11 +400,11 @@ export class ChatSession {
     if (this.state.roomId === roomId) this.update({notice:'메시지를 전달했습니다.'})
   }
 
-  async send(content: Content) {
+  async send(content: Content, mentions?:string[]) {
     const { roomId, home, pending, sending } = this.state
     if (!roomId || !home || sending) return
     if (!content.body.trim()) return this.update({ notice: '내용을 입력하세요.' })
-    const cmd = pending ?? { roomId, requestId: crypto.randomUUID(), content, replyTo:this.state.reply?.messageId }
+    const cmd = pending ?? { roomId, requestId: crypto.randomUUID(), content, mentions, replyTo:this.state.reply?.messageId }
     const current = () => this.pending.get(roomId) === cmd
     this.pending.set(roomId, cmd)
     savePending(home.actor, this.pending)

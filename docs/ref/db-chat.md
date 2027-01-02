@@ -26,6 +26,12 @@ tags: [code-index]
   - `JoinColumn name = "room_oid", referencedColumnName = "room_oid", insertable = false, updatable = false`
   - `JoinColumn name = "responder_oid", referencedColumnName = "user_oid", insertable = false, updatable = false`
 
+## now_chat_mention
+
+- [now-chat-persistence-jpa/ChatMentionEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMentionEntity.java) · 스키마 미지정 · #—:String(50) user_oid!:String(50)
+  - `UniqueConstraint columnNames = {"message_oid", "user_oid"}`
+  - `JoinColumn name = "message_oid", nullable = false`
+
 ## now_chat_message
 
 - [now-chat-persistence-jpa/ChatMessageEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatMessageEntity.java) · 스키마 미지정 · #oid!:String(50) sender_oid!:String(50) request_id!:String(128) message_seq!:long change_seq!:long content_type!:String(64) content_version!:int sent_at:Long reply_to:String(50) forwarded_from:String(50) body!:String
@@ -36,6 +42,11 @@ tags: [code-index]
   - `JoinColumn name = "room_oid", nullable = false`
   - `JoinColumn name = "room_oid", referencedColumnName = "room_oid", insertable = false, updatable = false`
   - `JoinColumn name = "sender_oid", referencedColumnName = "user_oid", insertable = false, updatable = false`
+
+## now_chat_preference
+
+- [now-chat-persistence-jpa/ChatPreferenceEntity](../../components/chat/persistence-jpa/src/main/java/com/nowone/chat/persistence/jpa/ChatPreferenceEntity.java) · 스키마 미지정 · #—:String(50) user_oid!:String(50) target_oid!:String(50) alert_mode!:String(16)
+  - `UniqueConstraint columnNames = {"user_oid", "target_oid"}`
 
 ## now_chat_reaction
 

@@ -70,4 +70,15 @@ public interface ChatRepository {
     Message revise(Actor actor, Revise command);
     /** 권한을 확인한 원문의 이전 본문과 버전 목록이다. */
     List<Revision> revisions(Actor actor, String messageId);
+
+    /** 본인이 받은 최근 멘션의 위치만 반환한다. */
+    List<Mention> mentions(Actor actor);
+    /** 저장된 실제 수신자 목록을 읽는다. */
+    List<String> tagged(Actor actor, String messageId);
+    /** 방 잠금 상태에서 참여자를 확인하고 중복 없이 저장한다. */
+    void tag(Actor actor, Message message, List<String> users);
+    /** 개인과 대화별 알림 정책 및 미확인 알림을 조회한다. */
+    Alerts alerts(Actor actor);
+    /** 개인 또는 방 알림 방식을 변경한다. */
+    void configure(Actor actor, AlertSetting setting);
 }

@@ -193,6 +193,9 @@ public class DefaultChatService implements ChatService {
                 || "FILE".equals(send.content().type())) throw new ChatException(INVALID);
         requireText(send.requestId());
         Room room = memberRoom(actor, send.roomId(), true);
+        List<String> tags = send.mentions() == null ? List.of() : eligible(actor, send.mentions(), 0);
+        if (!tags.isEmpty() && (!"TEXT".equals(send.content().type()) || tags.size() > 50))
+            throw new ChatException(INVALID);
         if (send.replyTo() != null) {
             if (!"TEXT".equals(send.content().type())) throw new ChatException(INVALID);
             if ("DELETED"
@@ -204,6 +207,8 @@ public class DefaultChatService implements ChatService {
         if (prior.isPresent()) {
             Message original = prior.get();
             if (!original.content().equals(send.content())
+                    || !new java.util.HashSet<>(tags)
+                            .equals(new java.util.HashSet<>(chatRepository.tagged(actor, original.messageId())))
                     || !chatRepository.sameReference(actor, original.messageId(), send.replyTo(), null))
                 throw new ChatException(REQUEST_CONFLICT);
             return original;
@@ -215,6 +220,7 @@ public class DefaultChatService implements ChatService {
             handler(content).validate(content);
         }
         Message saved = chatRepository.append(actor, room, send);
+        if (!tags.isEmpty()) chatRepository.tag(actor, saved, tags);
         afterCommit(actor, saved);
         return saved;
     }
@@ -341,5 +347,26 @@ public class DefaultChatService implements ChatService {
         Message m = source(actor, roomId, messageId);
         if (!actor.user().equals(m.sender()) || !"TEXT".equals(m.content().type())) throw new ChatException(DENIED);
         return chatRepository.revisions(actor, messageId);
+    }
+
+    @Override
+    public List<Mention> mentions() {
+        return chatRepository.mentions(current());
+    }
+
+    @Override
+    public Alerts alerts() {
+        return chatRepository.alerts(current());
+    }
+
+    @Override
+    @Transactional
+    public Alerts configure(AlertSetting setting) {
+        Actor actor = current();
+        if (setting.roomId() != null) memberRoom(actor, setting.roomId(), true);
+        requireText(setting.mode());
+        if (!List.of("ALL", "OFF", "MENTIONS", "DEFAULT").contains(setting.mode())) throw new ChatException(INVALID);
+        chatRepository.configure(actor, setting);
+        return chatRepository.alerts(actor);
     }
 }

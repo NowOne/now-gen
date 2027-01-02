@@ -399,7 +399,11 @@ final class JpaChatRepository implements ChatRepository {
                 .createQuery("""
         select m.room.oid,max(x.messageSeq) from ChatMemberEntity m
         join ChatMessageEntity x on x.room=m.room
-        where m.userOid=:user and x.senderOid<>m.userOid and x.messageSeq>m.readSeq
+        left join ChatPreferenceEntity p on p.userOid=m.userOid and p.scope=m.room.oid
+        left join ChatPreferenceEntity d on d.userOid=m.userOid and d.scope='*'
+        where x.contentType<>'DELETED' and (coalesce(p.mode,d.mode,'ALL')='ALL' or
+        (coalesce(p.mode,d.mode,'ALL')='MENTIONS' and exists(select 1 from ChatMentionEntity t where t.message=x and t.userOid=m.userOid)))
+        and m.userOid=:user and x.senderOid<>m.userOid and x.messageSeq>m.readSeq
         and x.messageSeq>m.visibleAfter and
         """ + ACTIVE + " group by m.room.oid", Object[].class)
                 .setParameter("user", actor.user())
@@ -623,5 +627,83 @@ final class JpaChatRepository implements ChatRepository {
         m.body = delete ? "삭제된 메시지" : command.body();
         if (delete) m.contentType = "DELETED";
         return message(m);
+    }
+
+    @Override
+    public List<Mention> mentions(Actor actor) {
+        checkCompany(actor);
+        return entityManager
+                .createQuery("""
+            select x from ChatMentionEntity t join t.message x join fetch x.room
+            join ChatMemberEntity m on m.room=x.room and m.userOid=t.userOid
+            where t.userOid=:user and x.messageSeq>m.visibleAfter and x.contentType='TEXT' and
+            """ + ACTIVE + " order by x.sentAt desc,x.oid desc", ChatMessageEntity.class)
+                .setParameter("user", actor.user())
+                .setParameter("now", System.currentTimeMillis())
+                .setMaxResults(50)
+                .getResultList()
+                .stream()
+                .map(x -> new Mention(x.room.oid, x.oid, x.messageSeq, x.senderOid))
+                .toList();
+    }
+
+    @Override
+    public List<String> tagged(Actor actor, String messageId) {
+        checkCompany(actor);
+        return entityManager
+                .createQuery("select t.userOid from ChatMentionEntity t where t.message.oid=:id", String.class)
+                .setParameter("id", messageId)
+                .getResultList();
+    }
+
+    @Override
+    public void tag(Actor actor, Message message, List<String> users) {
+        checkCompany(actor);
+        for (String user : users) {
+            if (!active(message.roomId(), user)) throw new ChatException(ChatException.Code.DENIED);
+            ChatMentionEntity t = new ChatMentionEntity();
+            t.oid = id();
+            t.userOid = user;
+            t.message = entityManager.getReference(ChatMessageEntity.class, message.messageId());
+            entityManager.persist(t);
+        }
+    }
+
+    @Override
+    public Alerts alerts(Actor actor) {
+        checkCompany(actor);
+        var modes = entityManager
+                .createQuery("from ChatPreferenceEntity p where p.userOid=:user", ChatPreferenceEntity.class)
+                .setParameter("user", actor.user())
+                .getResultList()
+                .stream()
+                .collect(Collectors.toMap(p -> p.scope, p -> p.mode));
+        return new Alerts(modes, incoming(actor));
+    }
+
+    @Override
+    public void configure(Actor actor, AlertSetting setting) {
+        checkCompany(actor);
+        String scope = Objects.requireNonNullElse(setting.roomId(), "*");
+        var rows = entityManager
+                .createQuery(
+                        "from ChatPreferenceEntity p where p.userOid=:user and p.scope=:scope",
+                        ChatPreferenceEntity.class)
+                .setParameter("user", actor.user())
+                .setParameter("scope", scope)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .getResultList();
+        if ("DEFAULT".equals(setting.mode())) {
+            rows.forEach(entityManager::remove);
+            return;
+        }
+        ChatPreferenceEntity p = rows.isEmpty() ? new ChatPreferenceEntity() : rows.getFirst();
+        p.mode = setting.mode();
+        if (rows.isEmpty()) {
+            p.oid = id();
+            p.scope = scope;
+            p.userOid = actor.user();
+            entityManager.persist(p);
+        }
     }
 }
