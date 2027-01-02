@@ -1,3 +1,4 @@
+import { shortcuts } from './shortcuts.mjs'
 import { steps } from './steps.mjs'
 import { formEditing } from './formEditing.mjs'
 import { conditionalForm } from './conditionalForm.mjs'
@@ -569,6 +570,7 @@ try {
   if (web.status === 'rejected') throw web.reason
   if (chrome.status === 'rejected') throw chrome.reason
   if (mode === 'preview' && !process.env.AI_PROOF) {
+    await shortcuts(web.value,chrome.value)
     await steps(web.value,chrome.value)
     await formEditing(web.value,chrome.value)
     await conditionalForm(web.value,chrome.value)

@@ -1,10 +1,12 @@
 import { route as routeName } from '../schema'
+import { shortcuts } from './shortcuts'
 import { formLayout } from './input'
 import { z } from 'zod'
 import { fields, type Screen } from '../contracts'
 
 const layer = z.strictObject({
   navigation:z.strictObject({previous:routeName.optional(),next:routeName.optional(),tab:routeName.optional()}).optional(),
+  shortcuts:shortcuts.optional(),
   form:formLayout.optional(),
   saveMode:z.enum(['atomic','staged']).optional(),
   title:z.string().trim().min(1).max(100).optional(),
