@@ -38,7 +38,14 @@ public final class FileA2uiPageRepository implements A2uiPageRepository {
     private final ObjectMapper objectMapper;
     private final Path root;
 
+    private final boolean archiveVersions;
+
     public FileA2uiPageRepository(ObjectMapper objectMapper, Path root) {
+        this(objectMapper, root, true);
+    }
+
+    FileA2uiPageRepository(ObjectMapper objectMapper, Path root, boolean archiveVersions) {
+        this.archiveVersions = archiveVersions;
         this.objectMapper = objectMapper;
         this.root = root.toAbsolutePath().normalize();
     }
@@ -163,7 +170,8 @@ public final class FileA2uiPageRepository implements A2uiPageRepository {
             Page next = change.apply(previous);
             if (!A2uiPageValidator.hasTitle(next.spec()) || !validPublication(next))
                 throw new A2uiPageException(Reason.INVALID);
-            if (previous != null) {
+            if (previous != null && !archiveVersions && previous == next) return previous;
+            if (previous != null && archiveVersions) {
                 Path archive =
                         Files.createDirectories(historyDirectory(company, slug)).resolve(previous.revision() + ".json");
                 if (!Files.exists(archive)) write(archive, previous);

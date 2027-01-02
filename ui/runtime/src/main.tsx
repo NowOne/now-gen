@@ -1,5 +1,6 @@
 import { commandsFor,type Choice } from './domain/palette'
 import { currentScope } from './domain/recovery'
+import { Favorites } from './domain/Favorites'
 import { Keyboard } from 'lucide-react'
 import { ShortcutHelp } from './domain/ShortcutHelp'
 import { combine, defaults, loadKeys, dispatchKey, displayKey } from './domain/shortcuts'
@@ -433,6 +434,8 @@ function App() {
           NowOne
         </a>
         <nav>
+          {current&&!saved&&(!local||document.documentElement.dataset.favorites==='true')&&
+            <Favorites key={current.route} route={current.route} pages={visible} href={href} title={title}/>}
           {Object.entries(domains).map(([key, [name, Icon]]) => {
             const pages = visible.filter((s) => group(s) === key &&
               (local || !postsScreen || !['cms-content-revision','cms-content-review','cms-content-pub-event'].includes(s.route)))

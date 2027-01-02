@@ -8,16 +8,16 @@ tags: [요구사항, 검증, 충족도]
 
 [요구 색인](README.md) · [출시 기준](release.md)
 
-제품 요구 181개 · 충족 166 · 부분 6 · 미구현 4 · 미검증 0 · 해당 없음 5
+제품 요구 181개 · 충족 167 · 부분 6 · 미구현 3 · 미검증 0 · 해당 없음 5
 
 세부 조건 233개 · 충족 233 · 부분 0 · 미구현 0 · 미검증 0
 
 | 출시 범위 | 요구 수 | 충족 | 부분 | 미구현 | 미검증 | 해당 없음 |
 |---|---:|---:|---:|---:|---:|---:|
 | 출시 | 120 | 119 | 1 | 0 | 0 | 0 |
-| 후속 | 56 | 47 | 5 | 4 | 0 | 0 |
+| 후속 | 56 | 48 | 5 | 3 | 0 | 0 |
 | 제외 | 5 | 0 | 0 | 0 | 0 | 5 |
-| 전체 | 181 | 166 | 6 | 4 | 0 | 5 |
+| 전체 | 181 | 167 | 6 | 3 | 0 | 5 |
 
 출시 완료율은 출시 대상 중 충족 비율이다. 후속은 소스를 대조해 일부 업무에만 구현된 경우도 부분으로 판정했다. 제외는 보류·철회한 요구로 구현 판정 대상에서 뺀다.
 
@@ -2510,10 +2510,12 @@ tags: [요구사항, 검증, 충족도]
 
 
 <a id="req-171"></a>
-## REQ-171 · 즐겨찾기 · 후속 · 미구현
+## REQ-171 · 즐겨찾기 · 후속 · 충족
 
-- **미구현** · 사용자·회사·Client별 즐겨찾기를 서버에 저장하고 순서·고정·삭제·권한 재검사를 관리하는 기능이 없다.
-- 검토 근거 · [main.tsx](../../ui/runtime/src/main.tsx)
+- **충족** · 관리자 메뉴와 화면의 즐겨찾기 및 최근 방문을 사용자·회사·Client별 서버 저장소에서 관리한다. 조회와 수정 시 권한을 다시 검사하며 고정·순서 이동·삭제와 방문 기록 해제를 제공한다.
+- 모듈과 직접·간접 소비자 · [now-admin-mvc-server](../ref/now-mvc-server.md#now-admin-mvc-server) · [now-cm-a2ui-service](../ref/now-cm.md#now-cm-a2ui-service)
+- 구현 · [DefaultA2uiFavorites](../../platform/web/a2ui/src/main/java/com/nowone/cm/a2ui/impl/DefaultA2uiFavorites.java) · [FavoritesController](../../solutions/admin/src/main/java/com/nowone/web/mvc/controller/a2ui/FavoritesController.java) · [Favorites.tsx](../../ui/runtime/src/domain/Favorites.tsx) · [main.tsx](../../ui/runtime/src/main.tsx)
+- 검사 · [A2uiFavoritesTest](../../platform/web/a2ui/src/test/java/com/nowone/cm/a2ui/impl/A2uiFavoritesTest.java) · [AdminStateControllerTest](../../solutions/admin/src/test/java/com/nowone/web/mvc/controller/AdminStateControllerTest.java) · [favorites.mjs](../../ui/runtime/test/favorites.mjs)
 
 
 <a id="req-172"></a>
