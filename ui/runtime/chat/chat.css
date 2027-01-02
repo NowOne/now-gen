@@ -88,4 +88,28 @@ body:has(> #root[data-chat]) { margin:0 }
   #send { border-radius:10px; justify-content:center; white-space:nowrap }
   #kind { font-size:13px; border:none; background:var(--bg, #f7f7f8); border-radius:9px }
   #notice:not(:empty) { padding:8px; font-weight:600 }
+  .mobile { display:none }
+  @media (max-width: 900px) {
+    main form { flex-wrap:wrap; margin:8px; gap:5px }
+    #body { order:3; flex:1 1 55%; font-size:16px }
+    #send { order:4 }
+    #kind { width:auto; max-width:65% }
+    main form::before { content:''; flex-basis:100%; order:2 }
+    main form .file { flex-basis:100% }
+  }
+  @media (max-width: 640px) {
+    & { position:fixed; inset:var(--chat-top, 0px) 0 auto; height:var(--chat-height, 100dvh); grid-template-columns:minmax(0,1fr); padding-bottom:env(safe-area-inset-bottom) }
+    .mobile { display:inline-flex }
+    &:has(main[data-open=true]) aside, main[data-open=false] { display:none }
+    #back { background:transparent; color:var(--accent, #4648bc); padding:9px }
+    main header { gap:6px; padding:8px 12px; min-height:54px }
+    #title { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+    #title::before { display:none }
+    #timeline { padding:12px }
+    article { max-width:88% }
+    main form { max-height:45dvh; overflow:auto; padding:6px }
+    .file img { max-width:100% }
+    main > .filters { padding-inline:8px }
+    input, select { font-size:16px }
+  }
 }

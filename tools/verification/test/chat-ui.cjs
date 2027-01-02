@@ -66,6 +66,30 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
     assert.ok(await p.locator('#timeline').evaluate(e=>e.scrollWidth<=e.clientWidth))
     await p.screenshot({path:'build/after-' + new URL(url).pathname.split('/')[1] + '.png'})
   }
+  if (stage >= 104) {
+    for (const [width,height] of [[768,800],[390,760],[360,350],[780,360],[360,690]]) {
+      await p.setViewportSize({width,height})
+      await p.focus('#body')
+      await p.waitForFunction(() => document.querySelector('#send').getBoundingClientRect().bottom <= innerHeight)
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width)
+      if (width < 640) assert.equal(await p.isVisible('aside'), false)
+    }
+    await p.fill('#body','B 전용 초안')
+    await p.click('#back')
+    await p.locator('[aria-current=true]').waitFor()
+    assert.equal(await p.isVisible('#body'),false)
+    const b = await login(browser,url,'b')
+    await ok(b,'send',send(room,'hidden','목록에서 읽지 않음'))
+    await p.locator('[data-unread]').waitFor()
+    await p.click('[data-peer=c]')
+    assert.equal(await p.inputValue('#body'),'')
+    await p.goBack()
+    await p.locator('aside').waitFor()
+    await p.click('[data-room="'+room+'"]')
+    await p.locator('#body').waitFor()
+    await p.screenshot({path:'build/mobile-'+new URL(url).pathname.split('/')[1]+'.png'})
+    await p.setViewportSize({width:1280,height:720})
+  }
   await p.fill('#body', '전환 전 입력')
   await selectCompany(p,'ZETA')
   assert.equal(await p.locator('article, #body').count(), 0)

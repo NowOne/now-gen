@@ -33,10 +33,16 @@ export function Timeline({ state, home, session }: Props) {
         void session.markRead(last)
       }
     }
+    const observer = new ResizeObserver(() => {
+      if (follow.current && !state.target) list.scrollTop = list.scrollHeight
+      check()
+    })
+    observer.observe(list)
     check()
     list.addEventListener('scroll', check)
     document.addEventListener('visibilitychange', check)
     return () => {
+      observer.disconnect()
       list.removeEventListener('scroll', check)
       document.removeEventListener('visibilitychange', check)
     }
