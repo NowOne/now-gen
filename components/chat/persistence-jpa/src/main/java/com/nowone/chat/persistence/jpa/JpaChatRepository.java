@@ -53,19 +53,7 @@ final class JpaChatRepository implements ChatRepository {
         checkCompany(actor);
         boolean first = actor.user().compareTo(peer) < 0;
         String a = first ? actor.user() : peer, b = first ? peer : actor.user();
-        ReentrantLock opening = openings[Math.floorMod(Objects.hash(actor.company(), a, b), openings.length)];
-        opening.lock();
-        try {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCompletion(int status) {
-                    opening.unlock();
-                }
-            });
-        } catch (RuntimeException failure) {
-            opening.unlock();
-            throw failure;
-        }
+        lockOpening(actor.company(), a, b);
         Optional<ChatRoomEntity> found = entityManager
                 .createQuery(
                         "from ChatRoomEntity r where r.roomType='DIRECT' and r.directFirst=:a and r.directSecond=:b",
@@ -95,6 +83,109 @@ final class JpaChatRepository implements ChatRepository {
             entityManager.persist(member);
         }
         return snapshot(room);
+    }
+
+    private void lockOpening(Object... keys) {
+        ReentrantLock opening = openings[Math.floorMod(Arrays.hashCode(keys), openings.length)];
+        opening.lock();
+        try {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    opening.unlock();
+                }
+            });
+        } catch (RuntimeException failure) {
+            opening.unlock();
+            throw failure;
+        }
+    }
+
+    @Override
+    public Room createGroup(Actor actor, String requestId, List<String> users) {
+        checkCompany(actor);
+        String key = actor.user().length() + ":" + actor.user() + requestId;
+        String oid = UUID.nameUUIDFromBytes(key.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .toString();
+        lockOpening(actor.company(), oid);
+        ChatRoomEntity room = entityManager.find(ChatRoomEntity.class, oid);
+        if (room != null) {
+            if (!"GROUP".equals(room.roomType) || !active(oid, actor.user()))
+                throw new ChatException(ChatException.Code.DENIED);
+            return snapshot(room);
+        }
+        room = new ChatRoomEntity();
+        room.oid = oid;
+        room.roomType = "GROUP";
+        entityManager.persist(room);
+        join(room, actor.user());
+        for (String user : users) join(room, user);
+        return snapshot(room);
+    }
+
+    private void join(ChatRoomEntity room, String user) {
+        ChatMemberEntity member = entityManager
+                .createQuery("from ChatMemberEntity m where m.room=:room and m.userOid=:user", ChatMemberEntity.class)
+                .setParameter("room", room)
+                .setParameter("user", user)
+                .getResultList()
+                .stream()
+                .findFirst()
+                .orElse(null);
+        long now = System.currentTimeMillis();
+        if (member == null) {
+            member = new ChatMemberEntity();
+            member.oid = id();
+            member.room = room;
+            member.userOid = user;
+        } else if (member.leftAt == null || member.leftAt > now) return;
+        member.joinedAt = now;
+        member.leftAt = null;
+        member.readSeq = room.messageSeq;
+        member.visibleAfter = room.messageSeq;
+        member.joinedChange = room.changeSeq;
+        entityManager.persist(member);
+    }
+
+    private ChatRoomEntity group(Actor actor, String roomId) {
+        checkCompany(actor);
+        ChatRoomEntity room = entityManager.find(ChatRoomEntity.class, roomId);
+        if (room == null || !"GROUP".equals(room.roomType)) throw new ChatException(ChatException.Code.DENIED);
+        return room;
+    }
+
+    @Override
+    public Room invite(Actor actor, String roomId, List<String> users) {
+        ChatRoomEntity room = group(actor, roomId);
+        for (String user : users) join(room, user);
+        return snapshot(room);
+    }
+
+    @Override
+    public Room leave(Actor actor, String roomId) {
+        ChatRoomEntity room = group(actor, roomId);
+        membership(actor, roomId).leftAt = System.currentTimeMillis();
+        return snapshot(room);
+    }
+
+    @Override
+    public long joinedAt(Actor actor, String roomId) {
+        return membership(actor, roomId).joinedAt;
+    }
+
+    private ChatMemberEntity membership(Actor actor, String roomId) {
+        checkCompany(actor);
+        return entityManager
+                .createQuery(
+                        "from ChatMemberEntity m where m.room.oid=:room and m.userOid=:user and " + ACTIVE,
+                        ChatMemberEntity.class)
+                .setParameter("room", roomId)
+                .setParameter("user", actor.user())
+                .setParameter("now", System.currentTimeMillis())
+                .getResultList()
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ChatException(ChatException.Code.DENIED));
     }
 
     private boolean active(String roomId, String user) {
@@ -129,7 +220,11 @@ final class JpaChatRepository implements ChatRepository {
                 .setParameter("request", requestId)
                 .getResultList()
                 .stream()
-                .map(this::message)
+                .map(m -> {
+                    if (m.messageSeq <= membership(actor, roomId).visibleAfter)
+                        throw new ChatException(ChatException.Code.DENIED);
+                    return message(m);
+                })
                 .findFirst();
     }
 
@@ -155,7 +250,10 @@ final class JpaChatRepository implements ChatRepository {
     public Optional<Entry> entry(Actor actor, String roomId, String messageId) {
         checkCompany(actor);
         List<ChatMessageEntity> rows = entityManager
-                .createQuery("from ChatMessageEntity m where m.oid=:id and m.room.oid=:room", ChatMessageEntity.class)
+                .createQuery(
+                        "from ChatMessageEntity m where m.oid=:id and m.room.oid=:room and m.messageSeq>:floor",
+                        ChatMessageEntity.class)
+                .setParameter("floor", membership(actor, roomId).visibleAfter)
                 .setParameter("id", messageId)
                 .setParameter("room", roomId)
                 .getResultList();
@@ -186,7 +284,7 @@ final class JpaChatRepository implements ChatRepository {
                         ChatMessageEntity.class)
                 .setParameter("room", room.roomId())
                 // 순번은 원문과 같은 트랜잭션에서 증가하며 1차 기록은 삭제되지 않는다.
-                .setParameter("start", Math.max(1L, end - limit + 1))
+                .setParameter("start", Math.max(membership(actor, room.roomId()).visibleAfter + 1, end - limit + 1))
                 .setParameter("end", end)
                 .setMaxResults(limit)
                 .getResultList();
@@ -211,6 +309,8 @@ final class JpaChatRepository implements ChatRepository {
     @Override
     public List<Change> changes(Actor actor, String roomId, long after, long through, int limit) {
         checkCompany(actor);
+        ChatMemberEntity member = membership(actor, roomId);
+        if (after < member.joinedChange) throw new ChatException(ChatException.Code.DENIED);
         List<Change> changes = new ArrayList<>();
         entityManager
                 .createQuery(
@@ -231,7 +331,10 @@ final class JpaChatRepository implements ChatRepository {
                 .setParameter("upper", through)
                 .setMaxResults(limit)
                 .getResultList()
-                .forEach(a -> changes.add(answer(a)));
+                .forEach(a -> changes.add(
+                        a.message.messageSeq <= member.visibleAfter
+                                ? new Skipped(roomId, "", a.changeSeq, true)
+                                : answer(a)));
         return changes.stream()
                 .sorted(Comparator.comparingLong(Change::changeSeq))
                 .limit(limit)
@@ -248,28 +351,29 @@ final class JpaChatRepository implements ChatRepository {
                    and x.messageSeq>m.readSeq and x.senderOid<>m.userOid),
                   (select coalesce(max(p.readSeq),0L) from ChatMemberEntity p where p.room=m.room
                    and p.userOid<>m.userOid and p.room.roomType='DIRECT' and p.joinedAt<=:now
-                   and (p.leftAt is null or p.leftAt>:now))
+                   and (p.leftAt is null or p.leftAt>:now)),m.room.roomType,m.visibleAfter,m.joinedAt
                 from ChatMemberEntity m where m.userOid=:user and
                 """ + ACTIVE + " order by m.room.oid", Object[].class)
                 .setParameter("user", actor.user())
                 .setParameter("now", System.currentTimeMillis())
                 .getResultList()
                 .stream()
-                .map(row -> new Receipt((String) row[0], (Long) row[1], (Long) row[2], (Long) row[3]))
+                .map(row -> new Receipt(
+                        (String) row[0],
+                        (Long) row[1],
+                        (Long) row[2],
+                        (Long) row[3],
+                        (String) row[4],
+                        (Long) row[5],
+                        (Long) row[6]))
                 .toList();
     }
 
     @Override
     public long read(Actor actor, String roomId, long seq) {
         checkCompany(actor);
-        ChatMemberEntity member = entityManager
-                .createQuery(
-                        "from ChatMemberEntity m where m.room.oid=:room and m.userOid=:user and " + ACTIVE,
-                        ChatMemberEntity.class)
-                .setParameter("room", roomId)
-                .setParameter("user", actor.user())
-                .setParameter("now", System.currentTimeMillis())
-                .getSingleResult();
+        ChatMemberEntity member = membership(actor, roomId);
+        if (seq <= member.visibleAfter) throw new ChatException(ChatException.Code.DENIED);
         member.readSeq = Math.max(seq, member.readSeq);
         return member.readSeq;
     }

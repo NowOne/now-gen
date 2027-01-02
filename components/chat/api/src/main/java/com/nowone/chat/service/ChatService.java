@@ -3,6 +3,12 @@ package com.nowone.chat.service;
 import com.nowone.chat.cmm.Chat.*;
 
 public interface ChatService {
+    Room group(String requestId, java.util.List<String> members);
+
+    Room invite(String roomId, java.util.List<String> members);
+
+    Room leave(String roomId);
+
     /** 사용자별 읽은 위치와 상대가 보낸 미확인 원문 수를 반환한다. */
     java.util.List<Receipt> receipts();
     /** 참여자의 현재 위치보다 앞선 메시지까지만 읽음 처리한다. */

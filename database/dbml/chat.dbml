@@ -18,6 +18,8 @@ Table now_chat_room_member {
     user_oid VARCHAR(50) [not null]
     joined_at BIGINT [not null]
     left_at BIGINT
+    visible_after BIGINT [not null, default: 0]
+    joined_change BIGINT [not null, default: 0]
     read_seq BIGINT [not null, default: 0]
     indexes {
         (room_oid, user_oid) [unique]

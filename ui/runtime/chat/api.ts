@@ -7,7 +7,7 @@ export type Message = Change & { sender: string; messageSeq: number; content: Co
 export type Answer = Change & { value: string }
 export type Entry = { message: Message; answer?: Answer | null }
 export type History = { snapshot: { changeSeq: number }; entries: Entry[] }
-export type Changes = { through: number; items: (Message | Answer)[] }
+export type Changes = { through: number; items: (Message | Answer | (Change & { skipped: true }))[] }
 
 type Node = { id: string } & (
   | { component: 'Column'; children: string[] }
@@ -29,7 +29,7 @@ export type Home = {
   peers: string[]
   companies: string[]
   rooms: Conversation[]
-  receipts: { roomId: string; readSeq: number; unread: number; peerReadSeq: number }[]
+  receipts: { roomId: string; readSeq: number; unread: number; peerReadSeq: number; roomType: string; visibleAfter: number; joinedAt: number }[]
   cards: CardView[]
 }
 

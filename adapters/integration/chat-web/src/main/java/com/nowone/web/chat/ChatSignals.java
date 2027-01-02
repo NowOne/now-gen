@@ -105,6 +105,7 @@ public class ChatSignals {
         final HttpSession http;
         final Actor actor;
         final String room;
+        Long joined;
 
         Subscription(Session session, HttpSession http, Actor actor, String room) {
             this.session = session;
@@ -118,11 +119,10 @@ public class ChatSignals {
                 if (session.isOpen() && actor.equals(identify(http))) {
                     CmRequestContext ctx =
                             new CmRequestContext(session.getId(), http.getId(), actor.company(), actor.company());
-                    boolean allowed = ScopedValue.where(CmScopedHelper.CTX, ctx)
-                            .call(() -> read.execute(status -> chatRepository
-                                    .memberRoom(actor, room, false)
-                                    .isPresent()));
-                    if (allowed && actor.equals(identify(http))) {
+                    Long stamp = ScopedValue.where(CmScopedHelper.CTX, ctx)
+                            .call(() -> read.execute(status -> chatRepository.joinedAt(actor, room)));
+                    if (joined == null) joined = stamp;
+                    if (stamp != null && stamp.equals(joined) && actor.equals(identify(http))) {
                         // 이전 비동기 쓰기가 끝나기 전 다음 신호를 겹쳐 쓰지 않는다.
                         if (signal != null) session.getBasicRemote().sendText(signal);
                         return;

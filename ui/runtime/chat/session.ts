@@ -131,8 +131,38 @@ export class ChatSession {
       this.deny()
       return false
     }
+    const id = this.state.roomId
+    if (rooms && id && home.receipts.find(r => r.roomId === id)?.joinedAt !== fresh.receipts.find(r => r.roomId === id)?.joinedAt) {
+      this.leave()
+      this.pending.delete(id)
+      savePending(home.actor, this.pending)
+      this.update({ ...idle, home: fresh })
+      return false
+    }
     this.update({ home: { ...home, csrf: fresh.csrf, rooms: rooms ? fresh.rooms : home.rooms, receipts: rooms ? fresh.receipts : home.receipts } })
     return true
+  }
+
+  async group(action: 'groups' | 'invite' | 'leave', members: string[], requestId: string) {
+    const stamp = this.view
+    const { home, roomId } = this.state
+    if (!home) return false
+    try {
+      const result = await request<{ roomId: string }>(home, action, { roomId, members, requestId })
+      if (stamp !== this.view) return false
+      if (action === 'leave') {
+        this.leave()
+        this.pending.delete(result.roomId)
+        savePending(home.actor, this.pending)
+        this.update(idle)
+      }
+      await this.refreshRooms()
+      if (action === 'groups' && stamp === this.view) await this.enter('그룹 대화', result.roomId)
+      return true
+    } catch {
+      if (stamp === this.view) this.update({ notice: '그룹 변경 실패 · 참여 자격과 직원 목록을 확인하세요.' })
+      return false
+    }
   }
 
   async enter(title: string, id?: string) {
@@ -186,6 +216,7 @@ export class ChatSession {
   private apply(items: Changes['items']) {
     const entries = this.state.entries.slice()
     for (const item of items) {
+      if ('skipped' in item) continue
       if ('messageSeq' in item) {
         entries.push({ message: item })
       } else {

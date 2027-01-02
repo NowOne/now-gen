@@ -29,5 +29,13 @@ public class ChatMemberEntity {
     @org.hibernate.annotations.ColumnDefault("0")
     protected long readSeq;
 
+    @Column(name = "visible_after", nullable = false)
+    @org.hibernate.annotations.ColumnDefault("0")
+    protected long visibleAfter;
+
+    @Column(name = "joined_change", nullable = false)
+    @org.hibernate.annotations.ColumnDefault("0")
+    protected long joinedChange;
+
     protected ChatMemberEntity() {}
 }
