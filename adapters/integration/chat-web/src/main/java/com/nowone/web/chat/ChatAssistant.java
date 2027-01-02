@@ -3,7 +3,6 @@ package com.nowone.web.chat;
 import com.nowone.chat.cmm.Chat.*;
 import com.nowone.chat.service.ChatService;
 import java.util.*;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,29 +11,12 @@ import org.springframework.web.bind.annotation.*;
 public class ChatAssistant {
     private final ChatSession chatSession;
     private final ChatService chatService;
-    private final List<ChatAssistantModel> models;
-    private final List<String> allowed;
+    private final ChatAssistantModel.Policy policy;
 
-    ChatAssistant(
-            ChatSession chatSession,
-            ChatService chatService,
-            List<ChatAssistantModel> models,
-            @Value("${now.chat.assist-models:}") String policy) {
+    ChatAssistant(ChatSession chatSession, ChatService chatService, ChatAssistantModel.Policy policy) {
         this.chatSession = chatSession;
         this.chatService = chatService;
-        this.models = models;
-        this.allowed = Arrays.stream(policy.split(",")).map(String::strip).toList();
-    }
-
-    private Optional<ChatAssistantModel> model(Actor actor) {
-        var matches = models.stream()
-                .filter(m -> allowed.contains(actor.company() + "/" + m.name()))
-                .toList();
-        return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
-    }
-
-    boolean enabled(Actor actor) {
-        return model(actor).isPresent();
+        this.policy = policy;
     }
 
     record Query(String roomId, long first, long last, List<Long> versions) {}
@@ -67,7 +49,7 @@ public class ChatAssistant {
         try {
             return chatSession.inCompany(() -> {
                 Actor actor = chatSession.current();
-                var provider = model(actor).orElseThrow();
+                var provider = policy.selectFor(actor).orElseThrow();
                 var source = sources(query);
                 List<Long> versions = source.stream().map(Message::changeSeq).toList();
                 if (query.versions() != null && !query.versions().equals(versions))

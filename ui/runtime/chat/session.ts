@@ -442,7 +442,7 @@ export class ChatSession {
       return
     }
     if (!current()) return
-    if (cmd.content.type==='TEXT' && !cmd.keepDraft) writeDraft(home,roomId,'')
+    if (!cmd.keepDraft) writeDraft(home,roomId,'')
     this.pending.delete(roomId)
     savePending(home.actor, this.pending)
     if (roomId !== this.state.roomId) return

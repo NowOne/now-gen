@@ -4,6 +4,12 @@ import java.util.List;
 
 /** 입력에 식별자와 권한을 포함하지 않는다. 구현은 회사별 요청을 저장하거나 도구를 호출하지 않는다. */
 public interface ChatAssistantModel {
+    @FunctionalInterface
+    interface Policy {
+        /** 회사에 명시적으로 허용된 단일 모델만 선택한다. */
+        java.util.Optional<ChatAssistantModel> selectFor(com.nowone.chat.cmm.Chat.Actor actor);
+    }
+
     enum Reply {
         ACK,
         CHECK_TASK,
