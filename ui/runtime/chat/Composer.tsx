@@ -10,6 +10,7 @@ export function Composer({ state, session, home }: Props) {
   const [file, setFile] = useState<FileDraft>()
   const composing = useRef(false)
   const locked = state.sending || !!state.pending
+  const cards = home.cards.filter((view, index, all) => all.findIndex(v => v.type === view.type) === index)
   return <form onPaste={event => {
     const files = event.clipboardData.files
     if (!files?.length) return
@@ -18,7 +19,9 @@ export function Composer({ state, session, home }: Props) {
   }} onSubmit={event => {
     event.preventDefault()
     if (composing.current || file) return
-    const version = home.cards.find(v => v.type === type)?.version ?? 1
+    const selected = cards.find(v => v.type === type)
+    if (!state.reply && type !== 'TEXT' && !selected && !state.pending) return
+    const version = selected?.version ?? 1
     void session.send(state.reply ? {type:'TEXT',version:1,body} : { type, version, body })
   }}>
     {state.reply && <div className="replying">
@@ -28,7 +31,8 @@ export function Composer({ state, session, home }: Props) {
     {!state.reply && <Upload key={state.roomId} roomId={state.roomId!} home={home} disabled={locked} draft={file} setDraft={setFile} />}
     <select id="kind" aria-label="메시지 유형" value={state.reply ? 'TEXT' : type} onChange={e => setType(e.target.value)} disabled={locked || !!state.reply}>
       <option value="TEXT">메시지</option>
-      {home.cards.filter(v => v.type !== 'APPROVAL' ||
+      {type !== 'TEXT' && !cards.some(v => v.type === type) && <option value={type} disabled>지원하지 않는 카드</option>}
+      {cards.filter(v => v.type !== 'APPROVAL' ||
         home.receipts.some(r => r.roomId === state.roomId && r.roomType === 'GROUP')).map(v => <option key={v.type} value={v.type}>{v.label}</option>)}
     </select>
     <input id="body" maxLength={4000} aria-label="메시지" placeholder="메시지 입력" autoComplete="off"

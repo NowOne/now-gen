@@ -290,6 +290,47 @@ module.exports = ({login, ok, api, send, selectCompany, delay}) => async (browse
     assert.equal(await theme.inputValue(),'system')
     await p.click('[data-room="'+room+'"]')
   }
+  if (stage >= 110) {
+    const respondent=await login(browser,url,'b')
+    const open=async()=>{
+      await respondent.reload()
+      await respondent.click('[data-room="'+room+'"]')
+      await respondent.locator('article[data-seq="7"]').waitFor()
+    }
+    await open()
+    const card=respondent.locator('article[data-seq="7"]')
+    await card.locator('[data-value=YES]').waitFor()
+    const reject=async change=>{
+      await respondent.route('**/api/home',async route=>{
+        const response=await route.fetch()
+        const home=await response.json()
+        const view=home.cards.find(v=>v.type==='YES_NO')
+        change(view,view.surface.createSurface.components,home)
+        await route.fulfill({response,json:home})
+      })
+      await open()
+      assert.equal(await card.locator('[data-surface]').count(),0)
+      assert.equal(await respondent.locator('#kind option[value=YES_NO]').count(),0)
+      await card.getByText('지원하지 않는 카드입니다.').waitFor()
+      await respondent.unroute('**/api/home')
+    }
+    await reject((v,n)=>{n[2].action.url='/unexpected'})
+    await reject((v,n)=>{n[2].action.name='decide'})
+    await reject((v,n)=>{n[2].action.value='UNLISTED'})
+    await reject((v,n)=>{n[1].component='Script'})
+    await reject((v,n)=>{n[0].children.push(n[1].id)})
+    await reject((v,n,h)=>h.cards.push(v))
+    await reject(v=>{v.surface=null})
+    await open()
+    await respondent.route('**/api/respond',r=>r.abort(),{times:1})
+    await card.locator('[data-value=YES]').click()
+    await respondent.locator('#notice:not(:empty)').waitFor()
+    await card.locator('[data-value=YES]').click()
+    await card.locator('[data-answer=YES]').waitFor()
+    await open()
+    await card.locator('[data-answer=YES]').waitFor()
+    await p.locator('[data-answer=YES]').waitFor()
+  }
   await p.fill('#body', '전환 전 입력')
   await selectCompany(p,'ZETA')
   assert.equal(await p.locator('article, #body').count(), 0)

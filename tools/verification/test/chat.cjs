@@ -343,10 +343,21 @@ async function concurrent(browser,{url}){
 }
 const seqs=(start,count)=>Array.from({length:count},(_,i)=>start+i)
 // 동일한 H2 기록을 미리 조회해 네트워크 시간과 브라우저 렌더링을 분리한다.
-async function virtualBench(browser,{url}) {
-  const p = await login(browser,url,'a')
+async function virtualBench(browser,server,dir) {
+  const p = await login(browser,server.url,'a')
   const {roomId} = await ok(p,'open',{peer:'b'})
   await ok(p,'seed',{room:roomId})
+  await measureTimeline(p,browser,roomId)
+  await p.close()
+  await server.stop()
+  // 같은 H2 파일을 독립 앱에서도 읽어 UI와 조회 비용을 각각 비교한다.
+  Object.assign(server,await launch('chat','/chat',dir))
+  const standalone = await login(browser,server.url,'a')
+  await measureTimeline(standalone,browser,roomId)
+}
+
+async function measureTimeline(p,browser,roomId) {
+  console.log('host',new URL(p.url()).pathname)
   const records = []
   const start = performance.now()
   let snapshot
@@ -743,6 +754,13 @@ async function extension(browser,server,dir){
   await answer(a,1,'ACK')
   await b.getByText('지원하지 않는 카드입니다.').waitFor()
   await a.close();await b.close()
+  await server.stop()
+  Object.assign(server,await launch('chat-host','/desk',dir,server.port,['--probe.extension=true','--probe.confirm=확인완료'],true))
+  b=await login(browser,server.url,'b')
+  await visit(b)
+  await b.getByText('응답 · 확인완료').waitFor()
+  assert.equal((await ok(b,'history?roomId='+roomId)).entries[0].answer.value,'ACK')
+  await b.close()
   await server.stop()
   Object.assign(server,await launch('chat-host','/desk',dir,server.port,[],true))
   ;[a,b]=await Promise.all(['a','b'].map(u=>login(browser,server.url,u)))

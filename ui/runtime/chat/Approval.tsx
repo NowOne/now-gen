@@ -47,7 +47,6 @@ export function Approval({ message, view, session }: { message: Message; view: C
   }
 
   const surface = view.surface.createSurface
-  if (view.surface.version !== '1.0' || surface.catalogId !== 'urn:nowone:a2ui:chat:1.0') return <div>지원하지 않는 카드입니다.</div>
   if (!detail) return <div>결재 내용을 확인할 수 없습니다.</div>
   const content = <>
     <strong data-status={detail.status}>{view.label} · {labels[detail.status] ?? detail.status}</strong>

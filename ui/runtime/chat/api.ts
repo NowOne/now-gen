@@ -18,6 +18,7 @@ export type CardView = {
   type: string
   version: number
   label: string
+  choices: { label: string; value: string }[]
   surface: {
     version: string
     createSurface: { surfaceId: string; catalogId: string; components: Node[] }
@@ -55,6 +56,53 @@ export async function request<T>(home: Home | undefined, route: string, body?: o
   })
   if (!response.ok) throw new HttpError(response.status)
   return response.json()
+}
+
+// ChatCardView의 선언을 카탈로그와 대조한다. 일부만 유효한 카드도 전체를 제외한다.
+function fields(value: unknown, names: string) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const keys = names.split(' ')
+  return Object.keys(value).length === keys.length && keys.every(k => Object.prototype.hasOwnProperty.call(value, k))
+}
+
+function valid(view: CardView) {
+  const { type, version, label, choices, surface } = view
+  if (typeof type !== 'string' || !/^[A-Z][A-Z0-9_]{0,63}$/.test(type) || ['FILE', 'TEXT'].includes(type) ||
+      typeof label !== 'string' || !label.trim() || !Number.isSafeInteger(version) || version < 1 ||
+      (['APPROVAL', 'YES_NO'].includes(type) && version !== 1) ||
+      !Array.isArray(choices) || !choices.length || choices.length > 32 ||
+      !fields(surface, 'version createSurface') || surface.version !== '1.0') return false
+  const spec = surface.createSurface
+  if (!fields(spec, 'surfaceId catalogId components') || spec.surfaceId !== type + '-' + version ||
+      spec.catalogId !== 'urn:nowone:a2ui:chat:1.0' || !Array.isArray(spec.components) ||
+      spec.components.length !== choices.length + 2) return false
+  const [root, text, ...buttons] = spec.components
+  if (!fields(root, 'id component children') || root.id !== 'root' || root.component !== 'Column' ||
+      !Array.isArray(root.children) || root.children.length !== buttons.length + 1 ||
+      !fields(text, 'id component text') || text.component !== 'Text' || text.id !== 'question' ||
+      root.children[0] !== text.id || !fields(text.text, '@path') || text.text['@path'] !== '/body') return false
+  const seen = new Set<string>()
+  const approval = type === 'APPROVAL'
+  return buttons.every((button, i) => {
+    const choice = choices[i]
+    if (!fields(choice, 'label value') || typeof choice.label !== 'string' || !choice.label.trim() ||
+        typeof choice.value !== 'string' || !choice.value.trim() || choice.value.length > 128 ||
+        seen.has(choice.value) || (approval && !['APPROVED', 'REJECTED'].includes(choice.value)) ||
+        (type === 'YES_NO' && !['YES', 'NO'].includes(choice.value))) return false
+    seen.add(choice.value)
+    return fields(button, 'id component label action') && button.component === 'Button' &&
+      button.id === 'choice' + (i + 1) && root.children[i + 1] === button.id &&
+      button.label === choice.label && fields(button.action, 'name value') &&
+      button.action.name === (approval ? 'decide' : 'respond') && button.action.value === choice.value
+  })
+}
+
+export async function loadCatalog(home?: Home): Promise<Home> {
+  const fresh = await request<Home>(home, 'home')
+  const cards: CardView[] = Array.isArray(fresh.cards) ? fresh.cards : []
+  const registered = cards.filter(view => view && valid(view) &&
+    cards.filter(other => other?.type === view.type && other.version === view.version).length === 1)
+  return { ...fresh, cards: registered.sort((a, b) => b.version - a.version) }
 }
 
 function pendingKey(actor: Actor) {
