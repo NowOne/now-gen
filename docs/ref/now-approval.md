@@ -24,7 +24,7 @@ tags: [code-index]
 
 [components/approval/application](../../components/approval/application/build.gradle)
 - **개선** · 회사별 결재 요청과 한 명의 결정을 기록하고 업무 적용은 등록한 연동부에 맡긴다. [REQ-141](../requirements/coverage.md#req-141)
-- 사용 testImplementation→now-cm-multi-tenant, testImplementation→now-cm-event-spring, testImplementation→now-approval-persistence-jpa, api→now-approval-api, implementation→now-approval-persistence
+- 사용 testImplementation→now-cm-multi-tenant, implementation→now-notice-api, testImplementation→now-notice-application, testImplementation→now-notice-persistence-jdbc, testImplementation→now-approval-persistence-jpa, api→now-approval-api, implementation→now-approval-persistence
 - 참조 now-admin-mvc-server, now-chat-host, now-cms-application, now-hr-application
 - 간접 소비자 now-cms-starter, now-content, now-hr-starter
 - 구현 5개 [ApprovalLine](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalLine.java) · [ApprovalNotices](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalNotices.java) · [ApprovalRules](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalRules.java) · [ApprovalWorker](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/ApprovalWorker.java) · [DefaultApprovalService](../../components/approval/application/src/main/java/com/nowone/approval/service/impl/DefaultApprovalService.java)

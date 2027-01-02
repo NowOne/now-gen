@@ -25,15 +25,29 @@ tags: [요구사항, 이벤트, 자동화]
 
 ### 선택한 솔루션에 알림함을 연결하는 방법
 
-1. 업무 DB에 [알림 테이블](../../adapters/messaging/spring/src/main/resources/db/notice/notice.sql)을 설치한다. 파일은 자동 실행하지 않는다. H2로 검사했으며 다른 DB는 해당 제품의 마이그레이션 절차로 타입과 인덱스를 검증한다. 회사별 업무 트랜잭션과 같은 데이터 소스와 트랜잭션 관리자를 사용한다.
-2. `now-cm-event-spring`의 `notice-jdbc` 프로필을 활성화한다. 기존 프로필도 유지한다. 인사 관리자에서는 `web-common-impl`의 [수신자 판정](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)을 사용한다. 독립 앱은 `NoticeAudience`를 구현한다. 회사별 HR 행의 회사 값이 비어 있으면 현재 회사가 바인딩된 경우만 허용한다. 비공개 업무의 권한과 필요성은 `NoticeRule` 구현을 빈으로 추가해 발송·재시도·조회 시 검사한다. CMS 첨부는 원문과 리비전이 활성이고 작성자와 초안 또는 공개본 포인터가 일치해야 한다. 수신 자격이 사라지면 `INELIGIBLE`, 업무가 만료되면 `OBSOLETE`로 남긴다.
-3. 업무 저장 트랜잭션 안에서 [NoticeCenter](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeCenter.java)의 `enqueue`에 메시지와 사용자 OID 목록을 전달한다. `NoticeAudience.resolve`로 사용자·그룹·회사 범위를 합칠 수 있다. 재시도할 때 같은 이벤트 ID를 사용한다. `dueAt`은 UTC 기준 밀리초이며 0은 즉시 발송이다. 제목·본문에는 외부 비밀, 연락처, 권한이 필요한 업무 원문을 넣지 않는다.
+1. 업무 DB에 [알림 테이블](../../components/notice/persistence-jdbc/src/main/resources/db/notice/notice.sql)을 설치한다. 파일은 자동 실행하지 않는다. H2로 검사했으며 다른 DB는 해당 제품의 마이그레이션 절차로 타입과 인덱스를 검증한다. 회사별 업무 트랜잭션과 같은 데이터 소스와 트랜잭션 관리자를 사용한다.
+2. 앱에 `implementation project(":now-notice-api")`와 `runtimeOnly project(":now-notice-starter")`를 추가하고 `notice-jdbc` 프로필을 활성화한다. 기존 앱도 이벤트 어댑터와 별도로 이 두 모듈을 선택한다. Java 패키지와 SQL 리소스 이름은 그대로다. 기존 프로필도 유지한다. 인사 관리자에서는 `web-common-impl`의 [수신자 판정](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java)을 사용한다. 독립 앱은 `NoticeAudience`를 구현한다. 회사별 HR 행의 회사 값이 비어 있으면 현재 회사가 바인딩된 경우만 허용한다. 비공개 업무의 권한과 필요성은 `NoticeRule` 구현을 빈으로 추가해 발송·재시도·조회 시 검사한다. CMS 첨부는 원문과 리비전이 활성이고 작성자와 초안 또는 공개본 포인터가 일치해야 한다. 수신 자격이 사라지면 `INELIGIBLE`, 업무가 만료되면 `OBSOLETE`로 남긴다.
+3. 업무 저장 트랜잭션 안에서 [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java)의 `enqueue`에 메시지와 사용자 OID 목록을 전달한다. `NoticeAudience.resolve`로 사용자·그룹·회사 범위를 합칠 수 있다. 재시도할 때 같은 이벤트 ID를 사용한다. `dueAt`은 UTC 기준 밀리초이며 0은 즉시 발송이다. 제목·본문에는 외부 비밀, 연락처, 권한이 필요한 업무 원문을 넣지 않는다.
 4. 관리자 상단의 알림함은 `notice-jdbc`에서만 표시된다. `GET /adm/api/notices`는 로그인한 사용자의 알림을 최대 50개 조회한다. `GET /adm/api/notices/events`의 SSE `refresh` 신호를 받으면 다시 조회한다. 본문은 실시간 신호에 포함하지 않는다. 탭마다 연결을 분리하고 재접속 때 다시 읽는다. `GET /adm/api/notices/preferences`로 수신 상태를 읽고 `PUT /adm/api/notices/preferences?level=NORMAL&enabled=false`로 수신을 해제한다. CRITICAL·REQUIRED 해제는 허용하지 않는다.
-5. 즉시 발송은 업무 커밋 직후 처리한다. 예약·실패 건은 알림 조회 시 또는 솔루션이 회사별로 `deliverDue(company, now, limit)`를 호출할 때 처리한다. 조회와 무관한 정시 발송이 필요하면 해당 회사의 인증된 실행 문맥에서 주기적으로 호출한다. 일시 장애는 60초 후 재시도하며 총 5회 실패하면 FAILED로 남는다. 회사·이벤트·수신자 키로 `now_notice_attempt`를 조회하면 시도 번호별 시각과 처리 결과를 확인할 수 있다. 업무 롤백과 재시도는 [트랜잭션 시험](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java)에서 확인한다.
+5. 즉시 발송은 업무 커밋 직후 처리한다. 예약·실패 건은 아래의 독립 작업자 또는 호스트가 회사별로 `deliverDue(company, now, limit)`를 호출할 때 처리한다. 기존 관리자 조회와 결재 작업자의 호출도 호환된다. 일시 장애는 60초 후 재시도하며 총 5회 실패하면 FAILED로 남는다. 회사·이벤트·수신자 키로 `now_notice_attempt`를 조회하면 시도 번호별 시각과 처리 결과를 확인할 수 있다. 업무 롤백과 재시도는 [트랜잭션 시험](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeCenterTest.java)에서 확인한다.
+
+#### 알림만 설치하는 경우
+
+Spring Boot 앱에 업무 DB의 DataSource·트랜잭션 관리자와 회사·수신자·이벤트를 판정하는 `NoticeAudience` 빈을 제공한다. 수신자 판정이 없으면 기동을 거부한다. 결재·CMS·인사·웹·메시징 어댑터는 필요 없다. [독립 기동 시험](../../components/notice/starter/src/test/java/com/nowone/notice/NoticeStandaloneTest.java)에서 최소 호스트와 예약 전달을 확인할 수 있다. 양식 사용 시 [양식 권한과 기본값](../design/business.md#회사별-알림-양식)도 설정한다.
+
+```properties
+spring.profiles.include=notice-jdbc
+now.notice.worker.enabled=true
+now.notice.worker.tenants.corp=tenant_a
+now.notice.worker.delay=60s
+now.notice.worker.limit=100
+```
+
+작업자는 기본적으로 꺼져 있다. 서버 설정의 회사 OID `corp`와 스키마 `tenant_a`를 실제 값으로 바꾼다. 회사별로 항목을 추가하고 스키마를 선택하는 데이터 소스는 호스트에서 구성한다. 공용 테이블도 회사 키로 구분한다. 작업자는 설정 주기마다 회사별 문맥에서 최대 지정 건수를 실행한다. 주기는 1초~1일, 처리량은 1~500건이다. 외부 스케줄러에서 직접 호출하면 내장 작업자는 꺼 둔다. 기존 테이블은 재설치하지 않는다. 동시 등록은 업무 DB의 기본키와 JDBC 저장점을 사용한다.
 
 ### 알림과 업무 이벤트를 연결해 확인하기
 
-CMS 첨부 확정의 추적 키는 `cms-attachment-{리비전 OID}`다. 같은 키가 콘텐츠·리비전 이벤트의 `getTraceId()`, 알림 요청·시도의 `event_id`, 커밋 후 전달 신호에 남는다. 업무 중에는 동기 이벤트만 관찰된다. 롤백하면 커밋 후 리스너와 전달이 실행되지 않는다. 복구 작업은 DB에서 기한이 지난 요청을 다시 읽는다. [재시작 시험](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)은 브로커 없이 같은 임시 H2를 세 JVM에서 차례로 연다.
+CMS 첨부 확정의 추적 키는 `cms-attachment-{리비전 OID}`다. 같은 키가 콘텐츠·리비전 이벤트의 `getTraceId()`, 알림 요청·시도의 `event_id`, 커밋 후 전달 신호에 남는다. 업무 중에는 동기 이벤트만 관찰된다. 롤백하면 커밋 후 리스너와 전달이 실행되지 않는다. 복구 작업은 DB에서 기한이 지난 요청을 다시 읽는다. [재시작 시험](../../components/notice/starter/src/test/java/com/nowone/notice/JdbcNoticeProcessTest.java)은 브로커 없이 같은 임시 H2를 세 JVM에서 차례로 연다.
 
 실제 알림함 시험은 `ui/runtime`에 설치한 모듈을 `NODE_PATH`로 지정하고 `CHROME_PATH`를 로컬 Chromium 실행 파일로 설정한다. `NOW_NOTICE_BROWSER=true`로 `./gradlew --offline :now-admin-mvc-server:test --rerun --tests '*NoticeDeliveryIntegrationTest'`를 실행한다. 루프백 관리자에 로그인한 뒤 실시간 수신과 새로고침 후 중복 여부를 확인한다.
 

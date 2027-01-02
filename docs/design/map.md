@@ -27,6 +27,7 @@ tags: [업무, 코드탐색, 도메인]
 
 | 찾는 것 | 첫 검색어 → 함께 확인할 곳 |
 |---|---|
+| 사용자 알림 | [NoticeCenter](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeCenter.java) → `DefaultNoticeCenter`, `JdbcNoticeRepository`, `NoticeWorker`, `NoticeStandaloneTest` |
 | 공통 추가·수정·삭제 | `AbstractCmService` → `CmRepository`, `CmValidator`, `AbstractEventListener` |
 | 트리·캐시 | `AbstractTreeService`, `AbstractTreeJPAAdapter` → `AbstractSolidCacheService`, `DefaultAmCacheInvalidationServiceTest` |
 | 조건·페이징 | `SearchParam` → `AbstractJPAAdapter`, `OffsetLimitPageable`, 도메인 어댑터 |

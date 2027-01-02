@@ -21,6 +21,7 @@
 | [components/company](components/company) | 회사 정보 관리 | [업무 지도](docs/design/map.md) |
 | [components/client](components/client) | 회사별 클라이언트 관리 | 별도 업무 지도 없음. [클라이언트 데이터 모델](database/dbml/ct.dbml) 참조 |
 | [components/file](components/file) | 파일·폴더·첨부 관리 | [파일 모듈](docs/ref/now-flm.md) |
+| [components/notice](components/notice) | 사용자 알림 등록·전달·보관·수신 설정 | [독립 조립](docs/requirements/product-04.md#알림만-설치하는-경우) |
 | [components/organization](components/organization) | 사용자·조직 그룹 관리 | [업무 지도](docs/design/map.md) |
 | [adapters/integration](adapters/integration) | 서비스 간 공통 계약과 내부 서비스 | [업무 지도](docs/design/map.md) |
 | [components/identity](components/identity) | 로그인 및 인증 흐름 | [업무 지도](docs/design/map.md) |

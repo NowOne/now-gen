@@ -14,7 +14,6 @@ import com.nowone.cm.data.retention.RetentionPolicy.Target;
 import com.nowone.cm.dto.CmUserInfo;
 import com.nowone.cm.event.EventPublisher;
 import com.nowone.cm.event.abst.AbstractEvent;
-import com.nowone.cm.event.impl.JdbcNoticeCenter;
 import com.nowone.cm.event.impl.SpringEventPublisher;
 import com.nowone.cm.exception.CmException;
 import com.nowone.cm.service.AttachmentReadAccess;
@@ -51,6 +50,8 @@ import com.nowone.flm.service.FlmTemporaryCleanup;
 import com.nowone.flm.service.impl.DefaultFlmAttachService;
 import com.nowone.flm.service.impl.DefaultFlmFileInterService;
 import com.nowone.flm.service.impl.DefaultFlmTemporaryCleanup;
+import com.nowone.notice.jdbc.JdbcNoticeRepository;
+import com.nowone.notice.service.DefaultNoticeCenter;
 import com.nowone.web.mvc.controller.AdminFileAccessChecker;
 import com.nowone.web.mvc.upload.FileAccessChecker;
 import com.nowone.web.mvc.upload.FileStreamActionRegistry;
@@ -179,8 +180,8 @@ class CmsAttachmentNoticeIntegrationTest {
                 repositories.getRepository(CmsContentJPARepository.class), em, mapper, ids);
         var revisions = new CmsContentRevisionJPAdapterRepository(
                 repositories.getRepository(CmsContentRevisionJPARepository.class), em, mapper, ids);
-        notices = new JdbcNoticeCenter(
-                source,
+        notices = new DefaultNoticeCenter(
+                new JdbcNoticeRepository(source),
                 manager,
                 (company, user, event) -> {
                     if (directoryDown) throw new IllegalStateException("인사 일시 장애");

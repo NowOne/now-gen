@@ -1,8 +1,10 @@
-package com.nowone.cm.event.impl;
+package com.nowone.notice;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.nowone.cm.service.NoticeCenter;
+import com.nowone.notice.jdbc.JdbcNoticeRepository;
+import com.nowone.notice.service.DefaultNoticeCenter;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,8 +54,12 @@ class JdbcNoticeProcessTest {
         JdbcTemplate db = new JdbcTemplate(source);
         DataSourceTransactionManager manager = new DataSourceTransactionManager(source);
         List<Object> signals = new ArrayList<>();
-        NoticeCenter notices =
-                new JdbcNoticeCenter(source, manager, (company, user, id) -> TRACE.equals(id), signals::add);
+        NoticeCenter notices = new DefaultNoticeCenter(
+                new JdbcNoticeRepository(source),
+                manager,
+                (company, user, id) -> TRACE.equals(id),
+                signals::add,
+                List.of());
         if ("commit".equals(args[1])) {
             new ResourceDatabasePopulator(new ClassPathResource("db/notice/notice.sql")).execute(source);
             db.execute("create table work_item(trace_id varchar(128) primary key)");

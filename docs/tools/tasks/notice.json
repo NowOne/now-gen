@@ -1,0 +1,15 @@
+{
+  "domain": "notice",
+  "modules": ["now-notice-api", "now-notice-application", "now-notice-persistence-jdbc", "now-notice-starter"],
+  "groups": {"알림": {"tests": ["JdbcNoticeCenterTest", "JdbcNoticeProcessTest", "NoticeStandaloneTest"]}},
+  "tasks": [
+    {
+      "name": "사용자 알림",
+      "aliases": ["알림함", "알림 발송", "알림 양식", "알림 재시도"],
+      "req": "REQ-061",
+      "group": "알림",
+      "locations": ["DefaultNoticeCenter.enqueue", "DefaultNoticeCenter.deliverDue", "DefaultNoticeCenter.inbox", "DefaultNoticeTemplates.send", "NoticeWorker.run", "JdbcNoticeRepository.lockDue"],
+      "quick": ["NoticeStandaloneTest"]
+    }
+  ]
+}

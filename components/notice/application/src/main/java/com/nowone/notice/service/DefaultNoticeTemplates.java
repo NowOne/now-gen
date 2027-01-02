@@ -1,4 +1,4 @@
-package com.nowone.cm.event.impl;
+package com.nowone.notice.service;
 
 import com.nowone.cm.context.CmRequestContext;
 import com.nowone.cm.context.CmScopedHelper;
@@ -6,35 +6,30 @@ import com.nowone.cm.service.NoticeAudience;
 import com.nowone.cm.service.NoticeCenter;
 import com.nowone.cm.service.NoticeCenter.Level;
 import com.nowone.cm.service.NoticeTemplates;
+import com.nowone.notice.persistence.NoticeTemplateRepository;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import javax.sql.DataSource;
-import org.springframework.context.annotation.Profile;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
-@Profile("notice-jdbc")
-public class JdbcNoticeTemplates implements NoticeTemplates {
-    private static final String KEY = "company_oid=? AND event_type=? AND language_tag=? AND channel_name=?";
-    private final JdbcTemplate jdbc;
+public class DefaultNoticeTemplates implements NoticeTemplates {
+
+    private final NoticeTemplateRepository noticeTemplateRepository;
     private final NoticeCenter noticeCenter;
     private final NoticeAudience noticeAudience;
     private final Optional<Access> access;
     private final Map<Key, Text> defaults;
 
-    public JdbcNoticeTemplates(
-            DataSource dataSource,
+    public DefaultNoticeTemplates(
+            NoticeTemplateRepository noticeTemplateRepository,
             NoticeCenter noticeCenter,
             NoticeAudience noticeAudience,
             List<Defaults> definitions,
             Optional<Access> access) {
-        this.jdbc = new JdbcTemplate(dataSource);
+        this.noticeTemplateRepository = noticeTemplateRepository;
         this.noticeCenter = noticeCenter;
         this.noticeAudience = noticeAudience;
         this.access = access;
@@ -69,28 +64,11 @@ public class JdbcNoticeTemplates implements NoticeTemplates {
         if (!defaults.containsKey(key)) throw new IllegalArgumentException("등록되지 않은 양식입니다.");
     }
 
-    private int latest(String company, Key key) {
-        return jdbc.queryForObject(
-                "SELECT COALESCE(MAX(revision),0) FROM now_notice_template WHERE " + KEY,
-                Integer.class,
-                company,
-                key.event(),
-                key.language(),
-                key.channel());
-    }
-
     private Text read(String company, Key key, int version) {
         if (version == 0) return defaults.get(key);
-        List<Text> results = jdbc.query(
-                "SELECT title,body FROM now_notice_template WHERE " + KEY + " AND revision=?",
-                (rs, i) -> new Text(rs.getString(1), rs.getString(2)),
-                company,
-                key.event(),
-                key.language(),
-                key.channel(),
-                version);
-        if (results.isEmpty()) throw new IllegalArgumentException("버전을 확인하세요.");
-        Text text = results.getFirst();
+        Text text = noticeTemplateRepository
+                .find(company, key, version)
+                .orElseThrow(() -> new IllegalArgumentException("버전을 확인하세요."));
         validate(defaults.get(key), text);
         return text;
     }
@@ -100,16 +78,8 @@ public class JdbcNoticeTemplates implements NoticeTemplates {
     public int save(String company, Key key, Text text) {
         require(company, key, Action.MANAGE);
         validate(defaults.get(key), text);
-        int next = Math.incrementExact(latest(company, key));
-        jdbc.update(
-                "INSERT INTO now_notice_template(company_oid,event_type,language_tag,channel_name,revision,title,body) VALUES(?,?,?,?,?,?,?)",
-                company,
-                key.event(),
-                key.language(),
-                key.channel(),
-                next,
-                text.title(),
-                text.body());
+        int next = Math.incrementExact(noticeTemplateRepository.latest(company, key));
+        noticeTemplateRepository.insert(company, key, next, text);
         return next;
     }
 
@@ -126,7 +96,9 @@ public class JdbcNoticeTemplates implements NoticeTemplates {
         String id = "test:" + UUID.randomUUID();
         if (!noticeAudience.eligible(company, recipient, id)) throw new SecurityException("시험 수신자 확인 필요");
         noticeCenter.enqueue(
-                read(company, key, latest(company, key)).render(company, id, Level.NORMAL, values), List.of(recipient));
+                read(company, key, noticeTemplateRepository.latest(company, key))
+                        .render(company, id, Level.NORMAL, values),
+                List.of(recipient));
     }
 
     @Override
@@ -141,6 +113,8 @@ public class JdbcNoticeTemplates implements NoticeTemplates {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("발송 식별자가 필요합니다.");
         String eventId = "tpl:" + key.event() + ":" + key.language() + ":" + key.channel() + ":" + id;
         noticeCenter.enqueue(
-                read(company, key, latest(company, key)).render(company, eventId, level, values), recipients);
+                read(company, key, noticeTemplateRepository.latest(company, key))
+                        .render(company, eventId, level, values),
+                recipients);
     }
 }

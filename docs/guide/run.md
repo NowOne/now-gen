@@ -131,7 +131,7 @@ UI만 보려면 해당 디렉터리에서 `pnpm run dev`를 사용한다. 인증
 | 목적 | Gradle 태스크 | 확인할 결과 |
 |---|---|---|
 | 전체 관리자 | `:now-admin-mvc-server:bootJar` | 실행 JAR의 의존 모듈, CMS 런타임, 정적 번들 |
-| HR 포함 최소 서버 | `:now-admin-mvc-server:minimalBootJar` | minimal 분류자, 기본 스타터 7개와 각 업무 스키마 포함, CMS 스타터·스키마·설정·초기 데이터 제외 |
+| HR 포함 최소 서버 | `:now-admin-mvc-server:minimalBootJar` | minimal 분류자, 기본 스타터 7개와 각 업무 스키마, 선택형 알림 스타터 포함, CMS 스타터·스키마·설정·초기 데이터 제외 |
 | 최소 의존성 | `:now-admin-mvc-server:minimalServerProjectDependencies` | 최소 런타임의 실제 프로젝트 목록 |
 | 포맷 검사 | `:now-hr-application:spotlessCheck` | 해당 모듈 위반 목록. 자동 수정은 코드 변경으로 취급 |
 

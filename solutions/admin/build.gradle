@@ -146,6 +146,8 @@ dependencies {
     implementation project(":now-cm-webmvc-boot")
     implementation project(":now-cm-webmvc-upload")
     implementation project(":now-cm-event-spring")
+    implementation project(":now-notice-api")
+    sharedRuntimeOnly project(":now-notice-starter")
     implementation project(":now-cm-multi-tenant")
     implementation project(":now-cm-sns")
 

@@ -76,7 +76,7 @@ tags:
 
 [adapters/integration/web-common-impl](../../adapters/integration/web-common-impl/build.gradle)
 - **개선** · 여러 업무를 잇는 호출은 업무 간 구현 의존 없이 통합 어댑터에서 조립한다. [REQ-009](../requirements/coverage.md#req-009) · [REQ-025](../requirements/coverage.md#req-025) · [REQ-061](../requirements/coverage.md#req-061) · [REQ-091](../requirements/coverage.md#req-091)
-- 사용 implementation→now-cm-sns, implementation→now-cm-webmvc, implementation→now-cm-webmvc-upload, implementation→now-cm-service, api→common, api→web-common, api→now-login-api, api→now-am-api, api→now-flm-api
+- 사용 implementation→now-notice-api, implementation→now-cm-sns, implementation→now-cm-webmvc, implementation→now-cm-webmvc-upload, implementation→now-cm-service, api→common, api→web-common, api→now-login-api, api→now-am-api, api→now-flm-api
 - 참조 now-admin-mvc-server
 - 간접 소비자 없음
 - 구현 18개 [AbstractAjaxGqlController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/controller/abst/AbstractAjaxGqlController.java) · [AbstractPageTemplateController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/controller/abst/AbstractPageTemplateController.java) · [DefaultChangePwHttpAction](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultChangePwHttpAction.java) · [DefaultLoginHttpAction](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultLoginHttpAction.java) · [DefaultPageTemplateHtmlHttpAction](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultPageTemplateHtmlHttpAction.java) · [DefaultSnsAuthHttpAction](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultSnsAuthHttpAction.java) · [DefaultSnsResultHttpAction](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/http/action/impl/DefaultSnsResultHttpAction.java) · [DefaultHtmlActionController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/mvc/controller/DefaultHtmlActionController.java) · [DefaultRestActionController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/mvc/controller/DefaultRestActionController.java) · [DefaultSnsHtmlActionController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/mvc/controller/DefaultSnsHtmlActionController.java) · [HrNoticeAudience](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/HrNoticeAudience.java) · [NoticeInboxController](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/notice/NoticeInboxController.java) · [DefaultFileUploadService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultFileUploadService.java) · [DefaultHttpLoggedInfoService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultHttpLoggedInfoService.java) · [DefaultHttpLoginFailService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultHttpLoginFailService.java) · [DefaultHttpLoginSuccessService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultHttpLoginSuccessService.java) · [DefaultHttpModelService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/DefaultHttpModelService.java) · [PersistHttpParamService](../../adapters/integration/web-common-impl/src/main/java/com/nowone/web/service/impl/PersistHttpParamService.java)
@@ -85,12 +85,11 @@ tags:
 ## now-cm-event-spring
 
 [adapters/messaging/spring](../../adapters/messaging/spring/build.gradle)
-- **개선** · 이벤트 계약과 저장·재시도를 분리해 업무 트랜잭션과 전달 실패를 구분한다. [REQ-064](../requirements/coverage.md#req-064) · [REQ-065](../requirements/coverage.md#req-065)
-- 사용 api→now-cm-event, api→now-cm-service
-- 참조 now-admin-mvc-server, now-approval-application, now-content
-- 간접 소비자 now-chat-host, now-cms-application, now-cms-starter, now-hr-application, now-hr-starter
-- 구현 3개 [JdbcNoticeCenter](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeCenter.java) · [JdbcNoticeTemplates](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/JdbcNoticeTemplates.java) · [SpringEventPublisher](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/SpringEventPublisher.java)
-- 검사 2개 [JdbcNoticeCenterTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeCenterTest.java) · [JdbcNoticeProcessTest](../../adapters/messaging/spring/src/test/java/com/nowone/cm/event/impl/JdbcNoticeProcessTest.java)
+- **개선** · 앱 내부 이벤트 발행 계약과 Spring 전달 구현을 제공한다. [REQ-064](../requirements/coverage.md#req-064) · [REQ-065](../requirements/coverage.md#req-065)
+- 사용 api→now-cm-event
+- 참조 now-admin-mvc-server, now-content
+- 간접 소비자 없음
+- 구현 1개 [SpringEventPublisher](../../adapters/messaging/spring/src/main/java/com/nowone/cm/event/impl/SpringEventPublisher.java)
 
 ## now-cm-data-jpa
 

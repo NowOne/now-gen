@@ -471,7 +471,7 @@ REQ-026의 [설정 변경 감사](../../components/reference/application/src/mai
 
 ### 회사별 알림 양식
 
-`notice-jdbc`의 [설치 SQL](../../adapters/messaging/spring/src/main/resources/db/notice/notice.sql)에서 기존 DB에는 `now_notice_template`만 추가한다. 앱에서 [NoticeTemplates](../../platform/transaction/src/main/java/com/nowone/cm/service/NoticeTemplates.java)의 Defaults 빈으로 이벤트·언어·채널별 모듈 양식을 등록한다. 같은 키의 솔루션 양식은 solution을 true로 둔다. 회사에 저장된 마지막 버전, 솔루션, 모듈 순으로 선택한다. 언어와 채널은 정확히 일치해야 한다.
+`notice-jdbc`의 [설치 SQL](../../components/notice/persistence-jdbc/src/main/resources/db/notice/notice.sql)에서 기존 DB에는 `now_notice_template`만 추가한다. 앱에서 [NoticeTemplates](../../components/notice/api/src/main/java/com/nowone/cm/service/NoticeTemplates.java)의 Defaults 빈으로 이벤트·언어·채널별 모듈 양식을 등록한다. 같은 키의 솔루션 양식은 solution을 true로 둔다. 회사에 저장된 마지막 버전, 솔루션, 모듈 순으로 선택한다. 언어와 채널은 정확히 일치해야 한다.
 
 - 앱이 로그인과 MANAGE·TEST·SEND 권한을 판정하는 Access 빈을 제공한다. 빈이 없거나 요청 회사와 바인딩한 회사가 다르면 거절한다.
 - 제목과 본문의 `{name}` 같은 변수 집합은 모듈이 정한다. 발송에는 동일한 이름의 값을 전부 전달한다. 값 안의 변수는 다시 해석하지 않는다.
