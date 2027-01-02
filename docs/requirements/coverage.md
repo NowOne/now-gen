@@ -1195,10 +1195,10 @@ tags: [요구사항, 검증, 충족도]
 <a id="req-077"></a>
 ## REQ-077 · 입출력 · 후속 · 충족
 
-- **충족** · 공통 코드 양식과 XLSX·CSV·TSV 왕복에서 긴 정수와 앞자리 0을 보존한다. 필드 허용 목록과 배치 권한을 검사하고 오류 위치를 보고한다. 사전 검증과 오류 입력은 저장하지 않는다.
+- **충족** · 공통 코드 양식과 XLSX·CSV·TSV 왕복에서 긴 정수와 앞자리 0을 보존한다. 필드 허용 목록과 배치 권한을 검사하고 오류 위치를 보고한다. 대체 배치로 사전 검증을 위임하며 권한 회수 후 조회를 차단한다. 사전 검증과 오류 입력은 저장하지 않는다.
 - 모듈과 직접·간접 소비자 · [now-share-api](../ref/now-share.md#now-share-api) · [now-share-application](../ref/now-share.md#now-share-application)
-- 구현 · [CodeSheet](../../components/reference/application/src/main/java/com/nowone/share/service/impl/CodeSheet.java) · [TabularFile](../../components/reference/application/src/main/java/com/nowone/share/service/impl/TabularFile.java) · [DefaultShareCodeBatch](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java) · [ShareCodeRules](../../components/reference/api/src/main/java/com/nowone/share/cmm/util/ShareCodeRules.java)
-- 검사 · [ShareCodeConcurrentOrderTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java)
+- 구현 · [CodeSheet](../../components/reference/application/src/main/java/com/nowone/share/service/impl/CodeSheet.java) · [TabularFile](../../components/reference/application/src/main/java/com/nowone/share/service/impl/TabularFile.java) · [AuthorizedCodeBatch](../../components/reference/application/src/main/java/com/nowone/share/service/impl/AuthorizedCodeBatch.java) · [DefaultShareCodeBatch](../../components/reference/application/src/main/java/com/nowone/share/service/impl/DefaultShareCodeBatch.java) · [ShareCodeRules](../../components/reference/api/src/main/java/com/nowone/share/cmm/util/ShareCodeRules.java)
+- 검사 · [CodeSheetContractTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/CodeSheetContractTest.java) · [ShareCodeConcurrentOrderTest](../../components/reference/application/src/test/java/com/nowone/share/service/impl/ShareCodeConcurrentOrderTest.java)
 
 
 <a id="req-078"></a>
