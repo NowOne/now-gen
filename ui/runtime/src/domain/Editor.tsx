@@ -3,6 +3,7 @@ import { Writing } from './Writing'
 import { Preview } from './Preview'
 import { Picker } from './Picker'
 import { saveOperation, savePlan } from './composite'
+import { compileRules, hasRules } from './conditions'
 import { formFields, issue, normalized, type Changes } from './input'
 import { DraftBar, draftPolicy } from './DraftBar'
 import { message } from '../network/messages'
@@ -88,8 +89,15 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   const [picker, setPicker] = useState<Field>()
   let inputs = editable(s,w)
   let invalid = false
+  let evaluate: ReturnType<typeof compileRules> | undefined
   try {
-    inputs = formFields(s.origin??s.route,w.entity,inputs,document.documentElement.dataset.solutionViews)
+    const route = s.origin ?? s.route
+    const views = document.documentElement.dataset.solutionViews
+    inputs = formFields(route,w.entity,inputs,views)
+    const layout = views && JSON.parse(views)?.[route]?.form
+    const rules = layout?.model === w.entity ? layout.rules : undefined
+    if ((mode === 'create' || mode === 'update') && (rules || hasRules(w.entity)))
+      evaluate = compileRules(w.entity,inputs,rules)
   } catch { invalid=true }
   const [changes, change] = useState<Changes>({})
   const draft = draftPolicy(s.origin ?? s.route,w.entity,inputs)
@@ -116,6 +124,7 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
     handleSubmit,
     formState: { errors, isDirty },
   } = useForm<Row>({ defaultValues: defaults })
+  const conditions = evaluate?.(watch(),row)
   const scope = board ? watch('boardScope') : undefined
   const staffBoard = board && scope !== 'PUBLIC'
   const lookup = useDepartments(scope)
@@ -142,7 +151,17 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
   const [committed, markCommitted] = useState<Row>()
   const save = useMutation({
     mutationFn: async (values: Row) => {
-      const raw = mode === 'delete' ? row : buildInput(s, w, values, row, parent, changes)
+      const state = evaluate?.(values,row)
+      const active = {...changes}
+      if (state) for (const [key, rule] of Object.entries(state.states)) {
+        if (!rule.enabled || rule.computed) delete active[key]
+        if (rule.enabled && rule.computed) {
+          const f = inputs.find(field => field.name === key)!
+          if (issue(w.entity,{...f,required:rule.required},state.values[key]) || state.values[key] === '')
+            throw Error(label(f) + t(' 계산값을 확인하세요.', ' Check the calculated value.'))
+        }
+      }
+      const raw = mode === 'delete' ? row : buildInput(s, w, state?.values ?? values, row, parent, active)
 
       const input = board ? boardInput(raw, row, values, departments) : raw
       const action = mutation(w, mode, input, parent)
@@ -292,23 +311,28 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                   w.kind === 'InputGrid' &&
                   ['entityType', 'entityOid'].includes(f.name)
                 ) &&
-                !(subject === 'ATTR' && ['subjectOid', 'subjectName'].includes(f.name)) &&
+                conditions?.states[f.name]?.visible !== false &&
                 !(w.entity === 'HrGroup' && f.name === 'groupType' && fixed(s, w).groupType),
             )
-            .map((f) => {
+            .map((field) => {
+              const state = conditions?.states[field.name]
+              const f = state ? {...field,required:state.required} : field
               const name = f.name,
+                disabled = state?.enabled === false || state?.computed,
                 locked =
                   mode === 'update' && (f.readonly || (name === 'userOid' && w.entity === 'HrGroupUser'))
               const setting = name === 'configValue' ? config : undefined
               const current = setting?.options ? value(watch(name)) : ''
               const props = {
-                'aria-invalid': !!errors[name],
+                disabled,
+                'aria-invalid': !!errors[name] && !disabled,
                 'aria-required': !!f.required,
                 'aria-describedby': errors[name] ? 'edit-error-' + name : undefined,
                 ...register(name, {
-                required: f.required,
+                required: !disabled && f.required,
                 setValueAs: raw => normalized(w.entity, name, raw),
                 validate: (v, values) => {
+                  if (disabled) return true
                   if (setting) {
                     const reason = configError(setting, value(v))
                     if (reason) return t(...reason)
@@ -322,20 +346,14 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                   }
                   return !issue(w.entity,f,v)
                 },
-                onChange: (event) => {
+                onChange: () => {
                   if (changes[name]) change(previous => {
                     const remaining = { ...previous }
                     delete remaining[name]
                     return remaining
                   })
-                  if (name === 'subjectType') {
-                    const attr = event.target.value === 'ATTR'
-                    setValue('subjectOid', attr ? 'ATTR' : '')
-                    setValue('subjectName', attr ? 'ATTR' : '')
-                  }
-                  if (name === 'condType') {
-                    setValue('condOid', '')
-                    setValue('condName', '')
+                  for (const [key, rule] of Object.entries(conditions?.states ?? {})) {
+                    if (rule.resetOn === name) setValue(key, '')
                   }
                 },
                 maxLength: f.max || undefined,
@@ -357,7 +375,9 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                   <label htmlFor={'edit-' + name}>
                     {board && name === 'boardType' ? t('공개 게시판 유형 코드', 'Public board type code') : label(f)} {f.required && <b aria-hidden className="text-red-500">*</b>}
                   </label>
-                  {choices ? (
+                  {state?.computed ? (
+                    <output id={'edit-' + name}>{value(conditions?.values[name])}</output>
+                  ) : choices ? (
                     <select id={'edit-' + name} {...props}>
                       {setting && !choices.some(x => x.value === current) && (
                         <option value={current}>{current || '—'}</option>
@@ -387,24 +407,24 @@ export function CmCrud({ screen: s, widget: w, row, mode, parent, close, done, p
                               : 'text'
                         }
                       />
-                      {ref && !locked && <Button onClick={() => setPicker(f)}>{t('선택', 'Select')}</Button>}
+                      {ref && !locked && !disabled && <Button onClick={() => setPicker(f)}>{t('선택', 'Select')}</Button>}
                     </div>
                   )}
                   {name === 'configInfo' && config?.invalid && (
                     <small role="status">{t('정보의 JSON 형식을 확인하세요. 설정값은 기본 입력란에 표시합니다.',
                       'Check the JSON format. The value is shown in the default text area.')}</small>
                   )}
-                  {f.numeric && <output htmlFor={'edit-'+name}>{format({[name]:watch(name)},f, w.entity, s.origin ?? s.route)}</output>}
+                  {f.numeric && !state?.computed && <output htmlFor={'edit-'+name}>{format({[name]:watch(name)},f, w.entity, s.origin ?? s.route)}</output>}
                   {f.type==='DataPicker' && row[name]!=null && watch(name)===dateInput(row[name]) &&
                     <output htmlFor={'edit-'+name}>{format(row,f, w.entity, s.origin ?? s.route)}</output>}
-                  {mode === 'update' && w.entity==='ShareCode' && (name==='codeNote'||name==='sortOrder') && (
+                  {!disabled && mode === 'update' && w.entity==='ShareCode' && (name==='codeNote'||name==='sortOrder') && (
                     <Button onClick={()=>{
                       const clear=name==='codeNote'
                       change(previous=>({...previous,[name]:clear?'CLEAR':'DEFAULT'}))
                       setValue(name,clear?'':f.default,{shouldDirty:true,shouldValidate:true})
                     }}>{name==='codeNote'?t('설명 지우기','Clear note'):t('기본 순서로','Reset order')}</Button>
                   )}
-                  {errors[name] && (
+                  {!disabled && errors[name] && (
                     <small id={'edit-error-' + name} role="alert" className="text-red-600">
                       {label(f)} · {errors[name]?.type === 'required'
                         ? t('필수 입력입니다.', 'Required.')
